@@ -5504,7 +5504,8 @@
     if (!host && row && row.parentNode) {
       host = document.createElement('div');
       host.id = 'spDidYouMean';
-      host.style.cssText = 'display:none;margin:2px 0 12px;font-size:.9rem;color:#555';
+      // Same column as the count row above it, not the full width of the page.
+      host.style.cssText = 'display:none;box-sizing:border-box;max-width:1200px;margin:-8px auto 14px;padding:0 24px;font-size:.85rem;color:#555';
       row.parentNode.insertBefore(host, row.nextSibling);
     }
     if (!host) return;

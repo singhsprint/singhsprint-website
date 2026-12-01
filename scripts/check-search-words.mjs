@@ -87,6 +87,11 @@ words.setBrands(['Gildan', 'Champion', 'Comfort Colors', 'Under Armour', 'Carhar
   'Stormtech', 'Port Authority', 'Sportsman', 'Adidas', 'Nike', 'Hanes', 'Red Kap', 'Q-Tees', 'Leather Co'])
 const dym = (q) => words.interpret(q).corrected
 ok('gilden -> gildan', dym('gilden') === 'gildan' && words.interpret('gilden').text === 'gildan')
+words.setBrands(['Gildan', 'Champion', 'Comfort Colors', 'Under Armour', 'Carhartt', 'Bella + Canvas®', 'Harriton'])
+ok('jacket harrinton is not respelled as the brand Harriton (it is one letter from Harrington too)', dym('jacket harrinton') === null)
+ok('harriton itself is still a brand word', words.interpret('harriton jacket').corrected === null)
+words.setBrands(['Gildan', 'Champion', 'Comfort Colors', 'Under Armour', 'Carhartt', 'Bella + Canvas®',
+  'Stormtech', 'Port Authority', 'Sportsman', 'Adidas', 'Nike', 'Hanes', 'Red Kap', 'Q-Tees', 'Leather Co'])
 ok('gilden hoddie -> gildan hoodie', dym('gilden hoddie') === 'gildan hoodie')
 ok('champoin hoodie -> champion hoodie', dym('champoin hoodie') === 'champion hoodie')
 ok('comfort colours -> comfort colors', dym('comfort colours') === 'comfort colors')

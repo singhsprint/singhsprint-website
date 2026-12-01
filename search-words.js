@@ -188,9 +188,19 @@
     });
     BRAND_LIST = Object.keys(BRAND_WORDS);
   }
+  // Style words that are not brands, categories or colours. A typo that is as
+  // close to one of these as to a brand is not respelled as the brand:
+  // "harrinton" is one letter from Harriton (a brand) AND from Harrington (the
+  // jacket), and "jacket harrinton" meant the jacket (2026-12-01).
+  var STYLE_WORDS = ['harrington', 'bomber', 'varsity', 'windbreaker', 'softshell', 'puffer', 'parka',
+    'raglan', 'ringer', 'henley', 'pullover', 'quarter', 'trucker', 'snapback', 'beanie', 'toque',
+    'crewneck', 'vneck', 'hoodie', 'jogger', 'joggers', 'fleece', 'sherpa', 'anorak', 'coaches', 'baseball'];
+  var STYLE_OF = {};
+  STYLE_WORDS.forEach(function (w) { STYLE_OF[w] = 1; });
   function brandFix(tok) {
     if (tok.length < 5 || /\d/.test(tok)) return null;
-    if (BRAND_WORDS[tok] || SINGLE[tok] || COLOR_OF[tok] || GENDER_OF[tok] || NOISE[tok]) return null;
+    if (BRAND_WORDS[tok] || SINGLE[tok] || COLOR_OF[tok] || GENDER_OF[tok] || NOISE[tok] || STYLE_OF[tok]) return null;
+    for (var j = 0; j < STYLE_WORDS.length; j++) if (oneEditApart(tok, STYLE_WORDS[j])) return null;
     var found = null;
     for (var i = 0; i < BRAND_LIST.length; i++) {
       // Still typing it ("gilda" on the way to "gildan"): not a mistake.
