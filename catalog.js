@@ -4984,6 +4984,13 @@
           // draws the SAME first page instead of a different one. 0 for the
           // ~4,150 products that are not picked, so they fall through to the
           // keys below exactly as before.
+          // A product whose only photo is the supplier's "image is missing"
+          // placeholder goes after everything that has one, so no category
+          // opens on a row of blank cards (the Joggers tab did, 2026-11-30).
+          // The CRM finds them (image_missing); Algolia ranks on the same
+          // thing first (_rank_has_image), so both paths draw the same page.
+          const ia = a.image_missing ? 1 : 0, ib = b.image_missing ? 1 : 0;
+          if (ia !== ib) return ia - ib;
           const pa = a.pick_rank || 0, pb = b.pick_rank || 0;
           if (pa !== pb) return pb - pa;
           const sa = a.in_stock === false ? 1 : 0;

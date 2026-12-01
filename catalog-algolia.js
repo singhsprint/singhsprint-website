@@ -93,6 +93,8 @@
       weight_oz:        h.weight_oz,
       fabric:           h.fabric,
       hero_image_url:   h.hero_image_url,
+      // true = the photo is a supplier placeholder; the index already ranked it last.
+      image_missing:    !!h.image_missing,
       supplier_code:    h.supplier_code,
       is_canadian_made: !!h.is_canadian_made,
       has_csa_cert:     !!h.has_csa_cert,
