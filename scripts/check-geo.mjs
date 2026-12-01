@@ -20,21 +20,11 @@ const ok = (id, cond, detail = '') => {
 const ROOT = new URL('../', import.meta.url).pathname
 const read = (p) => readFileSync(ROOT + p, 'utf8')
 
-// ── /catalog carries real product links in its own HTML ───────────────────
-const indexable = new Set(JSON.parse(read('p/indexable.json')).slugs)
-for (const [file, prefix] of [['catalog.html', '/p/'], ['fr/catalog.html', '/fr/p/']]) {
+// ── /catalog: no popular-blanks list (owner's call, 2026-12-01); the A-Z index stays linked ──
+for (const [file, prefix] of [['catalog.html', '/catalog/all'], ['fr/catalog.html', '/fr/catalog/all']]) {
   const html = read(file)
-  // By the section, not the generator's comment markers: the French mirror drops comments.
-  const at = html.indexOf('id="catPopular"')
-  const block = at < 0 ? '' : html.slice(at, html.indexOf('</section>', at))
-  const links = [...block.matchAll(/href="([^"]+)"/g)].map((m) => m[1])
-  const products = links.filter((h) => h.startsWith(prefix))
-  ok(`${file}: the popular list is in the page`, products.length >= 40, `${products.length} product links`)
-  const dead = products.filter((h) => !existsSync(ROOT + h.slice(1) + '/index.html'))
-  ok(`${file}: every link has a page behind it`, dead.length === 0, dead.slice(0, 3).join(', '))
-  const off = products.filter((h) => !indexable.has(h.slice(prefix.length)))
-  ok(`${file}: it only lists pages we keep in Google`, off.length === 0, off.slice(0, 3).join(', '))
-  ok(`${file}: it links the A-Z index`, links.some((h) => h.endsWith('/catalog/all')))
+  ok(`${file}: no popular blanks list`, !html.includes('id="catPopular"'))
+  ok(`${file}: it links the A-Z index`, html.includes(`href="${prefix}"`))
 }
 ok('the English catalogue source has no French translation notice', !/Traduction automatique/.test(read('catalog.html')))
 
