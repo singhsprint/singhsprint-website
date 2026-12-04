@@ -470,8 +470,8 @@ var SP_LANG = (function() {
     },
     'about.creds.terms.h':     { en: 'Net-30 for approved accounts',          fr: 'Net-30 pour comptes approuvés' },
     'about.creds.terms.p':     {
-      en: '50% deposit to start production, balance Net-30 after the first couple of clean orders. Standing programs negotiate from there.',
-      fr: 'Acompte de 50 % pour démarrer la production, solde Net-30 après quelques commandes propres. Les programmes récurrents se négocient à partir de là.'
+      en: 'Full payment to start production. Net-30 after the first couple of clean orders. Standing programs negotiate from there.',
+      fr: 'Paiement complet pour démarrer la production. Net-30 après quelques commandes propres. Les programmes récurrents se négocient à partir de là.'
     },
     'about.creds.msa.h':       { en: 'MSA & RFP intake',                      fr: 'Entente-cadre et appels d\'offres' },
     'about.creds.msa.p':       {
@@ -1522,10 +1522,10 @@ var SP_LANG = (function() {
     'rfp.hint.turnaround': { en: 'Standard turnaround is 5-10 business days from mockup approval. Rush in 3 days is 25% extra.', fr: 'Délai standard de 5 à 10 jours ouvrables après l\'approbation de la maquette. Service accéléré en 3 jours pour 25 % de plus.' },
     'rfp.label.terms': { en: 'Preferred payment terms', fr: 'Modalités de paiement souhaitées' },
     'rfp.terms.prepaid': { en: 'Prepaid (2% discount)', fr: 'Prépayé (rabais de 2 %)' },
-    'rfp.terms.deposit30': { en: '50% deposit + Net 30 balance', fr: 'Dépôt 50 % + solde Net 30' },
+    'rfp.terms.full': { en: 'Pay in full', fr: 'Paiement complet' },
     'rfp.terms.net30': { en: 'Full Net 30', fr: 'Net 30 complet' },
     'rfp.terms.net60': { en: 'Net 60 / custom', fr: 'Net 60 / sur mesure' },
-    'rfp.hint.terms': { en: '50% deposit + Net 30 is our standard for new accounts. Better terms available once we\'ve worked together.', fr: 'Dépôt 50 % + Net 30 est notre standard pour les nouveaux comptes. De meilleures modalités sont possibles après une première collaboration.' },
+    'rfp.hint.terms': { en: 'New accounts pay in full to start. Net 30 once we\'ve worked together.', fr: 'Les nouveaux comptes paient en entier pour commencer. Net 30 une fois qu\'on a travaillé ensemble.' },
     'rfp.label.compliance': { en: 'Required compliance / certifications', fr: 'Conformité / certifications requises' },
     'rfp.comp.csa': { en: 'CSA-compliant hi-vis', fr: 'Hi-vis conforme CSA' },
     'rfp.comp.oeko': { en: 'OEKO-TEX certified', fr: 'Certifié OEKO-TEX' },
@@ -1547,7 +1547,7 @@ var SP_LANG = (function() {
     'rfp.rail.next.li3': { en: 'An approved mockup kicks off production. Standard turnaround is 5-10 business days.', fr: 'Une maquette approuvée lance la production. Délai standard de 5 à 10 jours ouvrables.' },
     'rfp.rail.next.li4': { en: 'Reorders for new hires or program refreshes go through your dedicated account manager.', fr: 'Les recommandes pour nouveaux employés ou renouvellements passent par votre gestionnaire de compte attitré.' },
     'rfp.rail.terms.h': { en: 'Standard terms', fr: 'Modalités standards' },
-    'rfp.rail.terms.li1': { en: '50% deposit to start production, balance Net 30 from invoice date.', fr: 'Dépôt 50 % pour démarrer la production, solde Net 30 à partir de la date de facture.' },
+    'rfp.rail.terms.li1': { en: 'Full payment to start production. Net 30 from invoice date for repeat accounts.', fr: 'Paiement complet pour démarrer la production. Net 30 à partir de la date de facture pour les comptes réguliers.' },
     'rfp.rail.terms.li2': { en: 'Custom terms available for repeat accounts and standing programs.', fr: 'Modalités sur mesure pour les comptes habituels et les programmes permanents.' },
     'rfp.rail.terms.li3': { en: 'Free quote — no obligation, no commitment until you approve the mockup.', fr: 'Soumission gratuite — sans obligation, aucun engagement avant l\'approbation de la maquette.' },
     'rfp.rail.terms.li4': { en: '4.7 stars on Google from 37 Montreal reviews.', fr: '4,7 étoiles sur Google, 37 avis de clients montréalais.' },

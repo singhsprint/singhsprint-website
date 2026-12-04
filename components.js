@@ -2102,7 +2102,7 @@ function loadSchema() {
         "provider": { "@id": "https://www.singhsprint.com/#business" },
         "areaServed": { "@type": "City", "name": "Montreal" },
         "serviceType": "Custom apparel program for corporate, hospitality, construction, school, and event clients",
-        "termsOfService": "50% deposit to start production, balance Net 30. Better terms available for repeat accounts and standing programs.",
+        "termsOfService": "Full payment to start production. Net 30 for repeat accounts and standing programs.",
         "hasOfferCatalog": {
           "@type": "OfferCatalog",
           "name": "Industry uniform programs",
