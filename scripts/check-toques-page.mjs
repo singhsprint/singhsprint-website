@@ -12,6 +12,9 @@
  *          mr, the request it sends to /api/inbound (landing:toques, the
  *          quantity, the logo, the mailing recipient), and the checks on
  *          name, email, quantity (5+) and logo.
+ *   O1-O9  the order box: the owner's free-toque table at 5-27 (same rule as
+ *          the OS), the countdown and when it hides, the button text,
+ *          the picker (min 5, starts at 10), the quantity it sends.
  *   W1-W3  the French mirror skips toques.html, the sticky bar skips the
  *          page, no French mirror of it at fr/toques.html.
  *
@@ -70,6 +73,32 @@ ok('P12 both languages have every message', Object.keys(S.T.en).every((k) => k i
 ok('W1 the French mirror skips toques.html', /'toques\.html'/.test(read('scripts/generate-fr-mirror.mjs')))
 ok('W2 the sticky bar skips both pages', /path === '\/toques' \|\| path === '\/fr\/tuques'/.test(read('components.js')))
 ok('W3 no mirrored fr/toques.html', !fs.existsSync(path.join(ROOT, 'fr/toques.html')))
+
+// ── the order box (2026-12-04) ──────────────────────────────────────────────
+const want = [[5, 0, 'grey', 'Get to 10 for a free one'], [6, 0, 'grey', 'Get to 10 for a free one'], [7, 0, 'amber', 'Add 3 more and get 1 free'],
+  [9, 0, 'amber', 'Add 1 more and get 1 free'], [10, 1, 'green', '1 free included'], [16, 1, 'green', '1 free included'],
+  [17, 1, 'amber', 'Add 3 more and get 2 free'], [20, 2, 'green', '2 free included'], [26, 2, 'green', '2 free included'], [27, 2, 'amber', 'Add 3 more and get 3 free']]
+const badRows = want.filter(([q, free, tone, line]) => { const o = S.offerFor(q, 10, true); const l = S.offerLines(o, S.COPY.en); return o.free !== free || o.tone !== tone || l.line !== line || l.you_get !== `You get ${q + free} toques` })
+ok('O1 the owner\'s table at 5-27: free, colour, line, "You get"', badRows.length === 0, badRows.map((r) => r[0]).join(','))
+ok('O2 deal off: no free ones and no line', (() => { const o = S.offerFor(20, 10, false); return o.free === 0 && S.offerLines(o, S.COPY.en).line === '' && S.offerLines(o, S.COPY.en).you_get === 'You get 20 toques' })())
+const at = (d) => new Date(`${d}T17:00:00Z`)
+ok('O3 countdown: 15 days, 1 day, last day, then hidden',
+  S.countdownText('2026-12-19', true, S.COPY.en, 'en', at('2026-12-04')) === 'Ends December 19 · 15 days left'
+  && S.countdownText('2026-12-19', true, S.COPY.en, 'en', at('2026-12-18')) === 'Ends December 19 · 1 day left'
+  && S.countdownText('2026-12-19', true, S.COPY.en, 'en', at('2026-12-19')) === 'Ends today'
+  && S.countdownText('2026-12-19', true, S.COPY.en, 'en', at('2026-12-20')) === ''
+  && S.countdownText('2026-12-19', false, S.COPY.en, 'en', at('2026-12-04')) === '')
+ok('O4 French countdown and lines', S.countdownText('2026-12-19', true, S.COPY.fr, 'fr', at('2026-12-04')) === 'Se termine le 19 décembre · 15 jours restants'
+  && S.offerLines(S.offerFor(17, 10, true), S.COPY.fr).line === 'Ajoutez-en 3 et obtenez-en 2 en cadeau', S.countdownText('2026-12-19', true, S.COPY.fr, 'fr', at('2026-12-04')))
+ok('O5 the main button and the submit button say "Get my mockup" / "Recevoir ma maquette"',
+  /id="tqJump" href="#send">Get my mockup</.test(en) && /id="tqBtn" type="submit">Get my mockup</.test(en)
+  && /id="tqJump" href="#send">Recevoir ma maquette</.test(fr) && /id="tqBtn" type="submit">Recevoir ma maquette</.test(fr) && S.T.en.send === 'Get my mockup' && S.T.fr.send === 'Recevoir ma maquette')
+ok('O6 the picker sits above the button: min 5, starts at 10, with the countdown under the banner',
+  [en, fr].every((h) => /id="tqDeal" hidden><\/p>\s*<p class="tq-count" id="tqCount" hidden><\/p>\s*<div class="tq-order"/.test(h) && /id="tqPick" type="number" inputmode="numeric" min="5" step="1" value="10"/.test(h) && h.indexOf('id="tqPick"') < h.indexOf('id="tqJump"')))
+ok('O7 the button fills the form\'s quantity and goes to the form', /jump\.addEventListener\('click'[\s\S]{0,200}setQty\(pickQty\(\)\)[\s\S]{0,200}getElementById\('send'\)/.test(js) && /if \(fq && from !== 'form'\) fq\.value = String\(n\)/.test(js))
+const pay = S.buildPayload({ lang: 'en', name: 'A', email: 'a@b.co', qty: 20, free: 2, uploads: [], path: '/toques' })
+ok('O8 the request carries the quantity and the free ones (the OS works them out again itself)', pay.total_qty === 20 && pay.meta.quantity === 20 && pay.meta.free_qty === 2 && /Free with the deal: 2 \(22 total\)/.test(pay.notes))
+ok('O9 the words, picker and step come from the OS when it answers', /d\.order \|\| \{\}/.test(js) && /d\.deal\.every/.test(js) && /copy\[k\] = \(typeof c\[k\] === 'string' && c\[k\]\)/.test(js))
 
 console.log(`\n${pass} passed, ${fail} failed`)
 if (fail) process.exit(1)
