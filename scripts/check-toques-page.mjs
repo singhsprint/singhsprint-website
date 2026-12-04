@@ -100,5 +100,8 @@ const pay = S.buildPayload({ lang: 'en', name: 'A', email: 'a@b.co', qty: 20, fr
 ok('O8 the request carries the quantity and the free ones (the OS works them out again itself)', pay.total_qty === 20 && pay.meta.quantity === 20 && pay.meta.free_qty === 2 && /Free with the deal: 2 \(22 total\)/.test(pay.notes))
 ok('O9 the words, picker and step come from the OS when it answers', /d\.order \|\| \{\}/.test(js) && /d\.deal\.every/.test(js) && /copy\[k\] = \(typeof c\[k\] === 'string' && c\[k\]\)/.test(js))
 
+ok('O10 the form shows "You get N toques" and the free line under "How many?"', [en, fr].every((h) => /id="tqQty"[^>]*>\s*<span class="tq-err"[^>]*><\/span>\s*<span class="tq-formget" id="tqFormGet"/.test(h))
+  && /getElementById\('tqFormGet'\)[\s\S]{0,120}esc\(l\.you_get\)/.test(js))
+
 console.log(`\n${pass} passed, ${fail} failed`)
 if (fail) process.exit(1)

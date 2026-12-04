@@ -75,6 +75,9 @@
     .tq-row.bad .tq-in,.tq-row.bad .tq-file{border-color:#c0392b}
     .tq-err{font-size:.78rem;color:#c0392b}
     .tq-err:empty{display:none}
+    .tq-formget{font-size:.86rem;font-weight:600;color:#1a1a1a}
+    .tq-formget:empty{display:none}
+    .tq-formget span{margin-left:6px}
     .tq-file{display:flex;align-items:center;gap:10px;min-height:46px;padding:6px 10px;border:1.5px dashed #c9c7bf;border-radius:12px;background:#fff;cursor:pointer;position:relative}
     .tq-file input{position:absolute;width:1px;height:1px;opacity:0}
     .tq-file .pick{flex:none;font-size:.84rem;font-weight:600;padding:6px 10px;border-radius:8px;background:#f0efe9}
@@ -186,6 +189,7 @@
             <label for="tqQty">Combien?</label>
             <input class="tq-in" id="tqQty" name="quantity" type="number" inputmode="numeric" min="5" step="1" placeholder="5 ou plus" required>
             <span class="tq-err" aria-live="polite"></span>
+            <span class="tq-formget" id="tqFormGet" aria-live="polite"></span>
           </div>
           <div class="tq-row" data-f="logo">
             <label for="tqLogo">Votre logo</label>
