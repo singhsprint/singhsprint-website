@@ -225,6 +225,7 @@ textarea.gb-fld{min-height:92px;resize:vertical}
 .gb-pay{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .gb-pay button{border:2px solid var(--line);background:#fff;border-radius:14px;padding:12px;text-align:left;cursor:pointer}
 .gb-pay button.on{border-color:var(--ink)}
+.gb-pay > div{border:2px solid var(--ink);background:#fff;border-radius:14px;padding:12px}
 .gb-pay button[disabled]{opacity:.4;cursor:not-allowed}
 .gb-pay small{display:block;font-size:.75rem;color:var(--muted)}
 .gb-pay b{display:block;font-size:1.3rem;font-family:'Playfair Display',serif}
