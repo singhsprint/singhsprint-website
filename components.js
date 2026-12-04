@@ -2358,6 +2358,8 @@ function loadStickyCTA() {
   if (path === '/order' || path === '/order/' || path.indexOf('/order/') === 0) return;
   // /get-a-price is one short form with its own button; a second bar would sit on it.
   if (path === '/get-a-price' || path === '/fr/get-a-price') return;
+  // /toques (FR /fr/tuques), the toque mailing page, ends in its own form.
+  if (path === '/toques' || path === '/fr/tuques') return;
   // /catalog has its own sticky cart bar at the bottom — adding our generic
   // CTA on top of it causes them to overlap on mobile. Skip on catalog too.
   if (path === '/catalog' || path === '/catalog/' || path.indexOf('/catalog/') === 0) return;

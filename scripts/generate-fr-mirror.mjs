@@ -68,6 +68,9 @@ export const HAND_MAINTAINED = new Set([
   // The ad landing page (2026-11-15): noindex, English ads only, and its copy
   // lives in get-a-price.js. No French mirror until that copy is translated.
   'get-a-price.html',
+  // The toque mailing page (2026-12-04): its French is fr/tuques.html, written
+  // by hand (a different URL, so the mirror must not make fr/toques.html).
+  'toques.html',
 ]);
 
 // Pages that must come out 100% French: every sentence has a translation in
