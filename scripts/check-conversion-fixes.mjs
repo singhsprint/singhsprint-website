@@ -233,7 +233,7 @@ async function submit({ q, name, tel, mail, tapProducts = [], band, consent, spa
   const direct = files.filter((f) => /fbq\(\s*'track'\s*,\s*'Lead'/.test(read(f)) || /SP_META\.send\(\s*'Lead'/.test(read(f)))
   ok('L7 the Meta Lead is sent from one place only: SP_LEAD in components.js', JSON.stringify(direct) === JSON.stringify(['components.js']), direct.join(', '))
   const callers = files.filter((f) => /SP_LEAD\.(fire|afterInbound)\(/.test(read(f)) && f !== 'components.js').sort()
-  const QUOTE_FORMS = ['businesses/rfp.html', 'fr/businesses/rfp.html', 'get-a-price.js', 'quick-quote.js', 'quote.js']
+  const QUOTE_FORMS = ['businesses/rfp.html', 'fr/businesses/rfp.html', 'get-a-price.js', 'quick-quote.js', 'quote.js', 'toques.js']
   ok(`L8 only quote-request forms call it (${QUOTE_FORMS.join(', ')})`, callers.every((c) => QUOTE_FORMS.includes(c)) && callers.includes('get-a-price.js') && callers.includes('quote.js'), callers.join(', '))
   ok('L9 the popup, the price-sheet download and the newsletter never call it', !/SP_LEAD|'Lead'/.test(read('offer-popup.js')) && !/'Lead'/.test(read('businesses.html')) && (!has('fr/businesses.html') || !/'Lead'/.test(read('fr/businesses.html'))))
   ok('L10 /api/meta-capi accepts FreeTeeClaim and PriceSheetDownload', /'FreeTeeClaim', 'PriceSheetDownload'\]/.test(read('api/meta-capi.js')))
