@@ -289,6 +289,9 @@
       var g = document.getElementById('tqGet'), gl = document.getElementById('tqGetLine');
       if (g) g.textContent = l.you_get;
       if (gl) { gl.textContent = l.line; gl.className = l.tone ? 'tq-tone-' + l.tone : ''; }
+      // The same under the form's "How many?", so they see it where they send the logo.
+      var fg = document.getElementById('tqFormGet');
+      if (fg) fg.innerHTML = esc(l.you_get) + (l.line ? '<span class="' + (l.tone ? 'tq-tone-' + l.tone : '') + '">' + esc(l.line) + '</span>' : '');
       if (less) less.disabled = n <= minQty;
     }
     if (pick) {
