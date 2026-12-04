@@ -9,6 +9,15 @@
  *
  * A page turned off in the OS says it isn't up right now and links on.
  *
+ * The order box (2026-12-04): under the deal banner, "Ends December 19 · 15
+ * days left" (worked out here from the deal's last day, Montreal time, so a
+ * cached page is right on the day; gone once the deal ends). Then a quantity
+ * picker (from the OS: least 5, starts at 10) with "You get N toques" and one
+ * line: green "[n] free included", amber "Add [x] more and get [n] free" or
+ * grey "Get to 10 for a free one" (offerFor, the same rule as the OS's
+ * lib/landing/spec offerFor). The button ("Get my mockup") fills the form's
+ * quantity and takes them to it. All the words come from the OS.
+ *
  * Visits: every load reports utm_* and ?mr= to /api/public/landing/toques/
  * visit. mr is the mailing recipient id the OS's mailing sender adds to our
  * links, so the mailing report can say who clicked.
@@ -48,13 +57,13 @@
       needName: 'Add your name.', needEmail: 'Add your email so we can send the mockup.', badEmail: 'That email looks incomplete.',
       needQty: 'Minimum ' + MIN + '.', needLogo: 'Add your logo, or email it to ' + EMAIL + '.',
       tooBig: 'That file is over 15 MB. Email it to ' + EMAIL + ' instead.',
-      send: 'Send my logo', sending: 'Sending…', sendingLogo: 'Sending your logo…',
+      send: 'Get my mockup', sending: 'Sending…', sendingLogo: 'Sending your logo…',
       failed: "That didn't send. Try again, or email your logo to <a href=\"mailto:" + EMAIL + "\">" + EMAIL + '</a>.',
       pick: 'PNG, JPG, PDF or AI', files: ' files',
       doneH: "Got it. We'll send you a mockup.",
       doneP: 'We usually reply within the hour (9am-6pm). Questions? Call or text ' + PHONE + '.',
       sent: 'What you sent', qty: 'How many', name: 'Name', email: 'Email', logo: 'Logo',
-      attached: 'Attached', noLogo: "Didn't upload. Email it to " + EMAIL + '.'
+      attached: 'Attached', noLogo: "Didn't upload. Email it to " + EMAIL + '.', freeRow: ' + {free} free'
     },
     fr: {
       colours: 'Couleurs en stock',
@@ -64,23 +73,81 @@
       needName: 'Ajoutez votre nom.', needEmail: 'Ajoutez votre courriel pour recevoir la maquette.', badEmail: 'Ce courriel semble incomplet.',
       needQty: 'Minimum ' + MIN + '.', needLogo: 'Ajoutez votre logo, ou envoyez-le à ' + EMAIL + '.',
       tooBig: 'Ce fichier dépasse 15 Mo. Envoyez-le plutôt à ' + EMAIL + '.',
-      send: 'Envoyer mon logo', sending: 'Envoi…', sendingLogo: 'Envoi de votre logo…',
+      send: 'Recevoir ma maquette', sending: 'Envoi…', sendingLogo: 'Envoi de votre logo…',
       failed: "Ça n'a pas fonctionné. Réessayez, ou envoyez votre logo à <a href=\"mailto:" + EMAIL + "\">" + EMAIL + '</a>.',
       pick: 'PNG, JPG, PDF ou AI', files: ' fichiers',
       doneH: 'C’est reçu. On vous envoie une maquette.',
       doneP: 'On répond habituellement en moins d’une heure (9 h à 18 h). Des questions? Appelez ou textez au ' + PHONE + '.',
       sent: 'Ce que vous avez envoyé', qty: 'Quantité', name: 'Nom', email: 'Courriel', logo: 'Logo',
-      attached: 'Joint', noLogo: "Pas reçu. Envoyez-le à " + EMAIL + '.'
+      attached: 'Joint', noLogo: "Pas reçu. Envoyez-le à " + EMAIL + '.', freeRow: ' + {free} en cadeau'
     }
   };
 
+  // The order box's words until the OS answers (the OS's COPY_DEFAULTS).
+  var COPY = {
+    en: {
+      cta: 'Get my mockup', ends_line: 'Ends {date} · {days} days left', ends_line_one: 'Ends {date} · 1 day left', ends_today: 'Ends today',
+      you_get: 'You get {total} toques', free_included: '{free} free included', add_more: 'Add {more} more and get {free} free', get_to_ten: 'Get to {every} for a free one'
+    },
+    fr: {
+      cta: 'Recevoir ma maquette', ends_line: 'Se termine le {date} · {days} jours restants', ends_line_one: 'Se termine le {date} · 1 jour restant', ends_today: 'Se termine aujourd’hui',
+      you_get: 'Vous recevez {total} tuques', free_included: '{free} en cadeau', add_more: 'Ajoutez-en {more} et obtenez-en {free} en cadeau', get_to_ten: 'Passez à {every} pour en avoir une en cadeau'
+    }
+  };
+  var EVERY = 10;
+  var START = 10;
+
   // ---- pure ---------------------------------------------------------------
+  function fill(t, vars) {
+    return String(t == null ? '' : t).replace(/\{\s*([a-z_]+)\s*\}/gi, function (m, k) { return Object.prototype.hasOwnProperty.call(vars, k) ? String(vars[k]) : m; });
+  }
+  function montrealToday(now) {
+    try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now || new Date()); }
+    catch (e) { var d = now || new Date(); return d.toISOString().slice(0, 10); }
+  }
+  function daysLeft(endsOn, today) {
+    function at(s) { var p = String(s).split('-').map(Number); return Date.UTC(p[0], p[1] - 1, p[2]); }
+    return Math.round((at(endsOn) - at(today)) / 86400000);
+  }
+  function formatDate(endsOn, lang) {
+    var p = String(endsOn).split('-').map(Number);
+    try { return new Intl.DateTimeFormat(lang === 'fr' ? 'fr-CA' : 'en-CA', { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(p[0], p[1] - 1, p[2], 12))); }
+    catch (e) { return endsOn; }
+  }
+  // "Ends December 19 · 15 days left", or '' when there is no deal showing or it has ended.
+  function countdownText(endsOn, active, copy, lang, now) {
+    if (!active || !endsOn || !/^\d{4}-\d{2}-\d{2}$/.test(endsOn)) return '';
+    var days = daysLeft(endsOn, montrealToday(now));
+    if (days < 0) return '';
+    var vars = { date: formatDate(endsOn, lang), days: days };
+    return fill(days === 0 ? copy.ends_today : days === 1 ? copy.ends_line_one : copy.ends_line, vars);
+  }
+  // Same rule as the OS (lib/landing/spec offerFor). every = 10:
+  //   10+ and 0-6 past the last 10 -> green "n free included"
+  //   7-9 past the last 10         -> amber "Add x more and get n free"
+  //   under 10 and not 7-9         -> grey "Get to 10 for a free one"
+  function offerFor(qtyIn, every, active) {
+    var qty = Math.max(0, Math.floor(Number(qtyIn) || 0));
+    var step = Math.max(2, Math.floor(every) || EVERY);
+    var free = active ? Math.floor(qty / step) : 0;
+    var o = { qty: qty, free: free, total: qty + free, tone: null, key: null, vars: { total: qty, free: 0, more: 0, every: step } };
+    if (!active) return o;
+    var past = qty % step, close = Math.min(3, step - 1);
+    if (past >= step - close) { o.tone = 'amber'; o.key = 'add_more'; o.vars = { total: o.total, free: free + 1, more: step - past, every: step }; }
+    else if (qty >= step) { o.tone = 'green'; o.key = 'free_included'; o.vars = { total: o.total, free: free, more: 0, every: step }; }
+    else { o.tone = 'grey'; o.key = 'get_to_ten'; o.vars = { total: o.total, free: 0, more: step - past, every: step }; }
+    return o;
+  }
+  function offerLines(o, copy) {
+    return { you_get: fill(copy.you_get, o.vars), line: o.key ? fill(copy[o.key], o.vars) : '', tone: o.tone };
+  }
+
   function langOf(doc) {
     var l = String((doc && doc.documentElement && doc.documentElement.lang) || 'en').slice(0, 2).toLowerCase();
     return l === 'fr' ? 'fr' : 'en';
   }
   function validEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v || '').trim()); }
-  function validQty(v) { var n = Number(v); return Number.isFinite(n) && Math.floor(n) === n && n >= MIN && n <= 100000; }
+  function validQty(v, min) { var n = Number(v); return Number.isFinite(n) && Math.floor(n) === n && n >= (min || MIN) && n <= 100000; }
 
   // utm_*, fbclid, gclid and mr from the link (kept for the session, the
   // same sp_ keys quote.js reads).
@@ -112,6 +179,7 @@
     var notes = [
       'Toque page (singhsprint.com' + (s.path || '/toques') + ')',
       'Quantity: ' + s.qty,
+      s.free ? 'Free with the deal: ' + s.free + ' (' + (s.qty + s.free) + ' total)' : null,
       s.logoPicked ? (ups.length ? 'Logo attached' : 'Logo did not upload - ask them to email it') : 'No logo attached',
       s.dealShown ? 'Saw the deal banner: one free for every 10' : null
     ].filter(Boolean).join('\n');
@@ -138,6 +206,7 @@
         landing_page: s.path || '/toques',
         products: ['Toques'],
         quantity: s.qty,
+        free_qty: s.free || 0,
         deal_shown: !!s.dealShown,
         mailing_recipient: att.mr || null,
         lang: s.lang,
@@ -156,7 +225,8 @@
     });
   }
 
-  window.SP_TOQUES = { T: T, MIN: MIN, langOf: langOf, validEmail: validEmail, validQty: validQty, attributionFrom: attributionFrom, visitBody: visitBody, buildPayload: buildPayload };
+  window.SP_TOQUES = { T: T, MIN: MIN, COPY: COPY, langOf: langOf, validEmail: validEmail, validQty: validQty, attributionFrom: attributionFrom, visitBody: visitBody, buildPayload: buildPayload,
+    fill: fill, daysLeft: daysLeft, montrealToday: montrealToday, countdownText: countdownText, offerFor: offerFor, offerLines: offerLines };
 
   // ---- upload (same flow as get-a-price.js) ---------------------------------
   function uploadOne(file) {
@@ -198,6 +268,45 @@
     var store = (function () { try { return window.sessionStorage; } catch (e) { return null; } })();
     var att = attributionFrom(location.search, store);
     var dealShown = false;
+    // The order box. Defaults until the OS answers.
+    var copy = COPY[lang];
+    var minQty = MIN, every = EVERY, dealOn = false, touched = false;
+    var pick = document.getElementById('tqPick');
+    var btn = document.getElementById('tqBtn');
+    var less = document.getElementById('tqLess');
+    var more = document.getElementById('tqMore');
+    var jump = document.getElementById('tqJump');
+    function pickQty() { var n = Math.floor(Number(pick && pick.value)); return Number.isFinite(n) && n > 0 ? n : minQty; }
+    function setQty(n, from) {
+      n = Math.max(minQty, Math.min(100000, Math.floor(Number(n)) || minQty));
+      if (pick && from !== 'pick') pick.value = String(n);
+      var fq = document.getElementById('tqQty');
+      if (fq && from !== 'form') fq.value = String(n);
+      paintOffer(n);
+    }
+    function paintOffer(n) {
+      var o = offerFor(n, every, dealOn), l = offerLines(o, copy);
+      var g = document.getElementById('tqGet'), gl = document.getElementById('tqGetLine');
+      if (g) g.textContent = l.you_get;
+      if (gl) { gl.textContent = l.line; gl.className = l.tone ? 'tq-tone-' + l.tone : ''; }
+      if (less) less.disabled = n <= minQty;
+    }
+    if (pick) {
+      pick.addEventListener('input', function () { touched = true; var n = Math.floor(Number(pick.value)); if (Number.isFinite(n) && n >= minQty) setQty(n, 'pick'); else paintOffer(Math.max(minQty, n || 0)); });
+      pick.addEventListener('blur', function () { setQty(pickQty()); });
+    }
+    if (less) less.addEventListener('click', function () { touched = true; setQty(pickQty() - 1); });
+    if (more) more.addEventListener('click', function () { touched = true; setQty(pickQty() + 1); });
+    if (jump) jump.addEventListener('click', function (e) {
+      // Open the logo form with their quantity in it.
+      e.preventDefault();
+      setQty(pickQty());
+      var box = document.getElementById('send');
+      try { box.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e2) { location.hash = 'send'; }
+      var nm = document.getElementById('tqName');
+      if (nm) setTimeout(function () { try { nm.focus({ preventScroll: true }); } catch (e3) { nm.focus(); } }, 400);
+    });
+    setQty(START);
 
     // The visit, once per load. Never blocks or breaks the page.
     try {
@@ -225,6 +334,25 @@
       var deal = document.getElementById('tqDeal');
       var dealTxt = d.deal && d.deal.active && d.deal.text ? (d.deal.text[lang] || d.deal.text.en) : '';
       if (dealTxt) { deal.textContent = dealTxt; deal.hidden = false; dealShown = true; } else deal.hidden = true;
+
+      // The order box: words, the picker's bounds, the deal's step, the countdown.
+      var c = (d.copy && d.copy[lang]) || {};
+      copy = {};
+      Object.keys(COPY[lang]).forEach(function (k) { copy[k] = (typeof c[k] === 'string' && c[k]) ? c[k] : COPY[lang][k]; });
+      dealOn = !!dealTxt;
+      every = (d.deal && Number(d.deal.every) >= 2) ? Math.floor(Number(d.deal.every)) : EVERY;
+      var o = d.order || {};
+      minQty = Number(o.min) >= 1 ? Math.floor(Number(o.min)) : MIN;
+      var start = Number(o.default) >= minQty ? Math.floor(Number(o.default)) : Math.max(minQty, START);
+      if (pick) pick.min = String(minQty);
+      var fq = document.getElementById('tqQty');
+      if (fq) { fq.min = String(minQty); }
+      var count = document.getElementById('tqCount');
+      var cd = countdownText(d.deal && d.deal.ends_on, dealOn, copy, lang);
+      if (count) { count.textContent = cd; count.hidden = !cd; }
+      if (jump) jump.textContent = copy.cta;
+      if (btn) btn.textContent = copy.cta;
+      setQty(touched ? pickQty() : start);
 
       var gal = document.getElementById('tqGallery');
       var others = (d.photos || []).filter(function (p) { return !d.hero || p.url !== d.hero.url; });
@@ -255,7 +383,6 @@
     // ---- the form ----
     var form = document.getElementById('tqForm');
     if (!form) return;
-    var btn = document.getElementById('tqBtn');
     var msg = document.getElementById('tqMsg');
     var fileInput = document.getElementById('tqLogo');
     var fileName = document.getElementById('tqLogoName');
@@ -269,6 +396,9 @@
       var e = f.querySelector('.tq-err');
       if (e) e.textContent = text || '';
     }
+
+    var formQty = document.getElementById('tqQty');
+    if (formQty) formQty.addEventListener('input', function () { var n = Math.floor(Number(formQty.value)); if (Number.isFinite(n) && n >= minQty) { touched = true; setQty(n, 'form'); } });
 
     fileInput.addEventListener('change', function () {
       var files = Array.prototype.slice.call(fileInput.files || [], 0, 3);
@@ -297,9 +427,9 @@
       var qty = Number(qtyRaw);
       setErr('name', name ? '' : t.needName);
       setErr('email', !email ? t.needEmail : (validEmail(email) ? '' : t.badEmail));
-      setErr('qty', validQty(qty) ? '' : t.needQty);
+      setErr('qty', validQty(qty, minQty) ? '' : 'Minimum ' + minQty + '.');
       setErr('logo', uploads.length ? '' : t.needLogo);
-      if (!name || !validEmail(email) || !validQty(qty) || !uploads.length) {
+      if (!name || !validEmail(email) || !validQty(qty, minQty) || !uploads.length) {
         var bad = form.querySelector('.tq-row.bad input');
         if (bad) bad.focus();
         return;
@@ -318,7 +448,7 @@
         .then(function () {
           var ok = uploads.filter(function (u) { return u.result && u.result.path; }).map(function (u) { return u.result; });
           payload = buildPayload({
-            lang: lang, name: name, email: email, qty: qty, uploads: ok, logoPicked: uploads.length > 0,
+            lang: lang, name: name, email: email, qty: qty, free: offerFor(qty, every, dealOn).free, uploads: ok, logoPicked: uploads.length > 0,
             attribution: att, href: location.href, path: location.pathname, dealShown: dealShown,
             honeypot: (form.querySelector('input[name="sp_hp_7f3"]') || {}).value || null,
             browserSession: (SPU && SPU.session) ? SPU.session() : null, attemptId: attemptId
@@ -335,7 +465,7 @@
           } catch (err) { /* tracking never breaks the thank-you */ }
           busy = false;
           uploads = uploads.filter(function (u) { return !u.done; });
-          thanks({ name: name, email: email, qty: qty, logos: (payload.designs || []).length });
+          thanks({ name: name, email: email, qty: qty, free: offerFor(qty, every, dealOn).free, logos: (payload.designs || []).length });
         })
         .catch(function (err) {
           try {
@@ -347,7 +477,7 @@
           } catch (e2) {}
           busy = false;
           btn.disabled = false;
-          btn.textContent = t.send;
+          btn.textContent = copy.cta || t.send;
           msg.innerHTML = t.failed;
           msg.hidden = false;
         });
@@ -355,7 +485,7 @@
 
     function thanks(s) {
       var box = document.getElementById('tqFormBox');
-      var rows = [[t.qty, String(s.qty)], [t.name, s.name], [t.email, s.email], [t.logo, s.logos ? t.attached : t.noLogo]];
+      var rows = [[t.qty, String(s.qty) + (s.free ? fill(t.freeRow, { free: s.free }) : '')], [t.name, s.name], [t.email, s.email], [t.logo, s.logos ? t.attached : t.noLogo]];
       box.innerHTML = '<div class="tq-done"><h2 tabindex="-1" id="tqDone">' + esc(t.doneH) + '</h2><p>' + esc(t.doneP) + '</p>' +
         '<div class="tq-sent"><h3>' + esc(t.sent) + '</h3><dl>' +
         rows.map(function (r) { return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') +
