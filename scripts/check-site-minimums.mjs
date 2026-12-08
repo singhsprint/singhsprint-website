@@ -88,5 +88,26 @@ ok('S5 off: the modal stepper stops at the minimum', /_cur <= _floor \? \(spSamp
 ok('S6 off: no "Just a sample" on a cart row, and one size does not make a sample', /spSamplesOn\(\)\)\s*\n\s*\? '      <button type="button" onclick="spSetRowQty/.test(quote) && /sizeSum === 1 && it\.is_sample !== true && typeof window\.spSamplesOn/.test(quote))
 ok('S7 off: the copy that offers a sample has a twin without it, EN and FR', ['quote.order.minqty.alert', 'cat.detail.meter.min', 'cat.cart.meter.item.cta', 'cat.detail.minprice', 'home.faq.a2'].every((k) => new RegExp("'" + k.replace(/\./g, '\\.') + "\\.nosample': \\{ en: '[^']*', fr: '").test(lang)) && !/\.nosample': \{ en: '[^}]*[Ss]ample/.test(lang))
 
+// ── The page's wrappers must not call themselves (2026-12-08) ────────────
+// components.js is a classic script: its top-level functions are window
+// properties, so `window.spX = function () { return spX(...) }` recurses
+// forever. Run the file's minimums section the way a browser does and call
+// every wrapper.
+{
+  const vm = await import('node:vm')
+  const from = comp.indexOf('window.SP_MIN_PRINTED = 5;'), to = comp.indexOf('// ===== SP_ORDER_METER_START')
+  ok('W0 the minimums section is where it is expected', from > 0 && to > from)
+  const sandbox = { document: { addEventListener() {}, dispatchEvent() {}, querySelectorAll() { return [] }, readyState: 'complete' }, CustomEvent: function () {} }
+  sandbox.window = sandbox
+  vm.createContext(sandbox)
+  let threw = null
+  try {
+    vm.runInContext(comp.slice(from, to), sandbox)
+    const line = { product_id: 'tee', qty: 3 }
+    sandbox.__out = [sandbox.spMinimumProblems([line]).length, sandbox.spLineMinimum(line), sandbox.spSnapQty(3, 5).qty, sandbox.spSnapQty(1, 5).qty, typeof sandbox.spMinimumMessage(sandbox.spMinimumProblems([line]), 'en')]
+  } catch (e) { threw = String(e).slice(0, 120) }
+  eq('W1 every wrapper answers instead of calling itself', [threw, sandbox.__out], [null, [1, 5, 5, 5, 'string']])
+}
+
 console.log(`\n${pass} passed, ${fails.length} failed`)
 if (fails.length) process.exit(1)

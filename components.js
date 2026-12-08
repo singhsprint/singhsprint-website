@@ -180,14 +180,21 @@ function spSnapQty(n, min) {
   return { sample: false, qty: Math.min(10000, q) };
 }
 // ===== SP_SITE_MIN_END
+// This file is a classic script, so the functions declared above ARE
+// window.spLineMinimum, window.spMinimumProblems and window.spSnapQty. Giving
+// window a wrapper of the same name replaces the function the wrapper calls,
+// and it then calls itself until the stack runs out (live from 2026-12-07
+// 23:35 to the fix: every cart-bar repaint and every minimum check threw).
+// Hold the pure ones under other names first, and call those.
+var _spLineMinimumPure = spLineMinimum, _spMinimumProblemsPure = spMinimumProblems, _spSnapQtyPure = spSnapQty;
 window.spIsSampleLine = spIsSampleLine;
 window.spIsEmbroideredLine = spIsEmbroideredLine;
 window.spSitePieces = spSitePieces;
-window.spLineMinimum = function (it) { return spLineMinimum(it, window.SP_MIN_PRINTED, window.SP_MIN_EMBROIDERED); };
-window.spMinimumProblems = function (items) { return spMinimumProblems(items, window.SP_MIN_PRINTED, window.SP_MIN_EMBROIDERED); };
+window.spLineMinimum = function (it) { return _spLineMinimumPure(it, window.SP_MIN_PRINTED, window.SP_MIN_EMBROIDERED); };
+window.spMinimumProblems = function (items) { return _spMinimumProblemsPure(items, window.SP_MIN_PRINTED, window.SP_MIN_EMBROIDERED); };
 // The page's own snap: with samples off, 1 or less lands on the minimum.
 window.spSnapQty = function (n, min) {
-  var r = spSnapQty(n, min);
+  var r = _spSnapQtyPure(n, min);
   return (r.sample && !window.spSamplesOn()) ? { sample: false, qty: min } : r;
 };
 window.spCartHasSamples = function (items) { return (items || []).some(spIsSampleLine); };
