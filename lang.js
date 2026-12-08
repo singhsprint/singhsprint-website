@@ -1345,6 +1345,18 @@ var SP_LANG = (function() {
     'quote.min.order': {
       en: 'The minimum is {ordermin} pieces of an item and you have {n}. Add {short} more, or pick Sample.',
       fr: 'Le minimum est de {ordermin} pi\u00e8ces d\u2019un article et vous en avez {n}. Ajoutez-en {short}, ou choisissez \u00c9chantillon.' },
+    // ── Samples switched off (2026-12-07): the same lines without the Sample
+    // way out. t() serves a '<key>.nosample' entry when samples are off.
+    'quote.order.minqty.note.nosample': { en: '5 printed or 10 embroidered of an item, any mix of colours.', fr: '5 imprimées ou 10 brodées d\'un article, toutes couleurs confondues.' },
+    'quote.order.minqty.alert.nosample': { en: '<strong>The minimum is {ordermin} pieces of an item</strong> and you have {n}. Add {short} more.', fr: '<strong>Le minimum est de {ordermin} pièces d\'un article</strong> et vous en avez {n}. Ajoutez-en {short}.' },
+    'quote.order.noqty.alert.nosample': { en: '<strong>How many do you need?</strong> Pick a quantity above - {ordermin} or more of an item.', fr: '<strong>Combien en voulez-vous?</strong> Choisissez une quantité ci-dessus - {ordermin} ou plus d\'un article.' },
+    'cat.hero.meta3.nosample': { en: '<strong>From 5 pieces of an item</strong> - 10 for embroidery', fr: '<strong>À partir de 5 pièces d\'un article</strong> - 10 en broderie' },
+    'cat.detail.meter.short.nosample': { en: 'This item needs <strong>{ordermin}</strong> or more.', fr: 'Cet article demande <strong>{ordermin}</strong> pièces ou plus.' },
+    'quote.min.order.nosample': { en: 'The minimum is {ordermin} pieces of an item and you have {n}. Add {short} more.', fr: 'Le minimum est de {ordermin} pièces d\'un article et vous en avez {n}. Ajoutez-en {short}.' },
+    'cat.cart.meter.item.cta.nosample': { en: 'Add {short} more of it →', fr: 'Ajoutez-en {short} →' },
+    'cat.detail.minprice.nosample': { en: 'Minimum {min} of this item', fr: 'Minimum {min} de cet article' },
+    'cat.detail.meter.min.nosample': { en: 'Add at least <strong>{min}</strong> of this item (the minimum counts every colour already in your cart).', fr: 'Ajoutez au moins <strong>{min}</strong> de cet article (le minimum compte toutes les couleurs déjà dans votre panier).' },
+    'home.faq.a2.nosample': { en: '5 printed pieces of an item (10 embroidered), any mix of colours. Most shops start at 24.', fr: '5 pièces imprimées d\'un article (10 brodées), toutes couleurs confondues. La plupart des ateliers commencent à 24.' },
     // ── Site minimums and samples (2026-12-07) ──
     'quote.sample.nocheckout': { en: 'Your cart has a sample, so it goes in as a sample request instead of checkout. Tap “Get my free quote” and we\'ll get back to you within the hour.', fr: 'Votre panier contient un échantillon, alors il part comme demande d’échantillon plutôt qu’au paiement. Touchez « Obtenir ma soumission gratuite » et nous revenons vers vous dans l’heure.' },
     'quote.min.product.title': { en: 'Below the minimum.', fr: 'Sous le minimum.' },
@@ -1818,8 +1830,11 @@ var SP_LANG = (function() {
     }
   };
 
+  function samplesOff() {
+    return !(typeof window !== 'undefined' && typeof window.spSamplesOn === 'function' && window.spSamplesOn());
+  }
   function t(key) {
-    var entry = translations[key];
+    var entry = (samplesOff() && translations[key + '.nosample']) || translations[key];
     if (!entry) return '';
     var v = entry[currentLang] || entry['en'] || '';
     // {ordermin} is the shop's order minimum, filled here so no page can
