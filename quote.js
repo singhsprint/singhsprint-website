@@ -5863,6 +5863,12 @@
         patch.qty = sizeSum;
         flashQty = true;
       }
+      // The sizes are the count, so they also decide sample or not
+      // (2026-12-07): one piece is a sample, more than one is not. Without
+      // this a sample row given three sizes stayed a "Sample" and the server
+      // cut it back to one piece without telling anyone.
+      if (sizeSum === 1 && it.is_sample !== true) patch.is_sample = true;
+      else if (sizeSum > 1 && it.is_sample === true) patch.is_sample = false;
       SinghsCart.update(idx, patch);
 
       if (flashQty) {

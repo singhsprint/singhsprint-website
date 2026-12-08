@@ -1035,7 +1035,7 @@
             <output for="sp-calc-qty" id="sp-calc-qty-out">50</output>
           </div>
           
-          <input type="range" id="sp-calc-qty" min="0" max="100" value="50" step="1" aria-valuemin="1" aria-valuemax="500" aria-valuenow="50">
+          <input type="range" id="sp-calc-qty" min="0" max="100" value="50" step="1" aria-valuemin="5" aria-valuemax="500" aria-valuenow="50">
           <div class="sp-calc__row--ticks">
             <span>1</span><span>10</span><span>25</span><span>50</span><span>100</span><span>200</span><span>500</span>
           </div>
@@ -1213,8 +1213,9 @@
         function methodFor(g) { return GARMENT_METHODS[g] || 'dtf'; }
         function effectiveQty(g, q) {
           // Hat = embroidery — clamp to engine's qty=5 floor.
-          if (methodFor(g) === 'embroidery' && q < 5) return 5;
-          return q;
+          // Site minimums (2026-12-07): 10 embroidered, 5 printed.
+          if (methodFor(g) === 'embroidery') return Math.max(10, q);
+          return Math.max(5, q);
         }
         function findPrice(g, q) {
           var tiers = TIERS[g] || TIERS.tshirt;
@@ -1240,7 +1241,7 @@
           // micro-note about the embroidery minimum.
           if (hEl && !hEl.dataset.locked) {
             if (methodFor(state.garment) === 'embroidery') {
-              hEl.textContent = state.qty < 5
+              hEl.textContent = state.qty < 10
                 ? 'Embroidered · 10-piece minimum'
                 : 'Embroidered · 1 location';
             } else {
@@ -1280,7 +1281,7 @@
           // the new DTF/DTG micro-run tier. Slider starts at position 50
           // (qty=50) so the default impression is still bulk-order pricing.
           var SP_CALC_STOPS = [
-            { pos: 0,     qty: 1   },
+            { pos: 0,     qty: 5   },   // the site sells from 5 (2026-12-07); one piece is a sample, with no price
             { pos: 16.67, qty: 10  },
             { pos: 33.33, qty: 25  },
             { pos: 50,    qty: 50  },
@@ -1293,7 +1294,7 @@
               var a = SP_CALC_STOPS[i], b = SP_CALC_STOPS[i+1];
               if (pos >= a.pos && pos <= b.pos) {
                 var t = (pos - a.pos) / (b.pos - a.pos);
-                return Math.max(1, Math.round(a.qty + (b.qty - a.qty) * t));
+                return Math.max(5, Math.round(a.qty + (b.qty - a.qty) * t));
               }
             }
             return SP_CALC_STOPS[SP_CALC_STOPS.length-1].qty;

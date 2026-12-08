@@ -3010,7 +3010,7 @@
       const seeded = state.qty === 1 ? 1 : Math.max(lineFloor, state.qty || 25);
       const lifted = seeded !== (parseInt(qtyInput.value, 10) || 0);
       qtyInput.value = seeded;
-      qtyInput.min = String(lineFloor);
+      qtyInput.min = '1';   // 1 is always allowed: it is a sample
       syncDetailAddBtn();
       // initDmczCustomizer() already asked the engine for a price at the
       // slider's quantity. If the floor lifted it, ask again — otherwise a
