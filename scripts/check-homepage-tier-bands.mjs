@@ -33,7 +33,9 @@ const block = m[1]
 const GARMENTS = ['tshirt', 'hoodie', 'longsleeve', 'cap']
 // The engine's real bands, measured live 2026-09-20. Identical for all four.
 // 2026-12-08: the engine's breaks moved to the embroidery contractor's.
-const EXPECTED_EDGES = [[1,4],[5,11],[12,23],[24,69],[70,149],[150,299],[300,99999]]
+// 2026-12-09: 6-11 / 12-23 / 24-49 / 50-99 / 100-149 / 150-199 / 200+ (the engine's
+// first row still starts at 5; the pages label it from 6).
+const EXPECTED_EDGES = [[1,4],[5,11],[12,23],[24,49],[50,99],[100,149],[150,199],[200,99999]]
 
 for (const g of GARMENTS) {
   const row = block.match(new RegExp(g + '\\s*:\\s*\\[(.*?)\\]\\s*,?\\s*(?:\\n|$)'))
@@ -48,9 +50,9 @@ for (const g of GARMENTS) {
      `got ${JSON.stringify(edges)}`)
   // The regression, stated directly.
   const top = bands[bands.length - 1]
-  ok(`T:${g} top band starts at 300`, top && top[0] === 300,
+  ok(`T:${g} top band starts at 200`, top && top[0] === 200,
      `got ${top && top[0]}`)
-  ok(`T:${g} qty 320 is in the TOP band, 220 is not`, top && 320 >= top[0] && 320 <= top[1] && 220 < top[0])
+  ok(`T:${g} qty 220 is in the TOP band, 180 is not`, top && 220 >= top[0] && 220 <= top[1] && 180 < top[0])
   // No gaps, no overlaps.
   let holes = 0, dupes = 0
   for (let q = 1; q <= 400; q++) {

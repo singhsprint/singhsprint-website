@@ -2443,7 +2443,7 @@
     // "Order & Pay Now" Stripe path instead of requesting a quote. Quotes
     // start at QUOTE_MIN_QTY pieces. Qty 0 (nothing picked yet) is NOT
     // gated — "talk pricing first" before choosing sizes stays legit.
-    var QUOTE_MIN_QTY = 5;
+    var QUOTE_MIN_QTY = 6;   // 6 printed since 2026-12-09; SP_MIN_PRINTED overrides it
 
     // Live total across both flows: cart mode sums per-item size grids
     // (authoritative once filled — mirrors updateCartTotal's effectiveUnits)
@@ -2500,7 +2500,7 @@
     // The single-product (legacy) form has one garment and one method.
     function spLegacyMinimum() {
       var emb = /embroid/i.test(String((state && state.service) || ''));
-      return emb ? (window.SP_MIN_EMBROIDERED || 10) : (window.SP_MIN_PRINTED || QUOTE_MIN_QTY);
+      return emb ? (window.SP_MIN_EMBROIDERED || 12) : (window.SP_MIN_PRINTED || QUOTE_MIN_QTY);
     }
 
     // The quantity gate on Continue. True when the step may advance.
@@ -6597,7 +6597,7 @@
     // what this product still needs beyond its other rows, never less than 1.
     function _spT(k) { return (typeof SP_LANG !== 'undefined' && SP_LANG.t) ? (SP_LANG.t(k) || '') : ''; }
     function spRowMinimum(idx, it) {
-      var min = (typeof window.spLineMinimum === 'function') ? window.spLineMinimum(it) : 5;
+      var min = (typeof window.spLineMinimum === 'function') ? window.spLineMinimum(it) : 6;
       var others = 0;
       try {
         var emb = window.spIsEmbroideredLine ? window.spIsEmbroideredLine(it) : false;
@@ -6613,7 +6613,7 @@
       var _t = _spT;
       var lab = 'display:flex;flex-direction:column;font-size:.7rem;color:#888;font-weight:600;letter-spacing:.04em;text-transform:uppercase';
       var link = 'background:none;border:none;padding:0;margin-top:4px;cursor:pointer;font:inherit;font-size:.72rem;font-weight:600;color:#555;text-decoration:underline;text-transform:none;letter-spacing:0';
-      var min = (typeof window.spLineMinimum === 'function') ? window.spLineMinimum(it) : 5;
+      var min = (typeof window.spLineMinimum === 'function') ? window.spLineMinimum(it) : 6;
       if (it.is_sample === true) {
         return '    <div style="' + lab + '">' + lblQty +
           '      <span style="margin-top:3px;padding:6px 10px;border:1.5px solid #1a1a1a;border-radius:8px;font-weight:700;color:#1a1a1a;text-transform:none;letter-spacing:0">' + (_t('quote.cart.item.sample') || 'Sample') + '</span>' +
@@ -8178,7 +8178,7 @@
           document.getElementById('catalogPickMeta').textContent = metaParts.join(' · ');
           if (typeof p.price_from === 'number') {
             document.getElementById('catalogPickPrice').innerHTML =
-              'Ordering 300+? As low as <strong>$' + p.price_from.toFixed(2) + '</strong>.';
+              'Ordering 200+? As low as <strong>$' + p.price_from.toFixed(2) + '</strong>.';
           }
 
           // Hidden inputs that ride along on quote submit
@@ -8333,12 +8333,13 @@
     // the checkout refuses less, and a chip offering a quantity the shop will
     // not sell was the one thing on this page still saying otherwise.
     var SP_QTY_BANDS_FALLBACK = [
-      { id: 'b5',   label: '5–11',     qty: 5 },
+      { id: 'b6',   label: '6–11',     qty: 6 },
       { id: 'b12',  label: '12–23',    qty: 12 },
-      { id: 'b24',  label: '24–69',    qty: 24 },
-      { id: 'b70',  label: '70–149',   qty: 70 },
-      { id: 'b150', label: '150–299',  qty: 150 },
-      { id: 'b300', label: '300+',     qty: 300 },
+      { id: 'b24',  label: '24–49',    qty: 24 },
+      { id: 'b50',  label: '50–99',    qty: 50 },
+      { id: 'b100', label: '100–149',  qty: 100 },
+      { id: 'b150', label: '150–199',  qty: 150 },
+      { id: 'b200', label: '200+',     qty: 200 },
     ];
     var SP_QTY_BANDS = SP_QTY_BANDS_FALLBACK.slice();
 
@@ -8362,12 +8363,17 @@
         // quantity this page offers.
         // Per method since 2026-12-07: 5 printed, 10 embroidered.
         var _emb = /embroid/i.test(String(method || (state && state.service) || '')) || /^(hat|cap)$/i.test(String(garmentKey || ''));
-        if (t.min < (_emb ? (window.SP_MIN_EMBROIDERED || 10) : spOrderMinimum())) return;
+        // A rung that STRADDLES the minimum starts at the minimum: the engine
+        // keeps its first row at 5 while the shop sells from 6 (2026-12-09),
+        // so that row shows as 6-11 instead of vanishing.
+        var _floor = _emb ? (window.SP_MIN_EMBROIDERED || 12) : spOrderMinimum();
         var open = (t.max == null || !isFinite(t.max));
+        if (t.min < _floor && !open && t.max < _floor) return;
+        var lo = Math.max(t.min, _floor);
         out.push({
-          id:    'b' + t.min,
-          label: open ? (t.min + '+') : (t.min + '–' + t.max),
-          qty:   t.min,
+          id:    'b' + lo,
+          label: open ? (lo + '+') : (lo + '–' + t.max),
+          qty:   lo,
         });
       });
       return out;
@@ -8385,7 +8391,7 @@
     // sets, never a literal here.
     function spOrderMinimum() {
       // The printed minimum per product (2026-12-07, components.js).
-      return (typeof window.SP_MIN_PRINTED === 'number' && window.SP_MIN_PRINTED > 0) ? window.SP_MIN_PRINTED : 5;
+      return (typeof window.SP_MIN_PRINTED === 'number' && window.SP_MIN_PRINTED > 0) ? window.SP_MIN_PRINTED : 6;
     }
 
     // The selector doubles as a pricing ladder ("order more, pay less per
@@ -8429,7 +8435,7 @@
         // Pinned by VALUE, not by a literal id: band ids are derived from the
         // engine's minimums now, so a hardcoded 'b25' would quietly stop
         // matching the day a tier boundary moves.
-        var popular = b.qty === 24 || b.qty === 25;   // the 24-69 break (25 until the OS breaks move)
+        var popular = b.qty === 24;   // the 24-49 break
         html += '<button type="button" class="qty-band' + (popular ? ' qty-band--popular' : '') +
           (on ? ' is-selected' : '') + '" aria-pressed="' + (on ? 'true' : 'false') + '" data-band="' + b.id + '">' +
           (popular ? '<span class="qty-band__badge">' + spTierT('quote.qty.popular', 'Most popular') + '</span>' : '') +
@@ -8691,10 +8697,10 @@
           });
         } else {
           tiers.forEach(function(t) {
-            liveUnitPrice(t.product_id, 5, 1, [], function (p) {
+            liveUnitPrice(t.product_id, spOrderMinimum(), 1, [], function (p) {
               var el = document.getElementById('sp-tierprice-' + t.product_id);
               if (el && typeof p === 'number' && p > 0 && !spQtyBand) {
-                el.innerHTML = '<strong>' + spTierT('quote.tiers.fivefor', '5 for') + ' $' + p.toFixed(2) + '</strong> ' + spTierT('quote.tiers.each', 'each');
+                el.innerHTML = '<strong>' + String(spTierT('quote.tiers.fivefor', '6 for')).replace(/^\d+/, String(spOrderMinimum())) + ' $' + p.toFixed(2) + '</strong> ' + spTierT('quote.tiers.each', 'each');
               }
             });
           });
@@ -10665,8 +10671,8 @@
       // 'u5' stays accepted so an old homepage link still lands somewhere:
       // spSetQtyBandById maps it onto the smallest real band.
       // The old ids stay accepted: spSetQtyBandById lands them in the band that
-      // covers that quantity now (b25 and b50 -> 24-69, b100 -> 70-149).
-      var URL_BANDS = ['u5', 'b5', 'b12', 'b24', 'b70', 'b150', 'b300', 'b10', 'b25', 'b50', 'b100', 'b200'];
+      // covers that quantity now (b5 -> 6-11, b25 -> 24-49, b70 -> 50-99, b300 -> 200+).
+      var URL_BANDS = ['u5', 'b6', 'b12', 'b24', 'b50', 'b100', 'b150', 'b200', 'b5', 'b10', 'b25', 'b70', 'b300'];
       function startFromUrl() {
         var sp;
         try { sp = new URLSearchParams(location.search); } catch (e) { return false; }

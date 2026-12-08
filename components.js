@@ -31,7 +31,7 @@
 // placeholder that spFillMin() fills, so the number cannot drift between
 // what the page promises and what checkout enforces.
 // ---------------------------------------------------------------------
-window.SP_MIN_ORDER = 5;
+window.SP_MIN_ORDER = 6;   // follows SP_MIN_PRINTED (6 since 2026-12-09)
 
 /** Fill {min} in a string with the order minimum. */
 window.spFillMin = function (s) {
@@ -62,7 +62,7 @@ window.spMinShortfall = function (totalQty) {
 // refuses. lib/shop/site-minimums.ts is the rule; scripts/check-site-
 // minimums.mjs runs the same case table against the copy below.
 // ---------------------------------------------------------------------
-window.SP_MIN_PRINTED = 5;
+window.SP_MIN_PRINTED = 6;   // 6 since 2026-12-09 (the 6-11 break); the OS registry still overrides it
 window.SP_MIN_EMBROIDERED = 12;   // 12 since 2026-12-08 (the 12-23 break); the OS registry still overrides it
 window.SP_SAMPLE_QTY = 1;
 // Samples on/off (owner, 2026-12-07: "turn off samples for now"). The OS owns
@@ -99,7 +99,7 @@ window.spPaintSampleCopy = function () {
       .then(function (j) {
         if (!j) return;
         var p = Number(j.site_min_printed), e = Number(j.site_min_embroidered);
-        if (p >= 2 && p <= 500) window.SP_MIN_PRINTED = Math.trunc(p);
+        if (p >= 2 && p <= 500) { window.SP_MIN_PRINTED = Math.trunc(p); window.SP_MIN_ORDER = window.SP_MIN_PRINTED; }
         if (e >= 2 && e <= 500) window.SP_MIN_EMBROIDERED = Math.trunc(e);
         if (typeof j.samples_enabled === 'boolean') window.SP_SAMPLES_ENABLED = j.samples_enabled;
         try { document.dispatchEvent(new CustomEvent('sp:site-minimums')); } catch (x) {}
@@ -144,7 +144,7 @@ function spIsEmbroideredLine(it) {
   return false;
 }
 function spLineMinimum(it, minPrinted, minEmb) {
-  return spIsEmbroideredLine(it) ? (minEmb || 10) : (minPrinted || 5);
+  return spIsEmbroideredLine(it) ? (minEmb || 12) : (minPrinted || 6);
 }
 /** Every product in the cart under its minimum. [] = fine. */
 function spMinimumProblems(items, minPrinted, minEmb) {
@@ -157,7 +157,7 @@ function spMinimumProblems(items, minPrinted, minEmb) {
     var k = String(it.product_id).trim() + '|' + (emb ? 'emb' : 'print');
     if (!groups[k]) {
       groups[k] = { product_id: String(it.product_id).trim(), embroidered: emb, pieces: 0,
-        min: emb ? (minEmb || 10) : (minPrinted || 5), lines: [],
+        min: emb ? (minEmb || 12) : (minPrinted || 6), lines: [],
         label: [it.brand, it.style_number].filter(Boolean).join(' ') || String(it.name || '').trim() || 'this item' };
       order.push(k);
     }
@@ -230,7 +230,7 @@ window.spMinimumMessage = function (problems, lang) {
 window.spOrderMeter = function (cartUnits, adding, min) {
   var have = Math.max(0, Math.trunc(Number(cartUnits) || 0));
   var add  = Math.max(0, Math.trunc(Number(adding) || 0));
-  var floor = Math.max(1, Math.trunc(Number(min) || 0) || Number(window.SP_MIN_ORDER) || 5);
+  var floor = Math.max(1, Math.trunc(Number(min) || 0) || Number(window.SP_MIN_ORDER) || 6);
   var total = have + add;
   var short = total < floor ? floor - total : 0;
   return {
@@ -2256,13 +2256,13 @@ function loadSchema() {
         "sameAs": ["https://www.instagram.com/singhsprint", "https://maps.app.goo.gl/FX8o2QEvQzngxeiv7"],
         "makesOffer": [
           { "@type": "Offer", "name": "Custom T-Shirt Printing - Bulk",
-            "priceSpecification": { "@type": "UnitPriceSpecification", "price": "9.95", "priceCurrency": "CAD", "unitText": "per unit at 300+ qty", "minPrice": "9.95", "maxPrice": "29.95" } },
+            "priceSpecification": { "@type": "UnitPriceSpecification", "price": "9.95", "priceCurrency": "CAD", "unitText": "per unit at 200+ qty", "minPrice": "9.95", "maxPrice": "29.95" } },
           { "@type": "Offer", "name": "Custom Hoodie Printing - Bulk",
-            "priceSpecification": { "@type": "UnitPriceSpecification", "price": "24.95", "priceCurrency": "CAD", "unitText": "per unit at 300+ qty", "minPrice": "24.95", "maxPrice": "49.95" } },
+            "priceSpecification": { "@type": "UnitPriceSpecification", "price": "24.95", "priceCurrency": "CAD", "unitText": "per unit at 200+ qty", "minPrice": "24.95", "maxPrice": "49.95" } },
           { "@type": "Offer", "name": "Embroidered Caps & Toques - Bulk",
-            "priceSpecification": { "@type": "UnitPriceSpecification", "price": "15.95", "priceCurrency": "CAD", "unitText": "per unit at 300+ qty", "minPrice": "15.95", "maxPrice": "32.95" } },
+            "priceSpecification": { "@type": "UnitPriceSpecification", "price": "15.95", "priceCurrency": "CAD", "unitText": "per unit at 200+ qty", "minPrice": "15.95", "maxPrice": "32.95" } },
           { "@type": "Offer", "name": "Long-Sleeve Bulk Printing",
-            "priceSpecification": { "@type": "UnitPriceSpecification", "price": "13.95", "priceCurrency": "CAD", "unitText": "per unit at 300+ qty", "minPrice": "13.95", "maxPrice": "36.95" } }
+            "priceSpecification": { "@type": "UnitPriceSpecification", "price": "13.95", "priceCurrency": "CAD", "unitText": "per unit at 200+ qty", "minPrice": "13.95", "maxPrice": "36.95" } }
         ]
       },
       {
@@ -2312,7 +2312,7 @@ function loadSchema() {
           {
             "@type": "Question",
             "name": "What is the minimum order quantity?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Our minimum is 5 pieces on any decoration, counted across the whole order. Embroidery starts at 5 pieces too; below that we can print the same design in DTG." }
+            "acceptedAnswer": { "@type": "Answer", "text": "Our minimum is 6 printed pieces of an item, or 12 embroidered, any mix of colours and sizes." }
           },
           {
             "@type": "Question",
@@ -2581,7 +2581,7 @@ function loadStickyCTA() {
   bar.innerHTML = ''
     + '<div>'
     +   '<div class="sp-sticky-cta__label" data-i18n="sticky.label">Ready when you are</div>'
-    +   '<div class="sp-sticky-cta__sub" data-i18n="sticky.sub">From 5 pieces · 5-10 day turnaround</div>'
+    +   '<div class="sp-sticky-cta__sub" data-i18n="sticky.sub">From 6 pieces · 5-10 day turnaround</div>'
     + '</div>'
     + '<a href="/quote" class="sp-sticky-cta__btn" data-i18n="sticky.cta">Get a Quote →</a>';
   document.body.appendChild(bar);
@@ -2932,12 +2932,12 @@ function loadProductModal() {
     body.innerHTML = t('Loading…', 'Chargement…');
 
     // qty drives which volume tier the API computes price_from at. Most
-    // industry cards advertise "/unit at 300+" so we default to 300 — that
+    // industry cards advertise "/unit at 200+" so we default to 200 — that
     // way the modal price matches the card price the customer just saw.
     // Pages with a different tier (e.g. Race Tees @ 250+) set
     // data-modal-qty explicitly on the card.
     var qtyVal = parseInt(qty, 10);
-    if (!Number.isFinite(qtyVal) || qtyVal < 1) qtyVal = 300;   // the top break (300+ since 2026-12-08)
+    if (!Number.isFinite(qtyVal) || qtyVal < 1) qtyVal = 200;   // the top break (200+ since 2026-12-09)
 
     var key = (brand ? brand + '|' : '') + style + '|' + qtyVal;
     if (cache[key]) { render(cache[key], fallbackHref, qtyVal); return; }
@@ -3013,16 +3013,16 @@ function loadProductModal() {
 // =========================================================================
 window.SP_FROM = window.SP_FROM || (function () {
   var TIERS = {
-    "tshirt":[[1,4,24.95],[5,11,18.95],[12,23,16.95],[24,69,14.95],[70,149,13.95],[150,299,11.95],[300,99999,9.95]],
-    "hoodie":[[1,4,44.95],[5,11,37.95],[12,23,33.95],[24,69,29.95],[70,149,27.95],[150,299,26.95],[300,99999,24.95]],
-    "longsleeve":[[1,4,30.95],[5,11,26.95],[12,23,23.95],[24,69,21.95],[70,149,19.95],[150,299,17.95],[300,99999,14.95]],
-    "cap":[[1,4,28.95],[5,11,28.95],[12,23,21.95],[24,69,19.95],[70,149,17.95],[150,299,16.95],[300,99999,14.95]],
-    "crewneck":[[1,4,41.95],[5,11,34.95],[12,23,30.95],[24,69,26.95],[70,149,24.95],[150,299,23.95],[300,99999,21.95]],
-    "polo":[[1,4,31.95],[5,11,27.95],[12,23,24.95],[24,69,22.95],[70,149,20.95],[150,299,18.95],[300,99999,15.95]],
-    "joggers":[[1,4,39.95],[5,11,32.95],[12,23,28.95],[24,69,24.95],[70,149,22.95],[150,299,21.95],[300,99999,19.95]],
-    "tote":[[1,4,26.95],[5,11,21.95],[12,23,19.95],[24,69,17.95],[70,149,16.95],[150,299,14.95],[300,99999,12.95]],
-    "hivis":[[1,4,31.95],[5,11,27.95],[12,23,24.95],[24,69,22.95],[70,149,20.95],[150,299,18.95],[300,99999,15.95]],
-    "polo_embroidery":[[1,4,45.95],[5,11,45.95],[12,23,31.95],[24,69,26.95],[70,149,23.95],[150,299,20.95],[300,99999,19.95]]
+    "tshirt":[[1,4,24.95],[5,11,18.95],[12,23,16.95],[24,49,14.95],[50,99,13.95],[100,149,11.95],[150,199,10.95],[200,99999,9.95]],
+    "hoodie":[[1,4,44.95],[5,11,37.95],[12,23,33.95],[24,49,29.95],[50,99,27.95],[100,149,26.95],[150,199,25.95],[200,99999,24.95]],
+    "longsleeve":[[1,4,30.95],[5,11,26.95],[12,23,23.95],[24,49,21.95],[50,99,19.95],[100,149,17.95],[150,199,15.95],[200,99999,14.95]],
+    "cap":[[1,4,28.95],[5,11,28.95],[12,23,21.95],[24,49,19.95],[50,99,17.95],[100,149,16.95],[150,199,15.95],[200,99999,14.95]],
+    "crewneck":[[1,4,41.95],[5,11,34.95],[12,23,30.95],[24,49,26.95],[50,99,24.95],[100,149,23.95],[150,199,22.95],[200,99999,21.95]],
+    "polo":[[1,4,31.95],[5,11,27.95],[12,23,24.95],[24,49,22.95],[50,99,20.95],[100,149,18.95],[150,199,16.95],[200,99999,15.95]],
+    "joggers":[[1,4,39.95],[5,11,32.95],[12,23,28.95],[24,49,24.95],[50,99,22.95],[100,149,21.95],[150,199,20.95],[200,99999,19.95]],
+    "tote":[[1,4,26.95],[5,11,21.95],[12,23,19.95],[24,49,17.95],[50,99,16.95],[100,149,14.95],[150,199,13.95],[200,99999,12.95]],
+    "hivis":[[1,4,31.95],[5,11,27.95],[12,23,24.95],[24,49,22.95],[50,99,20.95],[100,149,18.95],[150,199,16.95],[200,99999,15.95]],
+    "polo_embroidery":[[1,4,45.95],[5,11,45.95],[12,23,31.95],[24,49,26.95],[50,99,23.95],[100,149,20.95],[150,199,19.95],[200,99999,19.95]]
   };
   var ALIAS = { hat: 'cap', hats: 'cap', sweatpants: 'joggers' };
   var live = false, waiting = [];
@@ -3040,9 +3040,16 @@ window.SP_FROM = window.SP_FROM || (function () {
   }
   function priceAt(g, qty) { var r = rowAt(g, qty); return r ? r[2] : null; }
   function top(g) { var k = key(g); return k ? TIERS[k][TIERS[k].length - 1] : null; }
+  // The smallest quantity the shop sells of g: 12 stitched, 6 printed.
+  function minFor(g) {
+    var k = key(g);
+    return (k === 'cap' || k === 'polo_embroidery') ? (window.SP_MIN_EMBROIDERED || 12) : (window.SP_MIN_PRINTED || 6);
+  }
   function bandLabel(g, qty) {
     var r = rowAt(g, qty); if (!r) return '';
-    return r[1] >= 99999 ? (r[0] + '+') : (r[0] + '-' + r[1]);
+    // The engine's first row still starts at 5; the label starts where the shop does.
+    var lo = Math.max(r[0], Math.min(minFor(g), r[1]));
+    return r[1] >= 99999 ? (lo + '+') : (lo + '-' + r[1]);
   }
   function isFr() {
     try { if (window.SP_LANG && window.SP_LANG.getLang) return window.SP_LANG.getLang() === 'fr'; } catch (e) {}
@@ -3050,11 +3057,11 @@ window.SP_FROM = window.SP_FROM || (function () {
   }
   function money(n) { return isFr() ? Number(n).toFixed(2).replace('.', ',') + ' $' : '$' + Number(n).toFixed(2); }
   function text(g, fmt) {
-    var p5 = priceAt(g, 5), p25 = priceAt(g, 25), t = top(g), fr = isFr();
+    var n = minFor(g), p5 = priceAt(g, n), p25 = priceAt(g, 25), t = top(g), fr = isFr();
     if (fmt === 'at25') return p25 == null ? '' : money(p25) + (fr ? ' chacun à 25+' : ' each at 25+');
     if (fmt === 'bulk') return !t ? '' : (fr ? 'Commande de ' + t[0] + '+? Aussi bas que ' + money(t[2]) + '.' : 'Ordering ' + t[0] + '+? As low as ' + money(t[2]) + '.');
-    if (fmt === 'chip') return p5 == null ? '' : (fr ? '5 pour ' : '5 for ') + money(p5);
-    return p5 == null ? '' : (fr ? '5 pour ' : '5 for ') + money(p5) + (fr ? ' chacun' : ' each');
+    if (fmt === 'chip') return p5 == null ? '' : n + (fr ? ' pour ' : ' for ') + money(p5);
+    return p5 == null ? '' : n + (fr ? ' pour ' : ' for ') + money(p5) + (fr ? ' chacun' : ' each');
   }
   function at(spec) { var m = /^([a-z_]+)@(\d+)$/.exec(String(spec || '')); return m ? [m[1], parseInt(m[2], 10)] : null; }
   function render(root) {
@@ -3107,6 +3114,8 @@ function loadFromPrices() {
   window.SP_FROM.load();
   // The language switch (lang.js) rewrites text; say the prices again in it.
   document.addEventListener('sp-lang-change', function () { window.SP_FROM.render(); });
+  // "6 for $X" follows the minimum the OS serves.
+  document.addEventListener('sp:site-minimums', function () { window.SP_FROM.render(); });
 }
 
 // =========================================================================

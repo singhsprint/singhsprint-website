@@ -146,12 +146,13 @@ var SP_LANG = (function() {
     'fold.opt.hivis':     { en: 'Hi&#8209;vis vests',    fr: 'Dossards haute visibilit\u00e9' },
     'fold.opt.other':     { en: 'Something else',        fr: 'Autre chose' },
     'fold.opt.byo':       { en: 'I already have the garments', fr: 'J\u2019ai d\u00e9j\u00e0 les v\u00eatements' },
-    'fold.opt.b5':   { en: '5&ndash;11',      fr: '5&ndash;11' },
+    'fold.opt.b6':   { en: '6&ndash;11',      fr: '6&ndash;11' },
     'fold.opt.b12':  { en: '12&ndash;23',     fr: '12&ndash;23' },
-    'fold.opt.b24':  { en: '24&ndash;69',     fr: '24&ndash;69' },
-    'fold.opt.b70':  { en: '70&ndash;149',    fr: '70&ndash;149' },
-    'fold.opt.b150': { en: '150&ndash;299',   fr: '150&ndash;299' },
-    'fold.opt.b300': { en: '300+',     fr: '300+' },
+    'fold.opt.b24':  { en: '24&ndash;49',     fr: '24&ndash;49' },
+    'fold.opt.b50':  { en: '50&ndash;99',     fr: '50&ndash;99' },
+    'fold.opt.b100': { en: '100&ndash;149',   fr: '100&ndash;149' },
+    'fold.opt.b150': { en: '150&ndash;199',   fr: '150&ndash;199' },
+    'fold.opt.b200': { en: '200+',     fr: '200+' },
     'fold.opt.printed': { en: 'Printed',  fr: 'Imprim\u00e9' },
     'fold.opt.stitched':{ en: 'Stitched', fr: 'Brod\u00e9' },
     'fold.opt.notsure': { en: 'Not sure yet', fr: 'Je ne sais pas encore' },
@@ -242,7 +243,7 @@ var SP_LANG = (function() {
     'home.faq.q1': { en: 'What printing services do you offer?', fr: 'Quels services d\'impression offrez-vous ?' },
     'home.faq.a1': { en: 'We specialize in DTG (Direct-to-Garment), DTF (Direct-to-Film), and embroidery. Custom t-shirts, hoodies, crewnecks, uniforms, hats, and more, all decorated to the same standard in Montreal.', fr: 'On se spécialise en DTG (impression directe sur vêtement), DTF (transfert sur film) et broderie. T-shirts, hoodies, crewnecks, uniformes, casquettes et plus - tout décoré selon la même norme à Montréal.' },
     'home.faq.q2': { en: 'Is there a minimum order?', fr: 'Y a-t-il une commande minimum ?' },
-    'home.faq.a2': { en: '5 printed pieces of an item (12 embroidered), any mix of colours. Most shops start at 24. Want to see one first? Ask for a sample.', fr: '5 pièces imprimées d\'un article (12 brodées), toutes couleurs confondues. La plupart des ateliers commencent à 24. Vous voulez en voir un d\'abord? Demandez un échantillon.' },
+    'home.faq.a2': { en: '6 printed pieces of an item (12 embroidered), any mix of colours. Most shops start at 24. Want to see one first? Ask for a sample.', fr: '6 pièces imprimées d\'un article (12 brodées), toutes couleurs confondues. La plupart des ateliers commencent à 24. Vous voulez en voir un d\'abord? Demandez un échantillon.' },
     'home.faq.q3': { en: 'How fast can you complete an order?', fr: 'En combien de temps pouvez-vous compléter une commande ?' },
     'home.faq.a3': { en: "Standard turnaround is 5-10 business days from approved artwork, and rush in 3 days is available for 25% extra. You'll get an exact timeline at the quote stage.", fr: "Le délai standard est de 5 à 10 jours ouvrables après l'approbation du visuel, avec un service accéléré en 3 jours pour 25 % de plus. On vous donne un échéancier précis à l'étape de la soumission." },
     'home.faq.q4': { en: 'Can you supply the blank apparel?', fr: 'Pouvez-vous fournir les vêtements vierges ?' },
@@ -345,7 +346,7 @@ var SP_LANG = (function() {
     'whyus.cmp.r1.them': { en: '&ldquo;Call for pricing.&rdquo; Two emails, four days, then a PDF you have to decode.', fr: '« Appelez pour les prix. » Deux courriels, quatre jours, puis un PDF à décoder.' },
     'whyus.cmp.r1.us': { en: '<strong>Live prices on 4,600 products.</strong> See your number before you ever talk to a human.', fr: '<strong>Prix en direct sur 4 600 produits.</strong> Voyez votre chiffre avant même de parler à un humain.' },
     'whyus.cmp.r2.them': { en: "24-piece minimum before they'll even open your file.", fr: 'Minimum de 24 pièces avant même d\'ouvrir votre fichier.' },
-    'whyus.cmp.r2.us': { en: '<strong>{ordermin} pieces.</strong> Not 24, not 48 - and five get the same care as a thousand.', fr: '<strong>{ordermin} pi\u00e8ces.</strong> Pas 24, pas 48 - et cinq re\u00e7oivent le m\u00eame soin que mille.' },
+    'whyus.cmp.r2.us': { en: '<strong>{ordermin} pieces.</strong> Not 24, not 48 - and six get the same care as a thousand.', fr: '<strong>{ordermin} pi\u00e8ces.</strong> Pas 24, pas 48 - et six re\u00e7oivent le m\u00eame soin que mille.' },
     'whyus.cmp.r3.them': { en: 'The first time you see your shirt is at pickup. Fingers crossed.', fr: 'La première fois que vous voyez votre chandail, c\'est au ramassage. On croise les doigts.' },
     'whyus.cmp.r3.us': { en: '<strong>Photoreal mockup in about an hour</strong> that you approve before we print.', fr: '<strong>Maquette photoréaliste en environ une heure</strong> que vous approuvez avant l\'impression.' },
     'whyus.cmp.r4.them': { en: 'Setup fee. Art fee. Rush fee. All discovered on the invoice.', fr: 'Frais de montage. Frais de graphisme. Frais d\'urgence. Tous découverts sur la facture.' },
@@ -413,7 +414,7 @@ var SP_LANG = (function() {
       fr: 'Notre travail part vers des organisations étudiantes de McGill (sororités, fraternités, clubs sportifs), des associations de Concordia, des restaurants et gyms de l\'Ouest-de-l\'Île, des entreprises de construction et d\'aménagement paysager, des institutions québécoises comme l\'Arboretum Morgan, et des créateurs de contenu qui lancent des drops merch. Sigma Chi, McGill Pizza, Old Soul, Montreal Pinball, CUSEC, Artwood Construction, Durante Landscapers, CANAUST et des dizaines d\'autres.'
     },
     'about.clients.p2': {
-      en: 'Our minimum is 5 printed pieces of an item, or 12 embroidered, any mix of colours, which is lower than most decorators in the city. No judgment for first-timers, no extra friction for repeat clients. Standing accounts move onto Net-30 terms after a couple of clean orders, and procurement-led organizations can sign an MSA and submit RFPs through our intake form.',
+      en: 'Our minimum is 6 printed pieces of an item, or 12 embroidered, any mix of colours, which is lower than most decorators in the city. No judgment for first-timers, no extra friction for repeat clients. Standing accounts move onto Net-30 terms after a couple of clean orders, and procurement-led organizations can sign an MSA and submit RFPs through our intake form.',
       fr: 'Notre minimum est de {ordermin} pi\u00e8ces imprim\u00e9es d\u2019un article, ou 12 brod\u00e9es, toutes couleurs confondues, ce qui est plus bas que la plupart des d\u00e9corateurs de la ville. Pas de jugement pour les nouveaux clients, pas de friction supplémentaire pour les habitués. Les comptes récurrents passent aux modalités Net-30 après quelques commandes propres, et les organisations pilotées par les achats peuvent signer une entente-cadre et soumettre des appels d\'offres via notre formulaire d\'admission.'
     },
 
@@ -424,8 +425,8 @@ var SP_LANG = (function() {
     },
     'about.values.transparent.h': { en: 'Transparent pricing', fr: 'Prix transparents' },
     'about.values.transparent.p': {
-      en: 'A firm written quote upfront with no hidden fees. Bulk tiers kick in at 5+ of the same item and design, any colours. Net-30 terms for approved repeat accounts.',
-      fr: 'Une soumission écrite ferme dès le départ, sans frais cachés. Les paliers volume commencent à 5 pièces et plus du même article avec le même visuel, toutes couleurs confondues. Net-30 pour les comptes récurrents approuvés.'
+      en: 'A firm written quote upfront with no hidden fees. Bulk tiers kick in at 6+ of the same item and design, any colours. Net-30 terms for approved repeat accounts.',
+      fr: 'Une soumission écrite ferme dès le départ, sans frais cachés. Les paliers volume commencent à 6 pièces et plus du même article avec le même visuel, toutes couleurs confondues. Net-30 pour les comptes récurrents approuvés.'
     },
     'about.values.sample.h': { en: 'Mockup-first approach', fr: 'Approche maquette d\'abord' },
     'about.values.sample.p': {
@@ -711,7 +712,7 @@ var SP_LANG = (function() {
     'quote.lead.note': { en: 'No payment now - we\'ll email your quote within an hour during business hours.', fr: 'Aucun paiement maintenant - nous vous enverrons votre soumission par courriel en moins d\'une heure pendant les heures d\'ouverture.' },
     'quote.order.or': { en: 'or', fr: 'ou' },
     'quote.order.quoteinstead': { en: 'Get my free quote', fr: 'Obtenir ma soumission gratuite' },
-    'quote.order.minqty.note': { en: '5 printed or 12 embroidered of an item, any mix of colours. Or pick Sample.', fr: '5 imprimées ou 12 brodées d\'un article, toutes couleurs confondues. Ou choisissez Échantillon.' },
+    'quote.order.minqty.note': { en: '6 printed or 12 embroidered of an item, any mix of colours. Or pick Sample.', fr: '6 imprimées ou 12 brodées d\'un article, toutes couleurs confondues. Ou choisissez Échantillon.' },
     'quote.tiers.h': { en: 'Blank quality', fr: 'Qualité du vêtement' },
     'quote.tiers.sub': { en: 'Pick a quality tier - we handle the blank. Price updates live; you can order right away.', fr: 'Choisissez un niveau de qualité - on s\'occupe du vêtement. Le prix se met à jour en direct; vous pouvez commander immédiatement.' },
     'quote.tiers.standard': { en: 'Standard', fr: 'Standard' },
@@ -719,7 +720,7 @@ var SP_LANG = (function() {
     'quote.tiers.premium': { en: 'Premium', fr: 'Premium' },
     'quote.tiers.from': { en: 'From', fr: 'À partir de' },
     'quote.tiers.perunit': { en: '/unit', fr: '/unité' },
-    'quote.tiers.fivefor': { en: '5 for', fr: '5 pour' },
+    'quote.tiers.fivefor': { en: '6 for', fr: '6 pour' },
     'quote.tiers.each': { en: 'each', fr: 'chacun' },
     'quote.strip.pickqty': { en: 'Pick a quantity', fr: 'Choisissez une quantité' },
     'quote.tiers.colors': { en: 'colours', fr: 'couleurs' },
@@ -821,7 +822,7 @@ var SP_LANG = (function() {
     // Says WHICH five: the order minimum is five of anything, the bulk band is
     // five of one item with one design. Written as "5+ units" it read as the
     // former, and a five-single cart expected the latter.
-    'quote.pricing.b2bnote': { en: 'Bulk pricing starts at 5+ of the same item and design', fr: 'Les prix en gros commencent à 5 pièces et plus du même article, même visuel' },
+    'quote.pricing.b2bnote': { en: 'Bulk pricing starts at 6+ of the same item and design', fr: 'Les prix en gros commencent à 6 pièces et plus du même article, même visuel' },
 
     // Payment section
     'quote.payment.button': { en: 'Pay & Order Now', fr: 'Payer et commander' },
@@ -898,7 +899,7 @@ var SP_LANG = (function() {
     'pop.nav': { en: 'Popular', fr: 'Populaires' },
     'cat.hero.meta1': { en: '<strong>Stock + prices</strong> refresh daily', fr: '<strong>Stock et prix</strong> mis à jour chaque jour' },
     'cat.hero.meta2': { en: '<strong>5-10 day</strong> typical turnaround', fr: 'Délai habituel de <strong>5 à 10 jours</strong>' },
-    'cat.hero.meta3': { en: '<strong>From 5 pieces of an item</strong> - 12 for embroidery, or one sample', fr: '<strong>À partir de 5 pièces d\'un article</strong> - 12 en broderie, ou un échantillon' },
+    'cat.hero.meta3': { en: '<strong>From 6 pieces of an item</strong> - 12 for embroidery, or one sample', fr: '<strong>À partir de 6 pièces d\'un article</strong> - 12 en broderie, ou un échantillon' },
 
     // ===== SPORTS JERSEYS HUB (jerseys.html) =====
     'jersey.title':   { en: 'Custom Team Jerseys', fr: 'Maillots d\'équipe personnalisés' },
@@ -1343,16 +1344,16 @@ var SP_LANG = (function() {
       fr: 'Le minimum est de {ordermin} pi\u00e8ces d\u2019un article et vous en avez {n}. Ajoutez-en {short}, ou choisissez \u00c9chantillon.' },
     // ── Samples switched off (2026-12-07): the same lines without the Sample
     // way out. t() serves a '<key>.nosample' entry when samples are off.
-    'quote.order.minqty.note.nosample': { en: '5 printed or 12 embroidered of an item, any mix of colours.', fr: '5 imprimées ou 12 brodées d\'un article, toutes couleurs confondues.' },
+    'quote.order.minqty.note.nosample': { en: '6 printed or 12 embroidered of an item, any mix of colours.', fr: '6 imprimées ou 12 brodées d\'un article, toutes couleurs confondues.' },
     'quote.order.minqty.alert.nosample': { en: '<strong>The minimum is {ordermin} pieces of an item</strong> and you have {n}. Add {short} more.', fr: '<strong>Le minimum est de {ordermin} pièces d\'un article</strong> et vous en avez {n}. Ajoutez-en {short}.' },
     'quote.order.noqty.alert.nosample': { en: '<strong>How many do you need?</strong> Pick a quantity above - {ordermin} or more of an item.', fr: '<strong>Combien en voulez-vous?</strong> Choisissez une quantité ci-dessus - {ordermin} ou plus d\'un article.' },
-    'cat.hero.meta3.nosample': { en: '<strong>From 5 pieces of an item</strong> - 12 for embroidery', fr: '<strong>À partir de 5 pièces d\'un article</strong> - 12 en broderie' },
+    'cat.hero.meta3.nosample': { en: '<strong>From 6 pieces of an item</strong> - 12 for embroidery', fr: '<strong>À partir de 6 pièces d\'un article</strong> - 12 en broderie' },
     'cat.detail.meter.short.nosample': { en: 'This item needs <strong>{ordermin}</strong> or more.', fr: 'Cet article demande <strong>{ordermin}</strong> pièces ou plus.' },
     'quote.min.order.nosample': { en: 'The minimum is {ordermin} pieces of an item and you have {n}. Add {short} more.', fr: 'Le minimum est de {ordermin} pièces d\'un article et vous en avez {n}. Ajoutez-en {short}.' },
     'cat.cart.meter.item.cta.nosample': { en: 'Add {short} more of it →', fr: 'Ajoutez-en {short} →' },
     'cat.detail.minprice.nosample': { en: 'Minimum {min} of this item', fr: 'Minimum {min} de cet article' },
     'cat.detail.meter.min.nosample': { en: 'Add at least <strong>{min}</strong> of this item (the minimum counts every colour already in your cart).', fr: 'Ajoutez au moins <strong>{min}</strong> de cet article (le minimum compte toutes les couleurs déjà dans votre panier).' },
-    'home.faq.a2.nosample': { en: '5 printed pieces of an item (12 embroidered), any mix of colours. Most shops start at 24.', fr: '5 pièces imprimées d\'un article (12 brodées), toutes couleurs confondues. La plupart des ateliers commencent à 24.' },
+    'home.faq.a2.nosample': { en: '6 printed pieces of an item (12 embroidered), any mix of colours. Most shops start at 24.', fr: '6 pièces imprimées d\'un article (12 brodées), toutes couleurs confondues. La plupart des ateliers commencent à 24.' },
     // ── Several colours of one blank (2026-12-08) ──
     'cat.detail.multi.off': { en: 'Add more colours', fr: 'Ajouter des couleurs' },
     'cat.detail.multi.on': { en: 'Several colours', fr: 'Plusieurs couleurs' },
@@ -1854,13 +1855,13 @@ var SP_LANG = (function() {
     // {minprint} / {minemb}: the per-product minimums since 2026-12-07
     // (components.js SP_MIN_PRINTED / SP_MIN_EMBROIDERED).
     if (v.indexOf('{minprint}') !== -1 || v.indexOf('{minemb}') !== -1) {
-      var mp = (typeof window !== 'undefined' && window.SP_MIN_PRINTED > 0) ? window.SP_MIN_PRINTED : 5;
-      var me = (typeof window !== 'undefined' && window.SP_MIN_EMBROIDERED > 0) ? window.SP_MIN_EMBROIDERED : 10;
+      var mp = (typeof window !== 'undefined' && window.SP_MIN_PRINTED > 0) ? window.SP_MIN_PRINTED : 6;
+      var me = (typeof window !== 'undefined' && window.SP_MIN_EMBROIDERED > 0) ? window.SP_MIN_EMBROIDERED : 12;
       v = v.replace(/\{minprint\}/g, String(mp)).replace(/\{minemb\}/g, String(me));
     }
     if (v.indexOf('{ordermin}') !== -1) {
       var m = (typeof window !== 'undefined' && typeof window.SP_MIN_ORDER === 'number'
-               && window.SP_MIN_ORDER > 0) ? window.SP_MIN_ORDER : 5;
+               && window.SP_MIN_ORDER > 0) ? window.SP_MIN_ORDER : 6;
       v = v.replace(/\{ordermin\}/g, String(m));
     }
     return v;
