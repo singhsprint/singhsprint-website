@@ -285,6 +285,27 @@
       started();
     });
 
+    // The links to the full builder carry what is already picked here, so
+    // /quote opens on that garment and quantity (its ?garment= and ?qty=).
+    var QUOTE_GARMENT = { 'Tees': 'T-Shirt', 'Hoodies': 'Hoodie', 'Hats': 'Hat/Cap', 'Crewnecks': 'Crewneck', 'Polos': 'Polo' };
+    function fullQuoteHref() {
+      var q = [];
+      var picked = Array.prototype.map.call(prodBox.querySelectorAll('.gp-chip[aria-pressed="true"]'), function (b) { return b.getAttribute('data-v'); })
+        .filter(function (v) { return QUOTE_GARMENT[v]; });
+      if (picked.length) q.push('garment=' + encodeURIComponent(QUOTE_GARMENT[picked[0]]));
+      var bEl = qtyBox.querySelector('.gp-chip[aria-checked="true"]');
+      var b = bEl ? BANDS.filter(function (x) { return x.label === bEl.getAttribute('data-v'); })[0] : null;
+      if (b) q.push('qty=b' + b.min);
+      return '/quote' + (q.length ? '?' + q.join('&') : '');
+    }
+    function syncFullLinks() {
+      var href = fullQuoteHref();
+      Array.prototype.forEach.call(document.querySelectorAll('a.gp-full'), function (a) { a.setAttribute('href', href); });
+    }
+    prodBox.addEventListener('click', function () { setTimeout(syncFullLinks, 0); });
+    qtyBox.addEventListener('click', function () { setTimeout(syncFullLinks, 0); });
+    syncFullLinks();
+
     var hasStarted = false;
     function started() {
       if (hasStarted) return;

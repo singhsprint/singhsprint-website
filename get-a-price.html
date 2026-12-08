@@ -73,6 +73,8 @@
     /* the second button: the full builder, for someone who wants to choose everything */
     .gp-alt .wide{display:none}
     .gp-alt{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px;border:1.5px solid #1a1a1a;border-radius:999px;background:#fff;color:#1a1a1a;font-size:.86rem;font-weight:600;text-decoration:none;text-align:center}
+    .gp-know{display:none;margin:22px 0 0;font-size:.95rem;color:#2c2e31}
+    .gp-know a{color:#1a1a1a;font-weight:600;text-decoration:underline;text-underline-offset:3px}
     .gp-note{font-size:.76rem;color:#55595f;text-align:center;margin:0}
     .gp-note .wide,.gp-sub .wide{display:none}
     .gp-note a{color:#1a1a1a;font-weight:600;text-decoration:underline;text-underline-offset:3px}
@@ -125,6 +127,7 @@
       .gp-pitch{padding-top:18px}
       .gp h1{font-size:3rem;line-height:1.04}.gp-sub{font-size:1.1rem;margin-top:10px}
       .gp-points{display:grid}
+      .gp-know{display:block}
     }
   </style>
 </head>
@@ -142,6 +145,7 @@
           <li>Printed and embroidered in Montreal</li>
           <li>A real person replies, usually within the hour</li>
         </ul>
+        <p class="gp-know">Know exactly what you want? <a href="/quote" class="gp-full" data-sp-track="get_a_price_full_quote">Pick your blanks, sizes and colours <span aria-hidden="true">&rarr;</span></a></p>
       </section>
 
       <form class="gp-form" id="gpForm" novalidate>
@@ -180,7 +184,7 @@
         <button class="gp-btn" id="gpBtn" type="submit">Get my price</button>
         <div class="gp-msg" id="gpMsg" role="alert" hidden></div>
         <p class="gp-note">No payment. A real person replies<span class="wide">, usually</span> within the hour<span class="wide"> (9am-6pm)</span>.</p>
-        <a class="gp-alt" href="/quote" id="gpFull" data-sp-track="get_a_price_full_quote"><span class="wide">Want to pick exact blanks and sizes?&nbsp;</span>Build a full quote <span aria-hidden="true">&rarr;</span></a>
+        <a class="gp-alt gp-full" href="/quote" id="gpFull" data-sp-track="get_a_price_full_quote"><span class="wide">Know exactly what you want?&nbsp;</span>Build a full quote <span aria-hidden="true">&rarr;</span></a>
       </form>
     </div>
   </main>
