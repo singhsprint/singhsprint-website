@@ -33,7 +33,7 @@
   .pill--draft{background:#f4f2eb;color:#666}
   .pill--paid{background:#e8ff3c;color:#1a1a1a}
   .pill--accepted{background:#dcfce7;color:#14532d}
-  /* slice-71b — expired = past valid_until, auto-flipped by daily sweep */
+  /* slice-71b - expired = past valid_until, auto-flipped by daily sweep */
   .pill--expired{background:#fed7aa;color:#9a3412}
 
   /* Sections */
@@ -157,11 +157,11 @@
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
   function money(n) {
-    if (n == null || n === '') return '—';
+    if (n == null || n === '') return ' - ';
     return new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' }).format(Number(n));
   }
   function fmtWhen(iso) {
-    if (!iso) return '—';
+    if (!iso) return ' - ';
     var d = new Date(iso);
     var now = new Date();
     var m = Math.max(1, Math.round((now.getTime() - d.getTime()) / 60000));
@@ -180,7 +180,7 @@
   // ----- Auth helpers ----------------------------------------------
   // The shared api object is set up by /account/_account-ui.js but
   // we re-init the auth check here in case the page loads with a
-  // stale session — the existing pattern (see orders.html) is to
+  // stale session - the existing pattern (see orders.html) is to
   // ask Supabase directly and bounce to signin if no session.
   async function getUserOrRedirect() {
     var tries = 0;
@@ -243,7 +243,7 @@
   //     customer-uploads/<auth.uid()>/<order_id>/<uuid>-<safe-filename>
   // which is exactly the path shape we mint below.
   //
-  // Returns { path, mime, bytes, filename } on success — the caller
+  // Returns { path, mime, bytes, filename } on success - the caller
   // bundles that into a proposed_change of kind='design'.
   const DESIGN_MAX_BYTES = 15 * 1024 * 1024;
   const DESIGN_ALLOWED_MIMES = new Set([
@@ -261,7 +261,7 @@
       .slice(-80) || 'upload';
   }
   function uuidv4() {
-    // Browser-native — Safari 15+, Chrome 92+, FF 95+. Falls back to
+    // Browser-native - Safari 15+, Chrome 92+, FF 95+. Falls back to
     // a Date-based id so old browsers don't break.
     if (window.crypto && typeof window.crypto.randomUUID === 'function') {
       return window.crypto.randomUUID();
@@ -271,7 +271,7 @@
   async function uploadDesignFile(quoteId, file) {
     if (!file) throw new Error('No file selected');
     if (file.size > DESIGN_MAX_BYTES) {
-      throw new Error('File is over 15 MB — please compress or email it to sales@singhsprint.com.');
+      throw new Error('File is over 15 MB - please compress or email it to sales@singhsprint.com.');
     }
     if (file.type && !DESIGN_ALLOWED_MIMES.has(file.type)) {
       // Browsers report empty MIME for some legitimate file types (e.g. .ai);
@@ -364,7 +364,7 @@
             '<label>Sizes</label>' +
             '<div class="sizes">' +
               (sizeKeys.length === 0
-                ? '<div style="color:#888;font-size:.82rem">No sizes specified yet — add some below.</div>'
+                ? '<div style="color:#888;font-size:.82rem">No sizes specified yet - add some below.</div>'
                 : sizeKeys.map(function(k){
                     return '<div class="sz">' +
                              '<label>' + esc(k) + '</label>' +
@@ -376,7 +376,7 @@
           '</div>' +
           '<div class="row">' +
             '<label>Note</label>' +
-            '<textarea class="edit-note" rows="2" placeholder="Anything else — e.g. \'swap to navy\', \'add 5 XL\', \'use the new logo I emailed last week\'."></textarea>' +
+            '<textarea class="edit-note" rows="2" placeholder="Anything else - e.g. \'swap to navy\', \'add 5 XL\', \'use the new logo I emailed last week\'."></textarea>' +
           '</div>' +
           '<div class="row">' +
             '<label>Design</label>' +
@@ -396,7 +396,7 @@
           '</div>' +
           '<div class="btn-row">' +
             (depositPaid
-              ? '<div style="color:#5b4500;font-size:.82rem;flex:1">⚠ You\'ve paid the deposit — quantity and sizes can only go UP, not down.</div>'
+              ? '<div style="color:#5b4500;font-size:.82rem;flex:1">⚠ You\'ve paid the deposit - quantity and sizes can only go UP, not down.</div>'
               : ''
             ) +
             '<button class="btn btn--primary btn--sm" data-submit-edit>Send request →</button>' +
@@ -439,7 +439,7 @@
 
   function renderMessages(messages) {
     if (!messages.length) {
-      return '<div class="empty">No messages yet. Send us a note below — we usually reply within an hour during business hours.</div>';
+      return '<div class="empty">No messages yet. Send us a note below - we usually reply within an hour during business hours.</div>';
     }
     return messages.map(function(m){
       var cls = m.from_kind === 'customer' ? 'msg--customer' : 'msg--rep';
@@ -455,7 +455,7 @@
     if (!audit.length) return '<div class="empty">No activity recorded yet.</div>';
     return audit.slice(0, 25).map(function(a){
       var label = a.event.replace(/_/g, ' ');
-      return '<div class="e"><span class="ts">' + esc(fmtWhen(a.ts)) + '</span>' + esc(label) + (a.summary ? ' — ' + esc(a.summary) : '') + '</div>';
+      return '<div class="e"><span class="ts">' + esc(fmtWhen(a.ts)) + '</span>' + esc(label) + (a.summary ? ' - ' + esc(a.summary) : '') + '</div>';
     }).join('');
   }
 
@@ -495,7 +495,7 @@
     if (latestSent)        pills.push('<span class="pill pill--sent">Sent v' + esc(latestSent.revision) + ' · ' + esc(fmtWhen(latestSent.sent_at)) + '</span>');
     if (order.accepted_revision) pills.push('<span class="pill pill--accepted">Accepted v' + esc(order.accepted_revision) + '</span>');
     if (!latestSent)       pills.push('<span class="pill pill--draft">Draft</span>');
-    // slice-71b — when the daily expire-quotes sweep has flipped this
+    // slice-71b - when the daily expire-quotes sweep has flipped this
     // quote past its valid_until, show an Expired pill so the customer
     // immediately understands why the pricing might no longer apply.
     if (isExpired)         pills.push('<span class="pill pill--expired">Expired</span>');
@@ -509,7 +509,7 @@
         '</div>' +
       '</div>';
 
-    // Approve CTA — only once a real quote has been sent, it isn't paid or
+    // Approve CTA - only once a real quote has been sent, it isn't paid or
     // expired, and the current revision hasn't been approved yet. Approving
     // stamps accepted_revision (see /api/account/quote ?action=approve).
     var curRev = Number(order.revision || 0);
@@ -517,11 +517,11 @@
     var canApprove = latestSent && !paidInFull && !isExpired && !isAccepted && !isVoided;
     if (canApprove) {
       html += '<div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 16px;padding:16px 18px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px">' +
-        '<div style="font-size:14px;color:#14532d;line-height:1.5"><strong>Happy with this quote?</strong> Approve it to lock it in — you can still message us with questions below.</div>' +
+        '<div style="font-size:14px;color:#14532d;line-height:1.5"><strong>Happy with this quote?</strong> Approve it to lock it in - you can still message us with questions below.</div>' +
         '<button class="btn btn--primary" id="approve-btn" style="white-space:nowrap">Approve quote</button>' +
       '</div>';
     } else if (isAccepted && !paidInFull) {
-      html += '<div class="pre-banner" style="background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46"><strong>You\'ve approved this quote.</strong> Thanks! We\'ll follow up with next steps — or use the payment link we emailed to lock in production.</div>';
+      html += '<div class="pre-banner" style="background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46"><strong>You\'ve approved this quote.</strong> Thanks! We\'ll follow up with next steps - or use the payment link we emailed to lock in production.</div>';
     }
 
     // Read-only / locked banner.
@@ -532,16 +532,16 @@
           : 'Message us below if you have any questions.') +
         '</div>';
     } else if (paidInFull) {
-      html += '<div class="pre-banner"><strong>This quote is paid in full.</strong> Send us a message below if you need anything changed — we\'ll take it from there.</div>';
+      html += '<div class="pre-banner"><strong>This quote is paid in full.</strong> Send us a message below if you need anything changed - we\'ll take it from there.</div>';
     } else if (depositPaid) {
       html += '<div class="pre-banner"><strong>You\'ve paid the deposit.</strong> You can still add sizes / quantity, but you can\'t reduce them. Anything bigger, message us below.</div>';
     } else if (isExpired) {
-      // slice-71b — expired quote. The original pricing may no longer
+      // slice-71b - expired quote. The original pricing may no longer
       // be valid (matrix edits, supplier price changes, blank inventory
-      // shifts). We don't auto-block the deposit link — Stripe may
-      // still honor it if the rep wants to revive the quote — but we
+      // shifts). We don't auto-block the deposit link - Stripe may
+      // still honor it if the rep wants to revive the quote - but we
       // flag it visibly so the customer knows to confirm before paying.
-      html += '<div class="pre-banner" style="background:#fff7ed;border:1px solid #fed7aa;color:#9a3412"><strong>This quote has expired.</strong> The prices below are from when we originally quoted you. Message us below and we\'ll send you a refreshed quote — or, if you\'d like to proceed with these numbers, let us know and we\'ll re-extend the offer.</div>';
+      html += '<div class="pre-banner" style="background:#fff7ed;border:1px solid #fed7aa;color:#9a3412"><strong>This quote has expired.</strong> The prices below are from when we originally quoted you. Message us below and we\'ll send you a refreshed quote - or, if you\'d like to proceed with these numbers, let us know and we\'ll re-extend the offer.</div>';
     }
 
     // Line items.
@@ -679,7 +679,7 @@
             customer_message: changesToSubmit.length === 0 ? (noteText || null) : null,
           });
         }
-        // Design swap — only when the customer actually picked a new
+        // Design swap - only when the customer actually picked a new
         // file AND the upload completed successfully. The proposed
         // change carries the storage path + mime + bytes so the
         // rep-side accept route can update orders.items.design_path
@@ -715,13 +715,13 @@
           for (var i = 0; i < changesToSubmit.length; i++) {
             await proposeChange(quoteId, changesToSubmit[i]);
           }
-          toast('Change sent — we\'ll review and reply soon.');
+          toast('Change sent - we\'ll review and reply soon.');
           // Refresh the page data inline so the customer immediately
           // sees their request in the history.
           var refreshed = await loadQuote(quoteId);
           data.changes = refreshed.changes;
           data.audit   = refreshed.audit;
-          // Re-render the changes block + audit block only — full
+          // Re-render the changes block + audit block only - full
           // re-render would lose the open-edit state on other lines.
           var anchor = document.querySelector('.pending-list');
           if (anchor && anchor.parentElement) anchor.parentElement.outerHTML = renderChanges(data.changes);
@@ -781,7 +781,7 @@
         approveBtn.textContent = 'Approving…';
         try {
           await approveQuote(quoteId);
-          toast('Quote approved — thank you!');
+          toast('Quote approved - thank you!');
           await boot();
         } catch (e) {
           approveBtn.disabled = false;

@@ -5,8 +5,8 @@
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
   <link rel="apple-touch-icon" href="/images/favicon-180.png">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Catalogue | Singhs Print — Vêtements personnalisés à Montréal</title>
-  <meta name="description" content="Magasinez 4 600 vêtements vierges imprimables — Bella+Canvas, Gildan, Comfort Colors, Next Level, Champion, Independent, ATC et plus. Prix en direct selon votre quantité, toutes les couleurs et tailles, dès 5 pièces.">
+  <title>Catalogue | Singhs Print - Vêtements personnalisés à Montréal</title>
+  <meta name="description" content="Magasinez 4 600 vêtements vierges imprimables - Bella+Canvas, Gildan, Comfort Colors, Next Level, Champion, Independent, ATC et plus. Prix en direct selon votre quantité, toutes les couleurs et tailles, dès 5 pièces.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,7 +24,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Singhs Print">
   <meta property="og:url" content="https://www.singhsprint.com/fr/catalog">
-  <meta property="og:title" content="Catalogue de vêtements — Singhs Print">
+  <meta property="og:title" content="Catalogue de vêtements - Singhs Print">
   <meta property="og:description" content="4 600 vêtements vierges prêts à décorer. Prix en direct selon votre quantité, état des stocks, toutes les couleurs.">
   <meta property="og:locale" content="fr_CA">
   <meta property="og:locale:alternate" content="en_CA">
@@ -32,7 +32,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Catalogue de vêtements — Singhs Print">
+  <meta name="twitter:title" content="Catalogue de vêtements - Singhs Print">
   <meta name="twitter:description" content="4 600 vêtements vierges prêts à décorer. Prix en direct selon votre quantité, état des stocks, toutes les couleurs.">
   <meta name="twitter:image" content="https://www.singhsprint.com/images/share/site-catalog-fr.jpg">
   <script>
@@ -106,7 +106,7 @@
   <div class="cat-chips" id="chipRow"></div>
 
   <div class="cat-meta-row">
-    <div><strong id="resultCount">—</strong> <span data-i18n="cat.results.products">produits</span></div>
+    <div><strong id="resultCount">-</strong> <span data-i18n="cat.results.products">produits</span></div>
     <div class="cat-sort">
       <span data-i18n="cat.sort.label">Trier :</span>
       <select id="sortSelect" onchange="setSort(this.value)" style="font-family:inherit;font-weight:600;border:none;background:transparent;cursor:pointer;font-size:.95rem;color:var(--ink);padding:0">
@@ -216,7 +216,7 @@
     <script>
       (function () {
         var grid = document.currentScript.parentNode;
-        // Don't show skeletons on filter changes — only on the very first
+        // Don't show skeletons on filter changes - only on the very first
         // paint, when the grid is empty.
         if (grid.children.length > 1) return;
         var frag = document.createDocumentFragment();
@@ -242,7 +242,7 @@
 
   
   <style>
-    /* 2026-05-24 — cart-bar is now an <a>. Adding text-decoration:none
+    /* 2026-05-24 - cart-bar is now an <a>. Adding text-decoration:none
        (anchor default), and lifting touch-action / tap-highlight up to
        the wrapper since the whole pill is one tap target. cursor:pointer
        for the small set of users on a hybrid touch/mouse device.
@@ -251,12 +251,12 @@
        transforms are smooth. transform-origin keeps the centered
        translateX(-50%) honest while scaling. */
     .cart-bar{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);transform-origin:bottom center;background:var(--ink);color:#fff;border-radius:50px;padding:10px 14px 10px 18px;display:none;align-items:center;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);z-index:60;max-width:calc(100vw - 36px);text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .18s cubic-bezier(.4,0,.2,1),box-shadow .18s ease}
-    /* Hover only on devices that actually hover (skip touch — otherwise
+    /* Hover only on devices that actually hover (skip touch - otherwise
        iOS sticks in the hover state after the first tap). */
     @media (hover:hover){
       .cart-bar:hover{transform:translateX(-50%) translateY(-3px);box-shadow:0 16px 38px rgba(0,0,0,.22)}
     }
-    /* Press-in tactile state — fires on mouse-down OR touch-start.
+    /* Press-in tactile state - fires on mouse-down OR touch-start.
        Faster transition than the resting one so the press feels snappy. */
     .cart-bar:active{transform:translateX(-50%) scale(.95);box-shadow:0 4px 12px rgba(0,0,0,.20);transition-duration:.08s}
     /* JS-driven flash when the user actually clicks/taps. Pulses a yellow
@@ -281,7 +281,7 @@
     .cart-bar.is-tapped{animation:cartBarFlash .42s ease-out}
     .cart-bar.is-tapped .cart-bar__count{animation:cartBarBadgePop .32s cubic-bezier(.34,1.56,.64,1)}
     .cart-bar.is-tapped .cart-bar__cta{animation:cartBarArrowGlide .32s ease-out}
-    /* Reduce-motion respect — preserve press-down for tactile clarity
+    /* Reduce-motion respect - preserve press-down for tactile clarity
        but skip the keyframe burst for users who prefer fewer animations. */
     @media (prefers-reduced-motion:reduce){
       .cart-bar.is-tapped,
@@ -307,7 +307,7 @@
     .dm-order-meter__bulk{color:#777}
     .cart-bar__label strong{font-weight:600}
     .cart-bar__label-suffix-short{display:none}
-    /* 2026-05-24 — CTA is now an <a> (was a <button> with onclick).
+    /* 2026-05-24 - CTA is now an <a> (was a <button> with onclick).
        text-decoration:none + display:inline-flex preserves the
        button-style look; -webkit-tap-highlight-color gives iOS the
        visual confirmation it needs that the tap landed; touch-action:
@@ -323,7 +323,7 @@
     /* The phone-only variants default to hidden HERE, before the media block.
        These two rules used to sit after it, and with equal specificity the
        later rule wins, so the media query's display:inline was overridden and
-       the phone CTA was an empty 28px yellow pill — "Quote →" never rendered
+       the phone CTA was an empty 28px yellow pill - "Quote →" never rendered
        on a phone. Measured on production 2026-10-17 at 390px: CTA text "". */
     .cart-bar__cta .cta-short{display:none}
     .cart-bar__meter-short{display:none}
@@ -333,7 +333,7 @@
       .cart-bar__label-suffix{display:none}
       .cart-bar__label-suffix-short{display:inline}
       .cart-bar__cta{padding:8px 14px;font-size:.82rem}
-      /* Shorter CTA copy on phones via the data-attr — same href, lighter chrome. */
+      /* Shorter CTA copy on phones via the data-attr - same href, lighter chrome. */
       .cart-bar__cta .cta-long{display:none}
       .cart-bar__cta .cta-short{display:inline}
       .cart-bar__meter-long,.cart-bar__pips,.cart-bar__met{display:none}
@@ -360,7 +360,7 @@
       overflow:hidden}
     @media(max-width:600px){.card .pick-note{font-size:.72rem;-webkit-line-clamp:3}}
 
-    /* /popular — the measured most-ordered page. Same cards, same prices,
+    /* /popular - the measured most-ordered page. Same cards, same prices,
        same modal; the controls that only make sense on 4,600 products are
        hidden. The class is set by catalog.js before first paint. */
     .is-popular .cat-toolbar,

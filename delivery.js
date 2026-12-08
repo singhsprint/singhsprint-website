@@ -225,7 +225,7 @@
     card.style.cssText = 'background:#fff;color:#111;max-width:460px;width:100%;border-radius:14px;padding:1.25rem 1.35rem;max-height:90vh;overflow:auto';
     card.innerHTML =
       '<h3 style="margin:0 0 .25rem">Add delivery to ' + String(orderNumber) + '</h3>'
-      + '<p style="margin:0 0 .5rem;font-size:.9rem;color:#555">Enter your shipping address. You’ll pay only the delivery charge — priced from your address.</p>'
+      + '<p style="margin:0 0 .5rem;font-size:.9rem;color:#555">Enter your shipping address. You’ll pay only the delivery charge - priced from your address.</p>'
       + '<label style="display:block;margin:.5rem 0 .15rem;font-size:.85rem;color:#333">Country</label>'
       + '<select data-k="country" style="width:100%;padding:.55rem .7rem;border:1px solid #d0d0d0;border-radius:8px"><option value="CA">Canada</option><option value="US">United States</option></select>'
       + addrRows
@@ -259,7 +259,7 @@
           if (res.j.requires_payment && res.j.payment_url) { global.location.href = res.j.payment_url; return; }
           msg.style.color = '#0a0';
           msg.textContent = res.j.reason === 'free_local_delivery'
-            ? 'Delivery added — free local delivery, nothing to pay.'
+            ? 'Delivery added - free local delivery, nothing to pay.'
             : 'Delivery is already set on this order.';
           go.textContent = 'Done'; setTimeout(close, 1800);
         })

@@ -87,7 +87,7 @@
   <div id="acct-subnav"></div>
   <div class="hero">
     <h1  data-i18n="account.prog.h1">Programmes</h1>
-    <p  data-i18n="account.prog.sub">Achats institutionnels — cohortes, listes de catalogues, plafonds de dépenses, rapports.</p>
+    <p  data-i18n="account.prog.sub">Achats institutionnels - cohortes, listes de catalogues, plafonds de dépenses, rapports.</p>
   </div>
 
   <div id="biz-strip" class="biz-strip hide">
@@ -208,7 +208,7 @@
         <h2>Restrict invites by email domain
           <span style="color:#888;font-size:.78rem;font-weight:500">optional safety net</span>
         </h2>
-        <p class="sub">If you list one or more domains here, invites can only be issued to addresses matching one of them. Leave empty to allow invites to any email. Domains never auto-attach anyone — they only constrain who you can invite.</p>
+        <p class="sub">If you list one or more domains here, invites can only be issued to addresses matching one of them. Leave empty to allow invites to any email. Domains never auto-attach anyone - they only constrain who you can invite.</p>
         <div id="domains-list"></div>
         <div class="row-2col" style="margin-top:10px">
           <input id="domain-input" type="text" placeholder="uottawa.ca">
@@ -276,12 +276,12 @@
   const api = window.SP_AUTH_API;
 
   function fmtMoney(cents) {
-    if (cents == null) return '—';
+    if (cents == null) return ' - ';
     return new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' })
       .format(cents / 100);
   }
   function fmtDate(iso) {
-    if (!iso) return '—';
+    if (!iso) return ' - ';
     try { return new Date(iso).toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' }); }
     catch (_) { return iso; }
   }
@@ -353,7 +353,7 @@
   async function loadAdminView() {
     const r = await api.authedFetch('/api/account/programs');
     if (r.status === 403) {
-      // Not business OR not org admin — show member-only view (already loaded above)
+      // Not business OR not org admin - show member-only view (already loaded above)
       if ($('member-section').classList.contains('hide')) {
         $('no-access').classList.remove('hide');
       }
@@ -443,7 +443,7 @@
     if (!r.ok) return;
     const j = await r.json();
     const p = j.program;
-    // Stash for the catalog picker — it filters out products already on
+    // Stash for the catalog picker - it filters out products already on
     // the whitelist when rendering the search dropdown.
     currentDetail = p;
     renderDomains(p.emailDomains || []);
@@ -570,7 +570,7 @@
   // ---- domains ----
   function renderDomains(list) {
     const root = $('domains-list');
-    if (!list.length) { root.innerHTML = '<div class="empty">No domain restrictions — invites can be issued to any email.</div>'; return; }
+    if (!list.length) { root.innerHTML = '<div class="empty">No domain restrictions - invites can be issued to any email.</div>'; return; }
     root.innerHTML = list.map((d) =>
       `<span class="chip">@${esc(d)} <button data-rm-domain="${esc(d)}" aria-label="Retirer">×</button></span>`
     ).join('');
@@ -651,7 +651,7 @@
   function renderCatalog(ids) {
     const root = $('catalog-list');
     if (!ids.length) {
-      root.innerHTML = '<div class="empty">Open program — members see the full catalog.</div>';
+      root.innerHTML = '<div class="empty">Open program - members see the full catalog.</div>';
       return;
     }
     // Render chips immediately with UUID fallback; refresh once the cache
@@ -741,7 +741,7 @@
     catalogDebounce = setTimeout(() => renderCatalogDropdown(catalogInput.value), 120);
   });
   // Close the dropdown when clicking outside (but not when clicking
-  // inside it — we let the button's own onclick handle add).
+  // inside it - we let the button's own onclick handle add).
   document.addEventListener('click', (e) => {
     const target = e.target;
     if (target === catalogInput) return;
@@ -768,7 +768,7 @@
       // Slot-claim indicator. We render three states with different pill
       // colors so a cohort manager can scan for "who hasn't picked their
       // gear yet" at a glance.
-      let slotsCell = '—';
+      let slotsCell = ' - ';
       if (m.slotsTotal && m.slotsTotal > 0) {
         const all  = m.slotsClaimed >= m.slotsTotal;
         const none = m.slotsClaimed === 0;
@@ -777,7 +777,7 @@
       }
       tr.innerHTML = `
         <td><strong>${esc(m.email || m.userId.slice(0,8))}</strong>${m.displayName ? '<br><span style="color:#888;font-size:.78rem">' + esc(m.displayName) + '</span>' : ''}</td>
-        <td>${esc(m.cohortLabel || '—')}</td>
+        <td>${esc(m.cohortLabel || ' - ')}</td>
         <td><span class="pill">${esc(m.joinedVia || 'manual')}</span></td>
         <td>${slotsCell}</td>
         <td class="amount">${esc(fmtMoney(m.spendingAllowanceCents))}</td>

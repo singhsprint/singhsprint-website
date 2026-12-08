@@ -156,13 +156,13 @@ var SP_LANG = (function() {
     'fold.opt.stitched':{ en: 'Stitched', fr: 'Brod\u00e9' },
     'fold.opt.notsure': { en: 'Not sure yet', fr: 'Je ne sais pas encore' },
     // the live rule line under the selects, assembled in index.html
-    'fold.note.tee':    { en: '<b>Free tee</b> included at this quantity \u2014 same design, added automatically.',
-                          fr: '<b>T&#8209;shirt gratuit</b> inclus \u00e0 cette quantit\u00e9 \u2014 m\u00eame design, ajout\u00e9 automatiquement.' },
+    'fold.note.tee':    { en: '<b>Free tee</b> included at this quantity - same design, added automatically.',
+                          fr: '<b>T&#8209;shirt gratuit</b> inclus \u00e0 cette quantit\u00e9 - m\u00eame design, ajout\u00e9 automatiquement.' },
     'fold.note.tee15':  { en: 'Order <b>15 or more</b> and a free tee is added automatically.',
                           fr: 'Commandez <b>15 ou plus</b> et un t&#8209;shirt gratuit est ajout\u00e9 automatiquement.' },
     'fold.note.nomin':  { en: 'From {ordermin} pieces, any method.', fr: '\u00c0 partir de {ordermin} pi\u00e8ces, toute m\u00e9thode.' },
-    'fold.note.byo':    { en: 'You ship the garments \u2014 we quote decoration only.',
-                          fr: 'Vous fournissez les v\u00eatements \u2014 on cote la d\u00e9coration seulement.' },
+    'fold.note.byo':    { en: 'You ship the garments - we quote decoration only.',
+                          fr: 'Vous fournissez les v\u00eatements - on cote la d\u00e9coration seulement.' },
     'home.trust.seework': { en: 'See the work \u2192', fr: 'Voir nos r\u00e9alisations \u2192' },
     'home.trust': {
       en: 'Trusted by brands & businesses across the West Island & Montreal',
@@ -240,7 +240,7 @@ var SP_LANG = (function() {
     'home.faq.label': { en: 'FAQ', fr: 'FAQ' },
     'home.faq.h2':    { en: 'Common questions', fr: 'Questions fréquentes' },
     'home.faq.q1': { en: 'What printing services do you offer?', fr: 'Quels services d\'impression offrez-vous ?' },
-    'home.faq.a1': { en: 'We specialize in DTG (Direct-to-Garment), DTF (Direct-to-Film), and embroidery. Custom t-shirts, hoodies, crewnecks, uniforms, hats, and more, all decorated to the same standard in Montreal.', fr: 'On se spécialise en DTG (impression directe sur vêtement), DTF (transfert sur film) et broderie. T-shirts, hoodies, crewnecks, uniformes, casquettes et plus — tout décoré selon la même norme à Montréal.' },
+    'home.faq.a1': { en: 'We specialize in DTG (Direct-to-Garment), DTF (Direct-to-Film), and embroidery. Custom t-shirts, hoodies, crewnecks, uniforms, hats, and more, all decorated to the same standard in Montreal.', fr: 'On se spécialise en DTG (impression directe sur vêtement), DTF (transfert sur film) et broderie. T-shirts, hoodies, crewnecks, uniformes, casquettes et plus - tout décoré selon la même norme à Montréal.' },
     'home.faq.q2': { en: 'Is there a minimum order?', fr: 'Y a-t-il une commande minimum ?' },
     'home.faq.a2': { en: '5 printed pieces of an item (10 embroidered), any mix of colours. Most shops start at 24. Want to see one first? Ask for a sample.', fr: '5 pièces imprimées d\'un article (10 brodées), toutes couleurs confondues. La plupart des ateliers commencent à 24. Vous voulez en voir un d\'abord? Demandez un échantillon.' },
     'home.faq.q3': { en: 'How fast can you complete an order?', fr: 'En combien de temps pouvez-vous compléter une commande ?' },
@@ -250,7 +250,7 @@ var SP_LANG = (function() {
     'home.faq.q5': { en: 'What file types do you accept?', fr: 'Quels formats de fichier acceptez-vous ?' },
     'home.faq.a5': { en: "PNG, JPG, PDF, AI, PSD, SVG. Transparent PNG or vector recommended. Don't have print-ready art? We offer free design help.", fr: 'PNG, JPG, PDF, AI, PSD, SVG. PNG transparent ou vectoriel recommandé. Pas de visuel prêt pour l\'impression ? Notre studio de design vous aide gratuitement.' },
     'home.faq.q6': { en: 'Can I see a sample first?', fr: 'Puis-je voir un échantillon d\'abord ?' },
-    'home.faq.a6': { en: 'You approve a photoreal mockup before we print anything — colors, placement, sizing.', fr: 'Vous approuvez une maquette photoréaliste avant qu\'on imprime quoi que ce soit — couleurs, placement, taille.' },
+    'home.faq.a6': { en: 'You approve a photoreal mockup before we print anything - colors, placement, sizing.', fr: 'Vous approuvez une maquette photoréaliste avant qu\'on imprime quoi que ce soit - couleurs, placement, taille.' },
     'home.faq.q7': { en: 'Do you guarantee against misprints?', fr: 'Offrez-vous une garantie contre les erreurs d\'impression ?' },
     'home.faq.a7': { en: 'Yes. If there is a print quality issue or garment defect, we will reprint or replace the item at no cost to you.', fr: 'Oui. S\'il y a un problème de qualité d\'impression ou un défaut de vêtement, on réimprime ou on remplace l\'article sans frais.' },
     'home.faq.q8': { en: 'Any deals right now?', fr: 'Des promotions en ce moment?' },
@@ -280,7 +280,7 @@ var SP_LANG = (function() {
     // Mid-page CTA injected by components.js on long-form pages
     'midcta.eyebrow': { en: 'Quick check',                                       fr: 'Petite question' },
     'midcta.title':   { en: 'Got a project like this in mind?',                  fr: 'Vous avez un projet similaire en tête ?' },
-    'midcta.copy':    { en: "Send us the details and we'll come back with a quote, mockup timeline, and price within the hour.", fr: 'Envoyez-nous les détails — soumission, échéancier de maquette et prix dans l\'heure.' },
+    'midcta.copy':    { en: "Send us the details and we'll come back with a quote, mockup timeline, and price within the hour.", fr: 'Envoyez-nous les détails - soumission, échéancier de maquette et prix dans l\'heure.' },
     'midcta.btn':     { en: 'Get a free quote →',                                fr: 'Soumission gratuite →' },
     'midcta.alt':     { en: 'or call 438-544-3800',                              fr: 'ou appelez le 438-544-3800' },
     // Product category cards
@@ -297,7 +297,7 @@ var SP_LANG = (function() {
     'home.cat.polos':        { en: 'Polos',                  fr: 'Polos' },
     'home.cat.joggers':      { en: 'Joggers & Sweatpants',   fr: 'Joggers et pantalons molletonnés' },
     'home.products.bulknote':      { en: 'Bulk pricing available. The more you order, the less you pay per unit.', fr: 'Prix de volume disponibles. Plus vous commandez, moins vous payez à l\'unité.' },
-    'home.products.browsecatalog': { en: 'Browse the full catalog — 4,600 blanks from Gildan, Bella+Canvas, Comfort Colors & more →', fr: 'Parcourez le catalogue complet — 4 600 vêtements vierges de Gildan, Bella+Canvas, Comfort Colors et plus →' },
+    'home.products.browsecatalog': { en: 'Browse the full catalog - 4,600 blanks from Gildan, Bella+Canvas, Comfort Colors & more →', fr: 'Parcourez le catalogue complet - 4 600 vêtements vierges de Gildan, Bella+Canvas, Comfort Colors et plus →' },
     // Brand strip
     'home.brands.label': { en: 'The blanks we print on', fr: 'Les vêtements sur lesquels on imprime' },
     // Services
@@ -345,7 +345,7 @@ var SP_LANG = (function() {
     'whyus.cmp.r1.them': { en: '&ldquo;Call for pricing.&rdquo; Two emails, four days, then a PDF you have to decode.', fr: '« Appelez pour les prix. » Deux courriels, quatre jours, puis un PDF à décoder.' },
     'whyus.cmp.r1.us': { en: '<strong>Live prices on 4,600 products.</strong> See your number before you ever talk to a human.', fr: '<strong>Prix en direct sur 4 600 produits.</strong> Voyez votre chiffre avant même de parler à un humain.' },
     'whyus.cmp.r2.them': { en: "24-piece minimum before they'll even open your file.", fr: 'Minimum de 24 pièces avant même d\'ouvrir votre fichier.' },
-    'whyus.cmp.r2.us': { en: '<strong>{ordermin} pieces.</strong> Not 24, not 48 \u2014 and five get the same care as a thousand.', fr: '<strong>{ordermin} pi\u00e8ces.</strong> Pas 24, pas 48 \u2014 et cinq re\u00e7oivent le m\u00eame soin que mille.' },
+    'whyus.cmp.r2.us': { en: '<strong>{ordermin} pieces.</strong> Not 24, not 48 - and five get the same care as a thousand.', fr: '<strong>{ordermin} pi\u00e8ces.</strong> Pas 24, pas 48 - et cinq re\u00e7oivent le m\u00eame soin que mille.' },
     'whyus.cmp.r3.them': { en: 'The first time you see your shirt is at pickup. Fingers crossed.', fr: 'La première fois que vous voyez votre chandail, c\'est au ramassage. On croise les doigts.' },
     'whyus.cmp.r3.us': { en: '<strong>Photoreal mockup in about an hour</strong> that you approve before we print.', fr: '<strong>Maquette photoréaliste en environ une heure</strong> que vous approuvez avant l\'impression.' },
     'whyus.cmp.r4.them': { en: 'Setup fee. Art fee. Rush fee. All discovered on the invoice.', fr: 'Frais de montage. Frais de graphisme. Frais d\'urgence. Tous découverts sur la facture.' },
@@ -429,8 +429,8 @@ var SP_LANG = (function() {
     },
     'about.values.sample.h': { en: 'Mockup-first approach', fr: 'Approche maquette d\'abord' },
     'about.values.sample.p': {
-      en: 'You approve a photoreal mockup before we print anything — colors, placement and sizing.',
-      fr: 'Vous approuvez une maquette photoréaliste avant qu\'on imprime quoi que ce soit — couleurs, placement et taille.'
+      en: 'You approve a photoreal mockup before we print anything - colors, placement and sizing.',
+      fr: 'Vous approuvez une maquette photoréaliste avant qu\'on imprime quoi que ce soit - couleurs, placement et taille.'
     },
     'about.values.turnaround.h': { en: 'Real turnaround times', fr: 'De vrais délais de livraison' },
     'about.values.turnaround.p': {
@@ -573,7 +573,7 @@ var SP_LANG = (function() {
       fr: 'Contactez-nous pour votre premier \u00e9chantillon. Aucun engagement, et {min} pi\u00e8ces suffisent.'
     },
     'inkwear.cta.email': { en: 'Email sales@singhsprint.com', fr: 'Écrire à sales@singhsprint.com' },
-    'inkwear.cta.or': { en: '— or —', fr: '— ou —' },
+    'inkwear.cta.or': { en: '- or -', fr: '- ou -' },
     'inkwear.form.studio':  { en: 'Studio name (e.g. Maison Tattoo)', fr: 'Nom du studio (ex. Maison Tattoo)' },
     'inkwear.form.name':    { en: 'Your name', fr: 'Votre nom' },
     'inkwear.form.email':   { en: 'Email', fr: 'Courriel' },
@@ -581,8 +581,8 @@ var SP_LANG = (function() {
     'inkwear.form.submit':  { en: 'Start the conversation →', fr: 'Démarrer la conversation →' },
     'inkwear.form.missing': { en: 'Please fill every field.', fr: 'Veuillez remplir tous les champs.' },
     'inkwear.form.sending': { en: 'Sending…', fr: 'Envoi en cours…' },
-    'inkwear.form.thanks':  { en: '✓ Thanks — we\'ll reach out within one business day.', fr: '✓ Merci — on vous répond en un jour ouvrable.' },
-    'inkwear.form.error':   { en: 'Couldn\'t send — please email sales@singhsprint.com directly.', fr: 'Envoi impossible — écrivez à sales@singhsprint.com.' },
+    'inkwear.form.thanks':  { en: '✓ Thanks - we\'ll reach out within one business day.', fr: '✓ Merci - on vous répond en un jour ouvrable.' },
+    'inkwear.form.error':   { en: 'Couldn\'t send - please email sales@singhsprint.com directly.', fr: 'Envoi impossible - écrivez à sales@singhsprint.com.' },
 
     // ===== BUSINESSES =====
     'biz.label': { en: 'For Businesses', fr: 'Pour entreprises' },
@@ -669,8 +669,8 @@ var SP_LANG = (function() {
     },
     'biz.hiw.step3.h': { en: 'Approve a mockup', fr: 'Approuvez une maquette' },
     'biz.hiw.step3.p': {
-      en: 'You approve a photoreal mockup — colors, placement, and sizing — before full production.',
-      fr: 'Vous approuvez une maquette photoréaliste — couleurs, placement et taille — avant la production complète.'
+      en: 'You approve a photoreal mockup - colors, placement, and sizing - before full production.',
+      fr: 'Vous approuvez une maquette photoréaliste - couleurs, placement et taille - avant la production complète.'
     },
     'biz.hiw.step4.h': { en: 'We deliver', fr: 'On livre' },
     'biz.hiw.step4.p': {
@@ -696,7 +696,7 @@ var SP_LANG = (function() {
       fr: 'Soumission gratuite en quelques minutes. Aucun compte requis.'
     },
     'quote.step1.h': { en: 'Choose your product', fr: 'Choisissez votre produit' },
-    'quote.step1.desc': { en: 'Pick your product, placements, and sizes — all in one place.', fr: 'Choisissez votre produit, les emplacements et les tailles — tout au même endroit.' },
+    'quote.step1.desc': { en: 'Pick your product, placements, and sizes - all in one place.', fr: 'Choisissez votre produit, les emplacements et les tailles - tout au même endroit.' },
     'quote.step2.h': { en: 'Upload your design & sizes', fr: 'Visuel et tailles' },
     'quote.step2.desc': { en: 'Drop your artwork to preview it on the mockup, then tell us how many of each size you need.', fr: 'Déposez votre visuel pour le prévisualiser sur la maquette, puis indiquez les quantités par taille.' },
     'quote.step3.h': { en: 'How do we reach you?', fr: 'Comment vous joindre ?' },
@@ -706,14 +706,14 @@ var SP_LANG = (function() {
     'quote.next': { en: 'Next', fr: 'Suivant' },
     'quote.back': { en: 'Back', fr: 'Retour' },
     'quote.submit': { en: 'Submit Quote Request', fr: 'Soumettre la demande' },
-    'quote.order.button': { en: 'Order & Pay Now — secure checkout', fr: 'Commander et payer — paiement sécurisé' },
+    'quote.order.button': { en: 'Order & Pay Now - secure checkout', fr: 'Commander et payer - paiement sécurisé' },
     'quote.order.note': { en: 'Know exactly what you want? Pay securely by card or Affirm and skip the back-and-forth.', fr: 'Vous savez déjà exactement ce que vous voulez? Payez en toute sécurité par carte ou Affirm et évitez les échanges.' },
-    'quote.lead.note': { en: 'No payment now — we\'ll email your quote within an hour during business hours.', fr: 'Aucun paiement maintenant — nous vous enverrons votre soumission par courriel en moins d\'une heure pendant les heures d\'ouverture.' },
+    'quote.lead.note': { en: 'No payment now - we\'ll email your quote within an hour during business hours.', fr: 'Aucun paiement maintenant - nous vous enverrons votre soumission par courriel en moins d\'une heure pendant les heures d\'ouverture.' },
     'quote.order.or': { en: 'or', fr: 'ou' },
     'quote.order.quoteinstead': { en: 'Get my free quote', fr: 'Obtenir ma soumission gratuite' },
     'quote.order.minqty.note': { en: '5 printed or 10 embroidered of an item, any mix of colours. Or pick Sample.', fr: '5 imprimées ou 10 brodées d\'un article, toutes couleurs confondues. Ou choisissez Échantillon.' },
     'quote.tiers.h': { en: 'Blank quality', fr: 'Qualité du vêtement' },
-    'quote.tiers.sub': { en: 'Pick a quality tier — we handle the blank. Price updates live; you can order right away.', fr: 'Choisissez un niveau de qualité — on s\'occupe du vêtement. Le prix se met à jour en direct; vous pouvez commander immédiatement.' },
+    'quote.tiers.sub': { en: 'Pick a quality tier - we handle the blank. Price updates live; you can order right away.', fr: 'Choisissez un niveau de qualité - on s\'occupe du vêtement. Le prix se met à jour en direct; vous pouvez commander immédiatement.' },
     'quote.tiers.standard': { en: 'Standard', fr: 'Standard' },
     'quote.tiers.plus': { en: 'Plus', fr: 'Plus' },
     'quote.tiers.premium': { en: 'Premium', fr: 'Premium' },
@@ -725,14 +725,14 @@ var SP_LANG = (function() {
     'quote.tiers.colors': { en: 'colours', fr: 'couleurs' },
     'quote.qty.h': { en: 'How many do you need?', fr: 'Il vous en faut combien ?' },
     'quote.qty.k': { en: 'Quantity', fr: 'Quantité' },
-    'quote.qty.sub': { en: 'A rough count is fine — you\'ll fine-tune exact sizes later. Quantity drives your per-unit price.', fr: 'Un nombre approximatif suffit — vous préciserez les tailles plus tard. La quantité détermine votre prix unitaire.' },
+    'quote.qty.sub': { en: 'A rough count is fine - you\'ll fine-tune exact sizes later. Quantity drives your per-unit price.', fr: 'Un nombre approximatif suffit - vous préciserez les tailles plus tard. La quantité détermine votre prix unitaire.' },
     'quote.qty.pcs': { en: 'pcs', fr: 'pcs' },
     'quote.qty.popular': { en: 'Most popular', fr: 'Le plus populaire' },
     'quote.qty.save': { en: 'Save', fr: 'Économisez' },
     'quote.qty.each': { en: '/ea', fr: '/un.' },
     'quote.byo.link': { en: 'Bringing your own garments? Decoration-only pricing →', fr: 'Vous apportez vos propres vêtements ? Prix impression seulement →' },
-    'quote.byo.short': { en: 'Your own garments — decoration only', fr: 'Vos propres vêtements — impression seulement' },
-    'quote.byo.ctanote': { en: 'Decoration-only orders are confirmed by quote — we reply within the hour (9am–6pm), any quantity welcome.', fr: 'Les commandes impression seulement sont confirmées par soumission — réponse en moins d\'une heure (9 h à 18 h), toute quantité acceptée.' },
+    'quote.byo.short': { en: 'Your own garments - decoration only', fr: 'Vos propres vêtements - impression seulement' },
+    'quote.byo.ctanote': { en: 'Decoration-only orders are confirmed by quote - we reply within the hour (9am–6pm), any quantity welcome.', fr: 'Les commandes impression seulement sont confirmées par soumission - réponse en moins d\'une heure (9 h à 18 h), toute quantité acceptée.' },
     'quote.tiers.tag.standard': { en: 'Reliable everyday quality', fr: 'Qualité fiable au quotidien' },
     'quote.tiers.tag.plus': { en: 'Retail fit & feel', fr: 'Coupe et toucher boutique' },
     'quote.tiers.tag.premium': { en: 'Heavyweight, premium feel', fr: 'Épais, toucher haut de gamme' },
@@ -748,12 +748,12 @@ var SP_LANG = (function() {
     'quote.social.trusted': { en: 'Trusted by McGill Sororities, CUSEC, Concordia SSA & Montreal teams big and small', fr: 'La confiance des sororités de McGill, CUSEC, Concordia SSA et d\'équipes montréalaises de toutes tailles' },
     'quote.social.trustedby': { en: 'Trusted by', fr: 'Ils nous font confiance :' },
     'quote.social.tail': { en: '+ Montreal teams big and small', fr: '+ des équipes montréalaises de toutes tailles' },
-    'quote.draft.back': { en: 'Welcome back — we saved your draft', fr: 'Bon retour — votre brouillon est sauvegardé' },
+    'quote.draft.back': { en: 'Welcome back - we saved your draft', fr: 'Bon retour - votre brouillon est sauvegardé' },
     'quote.draft.resume': { en: 'Resume', fr: 'Reprendre' },
     'quote.draft.fresh': { en: 'Start fresh', fr: 'Recommencer' },
-    'quote.teaser.drop': { en: 'Drop your logo here — see it on the garment', fr: 'Déposez votre logo ici — voyez-le sur le vêtement' },
-    'quote.teaser.edit': { en: 'Logo added — tap to adjust it on the garment', fr: 'Logo ajouté — touchez pour l\'ajuster sur le vêtement' },
-    'quote.other.hint': { en: 'Aprons, workwear, anything at all — describe it in the notes on the next step and we\'ll quote it.', fr: 'Tabliers, vêtements de travail, n\'importe quoi — décrivez-le dans les notes à l\'étape suivante et on vous fait un prix.' },
+    'quote.teaser.drop': { en: 'Drop your logo here - see it on the garment', fr: 'Déposez votre logo ici - voyez-le sur le vêtement' },
+    'quote.teaser.edit': { en: 'Logo added - tap to adjust it on the garment', fr: 'Logo ajouté - touchez pour l\'ajuster sur le vêtement' },
+    'quote.other.hint': { en: 'Aprons, workwear, anything at all - describe it in the notes on the next step and we\'ll quote it.', fr: 'Tabliers, vêtements de travail, n\'importe quoi - décrivez-le dans les notes à l\'étape suivante et on vous fait un prix.' },
     'quote.order.minqty.alert': { en: '<strong>The minimum is {ordermin} pieces of an item</strong> and you have {n}. Add {short} more, or pick Sample.', fr: '<strong>Le minimum est de {ordermin} pièces d\'un article</strong> et vous en avez {n}. Ajoutez-en {short}, ou choisissez Échantillon.' },
     'quote.order.noqty.alert': { en: '<strong>How many do you need?</strong> Pick a quantity above - {ordermin} or more of an item, or a sample.', fr: '<strong>Combien en voulez-vous?</strong> Choisissez une quantité ci-dessus - {ordermin} ou plus d\'un article, ou un échantillon.' },
     'quote.garmentcolor': { en: 'Garment Color', fr: 'Couleur du vêtement' },
@@ -825,7 +825,7 @@ var SP_LANG = (function() {
 
     // Payment section
     'quote.payment.button': { en: 'Pay & Order Now', fr: 'Payer et commander' },
-    'quote.payment.note': { en: 'Pay securely by card or Affirm \u2014 taxes and shipping shown at checkout.', fr: 'Paiement sécurisé par carte ou Affirm \u2014 taxes et livraison affichées au paiement.' },
+    'quote.payment.note': { en: 'Pay securely by card or Affirm - taxes and shipping shown at checkout.', fr: 'Paiement sécurisé par carte ou Affirm - taxes et livraison affichées au paiement.' },
 
     // Mockup download
     'quote.mockup.download': { en: '\ud83d\udcf7 Download Mockup', fr: '\ud83d\udcf7 Télécharger la maquette' },
@@ -881,8 +881,8 @@ var SP_LANG = (function() {
 
     // ===== SHARED FR-ONLY NOTICE (industries + guides) =====
     'page.fr-notice': {
-      en: 'The detailed content of this article is available in English. A full French version is coming soon — contact us at 438-544-3800 for any questions.',
-      fr: 'Le contenu détaillé de cet article est disponible en anglais. Une version française intégrale arrive bientôt — contactez-nous au 438-544-3800 pour toute question.'
+      en: 'The detailed content of this article is available in English. A full French version is coming soon - contact us at 438-544-3800 for any questions.',
+      fr: 'Le contenu détaillé de cet article est disponible en anglais. Une version française intégrale arrive bientôt - contactez-nous au 438-544-3800 pour toute question.'
     },
 
     // ===== CATALOG =====
@@ -904,14 +904,14 @@ var SP_LANG = (function() {
     'jersey.title':   { en: 'Custom Team Jerseys', fr: 'Maillots d\'équipe personnalisés' },
     'jersey.hero.h1': { en: 'Custom team jerseys, built name by name', fr: 'Maillots d\'équipe, personnalisés joueur par joueur' },
     'jersey.hero.p': {
-      en: 'Pick a jersey blank for your sport, then build your roster — every player gets their <strong>name, number, and a team font</strong>. We print or stitch the whole team and send one quote.',
-      fr: 'Choisissez un maillot pour votre sport, puis montez votre alignement — chaque joueur obtient son <strong>nom, son numéro et une police d\'équipe</strong>. On imprime ou brode toute l\'équipe et on envoie une seule soumission.'
+      en: 'Pick a jersey blank for your sport, then build your roster - every player gets their <strong>name, number, and a team font</strong>. We print or stitch the whole team and send one quote.',
+      fr: 'Choisissez un maillot pour votre sport, puis montez votre alignement - chaque joueur obtient son <strong>nom, son numéro et une police d\'équipe</strong>. On imprime ou brode toute l\'équipe et on envoie une seule soumission.'
     },
     'jersey.hero.cta':    { en: 'Choose your sport', fr: 'Choisissez votre sport' },
     'jersey.pick.title':  { en: 'Pick your sport', fr: 'Choisissez votre sport' },
     'jersey.all':         { en: 'All jerseys', fr: 'Tous les maillots' },
     'jersey.count':       { en: 'jerseys', fr: 'maillots' },
-    'jersey.empty':       { en: 'No jerseys found for this sport yet — call us at 438-544-3800 and we will source them.', fr: 'Aucun maillot trouvé pour ce sport — appelez-nous au 438-544-3800 et on s\'en occupe.' },
+    'jersey.empty':       { en: 'No jerseys found for this sport yet - call us at 438-544-3800 and we will source them.', fr: 'Aucun maillot trouvé pour ce sport - appelez-nous au 438-544-3800 et on s\'en occupe.' },
     'jersey.loading':     { en: 'Loading jerseys…', fr: 'Chargement des maillots…' },
     'jersey.card.cta':    { en: 'Customize this jersey', fr: 'Personnaliser ce maillot' },
     'jersey.from':        { en: 'From', fr: 'À partir de' },
@@ -960,7 +960,7 @@ var SP_LANG = (function() {
     'jersey.cz.close':    { en: 'Close', fr: 'Fermer' },
     'jersey.cz.remove':   { en: 'Remove', fr: 'Retirer' },
     'jersey.cz.empty':    { en: 'Add at least one player to continue.', fr: 'Ajoutez au moins un joueur pour continuer.' },
-    'jersey.cz.fontnote': { en: 'All fonts are free Google Fonts — your printed lettering uses the exact font shown here.', fr: 'Toutes les polices sont des polices Google gratuites — votre lettrage imprimé utilise exactement la police affichée ici.' },
+    'jersey.cz.fontnote': { en: 'All fonts are free Google Fonts - your printed lettering uses the exact font shown here.', fr: 'Toutes les polices sont des polices Google gratuites - votre lettrage imprimé utilise exactement la police affichée ici.' },
     // Decoration model: names/numbers always DTF; optional front logo DTF or embroidery.
     'jersey.cz.namesnumbers': { en: 'Names & numbers', fr: 'Noms et numéros' },
     'jersey.cz.dtfstd':       { en: 'DTF print',       fr: 'Impression DTF' },
@@ -1007,7 +1007,7 @@ var SP_LANG = (function() {
     'jersey.cz.design.plainback':   { en: 'Plain back', fr: 'Dos uni' },
     'jersey.cz.design.toobig':      { en: 'Design file is over 15 MB. Please compress it or email sales@singhsprint.com.', fr: 'Le fichier dépasse 15 Mo. Compressez-le ou écrivez à sales@singhsprint.com.' },
     'jersey.cz.design.missing':     { en: 'Please upload your design first (one file per printed side).', fr: "Veuillez d'abord téléverser votre design (un fichier par côté imprimé)." },
-    'jersey.cz.design.missingrows': { en: 'Some jerseys are missing a design — row(s):', fr: "Des maillots n'ont pas de design — ligne(s) :" },
+    'jersey.cz.design.missingrows': { en: 'Some jerseys are missing a design - row(s):', fr: "Des maillots n'ont pas de design - ligne(s) :" },
     // Jersey line item on the quote page.
     'quote.cart.jersey.subtotal':     { en: 'subtotal',     fr: 'sous-total' },
     'quote.cart.jersey.quoted':       { en: 'Priced with your quote', fr: 'Chiffré avec votre soumission' },
@@ -1048,7 +1048,7 @@ var SP_LANG = (function() {
     'cat.cart.cta.short': { en: 'Quote →', fr: 'Soumission →' },
     'cat.toast.added': { en: '✓ Added to quote', fr: '✓ Ajouté à la soumission' },
     'cat.byo.title': { en: 'Bring your own blank', fr: 'Apportez votre propre vêtement' },
-    'cat.byo.sub': { en: 'Got a SKU or tech pack? Send it over — we\'ll source and quote it.', fr: 'Vous avez un SKU ou un dossier technique ? Envoyez-le-nous — on le source et on vous fait une soumission.' },
+    'cat.byo.sub': { en: 'Got a SKU or tech pack? Send it over - we\'ll source and quote it.', fr: 'Vous avez un SKU ou un dossier technique ? Envoyez-le-nous - on le source et on vous fait une soumission.' },
     'cat.filter.refine': { en: 'Refine results', fr: 'Affiner les résultats' },
     'cat.browseall':     { en: 'Browse all 4,600 products alphabetically →', fr: 'Parcourir les 4 600 produits par ordre alphabétique →' },
     'cat.filter.clear': { en: 'Clear all', fr: 'Tout effacer' },
@@ -1121,17 +1121,17 @@ var SP_LANG = (function() {
     // artwork read English from the button to the error message.
     'cat.detail.uploadbtn':  { en: 'Upload artwork', fr: 'Téléverser un visuel' },
     'cat.detail.uploading':  { en: 'Uploading…', fr: 'Téléversement…' },
-    'cat.detail.uploadfail': { en: 'Upload failed — you can try again.', fr: 'Échec du téléversement — vous pouvez réessayer.' },
+    'cat.detail.uploadfail': { en: 'Upload failed - you can try again.', fr: 'Échec du téléversement - vous pouvez réessayer.' },
     // "Mo", not "MB": the unit is written differently in French, and a size
     // limit a customer misreads is a failed upload they blame on the site.
     'cat.detail.toolarge':   { en: 'File too large (max 15MB).', fr: 'Fichier trop volumineux (max 15 Mo).' },
     'cat.detail.noplacement':{ en: 'Pick a placement above to add artwork.', fr: 'Choisissez un emplacement ci-dessus pour ajouter un visuel.' },
-    'cat.detail.rendertag':  { en: 'Render — placement guide', fr: 'Rendu — guide de positionnement' },
+    'cat.detail.rendertag':  { en: 'Render - placement guide', fr: 'Rendu - guide de positionnement' },
     // Load-bearing: it is the sentence that stops a generated preview being
     // read as a photograph of the finished garment. Translated faithfully --
     // it makes exactly the same disclaimer, no softer.
     'cat.detail.rendertip':  { en: 'This view is generated to show placement. The garment colour is matched to your pick; it is not a photograph of the printed item.', fr: 'Cette vue est générée pour illustrer le positionnement. La couleur du vêtement correspond à votre choix; ce n\u2019est pas une photo de l\u2019article imprimé.' },
-    'cat.detail.sleevewarm': { en: 'Matching this sleeve view to your garment colour — about 15 seconds, and only the first time anyone picks this colour.', fr: 'Ajustement de la vue de manche à la couleur du vêtement — environ 15 secondes, et seulement la première fois.' },
+    'cat.detail.sleevewarm': { en: 'Matching this sleeve view to your garment colour - about 15 seconds, and only the first time anyone picks this colour.', fr: 'Ajustement de la vue de manche à la couleur du vêtement - environ 15 secondes, et seulement la première fois.' },
     'cat.detail.sizeslabel': { en: 'Sizes:', fr: 'Tailles :' },
     // The short form of cat.detail.backorder's sibling caveat, shown as a chip
     // under the size row. The FULL sentence is still what reaches a quote and
@@ -1166,7 +1166,7 @@ var SP_LANG = (function() {
     // claim that predates this file and is shown in English today; translating
     // it changes the language, not the promise. Whether the shop wants to make
     // that claim at all is a separate question and a separate change.
-    'cat.detail.backorder':  { en: 'on backorder — about a month', fr: 'en rupture — environ un mois' },
+    'cat.detail.backorder':  { en: 'on backorder - about a month', fr: 'en rupture - environ un mois' },
     'cat.card.bestseller': { en: '★ Bestseller', fr: '★ Populaire' },
     'cat.card.csa': { en: 'CSA Hi-Vis', fr: 'CSA hi-vis' },
     'cat.card.madeincanada': { en: '🇨🇦 Made in Canada', fr: '🇨🇦 Fabriqué au Canada' },
@@ -1196,11 +1196,11 @@ var SP_LANG = (function() {
     'cat.share.createlink': { en: 'Create link', fr: 'Créer le lien' },
     'cat.share.creating': { en: 'Creating…', fr: 'Création…' },
     'cat.share.bademail': { en: 'That email doesn\u2019t look right.', fr: 'Ce courriel semble incorrect.' },
-    'cat.share.toomany': { en: 'Too many links just now — try again shortly.', fr: 'Trop de liens à la fois — réessayez sous peu.' },
+    'cat.share.toomany': { en: 'Too many links just now - try again shortly.', fr: 'Trop de liens à la fois - réessayez sous peu.' },
     'cat.share.failed': { en: 'Could not create the link. Try again.', fr: 'Impossible de créer le lien. Réessayez.' },
     'cat.share.shareddesign': { en: 'Shared design', fr: 'Design partagé' },
     'cat.share.sharedwithyou': { en: 'A design was shared with you', fr: 'Un design a été partagé avec vous' },
-    'cat.share.sharedwithyousub': { en: 'Change the colour, placement or quantity — the artwork stays as it was sent.', fr: 'Changez la couleur, l\u2019emplacement ou la quantité — le visuel reste tel qu\u2019envoyé.' },
+    'cat.share.sharedwithyousub': { en: 'Change the colour, placement or quantity - the artwork stays as it was sent.', fr: 'Changez la couleur, l\u2019emplacement ou la quantité - le visuel reste tel qu\u2019envoyé.' },
     'cat.detail.nextbreak': { en: '${p} each at {n}+', fr: '{p}$ ch. dès {n}' },
     'cat.share.baking': { en: 'Preparing your mockup…', fr: 'Préparation de votre maquette…' },
     'cat.share.bakingsub': { en: 'Rendering your artwork onto the garment.', fr: 'Rendu de votre visuel sur le vêtement.' },
@@ -1214,8 +1214,8 @@ var SP_LANG = (function() {
     'quote.cart.change': { en: 'Change product', fr: 'Changer de produit' },
     'quote.cart.empty.title': { en: 'Start with a product type below', fr: 'Commencez par un type de produit ci-dessous' },
     'quote.cart.empty.sub': {
-      en: 'Pick your garment and we\'ll show the best-selling Bella+Canvas, Gildan, Berne and Adidas blanks in each tier, with live pricing as you change qty / sides — right here, no catalog trip needed.',
-      fr: 'Choisissez votre vêtement et on affiche les meilleurs vendeurs Bella+Canvas, Gildan, Berne et Adidas dans chaque gamme, avec le prix en direct selon la quantité et les faces — ici même, sans passer par le catalogue.'
+      en: 'Pick your garment and we\'ll show the best-selling Bella+Canvas, Gildan, Berne and Adidas blanks in each tier, with live pricing as you change qty / sides - right here, no catalog trip needed.',
+      fr: 'Choisissez votre vêtement et on affiche les meilleurs vendeurs Bella+Canvas, Gildan, Berne et Adidas dans chaque gamme, avec le prix en direct selon la quantité et les faces - ici même, sans passer par le catalogue.'
     },
     'quote.cart.empty.cta': { en: 'or browse all 4,600 styles', fr: 'ou parcourir les 4 600 modèles' },
     'quote.cart.item.color': { en: 'Color:', fr: 'Couleur :' },
@@ -1237,11 +1237,11 @@ var SP_LANG = (function() {
     'quote.cart.emb.printed': { en: 'Printed', fr: 'Imprimé' },
     'quote.cart.emb.embroidered': { en: 'Embroidered', fr: 'Brodé' },
     'quote.cart.emb.toobig': { en: 'Too big to embroider', fr: 'Trop grand pour la broderie' },
-    'quote.cart.combo': { en: 'Volume pricing unlocked: {n} pieces combined across your order — every item gets the {n}-piece rate.', fr: 'Prix de volume débloqué : {n} pièces combinées dans votre commande — chaque article obtient le tarif de {n} pièces.' },
+    'quote.cart.combo': { en: 'Volume pricing unlocked: {n} pieces combined across your order - every item gets the {n}-piece rate.', fr: 'Prix de volume débloqué : {n} pièces combinées dans votre commande - chaque article obtient le tarif de {n} pièces.' },
     // Per-press variants, used only when the cart mixes printing and
     // embroidery — the two never pool, so "every item" would be a lie there.
-    'quote.cart.combo.dtf': { en: 'Volume pricing unlocked: {n} printed pieces combined — every printed item gets the {n}-piece rate.', fr: 'Prix de volume débloqué : {n} pièces imprimées combinées — chaque article imprimé obtient le tarif de {n} pièces.' },
-    'quote.cart.combo.emb': { en: 'Volume pricing unlocked: {n} embroidered pieces combined — every embroidered item gets the {n}-piece rate.', fr: 'Prix de volume débloqué : {n} pièces brodées combinées — chaque article brodé obtient le tarif de {n} pièces.' },
+    'quote.cart.combo.dtf': { en: 'Volume pricing unlocked: {n} printed pieces combined - every printed item gets the {n}-piece rate.', fr: 'Prix de volume débloqué : {n} pièces imprimées combinées - chaque article imprimé obtient le tarif de {n} pièces.' },
+    'quote.cart.combo.emb': { en: 'Volume pricing unlocked: {n} embroidered pieces combined - every embroidered item gets the {n}-piece rate.', fr: 'Prix de volume débloqué : {n} pièces brodées combinées - chaque article brodé obtient le tarif de {n} pièces.' },
     'quote.cart.item.comborate': { en: '{n}-pc rate', fr: 'tarif {n} pcs' },
     // Shown when a line's own pieces are under the bulk floor but the same
     // item + design reaches it across colours — the customer needs to see
@@ -1256,7 +1256,7 @@ var SP_LANG = (function() {
     'quote.placement.group.back': { en: 'Back', fr: 'Arrière' },
     'quote.placement.group.sleeves': { en: 'Sleeves', fr: 'Manches' },
     'quote.placement.leftchest.l': { en: 'Left Chest', fr: 'Poitrine gauche' },
-    'quote.placement.leftchest.d': { en: '~3-4" — logo / pocket', fr: '~3 à 4 po — logo / poche' },
+    'quote.placement.leftchest.d': { en: '~3-4" - logo / pocket', fr: '~3 à 4 po - logo / poche' },
     'quote.placement.centerchest.l': { en: 'Center Chest', fr: 'Poitrine centrale' },
     'quote.placement.centerchest.d': { en: '~7" mid-chest', fr: '~7 po milieu de poitrine' },
     'quote.placement.fullfront.l': { en: 'Full Front', fr: 'Avant complet' },
@@ -1290,7 +1290,7 @@ var SP_LANG = (function() {
     'quote.method.we_supply.s': { en: 'We source the blank', fr: 'On source le vêtement' },
     'quote.method.byo.l': { en: 'Bring Your Own', fr: 'Apportez le vôtre' },
     'quote.method.byo.s': { en: 'You provide garments', fr: 'Vous fournissez les vêtements' },
-    'quote.size.surcharge': { en: '2XL &amp; up add a <strong>$3/pc</strong> surcharge — standard industry rate.', fr: '2XL et plus : supplément de <strong>3 $/pièce</strong> — tarif standard de l\'industrie.' },
+    'quote.size.surcharge': { en: '2XL &amp; up add a <strong>$3/pc</strong> surcharge - standard industry rate.', fr: '2XL et plus : supplément de <strong>3 $/pièce</strong> - tarif standard de l\'industrie.' },
     'quote.size.total': { en: 'Total units:', fr: 'Total d\'unités :' },
     'quote.byo.tag': { en: 'Decoration only · Bring-your-own', fr: 'Décoration seulement · Apportez le vôtre' },
     'quote.byo.per': { en: '/garment', fr: '/vêtement' },
@@ -1315,7 +1315,7 @@ var SP_LANG = (function() {
     'quote.byoline.linetotal':    { en: 'Line total', fr: 'Total de la ligne' },
     'quote.byoline.note':         { en: 'Final number depends on artwork complexity, print size and deadline. Blanks are yours, so this covers decoration only.', fr: 'Le prix final dépend de la complexité du visuel, de la taille et du délai. Les vêtements sont les vôtres : ceci couvre la décoration seulement.' },
     'quote.byoline.add':          { en: 'Add these garments to my quote', fr: 'Ajouter ces vêtements à ma soumission' },
-    'quote.byoline.multi':        { en: 'Add as many different garments as you need — and you can still add blanks from our catalog to the same quote.', fr: 'Ajoutez autant de vêtements différents que nécessaire — vous pouvez aussi ajouter des vêtements de notre catalogue à la même soumission.' },
+    'quote.byoline.multi':        { en: 'Add as many different garments as you need - and you can still add blanks from our catalog to the same quote.', fr: 'Ajoutez autant de vêtements différents que nécessaire - vous pouvez aussi ajouter des vêtements de notre catalogue à la même soumission.' },
     'quote.byoline.badge':        { en: 'Your garments', fr: 'Vos vêtements' },
     'quote.byoline.pending':      { en: 'Decoration priced with your quote', fr: 'Décoration chiffrée avec votre soumission' },
     'quote.byoline.where':       { en: 'Where does it go?', fr: 'O\u00f9 \u00e7a va ?' },
@@ -1325,19 +1325,19 @@ var SP_LANG = (function() {
     'quote.byoline.pl.back-top':    { en: 'Upper back',   fr: 'Haut du dos' },
     'quote.byoline.pl.back-full':   { en: 'Full back',    fr: 'Dos complet' },
     'quote.byoline.pl.left-sleeve': { en: 'Sleeve',       fr: 'Manche' },
-    'quote.byoline.embplacement': { en: 'A full back is printed, not stitched \u2014 pick an upper back for embroidery.',
-                                    fr: 'Un dos complet s\u2019imprime, il ne se brode pas \u2014 choisissez le haut du dos pour la broderie.' },
-    'quote.byoline.nocheckout.short': { en: 'Your own garments are quoted, not paid for up front \u2014 we confirm the count when the box arrives.',
-                                        fr: 'Vos propres v\u00eatements sont chiffr\u00e9s, pas pay\u00e9s d\u2019avance \u2014 on confirme la quantit\u00e9 \u00e0 la r\u00e9ception.' },
-    'quote.byoline.err.embmin': { en: 'Embroidery needs {min}+ pieces \u2014 add {n} more, or switch to DTG / DTF',
-                                  fr: 'La broderie exige {min} pi\u00e8ces ou plus \u2014 ajoutez-en {n}, ou passez au DTG / DTF' },
-    'quote.byoline.err.qtymax': { en: 'That is more than {max} pieces \u2014 give us a call and we will quote it properly.',
-                                  fr: 'C\u2019est plus de {max} pi\u00e8ces \u2014 appelez-nous et on vous fera une vraie soumission.' },
+    'quote.byoline.embplacement': { en: 'A full back is printed, not stitched - pick an upper back for embroidery.',
+                                    fr: 'Un dos complet s\u2019imprime, il ne se brode pas - choisissez le haut du dos pour la broderie.' },
+    'quote.byoline.nocheckout.short': { en: 'Your own garments are quoted, not paid for up front - we confirm the count when the box arrives.',
+                                        fr: 'Vos propres v\u00eatements sont chiffr\u00e9s, pas pay\u00e9s d\u2019avance - on confirme la quantit\u00e9 \u00e0 la r\u00e9ception.' },
+    'quote.byoline.err.embmin': { en: 'Embroidery needs {min}+ pieces - add {n} more, or switch to DTG / DTF',
+                                  fr: 'La broderie exige {min} pi\u00e8ces ou plus - ajoutez-en {n}, ou passez au DTG / DTF' },
+    'quote.byoline.err.qtymax': { en: 'That is more than {max} pieces - give us a call and we will quote it properly.',
+                                  fr: 'C\u2019est plus de {max} pi\u00e8ces - appelez-nous et on vous fera une vraie soumission.' },
     'quote.liveprice.sofar':    { en: 'Priced so far', fr: 'Chiffr\u00e9 jusqu\u2019ici' },
     'quote.byoline.err.desc':     { en: 'Tell us what the garments are so we can price the decoration.', fr: 'Dites-nous de quels vêtements il s’agit pour chiffrer la décoration.' },
     'quote.byoline.err.qty':      { en: 'How many garments are you sending?', fr: 'Combien de vêtements envoyez-vous ?' },
-    'quote.byoline.err.addfirst': { en: 'Add your garments to the quote first — the button under the estimate.', fr: 'Ajoutez d\'abord vos vêtements à la soumission — le bouton sous l\'estimation.' },
-    'quote.byoline.err.ordmin':   { en: 'Orders start at {min} pieces \u2014 add {n} more', fr: 'Les commandes commencent à {min} pièces \u2014 ajoutez-en {n}' },
+    'quote.byoline.err.addfirst': { en: 'Add your garments to the quote first - the button under the estimate.', fr: 'Ajoutez d\'abord vos vêtements à la soumission - le bouton sous l\'estimation.' },
+    'quote.byoline.err.ordmin':   { en: 'Orders start at {min} pieces - add {n} more', fr: 'Les commandes commencent à {min} pièces - ajoutez-en {n}' },
     'quote.min.order': {
       en: 'The minimum is {ordermin} pieces of an item and you have {n}. Add {short} more, or pick Sample.',
       fr: 'Le minimum est de {ordermin} pi\u00e8ces d\u2019un article et vous en avez {n}. Ajoutez-en {short}, ou choisissez \u00c9chantillon.' },
@@ -1395,7 +1395,7 @@ var SP_LANG = (function() {
     'cat.detail.minprice': { en: 'Minimum {min} of this item, or pick Sample', fr: 'Minimum {min} de cet article, ou choisissez Échantillon' },
     'cat.detail.meter.sample': { en: '<strong>Sample:</strong> one decorated piece, no price shown. It goes in as a sample request with your cart.', fr: '<strong>Échantillon :</strong> une pièce décorée, sans prix affiché. Il part comme demande d’échantillon avec votre panier.' },
     'cat.detail.meter.min': { en: 'Add at least <strong>{min}</strong> of this item (the minimum counts every colour already in your cart), or pick 1 for a sample.', fr: 'Ajoutez au moins <strong>{min}</strong> de cet article (le minimum compte toutes les couleurs déjà dans votre panier), ou choisissez 1 pour un échantillon.' },
-    'quote.byoline.nocheckout':   { en: 'Orders with your own garments are quoted, not checked out — we confirm the count and the blanks when they arrive. Tap “Get my free quote” and we\'ll come back within the hour.', fr: 'Les commandes avec vos propres vêtements sont chiffrées, pas payées en ligne — nous confirmons la quantité et les vêtements à leur arrivée. Touchez « Obtenir ma soumission gratuite » et nous revenons vers vous dans l’heure.' },
+    'quote.byoline.nocheckout':   { en: 'Orders with your own garments are quoted, not checked out - we confirm the count and the blanks when they arrive. Tap “Get my free quote” and we\'ll come back within the hour.', fr: 'Les commandes avec vos propres vêtements sont chiffrées, pas payées en ligne - nous confirmons la quantité et les vêtements à leur arrivée. Touchez « Obtenir ma soumission gratuite » et nous revenons vers vous dans l’heure.' },
     'quote.byo.sides1': { en: '1 side', fr: '1 côté' },
     'quote.byo.qty': { en: 'Qty', fr: 'Qté' },
     'quote.byo.total': { en: 'Total decoration', fr: 'Total décoration' },
@@ -1439,24 +1439,24 @@ var SP_LANG = (function() {
     'quote.contact.email.ph': { en: 'you@example.com', fr: 'vous@exemple.com' },
     'quote.contact.phonelabel': { en: 'Phone *', fr: 'Téléphone *' },
     'quote.contact.phone.ph': { en: '514-xxx-xxxx', fr: '514-xxx-xxxx' },
-    'quote.contact.phone.invalid': { en: 'Please add a phone number we can reach you on — it’s the fastest way to confirm sizes and artwork.', fr: 'Veuillez indiquer un numéro de téléphone où vous joindre — c’est le moyen le plus rapide de confirmer les tailles et le visuel.' },
+    'quote.contact.phone.invalid': { en: 'Please add a phone number we can reach you on - it’s the fastest way to confirm sizes and artwork.', fr: 'Veuillez indiquer un numéro de téléphone où vous joindre - c’est le moyen le plus rapide de confirmer les tailles et le visuel.' },
     'quote.contact.delivery': { en: 'Delivery preference', fr: 'Préférence de livraison' },
     'quote.contact.delivery.opt1': { en: 'Local pickup (West Island)', fr: 'Ramassage local (Ouest-de-l\'Île)' },
     'quote.contact.delivery.opt2': { en: 'Montreal delivery', fr: 'Livraison à Montréal' },
     'quote.contact.delivery.opt3': { en: 'Shipping (Canada-wide)', fr: 'Expédition (partout au Canada)' },
     'quote.contact.needby': { en: 'When do you need these by? <span style="color:#888;font-weight:400">(optional)</span>', fr: 'Pour quand en avez-vous besoin ? <span style="color:#888;font-weight:400">(facultatif)</span>' },
-    'quote.contact.needby.hint': { en: 'The day you need them in hand. Within 2–4 business days? Toggle Rush — rush orders are confirmed by phone, not paid online.', fr: 'Le jour où il vous les faut en main. D\'ici 2 à 4 jours ouvrables ? Activez Urgent — les commandes urgentes sont confirmées par téléphone, pas payées en ligne.' },
+    'quote.contact.needby.hint': { en: 'The day you need them in hand. Within 2–4 business days? Toggle Rush - rush orders are confirmed by phone, not paid online.', fr: 'Le jour où il vous les faut en main. D\'ici 2 à 4 jours ouvrables ? Activez Urgent - les commandes urgentes sont confirmées par téléphone, pas payées en ligne.' },
     'quote.contact.rushlabel': { en: 'Rush?', fr: 'Urgent ?' },
-    'quote.contact.rush': { en: 'Rush — I need these within 2–4 business days', fr: 'Urgent — j\'en ai besoin d\'ici 2 à 4 jours ouvrables' },
+    'quote.contact.rush': { en: 'Rush - I need these within 2–4 business days', fr: 'Urgent - j\'en ai besoin d\'ici 2 à 4 jours ouvrables' },
     // Rush mode on the order step (2026-10-24): a rush cannot be paid online.
     // The pay button goes away; the quote button becomes the request, and the
     // note says we call. No date and no price are promised here — the call is
     // where both get confirmed.
-    'quote.rush.quotebtn': { en: 'Send my rush request — we\'ll call you', fr: 'Envoyer ma demande urgente — on vous appelle' },
+    'quote.rush.quotebtn': { en: 'Send my rush request - we\'ll call you', fr: 'Envoyer ma demande urgente - on vous appelle' },
     'quote.rush.note': { en: 'Rush orders aren\'t paid online. Send this and we\'ll call you at the first chance we get to confirm the date and the price.', fr: 'Les commandes urgentes ne se paient pas en ligne. Envoyez ceci et on vous appelle à la première occasion pour confirmer la date et le prix.' },
-    'quote.rush.blocked': { en: 'Rush orders aren\'t paid online — send the request and we\'ll call you to confirm the date and the price.', fr: 'Les commandes urgentes ne se paient pas en ligne — envoyez la demande et on vous appelle pour confirmer la date et le prix.' },
-    'quote.cart.addmore.hint': { en: 'Each item can have its own print method and sizes — mix DTG and embroidery freely.', fr: 'Chaque article peut avoir sa propre méthode d\'impression et ses tailles — combinez DTG et broderie librement.' },
-    'quote.promoApplied.body': { en: 'Locked to this quote. Your free tee is added once we confirm 15+ units — no code needed.', fr: 'Réservé à cette soumission. Votre t-shirt gratuit est ajouté dès la confirmation de 15 unités ou plus — aucun code requis.' },
+    'quote.rush.blocked': { en: 'Rush orders aren\'t paid online - send the request and we\'ll call you to confirm the date and the price.', fr: 'Les commandes urgentes ne se paient pas en ligne - envoyez la demande et on vous appelle pour confirmer la date et le prix.' },
+    'quote.cart.addmore.hint': { en: 'Each item can have its own print method and sizes - mix DTG and embroidery freely.', fr: 'Chaque article peut avoir sa propre méthode d\'impression et ses tailles - combinez DTG et broderie librement.' },
+    'quote.promoApplied.body': { en: 'Locked to this quote. Your free tee is added once we confirm 15+ units - no code needed.', fr: 'Réservé à cette soumission. Votre t-shirt gratuit est ajouté dès la confirmation de 15 unités ou plus - aucun code requis.' },
     'quote.contact.hear': { en: 'How did you hear about us?', fr: 'Comment avez-vous entendu parler de nous ?' },
     'quote.contact.hear.opt1': { en: 'Google search', fr: 'Recherche Google' },
     'quote.contact.hear.opt2': { en: 'Instagram', fr: 'Instagram' },
@@ -1465,14 +1465,14 @@ var SP_LANG = (function() {
     'quote.contact.hear.opt5': { en: 'Repeat customer', fr: 'Client habitué' },
     'quote.contact.hear.opt6': { en: 'Other', fr: 'Autre' },
     'quote.success.h2': { en: 'Quote request sent!', fr: 'Demande de soumission envoyée !' },
-    'quote.success.p': { en: 'We\'ll send your quote by email within an hour during business hours (9am-6pm). Check your inbox — and spam, just in case.', fr: 'Nous enverrons votre soumission par courriel en moins d\'une heure pendant les heures d\'ouverture (9 h à 18 h). Vérifiez votre boîte de réception — et le pourriel, au cas où.' },
+    'quote.success.p': { en: 'We\'ll send your quote by email within an hour during business hours (9am-6pm). Check your inbox - and spam, just in case.', fr: 'Nous enverrons votre soumission par courriel en moins d\'une heure pendant les heures d\'ouverture (9 h à 18 h). Vérifiez votre boîte de réception - et le pourriel, au cas où.' },
     'quote.success.btn': { en: 'Back to Home', fr: 'Retour à l\'accueil' },
     'quote.reassure.tag': { en: 'Included with your quote', fr: 'Inclus avec votre soumission' },
     'quote.reassure.title': { en: 'A photoreal mockup, made for you', fr: 'Une maquette photoréaliste, créée pour vous' },
-    'quote.reassure.copy': { en: 'Fill in your details below. Within an hour our team renders a printed-quality preview on the exact garment + colour you picked — no fake-looking SVG, no guesswork — and emails it to you with the price.', fr: 'Remplissez vos détails plus bas. En moins d\'une heure, notre équipe rend un aperçu de qualité impression sur le vêtement et la couleur exacts que vous avez choisis — pas de SVG factice, aucune supposition — et vous l\'envoie avec le prix par courriel.' },
+    'quote.reassure.copy': { en: 'Fill in your details below. Within an hour our team renders a printed-quality preview on the exact garment + colour you picked - no fake-looking SVG, no guesswork - and emails it to you with the price.', fr: 'Remplissez vos détails plus bas. En moins d\'une heure, notre équipe rend un aperçu de qualité impression sur le vêtement et la couleur exacts que vous avez choisis - pas de SVG factice, aucune supposition - et vous l\'envoie avec le prix par courriel.' },
     'quote.reassure.step1': { en: 'You submit your design &amp; details', fr: 'Vous soumettez votre design et vos détails' },
     'quote.reassure.step2': { en: 'We render the mockup &amp; price the order', fr: 'On rend la maquette et on fixe le prix' },
-    'quote.reassure.step3': { en: 'You approve — we print &amp; ship', fr: 'Vous approuvez — on imprime et expédie' },
+    'quote.reassure.step3': { en: 'You approve - we print &amp; ship', fr: 'Vous approuvez - on imprime et expédie' },
     'quote.reassure.foot': { en: 'Usually back within the hour, 9am–6pm.', fr: 'Habituellement en moins d\'une heure, 9 h à 18 h.' },
     'quote.sidebar.shipping.h':    { en: 'Shipping', fr: 'Expédition' },
     'quote.sidebar.shipping.sub':  { en: 'Enter your postal/zip code for a live shipping quote.', fr: 'Entrez votre code postal pour une estimation en direct.' },
@@ -1481,16 +1481,16 @@ var SP_LANG = (function() {
     // Pickup / delivery pill toggle + pickup-mode body copy.
     'quote.sidebar.fulfill.pickup':   { en: 'In-store pickup', fr: 'Cueillette en magasin' },
     'quote.sidebar.fulfill.delivery': { en: 'Delivery',        fr: 'Livraison' },
-    'quote.sidebar.pickup.free': { en: 'FREE \u2014 In-store pickup', fr: 'GRATUIT \u2014 Cueillette en magasin' },
+    'quote.sidebar.pickup.free': { en: 'FREE - In-store pickup', fr: 'GRATUIT - Cueillette en magasin' },
     'quote.sidebar.pickup.note': { en: 'We\u2019ll text or email you when your order is ready for pickup.', fr: 'Nous vous écrirons ou vous appellerons quand votre commande sera prête.' },
     'quote.sidebar.next.h': { en: 'What happens next?', fr: 'Et la suite ?' },
-    'quote.sidebar.next.p1': { en: 'We review your request and send a detailed quote — usually within an hour during business hours (9am–6pm).', fr: 'On examine votre demande et on envoie une soumission détaillée — habituellement en moins d\'une heure pendant les heures d\'ouverture (9 h à 18 h).' },
+    'quote.sidebar.next.p1': { en: 'We review your request and send a detailed quote - usually within an hour during business hours (9am–6pm).', fr: 'On examine votre demande et on envoie une soumission détaillée - habituellement en moins d\'une heure pendant les heures d\'ouverture (9 h à 18 h).' },
     'quote.sidebar.next.p2': { en: 'You approve a mockup before we print.', fr: 'Vous approuvez une maquette avant l\'impression.' },
     'quote.sidebar.talk.h': { en: 'Prefer to talk?', fr: 'Préférez-vous parler ?' },
     'quote.sidebar.talk.hours': { en: 'Open Mon-Fri 10am-4pm, Sat-Sun 12-4pm. Call before visiting.', fr: 'Ouvert du lundi au vendredi de 10 h à 16 h, samedi et dimanche de 12 h à 16 h. Appelez avant de passer.' },
     'quote.freetee.nudge':    { en: 'Add {n} more and the 16th tee is on us.', fr: 'Encore {n} et le 16e t-shirt est offert.' },
-    'quote.freetee.included': { en: 'Free tee included \u2014 same design. We\'ll confirm your size.', fr: 'T-shirt gratuit inclus \u2014 m\u00eame design. On confirmera votre taille.' },
-    'quote.freetee.cartline': { en: 'Free tee \u2014 same design, on us', fr: 'T-shirt gratuit \u2014 m\u00eame design, offert' },
+    'quote.freetee.included': { en: 'Free tee included - same design. We\'ll confirm your size.', fr: 'T-shirt gratuit inclus - m\u00eame design. On confirmera votre taille.' },
+    'quote.freetee.cartline': { en: 'Free tee - same design, on us', fr: 'T-shirt gratuit - m\u00eame design, offert' },
     'quote.sidebar.promo.h': { en: 'Free tee on orders of 15+', fr: 'T-shirt gratuit dès 15 articles' },
     'quote.sidebar.promo.p': { en: 'Added automatically once your order reaches 15 units. Same design, no code needed.', fr: 'Ajouté automatiquement dès que votre commande atteint 15 unités. Même design, aucun code requis.' },
     'quote.alert.product': { en: 'Please select a product from the catalog.', fr: 'Veuillez sélectionner un produit du catalogue.' },
@@ -1511,7 +1511,7 @@ var SP_LANG = (function() {
     // ===== RFP =====
     'rfp.label': { en: 'For Procurement &amp; Operations Teams', fr: 'Pour les équipes d\'approvisionnement et d\'opérations' },
     'rfp.h1': { en: 'Request procurement pricing', fr: 'Demander des prix d\'approvisionnement' },
-    'rfp.sub': { en: 'Tell us about the program. We\'ll come back with a quote, mockup timeline, and term sheet — usually within an hour during business hours.', fr: 'Parlez-nous du programme. On revient avec une soumission, un échéancier de maquette et une fiche de modalités — habituellement en moins d\'une heure pendant les heures d\'ouverture.' },
+    'rfp.sub': { en: 'Tell us about the program. We\'ll come back with a quote, mockup timeline, and term sheet - usually within an hour during business hours.', fr: 'Parlez-nous du programme. On revient avec une soumission, un échéancier de maquette et une fiche de modalités - habituellement en moins d\'une heure pendant les heures d\'ouverture.' },
     'rfp.sect.company': { en: 'Company', fr: 'Entreprise' },
     'rfp.sect.order': { en: 'The order', fr: 'La commande' },
     'rfp.sect.terms': { en: 'Terms &amp; compliance', fr: 'Modalités et conformité' },
@@ -1553,10 +1553,10 @@ var SP_LANG = (function() {
     'quote.cz.bg.help.auto': { en: 'Knocks out the colour sampled from the artwork corners, everywhere.', fr: 'Retire partout la couleur \u00e9chantillonn\u00e9e dans les coins du visuel.' },
     'quote.cz.bg.help.white': { en: 'Knocks out white everywhere in the artwork.', fr: 'Retire le blanc partout dans le visuel.' },
     'quote.cz.bg.help.black': { en: 'Knocks out black everywhere in the artwork.', fr: 'Retire le noir partout dans le visuel.' },
-    'quote.cz.bg.restage': { en: 'Background mode changed \u2014 tap \u201cPreview on garment\u201d again.', fr: 'Mode d\u2019arri\u00e8re-plan modifi\u00e9 \u2014 touchez de nouveau \u00ab\u00a0Aper\u00e7u sur le v\u00eatement\u00a0\u00bb.' },
+    'quote.cz.bg.restage': { en: 'Background mode changed - tap \u201cPreview on garment\u201d again.', fr: 'Mode d\u2019arri\u00e8re-plan modifi\u00e9 - touchez de nouveau \u00ab\u00a0Aper\u00e7u sur le v\u00eatement\u00a0\u00bb.' },
     'rfp.label.firstqty': { en: 'How many pieces in this first order?', fr: 'Combien de pièces pour cette première commande ?' },
     'rfp.ph.firstqty': { en: 'e.g. 120', fr: 'ex. 120' },
-    'rfp.hint.firstqty': { en: 'Total pieces across all garments and sizes for the order you\u2019re quoting now — not your annual program. A rough number is fine.', fr: 'Nombre total de pièces, tous vêtements et tailles confondus, pour la commande que vous faites soumissionner maintenant — pas votre programme annuel. Une estimation suffit.' },
+    'rfp.hint.firstqty': { en: 'Total pieces across all garments and sizes for the order you\u2019re quoting now - not your annual program. A rough number is fine.', fr: 'Nombre total de pièces, tous vêtements et tailles confondus, pour la commande que vous faites soumissionner maintenant - pas votre programme annuel. Une estimation suffit.' },
     'rfp.label.volume': { en: 'Annual unit volume', fr: 'Volume annuel d\'unités' },
     'rfp.vol.500': { en: 'Under 500 units', fr: 'Moins de 500 unités' },
     'rfp.vol.500-2000': { en: '500 – 2,000', fr: '500 à 2 000' },
@@ -1585,13 +1585,13 @@ var SP_LANG = (function() {
     'rfp.comp.none': { en: 'None required', fr: 'Aucune requise' },
     'rfp.label.brandfile': { en: 'Brand guidelines / sample artwork (optional)', fr: 'Charte graphique / visuel d\'exemple (facultatif)' },
     'rfp.upload.text': { en: 'Attach brand guidelines, existing artwork, or a previous sample', fr: 'Joignez la charte graphique, un visuel existant ou un échantillon antérieur' },
-    'rfp.upload.sub': { en: 'PDF, AI, PSD, PNG, JPG — up to 15 MB', fr: 'PDF, AI, PSD, PNG, JPG — jusqu\'à 15 Mo' },
+    'rfp.upload.sub': { en: 'PDF, AI, PSD, PNG, JPG - up to 15 MB', fr: 'PDF, AI, PSD, PNG, JPG - jusqu\'à 15 Mo' },
     'rfp.label.extra': { en: 'Anything else we should know?', fr: 'Autre chose qu\'on devrait savoir ?' },
     'rfp.ph.extra': { en: 'Sizing data, attrition rate, existing supplier (and what\'s missing), specific compliance audit windows, etc.', fr: 'Données de taille, taux d\'attrition, fournisseur actuel (et ce qui manque), fenêtres d\'audit de conformité, etc.' },
     'rfp.compliance.line': { en: 'By submitting, you agree we may contact you with quote details. No spam, no list-sharing. We respond within an hour during business hours.', fr: 'En soumettant, vous acceptez qu\'on vous contacte avec les détails de la soumission. Aucun pourriel, aucun partage de liste. On répond en moins d\'une heure pendant les heures d\'ouverture.' },
     'rfp.submit': { en: 'Send RFP →', fr: 'Envoyer la demande →' },
     'rfp.success.h2': { en: 'RFP received', fr: 'Demande reçue' },
-    'rfp.success.p': { en: 'We\'ll be in touch with quoted pricing, a mockup timeline, and proposed payment terms — usually within the hour during business hours, otherwise first thing next business day.', fr: 'On vous reviendra avec les prix, un échéancier de maquette et les modalités de paiement proposées — habituellement en moins d\'une heure pendant les heures d\'ouverture, sinon dès le prochain jour ouvrable.' },
+    'rfp.success.p': { en: 'We\'ll be in touch with quoted pricing, a mockup timeline, and proposed payment terms - usually within the hour during business hours, otherwise first thing next business day.', fr: 'On vous reviendra avec les prix, un échéancier de maquette et les modalités de paiement proposées - habituellement en moins d\'une heure pendant les heures d\'ouverture, sinon dès le prochain jour ouvrable.' },
     'rfp.rail.next.h': { en: 'What happens after you submit', fr: 'Et la suite après votre envoi' },
     'rfp.rail.next.li1': { en: 'We reply within the hour during business hours with quoted bulk pricing.', fr: 'On répond en moins d\'une heure pendant les heures d\'ouverture avec des prix de gros.' },
     'rfp.rail.next.li2': { en: 'You approve a photoreal mockup before any production run.', fr: 'Vous approuvez une maquette photoréaliste avant toute production.' },
@@ -1600,10 +1600,10 @@ var SP_LANG = (function() {
     'rfp.rail.terms.h': { en: 'Standard terms', fr: 'Modalités standards' },
     'rfp.rail.terms.li1': { en: 'Full payment to start production. Net 30 from invoice date for repeat accounts.', fr: 'Paiement complet pour démarrer la production. Net 30 à partir de la date de facture pour les comptes réguliers.' },
     'rfp.rail.terms.li2': { en: 'Custom terms available for repeat accounts and standing programs.', fr: 'Modalités sur mesure pour les comptes habituels et les programmes permanents.' },
-    'rfp.rail.terms.li3': { en: 'Free quote — no obligation, no commitment until you approve the mockup.', fr: 'Soumission gratuite — sans obligation, aucun engagement avant l\'approbation de la maquette.' },
+    'rfp.rail.terms.li3': { en: 'Free quote - no obligation, no commitment until you approve the mockup.', fr: 'Soumission gratuite - sans obligation, aucun engagement avant l\'approbation de la maquette.' },
     'rfp.rail.terms.li4': { en: '4.7 stars on Google from 37 Montreal reviews.', fr: '4,7 étoiles sur Google, 37 avis de clients montréalais.' },
     'rfp.rail.quote.body': { en: 'Perfect quality and excellent service. Definitely worth checking out!', fr: 'Qualité parfaite et excellent service. Vaut vraiment la peine d\'essayer !' },
-    'rfp.rail.quote.attr': { en: '— Bavneet Kaur, verified Google review (4.7 / 37 on Google)', fr: '— Bavneet Kaur, avis Google vérifié (4,7 / 37 sur Google)' },
+    'rfp.rail.quote.attr': { en: '- Bavneet Kaur, verified Google review (4.7 / 37 on Google)', fr: '- Bavneet Kaur, avis Google vérifié (4,7 / 37 sur Google)' },
 
     // ===== INDUSTRIES =====
     // Construction
@@ -1614,7 +1614,7 @@ var SP_LANG = (function() {
     'ind.construction.h2.challenges': { en: 'The three things that actually matter', fr: 'Les trois choses qui comptent vraiment' },
     'ind.construction.h2.products': { en: 'Workwear we print for Montreal contractors', fr: 'Vêtements de travail qu\'on imprime pour les entrepreneurs montréalais' },
     'ind.construction.h2.pricing': { en: 'What a 50-person crew uniform actually costs', fr: 'Ce que coûte vraiment l\'uniforme d\'une équipe de 50 personnes' },
-    'ind.construction.h2.bulk': { en: 'Hi-vis T-Shirt — per unit by quantity', fr: 'T-shirt hi-vis — prix unitaire selon la quantité' },
+    'ind.construction.h2.bulk': { en: 'Hi-vis T-Shirt - per unit by quantity', fr: 'T-shirt hi-vis - prix unitaire selon la quantité' },
     'ind.construction.h2.process': { en: 'From RFP to delivered crew uniforms', fr: 'De la demande aux uniformes livrés' },
     'ind.construction.h2.faq': { en: 'Questions construction procurement leads ask us', fr: 'Questions des responsables d\'approvisionnement en construction' },
     'ind.construction.cta.h2': { en: 'Ready to outfit the crew?', fr: 'Prêt à habiller votre équipe ?' },
@@ -1688,10 +1688,10 @@ var SP_LANG = (function() {
     'guide.crew.h1': { en: 'What does it actually cost to outfit a 50-person construction crew?', fr: 'Combien coûte vraiment équiper une équipe de construction de 50 personnes ?' },
     'guide.crew.lede': { en: 'Most "uniform cost" articles quote the unit price and stop. The real number includes sizing-day labor, sample approvals, reorder budget, and year-2 attrition. Here\'s the actual math.', fr: 'La plupart des articles sur le coût d\'uniforme donnent juste le prix unitaire. Le vrai chiffre inclut la journée de prise des tailles, les approbations d\'échantillon, le budget de recommande et l\'attrition de l\'an 2. Voici le calcul réel.' },
     'guide.crew.h2.scenario': { en: 'The scenario', fr: 'Le scénario' },
-    'guide.crew.h2.initial': { en: 'Initial outfit cost — the unit-price math', fr: 'Coût initial — le calcul au prix unitaire' },
+    'guide.crew.h2.initial': { en: 'Initial outfit cost - the unit-price math', fr: 'Coût initial - le calcul au prix unitaire' },
     'guide.crew.h2.hidden': { en: 'The four hidden costs nobody quotes', fr: 'Les quatre coûts cachés que personne ne mentionne' },
     'guide.crew.h2.year1': { en: 'The full year-1 cost', fr: 'Le coût complet de l\'an 1' },
-    'guide.crew.h2.year2': { en: 'Year-2 onward — the steady-state cost', fr: 'À partir de l\'an 2 — le coût en régime permanent' },
+    'guide.crew.h2.year2': { en: 'Year-2 onward - the steady-state cost', fr: 'À partir de l\'an 2 - le coût en régime permanent' },
     'guide.crew.h2.savings': { en: 'Where the savings come from', fr: 'D\'où viennent les économies' },
     'guide.crew.h2.formula': { en: 'Recommended budget formula', fr: 'Formule budgétaire recommandée' },
     'guide.crew.h2.related': { en: 'Related guides &amp; industry programs', fr: 'Guides et programmes connexes' },
@@ -1715,12 +1715,12 @@ var SP_LANG = (function() {
     'guide.proc.label': { en: 'Guide · Procurement', fr: 'Guide · Approvisionnement' },
     'guide.proc.h1': { en: 'How to spec a uniform program for 50–500 employees: a procurement checklist', fr: 'Comment spécifier un programme d\'uniforme pour 50 à 500 employés : une liste d\'approvisionnement' },
     'guide.proc.lede': { en: 'A six-step procurement framework for HR and operations leads building a uniform program from scratch. Avoids the three things that make uniform programs fail.', fr: 'Un cadre d\'approvisionnement en six étapes pour les responsables RH et opérations qui bâtissent un programme d\'uniforme. Évite les trois choses qui font échouer un programme.' },
-    'guide.proc.h2.step1': { en: 'Step 1 — Define the wear policy', fr: 'Étape 1 — Définir la politique de port' },
-    'guide.proc.h2.step2': { en: 'Step 2 — Pick the base garments', fr: 'Étape 2 — Choisir les vêtements de base' },
-    'guide.proc.h2.step3': { en: 'Step 3 — Standardize decoration method and placement', fr: 'Étape 3 — Standardiser la méthode et l\'emplacement de la décoration' },
-    'guide.proc.h2.step4': { en: 'Step 4 — Capture sizes once, then maintain', fr: 'Étape 4 — Prendre les tailles une fois, puis maintenir' },
-    'guide.proc.h2.step5': { en: 'Step 5 — Design the reorder workflow', fr: 'Étape 5 — Concevoir le flux de recommande' },
-    'guide.proc.h2.step6': { en: 'Step 6 — Evaluate suppliers on the right criteria', fr: 'Étape 6 — Évaluer les fournisseurs sur les bons critères' },
+    'guide.proc.h2.step1': { en: 'Step 1 - Define the wear policy', fr: 'Étape 1 - Définir la politique de port' },
+    'guide.proc.h2.step2': { en: 'Step 2 - Pick the base garments', fr: 'Étape 2 - Choisir les vêtements de base' },
+    'guide.proc.h2.step3': { en: 'Step 3 - Standardize decoration method and placement', fr: 'Étape 3 - Standardiser la méthode et l\'emplacement de la décoration' },
+    'guide.proc.h2.step4': { en: 'Step 4 - Capture sizes once, then maintain', fr: 'Étape 4 - Prendre les tailles une fois, puis maintenir' },
+    'guide.proc.h2.step5': { en: 'Step 5 - Design the reorder workflow', fr: 'Étape 5 - Concevoir le flux de recommande' },
+    'guide.proc.h2.step6': { en: 'Step 6 - Evaluate suppliers on the right criteria', fr: 'Étape 6 - Évaluer les fournisseurs sur les bons critères' },
     'guide.proc.h2.rfp': { en: 'What an actual RFP looks like', fr: 'À quoi ressemble une vraie demande de prix' },
     'guide.proc.h2.related': { en: 'Related industry programs', fr: 'Programmes connexes' },
     'guide.proc.cta.h3': { en: 'Build the program with us', fr: 'Bâtissons le programme ensemble' },
@@ -1734,7 +1734,7 @@ var SP_LANG = (function() {
 
     // Sign in
     'account.signin.h1':       { en: 'Sign in', fr: 'Connexion' },
-    'account.signin.sub':      { en: 'We\'ll send you a 6-digit code — no password needed.', fr: 'Nous vous enverrons un code à 6 chiffres — aucun mot de passe requis.' },
+    'account.signin.sub':      { en: 'We\'ll send you a 6-digit code - no password needed.', fr: 'Nous vous enverrons un code à 6 chiffres - aucun mot de passe requis.' },
     'account.signin.tab.email':{ en: 'Email', fr: 'Courriel' },
     'account.signin.tab.phone':{ en: 'Phone', fr: 'Téléphone' },
     'account.signin.label.email':{ en: 'Email address', fr: 'Adresse courriel' },
@@ -1783,7 +1783,7 @@ var SP_LANG = (function() {
     'account.orders.active':   { en: 'Active', fr: 'En cours' },
     'account.orders.past':     { en: 'Past orders', fr: 'Commandes passées' },
     'account.orders.empty.active':{ en: 'No active quotes. <a href="/quote">Start a new one →</a>', fr: 'Aucune demande en cours. <a href="/quote">Démarrer une nouvelle →</a>' },
-    'account.orders.empty.past':{ en: 'No past orders yet — they\'ll show up here after your first one ships.', fr: 'Aucune commande passée — elles apparaîtront ici après l\'expédition de votre première.' },
+    'account.orders.empty.past':{ en: 'No past orders yet - they\'ll show up here after your first one ships.', fr: 'Aucune commande passée - elles apparaîtront ici après l\'expédition de votre première.' },
     'account.orders.btn.track':{ en: 'Track',   fr: 'Suivre' },
     'account.orders.btn.reorder':{ en: 'Reorder', fr: 'Recommander' },
 
@@ -1816,7 +1816,7 @@ var SP_LANG = (function() {
 
     // Programs
     'account.prog.h1':         { en: 'Programs', fr: 'Programmes' },
-    'account.prog.sub':        { en: 'Institutional ordering — cohorts, catalog whitelists, spending allowances, reporting.', fr: 'Achats institutionnels — cohortes, listes de catalogues, plafonds de dépenses, rapports.' },
+    'account.prog.sub':        { en: 'Institutional ordering - cohorts, catalog whitelists, spending allowances, reporting.', fr: 'Achats institutionnels - cohortes, listes de catalogues, plafonds de dépenses, rapports.' },
     'account.prog.your':       { en: 'Your program', fr: 'Votre programme' },
     'account.prog.shop':       { en: 'Shop your catalog →', fr: 'Voir votre catalogue →' },
     'account.prog.allowance':  { en: 'Allowance', fr: 'Plafond' },
@@ -1834,8 +1834,8 @@ var SP_LANG = (function() {
     // post-submit confirmation panel + the OTP email so the form stays
     // scannable on iPhone.
     'quote.account.signup':    {
-      en: '<strong>Create an account</strong> to track this quote and reorder later — we\'ll email you a sign-in link.',
-      fr: '<strong>Créer un compte</strong> pour suivre cette soumission et recommander plus tard — nous vous enverrons un lien de connexion par courriel.'
+      en: '<strong>Create an account</strong> to track this quote and reorder later - we\'ll email you a sign-in link.',
+      fr: '<strong>Créer un compte</strong> pour suivre cette soumission et recommander plus tard - nous vous enverrons un lien de connexion par courriel.'
     }
   };
 

@@ -70,15 +70,14 @@
 
     <div class="hero">
       <h1>Your designs</h1>
-      <p>Everything you've customized or shared with us. Pick one up where you left off &mdash; the artwork, colour and print position come back exactly as you set them.</p>
+      <p>Everything you've customized or shared with us. Pick one up where you left off - the artwork, colour and print position come back exactly as you set them.</p>
     </div>
 
     <div id="state" class="loading">Loading your designs&hellip;</div>
     <div id="grid" class="grid" hidden></div>
 
     <p class="note" id="note" hidden>
-      Hiding a design takes it off this page. We keep our copy so we can reprint it for you later &mdash;
-      just ask, or <a href="/fr/quote" style="text-decoration:underline">start a quote</a>.
+      Hiding a design takes it off this page. We keep our copy so we can reprint it for you later - just ask, or <a href="/fr/quote" style="text-decoration:underline">start a quote</a>.
     </p>
   </div>
 
@@ -118,7 +117,7 @@
 
       const meta = [d.colour, d.qty ? d.qty + ' pcs' : null].filter(Boolean).join(' · ');
 
-      // Reorder is the primary action — the token restores the artwork into
+      // Reorder is the primary action - the token restores the artwork into
       // the customizer, ready to add to a quote. Artwork-only rows have no
       // token to restore, so they get a plain "start a quote" instead.
       const primary = d.reorderUrl

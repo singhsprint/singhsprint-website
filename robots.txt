@@ -1,4 +1,4 @@
-# Singhs Print — robots.txt
+# Singhs Print - robots.txt
 User-agent: *
 Allow: /
 

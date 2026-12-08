@@ -149,7 +149,7 @@
       try {
         if (sessionStorage.getItem('sp_phone_click_fired') === '1') return;
         sessionStorage.setItem('sp_phone_click_fired', '1');
-      } catch (e) { /* private mode / disabled storage — fail open */ }
+      } catch (e) { /* private mode / disabled storage - fail open */ }
 
       var phone = (a.getAttribute('href') || '').replace(/^tel:/i, '');
 

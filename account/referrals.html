@@ -29,7 +29,7 @@
     .share-card h2{font-size:1.1rem;font-weight:700;margin-bottom:6px}
     .share-card .copy{color:#1a1a1a;font-size:.9rem;margin-bottom:18px;max-width:520px}
     .code-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-    /* Share button is the obvious primary action — full black, lime border
+    /* Share button is the obvious primary action - full black, lime border
        glow on hover. Copy buttons stay as secondary actions. */
     #share-btn{display:inline-flex;align-items:center;gap:6px}
     #share-btn::before{content:"";width:14px;height:14px;background:url("data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'white\' stroke-width=\'2.4\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><circle cx=\'18\' cy=\'5\' r=\'3\'/><circle cx=\'6\' cy=\'12\' r=\'3\'/><circle cx=\'18\' cy=\'19\' r=\'3\'/><path d=\'M8.6 13.5L15.4 17.5M15.4 6.5L8.6 10.5\'/></svg>") center/contain no-repeat}
@@ -147,7 +147,7 @@
       .format((cents || 0) / 100);
   }
   function fmtDate(iso) {
-    if (!iso) return '—';
+    if (!iso) return ' - ';
     try { return new Date(iso).toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' }); }
     catch (_) { return iso; }
   }
@@ -230,7 +230,7 @@
   }
 
   // ------- Share / Copy actions -------
-  // Native Web Share API (with clipboard fallback + toast) — best UX on
+  // Native Web Share API (with clipboard fallback + toast) - best UX on
   // iOS/Android where it opens the system share sheet. Falls back to
   // clipboard on desktops without share support.
   $('share-btn').onclick = async () => {
@@ -247,7 +247,7 @@
     const code = $('code-display').textContent.trim();
     if (!code || code === '······') return;
     try { await navigator.clipboard.writeText(code); $('copy-code').textContent = 'Copied!'; setTimeout(() => $('copy-code').textContent = 'Copy code', 1200); }
-    catch (_) { /* clipboard blocked — silently fail */ }
+    catch (_) { /* clipboard blocked - silently fail */ }
   };
   $('copy-link').onclick = async () => {
     if (!shareUrl) return;

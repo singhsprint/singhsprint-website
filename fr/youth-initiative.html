@@ -501,7 +501,7 @@
       document.getElementById('yiUploadSub').textContent = f.name + ' · ' + Math.round(f.size/1024) + ' KB';
       // Direct to storage via a signed upload URL. The multipart relay is a
       // Vercel serverless function and Vercel caps serverless request bodies
-      // at 4.5 MB — measured on production 2026-08-01: 4 MB returned 201,
+      // at 4.5 MB - measured on production 2026-08-01: 4 MB returned 201,
       // 5 MB was refused at the edge. This form promises 10 MB, so photos
       // from a phone were failing with a generic error. Falls back to the
       // relay, which still works for the small files it can carry.

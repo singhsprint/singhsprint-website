@@ -41,7 +41,7 @@
   <p class="lede">
     This page auto-fires <code>PageView</code> on load (via <code>pixel.js</code>).
     Use the buttons below to fire additional events. Each event uses a shared
-    <code>event_id</code> on both client Pixel AND server CAPI — which is how
+    <code>event_id</code> on both client Pixel AND server CAPI - which is how
     Meta knows to dedupe.
   </p>
 
@@ -52,7 +52,7 @@
   </div>
 
   <h2>Most recent event_id (shared between Pixel + CAPI)</h2>
-  <pre id="lastEventId">—</pre>
+  <pre id="lastEventId">-</pre>
 
   <h2>CAPI server response</h2>
   <pre id="capiResp">Click a button above…</pre>
@@ -63,7 +63,7 @@
     <li>Enter your current page URL (e.g., <code>https://www.singhsprint.com/debug-pixel.html</code>) and click Open Website.</li>
     <li>Fire events using the buttons above.</li>
     <li>Each event should appear <strong>once</strong> with a <em>"Received from"</em> badge showing <strong>Browser + Server</strong>. That's successful dedupe.</li>
-    <li>If you see two separate rows (one Browser, one Server) for the same event, the <code>event_id</code>s don't match — something is wrong with the pairing.</li>
+    <li>If you see two separate rows (one Browser, one Server) for the same event, the <code>event_id</code>s don't match - something is wrong with the pairing.</li>
   </ol>
 
   <script>
@@ -118,7 +118,7 @@
     }
 
     function fireLead() {
-      // RAW PII — hashed server-side by /api/meta-capi.
+      // RAW PII - hashed server-side by /api/meta-capi.
       fireAndShow('Lead', { content_name: 'Debug Lead' }, {
         em: 'debug+test@singhsprint.com',
         ph: '+14385443800',

@@ -205,7 +205,7 @@
       if (note) {
         var dropped = isEmb && SP_BYO_PLACEMENTS.some(function (d) { return EMB_DISALLOWED[d.id]; });
         var msg = dropped ? spByoT('quote.byoline.embplacement',
-          'A full back is printed, not stitched \u2014 pick an upper back for embroidery.') : '';
+          'A full back is printed, not stitched - pick an upper back for embroidery.') : '';
         note.textContent = msg;
         note.style.display = msg ? '' : 'none';
       }
@@ -363,18 +363,18 @@
       // "Not sure" has no priceable method. Say so rather than showing a DTG
       // number the customer would anchor on and we might not honour.
       if (!spByoMethod) {
-        unitEl.textContent = '$—'; totalEl.textContent = '$—';
+        unitEl.textContent = '$ - '; totalEl.textContent = '$ - ';
         spByoMinNote('');
         return;
       }
-      if (qty < 1) { unitEl.textContent = '$—'; totalEl.textContent = '$—'; spByoMinNote(''); return; }
+      if (qty < 1) { unitEl.textContent = '$ - '; totalEl.textContent = '$ - '; spByoMinNote(''); return; }
       // The order minimum applies to garments the customer sends in too: the
       // checkout counts them, so a two-piece BYO line priced here would be
       // refused three screens later. Say it where the number is typed.
       var ordMin = spOrderMinimum();
       if (qty < ordMin) {
-        unitEl.textContent = '$—'; totalEl.textContent = '$—';
-        spByoMinNote(spByoT('quote.byoline.err.ordmin', 'Orders start at {min} pieces — add {n} more')
+        unitEl.textContent = '$ - '; totalEl.textContent = '$ - ';
+        spByoMinNote(spByoT('quote.byoline.err.ordmin', 'Orders start at {min} pieces - add {n} more')
           .replace('{min}', ordMin).replace('{n}', Math.max(0, ordMin - qty)));
         return;
       }
@@ -386,9 +386,9 @@
       // rung; the BYO panel never learned it.
       var embMin = SP_EMB_MIN();
       if (spByoMethod === 'embroidery' && qty < embMin) {
-        unitEl.textContent = '$—'; totalEl.textContent = '$—';
+        unitEl.textContent = '$ - '; totalEl.textContent = '$ - ';
         spByoMinNote((spByoT('quote.byoline.err.embmin',
-          'Embroidery needs {min}+ pieces — add {n} more, or switch to DTG / DTF')
+          'Embroidery needs {min}+ pieces - add {n} more, or switch to DTG / DTF')
           .replace('{min}', embMin).replace('{n}', Math.max(0, embMin - qty))));
         return;
       }
@@ -406,7 +406,7 @@
         .then(function (d) {
           if (seq !== spByoLineSeq) return;        // a newer request superseded this one
           if (!d || typeof d.unit_price !== 'number') {
-            unitEl.textContent = '$—'; totalEl.textContent = '$—';
+            unitEl.textContent = '$ - '; totalEl.textContent = '$ - ';
             return;
           }
           unitEl.textContent  = '$' + d.unit_price.toFixed(2);
@@ -414,7 +414,7 @@
         })
         .catch(function () {
           if (seq !== spByoLineSeq) return;
-          unitEl.textContent = '$—'; totalEl.textContent = '$—';
+          unitEl.textContent = '$ - '; totalEl.textContent = '$ - ';
         });
     }
 
@@ -432,7 +432,7 @@
       if (!desc) { fail(spByoT('quote.byoline.err.desc', 'Tell us what the garments are so we can price the decoration.')); return; }
       if (qty < 1) { fail(spByoT('quote.byoline.err.qty', 'How many garments are you sending?')); return; }
       if (qty < spOrderMinimum()) {
-        fail(spByoT('quote.byoline.err.ordmin', 'Orders start at {min} pieces — add {n} more')
+        fail(spByoT('quote.byoline.err.ordmin', 'Orders start at {min} pieces - add {n} more')
           .replace('{min}', spOrderMinimum()).replace('{n}', Math.max(0, spOrderMinimum() - qty)));
         return;
       }
@@ -441,14 +441,14 @@
       // does not use. 99,999 garments went into a quote unchallenged.
       var BYO_QTY_MAX = 10000;
       if (qty > BYO_QTY_MAX) {
-        fail(spByoT('quote.byoline.err.qtymax', 'That is more than {max} pieces — give us a call and we will quote it properly.')
+        fail(spByoT('quote.byoline.err.qtymax', 'That is more than {max} pieces - give us a call and we will quote it properly.')
           .replace('{max}', BYO_QTY_MAX.toLocaleString()));
         return;
       }
       // Refuse what the engine refuses, here rather than three screens later.
       if (spByoBelowEmbMin(qty, spByoMethod)) {
         var _m = SP_EMB_MIN();
-        fail(spByoT('quote.byoline.err.embmin', 'Embroidery needs {min}+ pieces — add {n} more, or switch to DTG / DTF')
+        fail(spByoT('quote.byoline.err.embmin', 'Embroidery needs {min}+ pieces - add {n} more, or switch to DTG / DTF')
           .replace('{min}', _m).replace('{n}', Math.max(0, _m - qty)));
         return;
       }
@@ -625,8 +625,8 @@
       fetch(url).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
         if (seq !== byoPriceSeq) return; // a newer request superseded this one
         if (!d || typeof d.unit_price !== 'number') {
-          document.getElementById('byoPriceUnit').textContent  = '—';
-          document.getElementById('byoPriceTotal').textContent = '—';
+          document.getElementById('byoPriceUnit').textContent  = ' - ';
+          document.getElementById('byoPriceTotal').textContent = ' - ';
           return;
         }
         var unit  = d.unit_price;
@@ -810,7 +810,7 @@
           .then(function(r){ return r.ok ? r.json() : null; })
           .then(function(d){
             if (!d || !Array.isArray(d.bulk_matrix) || !d.bulk_matrix.length) {
-              host.innerHTML = '<p style="font-size:.85rem;color:#999;margin:0">No bulk pricing available — submit a quote and we will price it for you.</p>';
+              host.innerHTML = '<p style="font-size:.85rem;color:#999;margin:0">No bulk pricing available - submit a quote and we will price it for you.</p>';
               return;
             }
             renderBulkMatrixHtml(host, d.bulk_matrix);
@@ -834,7 +834,7 @@
       }
       var pricingInfo = b2bPricing[garment][service] || b2bPricing[garment]['dtg'] || b2bPricing[garment]['embroidery'];
       if (!pricingInfo) {
-        host.innerHTML = '<p style="font-size:.85rem;color:#999;margin:0">No bulk pricing available for this combination yet — submit a quote and we will price it for you.</p>';
+        host.innerHTML = '<p style="font-size:.85rem;color:#999;margin:0">No bulk pricing available for this combination yet - submit a quote and we will price it for you.</p>';
         return;
       }
       if (nameEl) nameEl.textContent = pricingInfo.name || state.product;
@@ -845,10 +845,10 @@
         if (collapseToSingle) return '<tr><td>' + qtyLabel + '</td><td>$' + t.single.toFixed(2) + '</td></tr>';
         return '<tr>'
           + '<td>' + qtyLabel + '</td>'
-          + '<td>$' + (t.single != null ? t.single.toFixed(2) : '—') + '</td>'
-          + '<td>$' + (t.multi != null ? t.multi.toFixed(2) : '—') + '</td>'
-          + '<td>$' + (t.fullprint != null ? t.fullprint.toFixed(2) : '—') + '</td>'
-          + '<td>$' + (t.wrap != null ? t.wrap.toFixed(2) : '—') + '</td>'
+          + '<td>$' + (t.single != null ? t.single.toFixed(2) : ' - ') + '</td>'
+          + '<td>$' + (t.multi != null ? t.multi.toFixed(2) : ' - ') + '</td>'
+          + '<td>$' + (t.fullprint != null ? t.fullprint.toFixed(2) : ' - ') + '</td>'
+          + '<td>$' + (t.wrap != null ? t.wrap.toFixed(2) : ' - ') + '</td>'
           + '</tr>';
       }).join('');
       var headers = collapseToSingle
@@ -877,7 +877,7 @@
         var qtyLabel = t.qty_max == null ? (t.qty_min + '+') : (t.qty_min + '–' + t.qty_max);
         var cells = sidesAvailable.map(function(s){
           var v = t['sides_'+s];
-          return '<td>' + (v != null ? '$' + Number(v).toFixed(2) : '—') + '</td>';
+          return '<td>' + (v != null ? '$' + Number(v).toFixed(2) : ' - ') + '</td>';
         }).join('');
         return '<tr><td>' + qtyLabel + '</td>' + cells + '</tr>';
       }).join('');
@@ -1211,7 +1211,7 @@
 
     var placementPresets = {
       // Shirt-like presets (used by tshirt, hoodie, polo, longsleeve, etc.)
-      'left-chest':   { loc: 'front',        size: 'left-chest',  cx: 0.38, cy: 0.32, label: 'Left Chest',        desc: '~3-4" — logo / pocket', sil:'shirt-front', rect:{x:11,y:14,w:6, h:5}  },
+      'left-chest':   { loc: 'front',        size: 'left-chest',  cx: 0.38, cy: 0.32, label: 'Left Chest',        desc: '~3-4" - logo / pocket', sil:'shirt-front', rect:{x:11,y:14,w:6, h:5}  },
       'center-chest': { loc: 'front',        size: 'medium',      cx: 0.50, cy: 0.40, label: 'Center Chest',      desc: '~7" mid-chest',         sil:'shirt-front', rect:{x:14,y:17,w:14,h:10} },
       'full-front':   { loc: 'front',        size: 'large',       cx: 0.50, cy: 0.50, label: 'Full Front',        desc: '~11" chest panel',      sil:'shirt-front', rect:{x:11,y:14,w:20,h:18} },
       'oversized':    { loc: 'front',        size: 'xl',          cx: 0.50, cy: 0.58, label: 'Oversized Front',   desc: '~18" chest to waist',   sil:'shirt-front', rect:{x:9, y:12,w:24,h:28} },
@@ -1476,7 +1476,7 @@
           return (placementPresets[id] && placementPresets[id].label) || id;
         });
         summaryEl.textContent = labels.length
-          ? labels.join(', ') + (labels.length > 1 ? ' — ' + labels.length + ' prints, billed per location.' : ' selected.')
+          ? labels.join(', ') + (labels.length > 1 ? ' - ' + labels.length + ' prints, billed per location.' : ' selected.')
           : 'Pick at least one placement.';
       }
       if (typeof updateLocationSelection === 'function') updateLocationSelection();
@@ -1638,7 +1638,7 @@
       if (summaryEl) {
         var labels = activePresets.map(function(id) { return placementPresets[id].label; });
         summaryEl.textContent = labels.length
-          ? labels.join(', ') + (labels.length > 1 ? ' — ' + labels.length + ' prints, billed per location.' : ' selected.')
+          ? labels.join(', ') + (labels.length > 1 ? ' - ' + labels.length + ' prints, billed per location.' : ' selected.')
           : 'Pick at least one placement.';
       }
 
@@ -1679,7 +1679,7 @@
         if (!p) return '';
         var f = placementFiles[presetId];
         var has = !!f;
-        var fileLabel = has ? (f.name + ' (' + Math.round(f.size / 1024) + ' KB)') : 'PNG, JPG, PDF, AI, PSD, SVG — up to 10MB';
+        var fileLabel = has ? (f.name + ' (' + Math.round(f.size / 1024) + ' KB)') : 'PNG, JPG, PDF, AI, PSD, SVG - up to 10MB';
         return '' +
           '<label class="placement-upload ' + (has ? 'has-file' : '') + '" for="design_' + presetId + '">' +
           '  <div class="placement-upload__icon">' + (has ? '✓' : '⇧') + '</div>' +
@@ -2068,7 +2068,7 @@
       var puHint  = document.getElementById('placementUploadHint');
       if (pu)      pu.classList.remove('has-file');
       if (puTitle) puTitle.textContent = 'Upload your design for these placements';
-      if (puHint)  puHint.textContent  = 'PNG, JPG, PDF, AI, PSD, SVG — up to 10MB';
+      if (puHint)  puHint.textContent  = 'PNG, JPG, PDF, AI, PSD, SVG - up to 10MB';
       toggleDesignToolbar(false);
       canvas.renderAll();
     });
@@ -2213,7 +2213,7 @@
           // means the builder was never submitted. Say that, not "pick a
           // printing method" — the method is on the builder they skipped.
           if (!cartHasItems && typeof spByoLineMode !== 'undefined' && spByoLineMode) {
-            alert(spByoT('quote.byoline.err.addfirst', 'Add your garments to the quote first — the button under the estimate.'));
+            alert(spByoT('quote.byoline.err.addfirst', 'Add your garments to the quote first - the button under the estimate.'));
             var bsec = document.getElementById('byoLineSection');
             if (bsec) { try { bsec.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }
             return;
@@ -2276,7 +2276,7 @@
           'Prefer': 'return=minimal'
         },
         body: JSON.stringify(data)
-      }).catch(function() { /* silent fail — email still sent */ });
+      }).catch(function() { /* silent fail - email still sent */ });
     }
 
     // ===== UTM CAPTURE — read URL params, persist in sessionStorage, inject as hidden form fields =====
@@ -2320,7 +2320,7 @@
         var s = document.createElement('script');
         s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
         s.onload = cb;
-        s.onerror = function(){ /* fail silently — anonymous flow still works */ };
+        s.onerror = function(){ /* fail silently - anonymous flow still works */ };
         document.head.appendChild(s);
       }
 
@@ -2428,7 +2428,7 @@
               if (!success) return;
               var note = document.createElement('p');
               note.style.cssText = 'margin-top:14px;padding:12px 14px;background:#e8ff3c;border:1px solid #1a1a1a;border-radius:10px;font-size:.92rem;text-align:left';
-              note.innerHTML = '<strong>Check your email</strong> — we just sent a sign-in link to <strong>'
+              note.innerHTML = '<strong>Check your email</strong> - we just sent a sign-in link to <strong>'
                 + email.replace(/[<>&"]/g, function(c){return {"<":"&lt;",">":"&gt;","&":"&amp;","\"":"&quot;"}[c];})
                 + '</strong>. Click it to access your account and track this quote.';
               success.appendChild(note);
@@ -2574,8 +2574,8 @@
       var QUOTE_MIN_QTY = spLegacyMinimum();
       var short = Math.max(0, QUOTE_MIN_QTY - q);
       return q <= 0
-        ? T('quote.order.noqty.alert', '<strong>How many do you need?</strong> Pick a quantity above \u2014 orders start at {ordermin} pieces.').replace(/\{ordermin\}/g, QUOTE_MIN_QTY)
-        : T('quote.order.minqty.alert', '<strong>Orders start at {ordermin} pieces</strong> and you have {n}. Add {short} more of anything \u2014 mixing items is fine.')
+        ? T('quote.order.noqty.alert', '<strong>How many do you need?</strong> Pick a quantity above - orders start at {ordermin} pieces.').replace(/\{ordermin\}/g, QUOTE_MIN_QTY)
+        : T('quote.order.minqty.alert', '<strong>Orders start at {ordermin} pieces</strong> and you have {n}. Add {short} more of anything - mixing items is fine.')
             .replace(/\{ordermin\}/g, QUOTE_MIN_QTY).replace(/\{n\}/g, q).replace(/\{short\}/g, short);
     }
 
@@ -2724,7 +2724,7 @@
       e.preventDefault();
       e.stopImmediatePropagation();
       alert(spByoT('quote.contact.phone.invalid',
-        'Please add a phone number we can reach you on — it’s the fastest way to confirm sizes and artwork.'));
+        'Please add a phone number we can reach you on - it’s the fastest way to confirm sizes and artwork.'));
       try { if (typeof goToStep === 'function') goToStep(3); } catch (e2) {}
       try { phEl.focus(); phEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e2) {}
     });
@@ -3100,7 +3100,7 @@
           if (cached && cached.table) _spLiveTable = cached.table;
           if (cached && cached.fetched_at && (Date.now() - cached.fetched_at) < SP_TABLE_TTL) return;
         }
-      } catch (e) { /* private mode / corrupt entry — fall through and refetch */ }
+      } catch (e) { /* private mode / corrupt entry - fall through and refetch */ }
 
       fetch('https://singhsprint-crm.vercel.app/api/v1/price-table')
         .then(function (r) { return r.ok ? r.json() : null; })
@@ -3111,7 +3111,7 @@
             localStorage.setItem(SP_TABLE_KEY, JSON.stringify({
               table: j.table, version: j.version, fetched_at: Date.now()
             }));
-          } catch (e) { /* quota — in-memory copy still applies this session */ }
+          } catch (e) { /* quota - in-memory copy still applies this session */ }
         })
         .catch(function () { /* keep whatever we already had */ });
     })();
@@ -3237,7 +3237,7 @@
       var suf = document.getElementById('livePriceUnitSuffix');
       if (suf) { suf.style.display = ''; suf.textContent = '/unit'; }
       var sides = parseInt(document.getElementById('printCountInput').value) || 1;
-      document.getElementById('livePriceUnit').textContent = (perUnit && perUnit > 0) ? ('$' + perUnit.toFixed(2)) : '$—';
+      document.getElementById('livePriceUnit').textContent = (perUnit && perUnit > 0) ? ('$' + perUnit.toFixed(2)) : '$ - ';
       // Bilingual strip fragments — FR mirror shares this JS, so the label
       // pieces come from lang.js (EN fallbacks keep the strip alive if a
       // key is ever missing).
@@ -3606,7 +3606,7 @@
             return out;
           });
         }
-      } catch (e) { /* storage unreadable — fall through and derive */ }
+      } catch (e) { /* storage unreadable - fall through and derive */ }
 
       // ---- legacy / single-product / restored-draft flow ----------------
       var sizes = {};
@@ -3710,7 +3710,7 @@
       var btnSpan = document.querySelector('#quoteInsteadBtn span');
       var note    = document.getElementById('quoteLeadNote');
       if (btnSpan) {
-        if (on) { if (btnSpan.dataset._spText == null) btnSpan.dataset._spText = btnSpan.textContent; btnSpan.textContent = spByoT('quote.rush.quotebtn', "Send my rush request — we'll call you"); }
+        if (on) { if (btnSpan.dataset._spText == null) btnSpan.dataset._spText = btnSpan.textContent; btnSpan.textContent = spByoT('quote.rush.quotebtn', "Send my rush request - we'll call you"); }
         else if (btnSpan.dataset._spText != null) { btnSpan.textContent = spByoT('quote.order.quoteinstead', btnSpan.dataset._spText); delete btnSpan.dataset._spText; }
       }
       if (note) {
@@ -3729,7 +3729,7 @@
 
     function handlePayment() {
       if (spRushOn()) {
-        alert(spByoT('quote.rush.blocked', "Rush orders aren't paid online — send the request and we'll call you to confirm the date and the price."));
+        alert(spByoT('quote.rush.blocked', "Rush orders aren't paid online - send the request and we'll call you to confirm the date and the price."));
         spApplyRushMode();
         var q = document.getElementById('quoteInsteadBtn');
         if (q) { q.focus(); q.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
@@ -3751,14 +3751,14 @@
       }
       if (!name) { alert('Please add your name so we can put it on the order.'); focusContact(nameEl); return; }
       if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-        alert('Please enter a valid email — that’s where your receipt and order updates go.');
+        alert('Please enter a valid email - that’s where your receipt and order updates go.');
         focusContact(emailEl); return;
       }
       // Checkout is a button click, not a form submit, so the `required`
       // attribute on #phone never fires here. Same bar as the quote path.
       if (!spPhoneOk(phoneEl && phoneEl.value)) {
         alert(spByoT('quote.contact.phone.invalid',
-          'Please add a phone number we can reach you on — it’s the fastest way to confirm sizes and artwork.'));
+          'Please add a phone number we can reach you on - it’s the fastest way to confirm sizes and artwork.'));
         focusContact(phoneEl); return;
       }
 
@@ -3805,7 +3805,7 @@
       try {
         if (typeof SinghsCart !== 'undefined' && SinghsCart.read().items.some(function (it) { return it.is_byo; })) {
           alert(spByoT('quote.byoline.nocheckout',
-            "Orders with your own garments are quoted, not checked out — we confirm the count and the blanks when they arrive. Tap “Get my free quote” and we'll come back within the hour."));
+            "Orders with your own garments are quoted, not checked out - we confirm the count and the blanks when they arrive. Tap “Get my free quote” and we'll come back within the hour."));
           try { if (typeof goToStep === 'function') goToStep(2); } catch (e) {}
           return;
         }
@@ -3821,7 +3821,7 @@
         if (!(cidCheck && cidCheck.value)) missingColour = 1;
       }
       if (missingColour) {
-        alert('Pick a garment colour before checking out — tap a colour swatch on '
+        alert('Pick a garment colour before checking out - tap a colour swatch on '
               + (missingColour > 1 ? 'each item.' : 'your item.'));
         try { if (typeof goToStep === 'function') goToStep(1); } catch (e) {}
         var swEl = document.querySelector('.ci-swatches') || document.querySelector('.color-grid');
@@ -3874,7 +3874,7 @@
              || sizeIssue.item.name || 'your item')
           : 'your order';
         alert(sizeIssue.kind === 'missing'
-          ? 'Enter a size breakdown for ' + _lbl + ' before ordering — we can’t pull blanks '
+          ? 'Enter a size breakdown for ' + _lbl + ' before ordering - we can’t pull blanks '
             + 'without knowing how many of each size to print.'
           : _lbl + ': your sizes add up to ' + sizeIssue.total + ' but the line quantity is '
             + sizeIssue.qty + '. Tap “match qty →”, or edit the sizes so the two agree.');
@@ -4411,7 +4411,7 @@
           '<div class="sp-cz-h"><h3>Customize your mockup</h3><button type="button" class="sp-cz-x" aria-label="Close">×</button></div>' +
           '<div class="sp-cz-tabs"></div>' +
           '<div class="sp-cz-stage"><img class="sp-cz-garment" alt="garment"/><img class="sp-cz-art" alt="your design" draggable="false"/>' +
-            '<span class="sp-cz-render" style="display:none" title="This view is generated to show placement. The garment colour is matched to your pick; it is not a photograph of the printed item.">Render \u2014 placement guide</span>' +
+            '<span class="sp-cz-render" style="display:none" title="This view is generated to show placement. The garment colour is matched to your pick; it is not a photograph of the printed item.">Render - placement guide</span>' +
           '</div>' +
           '<div class="sp-cz-ctl">' +
             '<div class="sp-cz-row"><span>Size</span><input type="range" min="0.08" max="0.9" step="0.01"></div>' +
@@ -4478,7 +4478,7 @@
             // match the mode the customer is looking at.
             bakedMockups = [];
             paint();
-            setBusy(false, czT('quote.cz.bg.restage', 'Background mode changed — tap “Preview on garment” again.'));
+            setBusy(false, czT('quote.cz.bg.restage', 'Background mode changed - tap “Preview on garment” again.'));
           };
           bgSegEl.appendChild(b);
         });
@@ -4544,7 +4544,7 @@
           artImg.style.display = 'none';
           slider.disabled = true;
           var lbl = (placementPresets[p] && placementPresets[p].label) || p;
-          statusEl.textContent = 'No design uploaded for ' + lbl + ' yet — upload one to customize it.';
+          statusEl.textContent = 'No design uploaded for ' + lbl + ' yet - upload one to customize it.';
         }
       }
       function positionArt() {
@@ -4769,7 +4769,7 @@
       var btn = document.getElementById('spCustomizeBtn');
       if (!btn) return;
       var n = (mockups && mockups.length) || 0;
-      btn.querySelector('span').textContent = n ? ('✓ Mockup ready — tap to edit' + (n > 1 ? ' (' + n + ' views)' : '')) : 'Customize & preview on the garment';
+      btn.querySelector('span').textContent = n ? ('✓ Mockup ready - tap to edit' + (n > 1 ? ' (' + n + ' views)' : '')) : 'Customize & preview on the garment';
       if (n) { btn.style.background = '#143a14'; btn.style.color = '#9dff9d'; }
     }
     function spLaunchSingleCustomizer() {
@@ -5159,7 +5159,7 @@
                 if (typeof updateSizeTotal === 'function') updateSizeTotal();
               }
             })
-            .catch(function(){ /* silent — fallback map already in place */ });
+            .catch(function(){ /* silent - fallback map already in place */ });
         } catch (e) { /* never block the UI on this */ }
       }, 200);
     }
@@ -5510,8 +5510,8 @@
         var persisted = pd[p];
         var has = !!f || !!persisted;
         var sub = f ? (f.name + ' (' + Math.round(f.size/1024) + ' KB)')
-                : persisted ? ((persisted.filename || 'Uploaded artwork') + ' — attached')
-                : 'PNG, JPG, PDF, AI, PSD, SVG — up to 10MB';
+                : persisted ? ((persisted.filename || 'Uploaded artwork') + ' - attached')
+                : 'PNG, JPG, PDF, AI, PSD, SVG - up to 10MB';
         var fileInputId = 'design_' + idx + '_' + p;
         var removeFn = f
           ? ('cartClearItemFile(' + idx + ',\'' + p + '\')')
@@ -5543,7 +5543,7 @@
       var it = (SinghsCart.read().items || [])[idx];
       if (!it) return;
       if (!it.color_id) {
-        alert('Pick a colour for ' + (it.name || 'this item') + ' first — the mockup is composed on the garment colour.');
+        alert('Pick a colour for ' + (it.name || 'this item') + ' first - the mockup is composed on the garment colour.');
         return;
       }
       spLaunchCartCustomizer(idx, placementId);
@@ -6340,7 +6340,7 @@
             if (hit) {
               row.innerHTML = '<span style="color:#e8ff3c;font-weight:700">&#10003; </span>'
                 + spFtEsc(spFtT('quote.freetee.included',
-                    'Free tee included \u2014 same design. We\'ll confirm your size.'));
+                    'Free tee included - same design. We\'ll confirm your size.'));
             } else {
               var left = SP_FREE_TEE_MIN - qty;
               row.innerHTML = spFtEsc(
@@ -6535,9 +6535,9 @@
         : (_t('quote.cart.jersey.quoted')||'Priced with your quote');
       var rosterRows = (it.roster||[]).map(function(p,i){
         return '<tr style="color:#444"><td style="color:#aaa;padding:2px 10px 2px 0">'+(i+1)+'</td>'
-          + '<td style="padding:2px 10px 2px 0">'+jEsc(p.name||'—')+'</td>'
-          + '<td style="padding:2px 10px 2px 0;text-align:center">'+jEsc(p.number||'—')+'</td>'
-          + '<td style="padding:2px 0">'+jEsc(p.size||'—')+'</td></tr>';
+          + '<td style="padding:2px 10px 2px 0">'+jEsc(p.name||' - ')+'</td>'
+          + '<td style="padding:2px 10px 2px 0;text-align:center">'+jEsc(p.number||' - ')+'</td>'
+          + '<td style="padding:2px 0">'+jEsc(p.size||' - ')+'</td></tr>';
       }).join('');
       var logo = it.jersey_front_logo;
       // Own-design jerseys (jersey_design_mode 'custom') skip fonts/names/
@@ -6550,11 +6550,11 @@
       if (isCustomDesign){
         var placeTxt = { front:(_t('jersey.cz.design.front')||'Front'), back:(_t('jersey.cz.design.back')||'Back'), both:(_t('jersey.cz.design.both')||'Front & back') }[(cd && cd.placement)||'back'];
         var hasFiles = !!(cd && ((cd.front && (cd.front.url||cd.front.path)) || (cd.back && (cd.back.url||cd.back.path)) || cd.same_for_all === false));
-        deco = chip((_t('quote.cart.jersey.customdesign')||'Custom design')+' — DTF · '+jEsc(placeTxt)+(hasFiles?' ✓':''));
+        deco = chip((_t('quote.cart.jersey.customdesign')||'Custom design')+' - DTF · '+jEsc(placeTxt)+(hasFiles?' ✓':''));
         if (cd && cd.same_for_all === false) deco += chip(_t('quote.cart.jersey.perjersey')||'one design per jersey');
       } else {
-        deco = chip((_t('quote.cart.jersey.namesnumbers')||'Names & numbers')+' — DTF');
-        if (logo) deco += chip((_t('quote.cart.jersey.logo')||'Front logo')+' — '+(logo.method==='embroidery'?(_t('jersey.cz.logo.emb')||'Embroidery'):(_t('jersey.cz.logo.dtf')||'DTF'))+' · '+jEsc(logo.placement_label||logo.placement||'')+(logo.url?' ✓':''));
+        deco = chip((_t('quote.cart.jersey.namesnumbers')||'Names & numbers')+' - DTF');
+        if (logo) deco += chip((_t('quote.cart.jersey.logo')||'Front logo')+' - '+(logo.method==='embroidery'?(_t('jersey.cz.logo.emb')||'Embroidery'):(_t('jersey.cz.logo.dtf')||'DTF'))+' · '+jEsc(logo.placement_label||logo.placement||'')+(logo.url?' ✓':''));
       }
       var font = it.jersey_font_label || it.jersey_font || '';
       // Thumbnail composites the logo — or the team-wide front design — onto
@@ -6574,7 +6574,7 @@
         '  <div style="flex:1;min-width:220px">' +
         '    <div style="font-size:.7rem;color:#888;font-weight:600;letter-spacing:.05em;text-transform:uppercase">'+(it.brand||'')+' · '+(it.style_number||'')+(it.sport?(' · '+jEsc(it.sport)):'')+'</div>' +
         '    <div style="font-size:.95rem;font-weight:600;line-height:1.3">'+jEsc(it.name||'')+'</div>' +
-        '    <div style="font-size:.78rem;color:#666;margin-top:4px">'+(_t('quote.cart.item.color')||'Color:')+' <strong style="color:#1a1a1a">'+(jEsc(label)||'—')+'</strong>'+(isCustomDesign?'':(' · '+(_t('quote.cart.jersey.font')||'Font')+': <strong style="color:#1a1a1a">'+jEsc(font)+'</strong>'))+'</div>' +
+        '    <div style="font-size:.78rem;color:#666;margin-top:4px">'+(_t('quote.cart.item.color')||'Color:')+' <strong style="color:#1a1a1a">'+(jEsc(label)||' - ')+'</strong>'+(isCustomDesign?'':(' · '+(_t('quote.cart.jersey.font')||'Font')+': <strong style="color:#1a1a1a">'+jEsc(font)+'</strong>'))+'</div>' +
         '    <div style="margin-top:6px">'+deco+'</div>' +
         '    <div class="cart-item-price" id="ci-price-'+idx+'" style="font-size:.82rem;color:#666;margin-top:6px">'+priceHtml+'</div>' +
         '  </div>' +
@@ -6697,7 +6697,7 @@
         var strip = document.getElementById('livePriceStrip');
         if (strip) strip.style.display = 'none';
         var staleTotal = document.getElementById('livePriceTotal');
-        if (staleTotal) staleTotal.textContent = '$—';
+        if (staleTotal) staleTotal.textContent = '$ - ';
         refreshGlobalSizeSection();
         // Cart emptied → hand back to the guided flow so the visitor
         // resumes the product → qty → tier sequence instead of landing on
@@ -6747,10 +6747,10 @@
       var comboStrip = _pooled.map(function (pp) {
         var key = !_mixed ? 'quote.cart.combo' : (pp.press === 'embroidery' ? 'quote.cart.combo.emb' : 'quote.cart.combo.dtf');
         var fallback = !_mixed
-          ? 'Volume pricing unlocked: {n} pieces combined across your order — every item gets the {n}-piece rate.'
+          ? 'Volume pricing unlocked: {n} pieces combined across your order - every item gets the {n}-piece rate.'
           : (pp.press === 'embroidery'
-              ? 'Volume pricing unlocked: {n} embroidered pieces combined — every embroidered item gets the {n}-piece rate.'
-              : 'Volume pricing unlocked: {n} printed pieces combined — every printed item gets the {n}-piece rate.');
+              ? 'Volume pricing unlocked: {n} embroidered pieces combined - every embroidered item gets the {n}-piece rate.'
+              : 'Volume pricing unlocked: {n} printed pieces combined - every printed item gets the {n}-piece rate.');
         var comboMsg = (_t(key) || fallback).replace(/\{n\}/g, pp.pool);
         return '<div class="spComboStrip" data-press="' + pp.press + '" style="flex-basis:100%;display:flex;align-items:center;gap:8px;background:#eefaf1;border:1px solid #bfe8cd;border-radius:10px;padding:9px 12px;font-size:.8rem;color:#155c33;font-weight:600">' +
           '<span aria-hidden="true" style="font-size:.9rem">✓</span><span>' + comboMsg + '</span></div>';
@@ -6797,7 +6797,7 @@
           '      ' + lblColor + ' <strong id="ci-color-' + idx + '" style="color:' + (it.color_id ? '#1a1a1a' : '#b45309') + '">' + (label || lblPickColor) + '</strong>' +
           '      <span id="ci-swatches-' + idx + '" class="ci-swatches ci-swatches--collapsed" style="display:inline-flex;gap:4px;flex-wrap:wrap;align-items:center"></span>' +
           '    </div>' +
-          '    <div class="cart-item-price" id="ci-price-' + idx + '" style="font-size:.82rem;color:#666;margin-top:6px">$— /unit</div>' +
+          '    <div class="cart-item-price" id="ci-price-' + idx + '" style="font-size:.82rem;color:#666;margin-top:6px">$- /unit</div>' +
           '  </div>' +
           '  <div style="display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap">' +
           spCartQtyControl(idx, it, lblQty) +
@@ -6819,7 +6819,7 @@
           + 'gap:12px;padding:12px 14px;border:1px dashed #1b6a44;border-radius:12px;'
           + 'background:#0f3a25;color:#d4f5e3">'
           + '<span style="font-size:.9rem"><span style="color:#e8ff3c;font-weight:700">&#10003; </span>'
-          + spFtEsc(spFtT('quote.freetee.cartline', 'Free tee \u2014 same design, on us'))
+          + spFtEsc(spFtT('quote.freetee.cartline', 'Free tee - same design, on us'))
           + '</span><span style="font-weight:700;color:#e8ff3c">$0.00</span></div>'
         : '');
 
@@ -7013,7 +7013,7 @@
         var isMobile = window.innerWidth < 720;
 
         var fmt = function(cell) {
-          if (!cell || cell.price == null) return '—';
+          if (!cell || cell.price == null) return ' - ';
           return '$' + Number(cell.price).toFixed(2);
         };
         // 2026-09-13 — was a hardcoded 10 blanking every row below it, on
@@ -7142,7 +7142,7 @@
           '<details style="margin-top:4px">' +
             '<summary style="cursor:pointer;font-size:.72rem;font-weight:600;color:#666;letter-spacing:.04em;text-transform:uppercase;padding:6px 0;list-style:none">' +
               '▾ Tier pricing for this item' +
-              '<span style="color:#999;font-weight:500;margin-left:6px;text-transform:none;letter-spacing:0">— current row highlighted, change qty to reprice</span>' +
+              '<span style="color:#999;font-weight:500;margin-left:6px;text-transform:none;letter-spacing:0">- current row highlighted, change qty to reprice</span>' +
             '</summary>' +
             inner +
           '</details>';
@@ -7624,7 +7624,7 @@
             b.style.opacity = '.45';
             b.style.cursor = 'not-allowed';
             b.title = spByoT('quote.byoline.nocheckout.short',
-              'Your own garments are quoted, not paid for up front \u2014 we confirm the count when the box arrives.');
+              'Your own garments are quoted, not paid for up front - we confirm the count when the box arrives.');
             b.setAttribute('aria-disabled', 'true');
           } else if (b.dataset.byoOffLabel) {
             b.disabled = false;
@@ -7645,7 +7645,7 @@
           note.style.cssText = 'font-size:.78rem;color:#8a6d3b;background:#fffdf6;border:1px solid #f0eee5;'
                              + 'border-radius:10px;padding:9px 12px;margin-top:10px;line-height:1.45';
           note.textContent = spByoT('quote.byoline.nocheckout.short',
-            'Your own garments are quoted, not paid for up front \u2014 we confirm the count when the box arrives.');
+            'Your own garments are quoted, not paid for up front - we confirm the count when the box arrives.');
           host.parentNode.insertBefore(note, host.nextSibling);
         }
       } else if (!hasByo && note) {
@@ -7676,7 +7676,7 @@
         var _sf = document.getElementById('livePriceUnitSuffix'); if (_sf) _sf.style.display = 'none';
         var _q = document.getElementById('livePriceQty'); if (_q) _q.textContent = _spT('quote.cart.sample.noprice') || 'Samples have no price here. We confirm them with you.';
         var _tw = document.getElementById('livePriceTotalWrap'); if (_tw) _tw.style.display = 'none';
-        var _tt = document.getElementById('livePriceTotal'); if (_tt) _tt.textContent = '$—';
+        var _tt = document.getElementById('livePriceTotal'); if (_tt) _tt.textContent = '$ - ';
         return;
       }
 
@@ -7823,7 +7823,7 @@
         // Prices haven't loaded yet — keep the strip visible with a
         // friendly loading state. No total shown because we have no
         // unit price to multiply yet.
-        document.getElementById('livePriceUnit').textContent = '$—';
+        document.getElementById('livePriceUnit').textContent = '$ - ';
         document.getElementById('livePriceQty').textContent =
           effectiveUnits + (effectiveUnits === 1 ? ' piece' : ' pieces') + ' · loading…';
         totalWrap.style.display = 'none';
@@ -8228,7 +8228,7 @@
           // Refresh dependent UI
           updateGarmentShape();
           var sumProd = document.getElementById('sumProduct'); if (sumProd) sumProd.textContent = state.product;
-          var sumCol  = document.getElementById('sumColor');   if (sumCol)  sumCol.textContent  = state.colorName || '—';
+          var sumCol  = document.getElementById('sumColor');   if (sumCol)  sumCol.textContent  = state.colorName || ' - ';
           calculatePrice();
           renderBulkPricingTable();
           // If the catalog slider passed a qty, drop it into the size-M box
@@ -8422,7 +8422,7 @@
       if (!priced) priced = std;
       var html = '<label style="display:block">' + spTierT('quote.qty.h', 'How many do you need?') + '</label>' +
         '<p style="font-size:.82rem;color:#888;margin:2px 0 10px">' +
-        spTierT('quote.qty.sub', 'A rough count is fine — you’ll fine-tune exact sizes later. Quantity drives your per-unit price.') + '</p>' +
+        spTierT('quote.qty.sub', 'A rough count is fine - you’ll fine-tune exact sizes later. Quantity drives your per-unit price.') + '</p>' +
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin-bottom:10px">';
       SP_QTY_BANDS.forEach(function (b) {
         var on = spQtyBand && spQtyBand.id === b.id;
@@ -8624,7 +8624,7 @@
         };
         var html = '<label style="display:block">' + spTierT('quote.tiers.h', 'Blank quality') + '</label>' +
           '<p style="font-size:.82rem;color:#888;margin:2px 0 10px">' +
-          spTierT('quote.tiers.sub', 'Pick a quality tier — we handle the blank. Price updates live; you can order right away.') + '</p>';
+          spTierT('quote.tiers.sub', 'Pick a quality tier - we handle the blank. Price updates live; you can order right away.') + '</p>';
         html += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">';
         tiers.forEach(function(t) {
           var from = (typeof t.price_from === 'number') ? ('$' + t.price_from.toFixed(2)) : '';
@@ -8897,7 +8897,7 @@
       if (file.size && file.size > UPLOAD_MAX_BYTES) {
         var mb = (file.size / 1024 / 1024).toFixed(1);
         return Promise.reject(new Error(
-          'Your design file is ' + mb + ' MB — our upload limit is 15 MB. ' +
+          'Your design file is ' + mb + ' MB - our upload limit is 15 MB. ' +
           'Please compress or email it to sales@singhsprint.com.'
         ));
       }
@@ -9106,7 +9106,7 @@
             var placementLabels = Array.isArray(it.placements) && it.placements.length
               ? it.placements.map(function(p){ return (placementPresets[p] && placementPresets[p].label) || p; }).join(', ')
               : ((it.sides||1) + ' side' + ((it.sides||1)>1?'s':''));
-            return (i+1) + '. ' + (it.brand||'') + ' ' + (it.style_number||'') + ' — ' +
+            return (i+1) + '. ' + (it.brand||'') + ' ' + (it.style_number||'') + ' - ' +
                    (it.name||'') + ' (' + (it.color_name||'').replace(/_\d+$/,'') + ') × ' +
                    (it.qty||'?') + ' units, placements: ' + placementLabels;
           }).join('\n');
@@ -9247,7 +9247,7 @@
         var bailoutMs = 45000 + Math.max(0, fileCount - 1) * 20000;
         var bailoutTimer = setTimeout(function(){
           if (form.dataset.spUploadCleared === '1') return;
-          console.warn('[quote submit] upload took >' + bailoutMs + 'ms — falling back to email backup');
+          console.warn('[quote submit] upload took >' + bailoutMs + 'ms - falling back to email backup');
           spFail('timeout', { error: 'no answer after ' + Math.round(bailoutMs / 1000) + 's (' + fileCount + ' file' + (fileCount === 1 ? '' : 's') + ')' });
           finishAndSubmit('timeout');
         }, bailoutMs);
@@ -9469,12 +9469,12 @@
                 try { showSuccess(); } catch (e) { /* showSuccess is defined below; fall back if not yet */ }
               });
             } else {
-              console.warn('[inbound POST] non-2xx from CRM (status ' + (r && r.status) + ') — falling back to Web3Forms');
+              console.warn('[inbound POST] non-2xx from CRM (status ' + (r && r.status) + ') - falling back to Web3Forms');
               spFail('http_error', { status_code: (r && r.status) || null, error: 'POST /api/inbound answered ' + ((r && r.status) || '?') });
               finishAndSubmit('http ' + ((r && r.status) || '?'));
             }
           }).catch(function(err){
-            console.warn('[inbound POST] failed — falling back to Web3Forms:', err);
+            console.warn('[inbound POST] failed - falling back to Web3Forms:', err);
             clearTimeout(bailoutTimer);
             spFail('network_error', { error: String((err && err.message) || err).slice(0, 300) });
             finishAndSubmit('network error');
@@ -9638,7 +9638,7 @@
       if (row) row.style.display = 'flex';
       if (spFulfillment === 'pickup') {
         val.innerHTML = '<strong style="color:#1a1a1a;font-size:.92rem">' +
-          spLabel('FREE', 'GRATUIT') + '</strong> &mdash; ' +
+          spLabel('FREE', 'GRATUIT') + '</strong> - ' +
           spLabel('In-store pickup', 'Cueillette en magasin');
         val.style.color = '#1a1a1a';
         return;
@@ -9646,7 +9646,7 @@
       // Delivery mode
       if (spShippingFree) {
         val.innerHTML = '<strong style="color:#1a1a1a;font-size:.92rem">' +
-          spLabel('FREE', 'GRATUIT') + '</strong> &mdash; ' +
+          spLabel('FREE', 'GRATUIT') + '</strong> - ' +
           spLabel('Greater Montreal order $500+', 'Région Montréal · 500 $ et plus');
         val.style.color = '#1a1a1a';
         return;
@@ -9695,7 +9695,7 @@
       // Free shipping branch (Greater Montreal + $500+)
       if (d && d.free_shipping && d.free_shipping.eligible) {
         spShippingFree = true;
-        spShippingChoice = { fee_cad: 0, label: spLabel('FREE — Greater Montreal', 'GRATUIT — Région Montréal'), postage_type: 'free_local' };
+        spShippingChoice = { fee_cad: 0, label: spLabel('FREE - Greater Montreal', 'GRATUIT - Région Montréal'), postage_type: 'free_local' };
         el.style.display = 'block';
         el.innerHTML =
           '<div style="padding:12px;background:#1a1a1a;color:#fff;border-radius:10px">' +
@@ -10194,7 +10194,7 @@
             var grid = document.querySelector('.product-grid');
             if (grid && grid.parentNode) grid.parentNode.appendChild(hint);
           }
-          hint.textContent = t('quote.other.hint', 'Aprons, workwear, anything at all — describe it in the notes on the next step and we’ll quote it.');
+          hint.textContent = t('quote.other.hint', 'Aprons, workwear, anything at all - describe it in the notes on the next step and we’ll quote it.');
           hint.style.display = '';
           uncollapse('product'); // keep grid open: "Other" needs the notes hint visible
         } else if (hint) {
@@ -10268,7 +10268,7 @@
       // the decoration-only estimate.
       window.spOnByoActivated = function () {
         if (bypass()) return;
-        collapse('tier', t('quote.byo.short', 'Your own garments — decoration only'));
+        collapse('tier', t('quote.byo.short', 'Your own garments - decoration only'));
         collapse('source', t('quote.method.byo.l', 'Bring Your Own'));
         syncReveal();
         removeTeaser();
@@ -10277,7 +10277,7 @@
         var note = document.getElementById('quoteOrderNote');
         if (note) {
           note.setAttribute('data-i18n', 'quote.byo.ctanote');
-          note.innerHTML = t('quote.byo.ctanote', 'Decoration-only orders are confirmed by quote — we reply within the hour (9am–6pm), any quantity welcome.');
+          note.innerHTML = t('quote.byo.ctanote', 'Decoration-only orders are confirmed by quote - we reply within the hour (9am–6pm), any quantity welcome.');
         }
         spScrollTo(secEl('placement'));
         saveDraftSoon();
@@ -10481,7 +10481,7 @@
         var bar = document.createElement('div');
         bar.id = 'spDraftBar';
         bar.className = 'sp-draftbar';
-        bar.innerHTML = '<span style="flex:1">' + t('quote.draft.back', 'Welcome back — we saved your draft') +
+        bar.innerHTML = '<span style="flex:1">' + t('quote.draft.back', 'Welcome back - we saved your draft') +
           ' (<b>' + d.product + (totalQty ? ' · ' + totalQty + '</b>' : '</b>') + ')</span>' +
           '<button type="button" id="spDraftResume" style="background:#1a1a1a;color:#fff">' + t('quote.draft.resume', 'Resume') + '</button>' +
           '<button type="button" id="spDraftFresh" style="background:transparent;border:1px solid #999 !important;color:#555">' + t('quote.draft.fresh', 'Start fresh') + '</button>';
@@ -10561,7 +10561,7 @@
         if (!btn || !document.getElementById('spPreviewTeaser')) return;
         var span = btn.querySelector('span');
         if (span && spTeaserHasArt() && span.textContent.indexOf('✓') === -1) {
-          span.textContent = '✓ ' + t('quote.teaser.edit', 'Logo added — tap to adjust it on the garment');
+          span.textContent = '✓ ' + t('quote.teaser.edit', 'Logo added - tap to adjust it on the garment');
         }
       }
       function renderTeaser() {

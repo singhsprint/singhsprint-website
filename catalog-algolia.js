@@ -37,7 +37,7 @@
 
   var cfg = window.SP_ALGOLIA_CONFIG;
   if (!cfg.appId || !cfg.searchKey || !cfg.indexName) {
-    console.warn('SP_ALGOLIA_CONFIG missing appId / searchKey / indexName — falling back');
+    console.warn('SP_ALGOLIA_CONFIG missing appId / searchKey / indexName - falling back');
     return;
   }
 

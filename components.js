@@ -734,7 +734,7 @@ function spAfterFirstPaint(fn) {
       var guard = 'sp_' + method + '_click_fired';
       if (sessionStorage.getItem(guard) === '1') return;
       sessionStorage.setItem(guard, '1');
-    } catch (err) { /* private mode / disabled storage — fail open */ }
+    } catch (err) { /* private mode / disabled storage - fail open */ }
 
     var target = href.replace(/^(tel:|sms:|mailto:)/i, '').split('?')[0];
     var label  = method === 'phone' ? 'Phone Click' : (method === 'text' ? 'Text Click' : 'Email Click');
@@ -1923,7 +1923,7 @@ function loadNav() {
           }).join('');
         }).catch(function () {
           if (mine !== seq) return;
-          panel.innerHTML = '<div class="sp-search-empty">' + t("Couldn't load — try again.", 'Échec — réessayez.') + '</div>';
+          panel.innerHTML = '<div class="sp-search-empty">' + t("Couldn't load - try again.", 'Échec - réessayez.') + '</div>';
         });
       }, 150);
     });
@@ -2014,10 +2014,10 @@ function loadNav() {
         chip.classList.add('is-biz');
         chip.setAttribute('aria-label',
           (IS_FR ? 'Compte entreprise' : 'Business account')
-          + (prof.orgName ? ' — ' + prof.orgName : ''));
+          + (prof.orgName ? ' - ' + prof.orgName : ''));
         chip.setAttribute('title', chip.getAttribute('aria-label'));
       }
-    } catch (e) { /* cache corrupt — ignore */ }
+    } catch (e) { /* cache corrupt - ignore */ }
   })();
 }
 
@@ -2182,7 +2182,7 @@ var SP_MAILING = window.SP_MAILING || (function () {
       path: location.pathname,
       website: p.website || '',
       consent_text_email: p.email_optin ? (p.source === 'footer'
-        ? t('footer.news.h', 'Deals and new drops') + ' \u2014 ' + t('footer.news.p', 'A couple of emails a month. Unsubscribe anytime.')
+        ? t('footer.news.h', 'Deals and new drops') + ' - ' + t('footer.news.p', 'A couple of emails a month. Unsubscribe anytime.')
         : consentText('email')) : null,
       consent_text_sms: p.sms_optin ? consentText('sms') : null
     };
@@ -2255,11 +2255,11 @@ function loadSchema() {
         ],
         "sameAs": ["https://www.instagram.com/singhsprint", "https://maps.app.goo.gl/FX8o2QEvQzngxeiv7"],
         "makesOffer": [
-          { "@type": "Offer", "name": "Custom T-Shirt Printing — Bulk",
+          { "@type": "Offer", "name": "Custom T-Shirt Printing - Bulk",
             "priceSpecification": { "@type": "UnitPriceSpecification", "price": "9.95", "priceCurrency": "CAD", "unitText": "per unit at 300+ qty", "minPrice": "9.95", "maxPrice": "29.95" } },
-          { "@type": "Offer", "name": "Custom Hoodie Printing — Bulk",
+          { "@type": "Offer", "name": "Custom Hoodie Printing - Bulk",
             "priceSpecification": { "@type": "UnitPriceSpecification", "price": "24.95", "priceCurrency": "CAD", "unitText": "per unit at 300+ qty", "minPrice": "24.95", "maxPrice": "49.95" } },
-          { "@type": "Offer", "name": "Embroidered Caps & Toques — Bulk",
+          { "@type": "Offer", "name": "Embroidered Caps & Toques - Bulk",
             "priceSpecification": { "@type": "UnitPriceSpecification", "price": "15.95", "priceCurrency": "CAD", "unitText": "per unit at 300+ qty", "minPrice": "15.95", "maxPrice": "32.95" } },
           { "@type": "Offer", "name": "Long-Sleeve Bulk Printing",
             "priceSpecification": { "@type": "UnitPriceSpecification", "price": "13.95", "priceCurrency": "CAD", "unitText": "per unit at 300+ qty", "minPrice": "13.95", "maxPrice": "36.95" } }
@@ -2342,7 +2342,7 @@ function loadSchema() {
       {
         "@type": "ProfessionalService",
         "@id": "https://www.singhsprint.com/#b2b",
-        "name": "Singhs Print — B2B Custom Apparel & Procurement",
+        "name": "Singhs Print - B2B Custom Apparel & Procurement",
         "parentOrganization": { "@id": "https://www.singhsprint.com/#business" },
         "url": "https://www.singhsprint.com/businesses",
         "telephone": "+1-438-544-3800",
@@ -2883,7 +2883,7 @@ function loadProductModal() {
       return;
     }
     var img = (p.hero_image_url || '').replace(/^http:\/\//, 'https://');
-    var name  = p.name || p.style_number || '—';
+    var name  = p.name || p.style_number || ' - ';
     var brand = (p.brand || '').toUpperCase();
     var style = p.style_number || '';
     var colors = (p.color_count != null) ? p.color_count : ((p.colors || []).length);
@@ -3147,7 +3147,7 @@ window.SP_REVIEWS = window.SP_REVIEWS || {
         window.__spReviewsPromise = Promise.resolve({ rating: cached.rating, count: cached.count });
         return window.__spReviewsPromise;
       }
-    } catch (_) { /* private mode / bad JSON — fall through to the fetch */ }
+    } catch (_) { /* private mode / bad JSON - fall through to the fetch */ }
 
     window.__spReviewsPromise = fetch('https://singhsprint-crm.vercel.app/api/google-reviews', { cache: 'force-cache' })
       .then(function (r) { return r.ok ? r.json() : null; })
@@ -3234,7 +3234,7 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 /* ============================================================
-   "Text us" floating widget — routes a website message into the
+   "Text us" floating widget - routes a website message into the
    Singhs Print CRM as an inbound text (Messages inbox + push).
    Self-contained; loaded site-wide via components.js. EN/FR.
    ============================================================ */
@@ -3374,7 +3374,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     el.innerHTML =
       '<span class="sp-turnaround__dot"></span>' +
-      '<span><span class="sp-turnaround__method">' + info.label + '</span> \u2014 ' + info.days +
+      '<span><span class="sp-turnaround__method">' + info.label + '</span> - ' + info.days +
       (info.rush ? '<span class="sp-turnaround__rush"> \u00b7 ' + info.rush + '</span>' : '') +
       '</span>';
     el.classList.remove('is-in');

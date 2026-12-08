@@ -54,7 +54,7 @@
     '#sp-consent-banner .sp-consent-short{display:inline !important}',
     /* Accept is the one-tap primary (full width, 50px); Decline stays
        available as a plain text link under it. Same two choices, same
-       gating — only the visual weight changes. (2026-10-04: ~10% of ad
+       gating - only the visual weight changes. (2026-10-04: ~10% of ad
        visitors were accepting, so Meta saw none of the rest.) */
     '#sp-consent-banner .sp-consent-row{flex-direction:column !important;gap:6px !important;align-items:stretch !important}',
     '#sp-consent-banner .sp-consent-accept{order:1;width:100%;min-height:50px;padding:12px 16px !important;font-size:1rem !important}',

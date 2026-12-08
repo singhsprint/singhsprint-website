@@ -103,7 +103,7 @@
     </div>
 
     <div class="explain">
-      Each claim holds its area of the shirt until you decide &mdash; nothing expires on its own, so take the time you need.
+      Each claim holds its area of the shirt until you decide - nothing expires on its own, so take the time you need.
       Changed your mind? You can undo any decision and the shirt updates within seconds.
     </div>
 
@@ -146,7 +146,7 @@
       return h < 48 ? h + 'h ago' : Math.round(h / 24) + 'd ago';
     }
 
-    /** Full local date and time — what an invoice or a dispute needs. */
+    /** Full local date and time - what an invoice or a dispute needs. */
     function stamp(iso) {
       if (!iso) return '';
       try {
@@ -176,7 +176,7 @@
      * NOT a full re-skin of the page. This tab sits in a nav beside Orders and
      * Settings; a black panel among cream ones reads as a rendering fault, not
      * as branding. So the surrounding chrome stays ours and the campaign wears
-     * his — a brand strip across the top and his accent on the buttons inside
+     * his - a brand strip across the top and his accent on the buttons inside
      * it. He can tell at a glance whose shirt he is looking at, which is the
      * part that actually matters once he runs more than one.
      *
@@ -249,7 +249,7 @@
      * The settings the client owns.
      *
      * Collapsed by default. He opens this page to triage claims, not to edit
-     * prices — the queue should be the first thing he sees, every time.
+     * prices - the queue should be the first thing he sees, every time.
      */
     function settingsPanel(c) {
       var t = c.theme && typeof c.theme === 'object' ? c.theme : {};
@@ -289,12 +289,12 @@
       return '<div class="set" data-settings="' + id + '">' +
         '<div class="set__top" data-toggle="' + id + '">' +
           '<span class="set__title">Campaign settings ' +
-            '<span class="set__hint">&mdash; prices, copy, deadline, colours</span></span>' +
+            '<span class="set__hint">- prices, copy, deadline, colours</span></span>' +
           '<button class="btn btn--ghost" type="button">Edit</button>' +
         '</div>' +
         '<div class="set__body" hidden>' +
 
-          '<div class="set__sub">Prices &mdash; ' + esc(st.currency || 'CAD') + '</div>' +
+          '<div class="set__sub">Prices - ' + esc(st.currency || 'CAD') + '</div>' +
           '<div class="ladder">' + ladder + '</div>' +
           '<div class="set__grid">' +
             f('Green-brand discount %', 'green_discount_pct', st.greenDiscountPct, 'number', ' min="0" max="100" step="1"') +
@@ -318,8 +318,8 @@
             f('Email claims to', 'notify_emails', (st.notifyEmails || []).join(', ')) +
             f('QR code destination', 'qr_url', st.qrUrl, 'url') +
             '<div class="set__row"><label>Campaign</label><select data-f="status">' +
-              '<option value="live"' + (c.status === 'live' ? ' selected' : '') + '>Open &mdash; accepting sponsors</option>' +
-              '<option value="paused"' + (c.status === 'paused' ? ' selected' : '') + '>Paused &mdash; embed shows closed</option>' +
+              '<option value="live"' + (c.status === 'live' ? ' selected' : '') + '>Open - accepting sponsors</option>' +
+              '<option value="paused"' + (c.status === 'paused' ? ' selected' : '') + '>Paused - embed shows closed</option>' +
             '</select></div>' +
           '</div>' +
 
@@ -406,7 +406,7 @@
         .concat(s.phone ? ['<a href="tel:' + esc(s.phone.replace(/[^\d+]/g, '')) + '">' + esc(s.phone) + '</a>'] : [])
         .join(' &middot; ');
 
-      // Claimed at, and — once he has ruled on it — decided at. The second one
+      // Claimed at, and - once he has ruled on it - decided at. The second one
       // is the half he could never see: undoing a decision is allowed here, so
       // "when did I approve this" is a real question with money behind it.
       var times = '<div class="s-when">' + when(s.createdAt, 'Claimed') +
@@ -415,7 +415,7 @@
           : '') +
         '</div>';
 
-      // What was quoted, and — separately — what the brand asserted about
+      // What was quoted, and - separately - what the brand asserted about
       // itself. The green discount is already inside quotedTotal, so the badge
       // is a reminder to check the claim before invoicing, not a second sum.
       var quote = s.quotedTotal != null
@@ -468,7 +468,7 @@
           settingsPanel(c) +
           section('Waiting on you', holding) +
           section('On the shirt', approved) +
-          section('Denied — these areas are open again', settled) +
+          section('Denied - these areas are open again', settled) +
           (subs.length ? '' : '<div class="empty">No claims yet. They\'ll appear here the moment a brand locks one in.</div>') +
         '</div>';
       }).join('');
@@ -507,8 +507,8 @@
         });
         var j = await r.json().catch(function () { return {}; });
         if (!r.ok) throw new Error(j.error || 'Could not save that.');
-        toast(decision === 'approved' ? 'Approved — that area is theirs.'
-            : decision === 'denied'   ? 'Denied — the area is open again.'
+        toast(decision === 'approved' ? 'Approved - that area is theirs.'
+            : decision === 'denied'   ? 'Denied - the area is open again.'
             : 'Put back in your queue.');
         await load(true);
       } catch (e) {

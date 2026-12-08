@@ -214,7 +214,7 @@
       if (!p.length){
         meta.innerHTML = '';
         if (sortWrap) sortWrap.style.display = 'none';
-        grid.innerHTML = '<div class="jh-empty">' + t('jersey.empty','No jerseys found for this sport yet — call us at 438-544-3800 and we will source them.') + '</div>';
+        grid.innerHTML = '<div class="jh-empty">' + t('jersey.empty','No jerseys found for this sport yet - call us at 438-544-3800 and we will source them.') + '</div>';
         return;
       }
       meta.innerHTML = '<strong>' + p.length + '</strong> ' + t('jersey.count','jerseys')
@@ -504,8 +504,8 @@
       jerseyPutArtwork(file).then(function(j){
         cz.logoUrl  = (j && (j.signed_url || j.url)) || null;
         cz.logoPath = (j && j.path) || null;   // durable; CRM re-signs from this
-        if (fn) fn.textContent = (cz.logoUrl || cz.logoPath) ? ('✓ ' + file.name) : (file.name + ' — ' + t('jersey.cz.uploadfail','upload failed, we will collect it with your quote'));
-      }).catch(function(){ if (fn) fn.textContent = file.name + ' — ' + t('jersey.cz.uploadfail','upload failed, we will collect it with your quote'); });
+        if (fn) fn.textContent = (cz.logoUrl || cz.logoPath) ? ('✓ ' + file.name) : (file.name + ' - ' + t('jersey.cz.uploadfail','upload failed, we will collect it with your quote'));
+      }).catch(function(){ if (fn) fn.textContent = file.name + ' - ' + t('jersey.cz.uploadfail','upload failed, we will collect it with your quote'); });
     }
 
     // ---- Own-design mode (bypasses the name/number customizer) ------------
@@ -601,10 +601,10 @@
       if (statusEl) statusEl.textContent = t('jersey.cz.uploading','Uploading…');
       jerseyPutArtwork(file).then(function(j){
         var url = (j && (j.signed_url || j.url)) || null, path = (j && j.path) || null;
-        if (statusEl) statusEl.textContent = (url || path) ? ('✓ ' + file.name) : (file.name + ' — ' + t('jersey.cz.uploadfail','upload failed, we will collect it with your quote'));
+        if (statusEl) statusEl.textContent = (url || path) ? ('✓ ' + file.name) : (file.name + ' - ' + t('jersey.cz.uploadfail','upload failed, we will collect it with your quote'));
         cb(url, path);
       }).catch(function(){
-        if (statusEl) statusEl.textContent = file.name + ' — ' + t('jersey.cz.uploadfail','upload failed, we will collect it with your quote');
+        if (statusEl) statusEl.textContent = file.name + ' - ' + t('jersey.cz.uploadfail','upload failed, we will collect it with your quote');
         cb(null, null);
       });
     }
@@ -1077,7 +1077,7 @@
           if ((sd.front && !r.designFront) || (sd.back && !r.designBack)) bad.push(cz.roster.indexOf(r) + 1);
         });
         if (bad.length){
-          alert(t('jersey.cz.design.missingrows','Some jerseys are missing a design — row(s):') + ' ' + bad.join(', '));
+          alert(t('jersey.cz.design.missingrows','Some jerseys are missing a design - row(s):') + ' ' + bad.join(', '));
           return;
         }
       }

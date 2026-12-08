@@ -277,7 +277,7 @@ console.log('4. the review count appears once, where the quotes are');
 console.log('5. the CRM can repoint the five, and nothing else moves');
 {
   const scriptAll = EN.slice(EN.indexOf('CRM-managed'));
-  const cStart = scriptAll.indexOf('Client strip —');
+  const cStart = scriptAll.indexOf('Client strip -');
   const script = scriptAll.slice(cStart, scriptAll.indexOf('mini-gallery', cStart));
   const shownCount = Number((script.match(/var SHOWN_COUNT = (\d+);/) || [])[1]);
 
