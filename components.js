@@ -134,7 +134,7 @@ function spSitePieces(it) {
 function spIsEmbroideredLine(it) {
   if (!it) return false;
   var g = String(it.garment_type || '').toLowerCase();
-  if (g === 'hat' || g === 'cap') return true;
+  if (g === 'hat' || g === 'cap' || g === 'quarter_zip') return true;   // stitched only
   var m = String(it.decoration_type || it.decoration_method || '').toLowerCase();
   if (m.indexOf('embroid') >= 0 || m === 'mixed') return true;
   var pm = it.placement_methods;
