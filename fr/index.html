@@ -84,7 +84,7 @@
     /* ===== HERO ===== */
     .hero{padding:60px 0 80px;background:linear-gradient(135deg,#f8f7f4 0%,#fff 50%,#f0f5e8 100%);position:relative;overflow:hidden}
     .hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
-    /* 2026-05-24 — Hero "stamp" status mark (replaces generic
+    /* 2026-05-24 - Hero "stamp" status mark (replaces generic
        rounded-pill .hero-badge). Looks like a hand-applied sticker
        on a shopfront window: tilted black-on-yellow tag + inline
        hours/address text. Two-axis treatment (small uppercase tag
@@ -105,7 +105,7 @@
          the tilt so it feels physical. */
       transform: rotate(-2deg);
       box-shadow: 1px 2px 0 rgba(0,0,0,.10);
-      /* Subtle pulse-free state — we already say OPEN, no need to
+      /* Subtle pulse-free state - we already say OPEN, no need to
          add a generic animation on top. */
     }
     .hero-stamp__detail{
@@ -125,13 +125,13 @@
     .hero h1 .accent{color:#555}
     .hero .subhead{margin-bottom:28px}
     .hero-buttons{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px;align-items:center}
-    /* De-emphasized secondary CTA — reads as a text link with a subtle
+    /* De-emphasized secondary CTA - reads as a text link with a subtle
        underline. Keeps the choice available without competing with the
        primary yellow button. Pattern source: Stripe, Apple hero. */
     .btn-ghost{background:transparent !important;border:none !important;padding:11px 6px !important;color:#1a1a1a !important;font-weight:600;text-decoration:underline;text-decoration-color:#bbb;text-underline-offset:4px;box-shadow:none !important}
     .btn-ghost:hover{text-decoration-color:#1a1a1a;background:transparent !important}
-    /* Inline social-proof line — three signals separated by ·. Tight
-       text, no card, no border — sits like a caption under the CTAs. */
+    /* Inline social-proof line - three signals separated by ·. Tight
+       text, no card, no border - sits like a caption under the CTAs. */
     /* STACKED, NOT WRAPPED, AND NO SEPARATOR DOT.
        This was one row with a · between the promise and the location. That
        works only while the row does not wrap, and measured 2026-10-05 the
@@ -153,7 +153,7 @@
     .hero-photo{border-radius:20px;overflow:hidden;background:#e8e8e8;aspect-ratio:3/4;position:relative}
     .hero-photo img,.hero-photo video{width:100%;height:100%;object-fit:cover;display:block}
     /* Two-video pattern: only one renders per viewport. CSS handles the
-       picker — never use <source media="…"> for this, it's flaky on
+       picker - never use <source media="…"> for this, it's flaky on
        Safari iOS. */
     .hero-video--mobile{display:none}
     .hero-video--desktop{display:block}
@@ -197,13 +197,13 @@
     .proof-stat span{font-size:.8rem;color:#6f6f6f;text-transform:uppercase;letter-spacing:1px;font-weight:600}  /* #6f6f6f = 4.81:1 on #fafafa. Was #888 = 3.39:1, which fails WCAG AA
        for normal text, and .8rem uppercase is not large text. */
 
-    /* ===== CLIENTS — five names, no count =====
+    /* ===== CLIENTS - five names, no count =====
        WHAT THIS REPLACED, AND WHY TWICE.
        First it was an auto-scrolling ticker: 18 names at #ccc (1.61:1 against
        white, far under WCAG AA's 4.5:1) on a 48s loop, every name the same
        size. A name you cannot finish reading is not proof.
        Then it was 31 names in three tiers. Readable, and honest about the
-       roster — but a list of 31 reads as THE LIST. It caps the impression at
+       roster - but a list of 31 reads as THE LIST. It caps the impression at
        whatever is printed, and the shop has printed for more businesses than
        fit on a home page.
 
@@ -211,9 +211,9 @@
 
        WHICH FIVE. Only the names a stranger recognises without being told:
        Lamborghini Montréal, ALDO, McGill University, Silk Laundry, C4 Energy.
-       A second row of local businesses with heavier order histories — Artwood
+       A second row of local businesses with heavier order histories - Artwood
        Construction at $4,568, Cafe GotSoul, Place Tevere, Evershield RV
-       Roofs, Petinos — was here briefly and was cut: they are not as well
+       Roofs, Petinos - was here briefly and was cut: they are not as well
        known, and a recognisable name beside an unrecognisable one averages
        down rather than adding up. They stay in portfolio_clients directly
        below the cut, so any of them is one sort_index change from the page.
@@ -228,14 +228,14 @@
        Silk Laundry ($1,178, one order) is the only one the database can
        vouch for. The owner has confirmed all five as genuine clients whose
        work predates or bypassed the CRM. Do not "clean this up" by
-       re-deriving the list from the orders table — you would be left with
+       re-deriving the list from the orders table - you would be left with
        one name.
 
        NO COUNT, DELIBERATELY. A draft of this carried "a few of the 45+
        businesses we print for". It was true and measured, and it was still
        the wrong instinct: a firm that counts its clients is telling you it
        can count them. Established suppliers show a handful of names and a
-       link to the work, and let the reader assume the rest — enumeration
+       link to the work, and let the reader assume the rest - enumeration
        caps the impression at the number printed, which is the same failure
        the 31-name list had, just shorter. The strip now makes no
        quantitative claim whatsoever, which also means there is nothing here
@@ -248,18 +248,18 @@
     .trust-bar{padding:52px 0;border-bottom:1px solid #eee}
     .trust-bar p.trust-label{font-size:.75rem;text-transform:uppercase;letter-spacing:2px;color:#767676;font-weight:600;margin-bottom:26px;text-align:center}
     /* 1100, not 1000. The six names need 1063px at this size, so a 1000px
-       box wrapped Petinos onto a line of its own — which reads as an
+       box wrapped Petinos onto a line of its own - which reads as an
        afterthought rather than as a sixth client. The page .container is
        1200 with 24px gutters, so this still sits inside it. */
     .trust-clients{max-width:1100px;margin:0 auto}
     .trust-clients__hero{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 0}
     /* FIVE NAMES, ONE LINE. Measured in headless Chromium at this size:
        941px in a 1100px box. The forced 5/5 row break that used to live here
-       is gone with the second row — there is nothing left to split. */
+       is gone with the second row - there is nothing left to split. */
     .trust-clients__hero li{font-weight:700;font-size:1.5rem;line-height:1.3;color:#1a1a1a;white-space:nowrap;letter-spacing:-.025em;padding:0 20px;position:relative}
     /* The dot is a pseudo-element, not a character in the markup, so a screen
        reader reads six names and not six names and five bullets.
-       :last-child drops the final one — which is correct ONLY while the row
+       :last-child drops the final one - which is correct ONLY while the row
        does not wrap, because a wrapped row leaves a dot dangling at the end
        of every line but the last. That was visible at 1000px before the
        width above was fixed. Below 760px the names DO wrap by design, so the
@@ -325,12 +325,12 @@
     .review-author{font-size:.85rem;color:#888}
     .review-author strong{color:#fff;display:block}
 
-    /* ===== BRANDS — auto-scrolling ticker on all viewports =====
+    /* ===== BRANDS - auto-scrolling ticker on all viewports =====
        The strip is a single flex .brands-row__inner that contains TWO
        identical .brands-row__track children laid out side-by-side. The
        inner container is 2x the natural width and translates from 0 to
        -50% (which is exactly one track-width), so the second track is
-       always at the position the first track started — perfect seamless
+       always at the position the first track started - perfect seamless
        loop with no visible jump.
        Edges fade via mask-image so the names flow in/out gently. */
     .brands-row{
@@ -347,7 +347,7 @@
     .brand-name{font-size:1.05rem;font-weight:700;color:#cccccc;letter-spacing:1px;text-transform:uppercase;padding:6px 28px;flex-shrink:0;white-space:nowrap}
     /* Pause on hover so visitors who want to read a specific name can */
     .brands-row:hover .brands-row__inner{animation-play-state:paused}
-    /* Mobile — tighter type + faster cycle so the strip stays kinetic */
+    /* Mobile - tighter type + faster cycle so the strip stays kinetic */
     @media (max-width:540px){
       .brands-row{margin:14px -18px 0}
       .brands-row__inner{animation-duration:24s}
@@ -431,19 +431,19 @@
       .section{padding:60px 0}
       .hero{padding:40px 0 60px}
       .hero-grid{grid-template-columns:1fr;gap:32px}
-      /* Mobile elegant hero — video first, tight headline, primary
+      /* Mobile elegant hero - video first, tight headline, primary
          CTA above the fold. The 4:3 aspect ratio caps the video at
          ~300 px so it doesn't push the CTA below the fold (previous
-         3:4 portrait wrapper was 520 px tall — that's what forced
+         3:4 portrait wrapper was 520 px tall - that's what forced
          text-first in the earlier revision).
          What we trade off:
            - `.hero-guarantee` (the floating 100%-Satisfaction pill)
-             hides — when the video sits above content the pill would
+             hides - when the video sits above content the pill would
              land inside the headline area; not worth re-positioning
              for a single-viewport stack.
          What we preserve:
            - H1, subhead, primary CTA, secondary text link, proof line,
-             and (2026-05-24) the `.hero-stamp` — the old generic
+             and (2026-05-24) the `.hero-stamp` - the old generic
              badge hid on mobile, but the new stamp carries actual
              utility (hours + address), so we keep it visible at a
              smaller size instead. */
@@ -455,7 +455,7 @@
       .hero .subhead{font-size:.92rem !important;line-height:1.5 !important;margin-bottom:16px !important}
       /* Stamp scales down on mobile but stays present. The detail
          text wraps onto its own line when the tag eats horizontal
-         space — flex-wrap is already on .hero-stamp. */
+         space - flex-wrap is already on .hero-stamp. */
       .hero-stamp{gap:10px;margin-bottom:14px}
       .hero-stamp__tag{font-size:.6rem !important;padding:4px 9px !important;letter-spacing:.14em !important}
       .hero-stamp__detail{font-size:.76rem !important}
@@ -478,12 +478,12 @@
       .nav-links.active{display:flex;flex-direction:column;position:absolute;top:72px;left:0;right:0;background:#fff;padding:24px;border-bottom:1px solid #eee;gap:16px}
     }
     @media(max-width:480px){
-      /* Hero fold optimization — get the primary CTA visible without
+      /* Hero fold optimization - get the primary CTA visible without
          scrolling. Source-order is hero-content then hero-visual; on
          mobile the `order:` reverse already happened above, so this
          just tightens the content side. */
       .hero{padding:20px 0 28px !important}
-      /* Tighten the stamp further at very-narrow widths — keeps the
+      /* Tighten the stamp further at very-narrow widths - keeps the
          hours line readable without forcing it onto a third row. */
       .hero-stamp{margin-bottom:10px !important;gap:8px}
       .hero-stamp__tag{font-size:.58rem !important;padding:3px 8px !important}
@@ -498,7 +498,7 @@
       .process-grid{grid-template-columns:1fr}
       .footer-grid{grid-template-columns:1fr}
       h1{font-size:clamp(1.9rem,7vw,2.6rem) !important;line-height:1.15}
-      /* 2×2 grid on phones — flex row was wrapping "2-4" and "Days" to
+      /* 2×2 grid on phones - flex row was wrapping "2-4" and "Days" to
          separate lines, and the 4-up flex made every cell too narrow. */
       .hero-stats{display:grid;grid-template-columns:1fr 1fr;gap:16px 14px;padding-top:18px}
       .hero-stats > .stat{min-width:0;text-align:left}
@@ -522,7 +522,7 @@
       .recent-strip{display:none}                 /* dup of products + portfolio CTA */
       .hero-buttons{margin-bottom:16px}
       .hero .subhead{margin-bottom:18px;font-size:.95rem}
-      /* Compact the products grid further — 2 cols still, but tighter */
+      /* Compact the products grid further - 2 cols still, but tighter */
       .products-grid{gap:10px}
       .product-card .product-info{padding:10px 10px 12px}
       .product-card .product-info h4{font-size:.92rem;line-height:1.2;margin-bottom:2px}
@@ -540,7 +540,7 @@
       .label{font-size:.68rem}
       h2{font-size:clamp(1.6rem,5.5vw,2rem) !important;line-height:1.2}
     }
-    /* Tiny screens (< 360px) — single column for proof + tighter hero stats */
+    /* Tiny screens (< 360px) - single column for proof + tighter hero stats */
     @media(max-width:360px){
       .hero-stats{grid-template-columns:1fr 1fr;gap:12px}
       .hero-stats .stat strong{font-size:1rem}
@@ -549,15 +549,15 @@
     }
 
     /* ============================================================
-       MOBILE TRIM (≤480px) — drop 3 sections that duplicate signals
+       MOBILE TRIM (≤480px) - drop 3 sections that duplicate signals
        already present in the inline hero proof, products carousel,
        services carousel, reviews and FAQ. Desktop stays untouched.
 
-         • .proof-bar     — covered by .hero-proof inline strip
-         • .blank-brands  — covered by reviews + portfolio brand cues
-         • .why-us        — 6 reasons already absorbed by services
+         • .proof-bar - covered by .hero-proof inline strip
+         • .blank-brands - covered by reviews + portfolio brand cues
+         • .why-us - 6 reasons already absorbed by services
                             + reviews + FAQ (no new info)
-         • last 2 FAQ items — visible via "See all questions →"
+         • last 2 FAQ items - visible via "See all questions →"
 
        Trims ~2,800 px of scroll on phones. Architecture mirrors
        Apple/Stripe/Allbirds mobile: hero → browse → method →
@@ -567,7 +567,7 @@
       .proof-bar,
       .blank-brands,
       .why-us{display:none !important}
-      /* Final CTA — was 100px top + bottom padding which felt jarring
+      /* Final CTA - was 100px top + bottom padding which felt jarring
          coming straight off the FAQ. Trimmed + tighter typography. */
       .cta-section{padding:42px 0 38px !important}
       .cta-section h2{font-size:clamp(1.5rem,5.5vw,2rem) !important;margin-bottom:10px !important;line-height:1.2}
@@ -789,7 +789,7 @@
   </style>
 
   
-  <script type="application/ld+json" id="sp-schema-home-en">{"@context":"https://schema.org","@graph":[{"@type":"LocalBusiness","@id":"https://www.singhsprint.com/#business","name":"Singhs Print","legalName":"9555-8110 Québec Inc.","alternateName":["Imprimerie Singhs Print"],"url":"https://www.singhsprint.com/","logo":"https://www.singhsprint.com/images/logo.png","image":["https://www.singhsprint.com/images/hero-duo.jpg","https://www.singhsprint.com/images/hero-poster.jpg"],"telephone":"+14385443800","email":"sales@singhsprint.com","priceRange":"$$","currenciesAccepted":"CAD","paymentAccepted":["Cash","Credit Card","E-Transfer","Stripe"],"address":{"@type":"PostalAddress","streetAddress":"83 rue Sainte-Anne","addressLocality":"Sainte-Anne-de-Bellevue","addressRegion":"QC","postalCode":"H9X 1L9","addressCountry":"CA"},"geo":{"@type":"GeoCoordinates","latitude":45.4034586,"longitude":-73.9535957},"areaServed":[{"@type":"AdministrativeArea","name":"Ouest-de-l'Île, Montréal"},{"@type":"City","name":"Montréal"},{"@type":"City","name":"Sainte-Anne-de-Bellevue"},{"@type":"City","name":"Pointe-Claire"},{"@type":"City","name":"Dorval"},{"@type":"City","name":"Kirkland"},{"@type":"City","name":"Beaconsfield"},{"@type":"City","name":"Pierrefonds"},{"@type":"City","name":"Laval"},{"@type":"AdministrativeArea","name":"Québec"}],"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"10:00","closes":"16:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Saturday","Sunday"],"opens":"12:00","closes":"16:00"}],"sameAs":["https://maps.app.goo.gl/FX8o2QEvQzngxeiv7","https://www.instagram.com/singhsprint"],"identifier":[{"@type":"PropertyValue","propertyID":"NEQ","value":"1181573313"}],"knowsAbout":["DTG printing","Direct-to-Garment printing","DTF transfers","Direct-to-Film printing","Embroidery","Custom t-shirts","Custom hoodies","Custom polos","Custom caps","Corporate uniforms","Team apparel","Brand merch"]},{"@type":"Service","@id":"https://www.singhsprint.com/#service-dtg","name":"Impression DTG (Direct-to-Garment)","serviceType":"Impression directe sur vêtement","provider":{"@id":"https://www.singhsprint.com/#business"},"areaServed":{"@type":"AdministrativeArea","name":"Ouest-de-l'Île, Montréal"},"description":"Impressions pleine couleur de qualité photo appliquées directement sur les vêtements en coton et en mélange. Toucher doux, couleurs illimitées, idéal pour les visuels détaillés et les dégradés."},{"@type":"Service","@id":"https://www.singhsprint.com/#service-dtf","name":"Transferts DTF (Direct-to-Film)","serviceType":"Impression par transfert à chaud DTF","provider":{"@id":"https://www.singhsprint.com/#business"},"areaServed":{"@type":"AdministrativeArea","name":"Ouest-de-l'Île, Montréal"},"description":"Impressions vives sur tout tissu — polyester, nylon, coton, mélanges. Durables, extensibles et efficaces sur les vêtements foncés comme pâles."},{"@type":"Service","@id":"https://www.singhsprint.com/#service-embroidery","name":"Broderie personnalisée","serviceType":"Broderie à la machine","provider":{"@id":"https://www.singhsprint.com/#business"},"areaServed":{"@type":"AdministrativeArea","name":"Ouest-de-l'Île, Montréal"},"description":"Logos et textes brodés pour un fini haut de gamme et tactile. Idéal pour les vêtements corporatifs, les uniformes, les casquettes, les polos et les programmes de produits de marque continus."},{"@type":"FAQPage","@id":"https://www.singhsprint.com/#faq","mainEntity":[{"@type":"Question","name":"Quels services d'impression offrez-vous ?","acceptedAnswer":{"@type":"Answer","text":"Nous nous spécialisons en DTG (impression directe sur vêtement), DTF (transfert direct sur film) et broderie. T-shirts, hoodies, chandails à col rond, uniformes, casquettes personnalisés et plus encore — tous décorés selon les mêmes normes dans notre studio de Sainte-Anne-de-Bellevue, dans l'Ouest-de-l'Île de Montréal."}},{"@type":"Question","name":"Y a-t-il une commande minimum ?","acceptedAnswer":{"@type":"Answer","text":"5 pièces imprimées d'un article (10 brodées), toutes couleurs confondues. La plupart des ateliers commencent à 24. On imprime 5 articles comme 1 000+, pour les petites marques, les créateurs, les écoles, les gyms, les cafés et les entreprises de toute taille."}},{"@type":"Question","name":"En combien de temps pouvez-vous compléter une commande ?","acceptedAnswer":{"@type":"Answer","text":"Le délai standard est de 5 à 10 jours ouvrables à partir de l'approbation du visuel, et une commande urgente en 3 jours est offerte moyennant 25 % de plus. Vous obtiendrez un échéancier exact à l'étape de la soumission."}},{"@type":"Question","name":"Pouvez-vous fournir les vêtements vierges ?","acceptedAnswer":{"@type":"Answer","text":"Oui — nous offrons Gildan, Bella+Canvas, Comfort Colors, Champion, Next Level, Independent, American Apparel, Hanes et des dizaines d'autres marques. Vous pouvez aussi apporter vos propres vêtements et on les décore au même tarif par pièce."}},{"@type":"Question","name":"Quels formats de fichier acceptez-vous ?","acceptedAnswer":{"@type":"Answer","text":"PNG, JPG, PDF, AI, PSD, SVG. PNG transparent ou fichier vectoriel recommandé. Aide au design gratuite incluse si votre visuel n'est pas prêt pour l'impression."}},{"@type":"Question","name":"Puis-je voir un échantillon d'abord ?","acceptedAnswer":{"@type":"Answer","text":"Vous approuvez une maquette photoréaliste avant qu'on imprime quoi que ce soit — couleurs, placement, taille."}},{"@type":"Question","name":"Offrez-vous une garantie contre les erreurs d'impression ?","acceptedAnswer":{"@type":"Answer","text":"Oui. En cas de problème de qualité d'impression ou de défaut du vêtement, on réimprime ou on remplace l'article sans frais pour vous."}},{"@type":"Question","name":"Des promotions en ce moment?","acceptedAnswer":{"@type":"Answer","text":"Un t-shirt gratuit sur les commandes de 15 articles et plus, même design. Il est ajouté automatiquement quand vous demandez votre soumission."}},{"@type":"Question","name":"Quels secteurs desservez-vous ?","acceptedAnswer":{"@type":"Answer","text":"Nous décorons à Sainte-Anne-de-Bellevue et livrons partout dans l'Ouest-de-l'Île de Montréal (Pointe-Claire, Dorval, Kirkland, Beaconsfield, Pierrefonds, Baie-d'Urfé, L'Île-Bizard), dans le Grand Montréal, à Laval et sur la Rive-Sud. Expédition partout au Canada offerte pour les commandes plus importantes."}}]},{"@type":"WebSite","@id":"https://www.singhsprint.com/#website","url":"https://www.singhsprint.com/","name":"Singhs Print","inLanguage":["en-CA","fr-CA"],"publisher":{"@id":"https://www.singhsprint.com/#business"},"potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://www.singhsprint.com/catalog?q={search_term_string}"},"query-input":"required name=search_term_string"}}]}</script>
+  <script type="application/ld+json" id="sp-schema-home-en">{"@context":"https://schema.org","@graph":[{"@type":"LocalBusiness","@id":"https://www.singhsprint.com/#business","name":"Singhs Print","legalName":"9555-8110 Québec Inc.","alternateName":["Imprimerie Singhs Print"],"url":"https://www.singhsprint.com/","logo":"https://www.singhsprint.com/images/logo.png","image":["https://www.singhsprint.com/images/hero-duo.jpg","https://www.singhsprint.com/images/hero-poster.jpg"],"telephone":"+14385443800","email":"sales@singhsprint.com","priceRange":"$$","currenciesAccepted":"CAD","paymentAccepted":["Cash","Credit Card","E-Transfer","Stripe"],"address":{"@type":"PostalAddress","streetAddress":"83 rue Sainte-Anne","addressLocality":"Sainte-Anne-de-Bellevue","addressRegion":"QC","postalCode":"H9X 1L9","addressCountry":"CA"},"geo":{"@type":"GeoCoordinates","latitude":45.4034586,"longitude":-73.9535957},"areaServed":[{"@type":"AdministrativeArea","name":"Ouest-de-l'Île, Montréal"},{"@type":"City","name":"Montréal"},{"@type":"City","name":"Sainte-Anne-de-Bellevue"},{"@type":"City","name":"Pointe-Claire"},{"@type":"City","name":"Dorval"},{"@type":"City","name":"Kirkland"},{"@type":"City","name":"Beaconsfield"},{"@type":"City","name":"Pierrefonds"},{"@type":"City","name":"Laval"},{"@type":"AdministrativeArea","name":"Québec"}],"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"10:00","closes":"16:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Saturday","Sunday"],"opens":"12:00","closes":"16:00"}],"sameAs":["https://maps.app.goo.gl/FX8o2QEvQzngxeiv7","https://www.instagram.com/singhsprint"],"identifier":[{"@type":"PropertyValue","propertyID":"NEQ","value":"1181573313"}],"knowsAbout":["DTG printing","Direct-to-Garment printing","DTF transfers","Direct-to-Film printing","Embroidery","Custom t-shirts","Custom hoodies","Custom polos","Custom caps","Corporate uniforms","Team apparel","Brand merch"]},{"@type":"Service","@id":"https://www.singhsprint.com/#service-dtg","name":"Impression DTG (Direct-to-Garment)","serviceType":"Impression directe sur vêtement","provider":{"@id":"https://www.singhsprint.com/#business"},"areaServed":{"@type":"AdministrativeArea","name":"Ouest-de-l'Île, Montréal"},"description":"Impressions pleine couleur de qualité photo appliquées directement sur les vêtements en coton et en mélange. Toucher doux, couleurs illimitées, idéal pour les visuels détaillés et les dégradés."},{"@type":"Service","@id":"https://www.singhsprint.com/#service-dtf","name":"Transferts DTF (Direct-to-Film)","serviceType":"Impression par transfert à chaud DTF","provider":{"@id":"https://www.singhsprint.com/#business"},"areaServed":{"@type":"AdministrativeArea","name":"Ouest-de-l'Île, Montréal"},"description":"Impressions vives sur tout tissu - polyester, nylon, coton, mélanges. Durables, extensibles et efficaces sur les vêtements foncés comme pâles."},{"@type":"Service","@id":"https://www.singhsprint.com/#service-embroidery","name":"Broderie personnalisée","serviceType":"Broderie à la machine","provider":{"@id":"https://www.singhsprint.com/#business"},"areaServed":{"@type":"AdministrativeArea","name":"Ouest-de-l'Île, Montréal"},"description":"Logos et textes brodés pour un fini haut de gamme et tactile. Idéal pour les vêtements corporatifs, les uniformes, les casquettes, les polos et les programmes de produits de marque continus."},{"@type":"FAQPage","@id":"https://www.singhsprint.com/#faq","mainEntity":[{"@type":"Question","name":"Quels services d'impression offrez-vous ?","acceptedAnswer":{"@type":"Answer","text":"Nous nous spécialisons en DTG (impression directe sur vêtement), DTF (transfert direct sur film) et broderie. T-shirts, hoodies, chandails à col rond, uniformes, casquettes personnalisés et plus encore - tous décorés selon les mêmes normes dans notre studio de Sainte-Anne-de-Bellevue, dans l'Ouest-de-l'Île de Montréal."}},{"@type":"Question","name":"Y a-t-il une commande minimum ?","acceptedAnswer":{"@type":"Answer","text":"5 pièces imprimées d'un article (10 brodées), toutes couleurs confondues. La plupart des ateliers commencent à 24. On imprime 5 articles comme 1 000+, pour les petites marques, les créateurs, les écoles, les gyms, les cafés et les entreprises de toute taille."}},{"@type":"Question","name":"En combien de temps pouvez-vous compléter une commande ?","acceptedAnswer":{"@type":"Answer","text":"Le délai standard est de 5 à 10 jours ouvrables à partir de l'approbation du visuel, et une commande urgente en 3 jours est offerte moyennant 25 % de plus. Vous obtiendrez un échéancier exact à l'étape de la soumission."}},{"@type":"Question","name":"Pouvez-vous fournir les vêtements vierges ?","acceptedAnswer":{"@type":"Answer","text":"Oui - nous offrons Gildan, Bella+Canvas, Comfort Colors, Champion, Next Level, Independent, American Apparel, Hanes et des dizaines d'autres marques. Vous pouvez aussi apporter vos propres vêtements et on les décore au même tarif par pièce."}},{"@type":"Question","name":"Quels formats de fichier acceptez-vous ?","acceptedAnswer":{"@type":"Answer","text":"PNG, JPG, PDF, AI, PSD, SVG. PNG transparent ou fichier vectoriel recommandé. Aide au design gratuite incluse si votre visuel n'est pas prêt pour l'impression."}},{"@type":"Question","name":"Puis-je voir un échantillon d'abord ?","acceptedAnswer":{"@type":"Answer","text":"Vous approuvez une maquette photoréaliste avant qu'on imprime quoi que ce soit - couleurs, placement, taille."}},{"@type":"Question","name":"Offrez-vous une garantie contre les erreurs d'impression ?","acceptedAnswer":{"@type":"Answer","text":"Oui. En cas de problème de qualité d'impression ou de défaut du vêtement, on réimprime ou on remplace l'article sans frais pour vous."}},{"@type":"Question","name":"Des promotions en ce moment?","acceptedAnswer":{"@type":"Answer","text":"Un t-shirt gratuit sur les commandes de 15 articles et plus, même design. Il est ajouté automatiquement quand vous demandez votre soumission."}},{"@type":"Question","name":"Quels secteurs desservez-vous ?","acceptedAnswer":{"@type":"Answer","text":"Nous décorons à Sainte-Anne-de-Bellevue et livrons partout dans l'Ouest-de-l'Île de Montréal (Pointe-Claire, Dorval, Kirkland, Beaconsfield, Pierrefonds, Baie-d'Urfé, L'Île-Bizard), dans le Grand Montréal, à Laval et sur la Rive-Sud. Expédition partout au Canada offerte pour les commandes plus importantes."}}]},{"@type":"WebSite","@id":"https://www.singhsprint.com/#website","url":"https://www.singhsprint.com/","name":"Singhs Print","inLanguage":["en-CA","fr-CA"],"publisher":{"@id":"https://www.singhsprint.com/#business"},"potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://www.singhsprint.com/catalog?q={search_term_string}"},"query-input":"required name=search_term_string"}}]}</script>
 </head>
 <body>
 
@@ -1009,7 +1009,7 @@
 
       <div class="text-center" style="margin-top:32px">
         <p style="font-size:.9rem;color:#999"  data-i18n="home.products.bulknote">Prix de volume disponibles. Plus vous commandez, moins vous payez à l'unité.</p>
-        <p style="margin-top:14px"><a href="catalog" style="display:inline-flex;align-items:center;gap:6px;font-weight:600;color:#1a1a1a;font-size:.95rem;border-bottom:1.5px solid #1a1a1a;padding-bottom:2px" data-i18n="home.products.browsecatalog">Parcourez le catalogue complet — 4 600 vêtements vierges de Gildan, Bella+Canvas, Comfort Colors et plus →</a></p>
+        <p style="margin-top:14px"><a href="catalog" style="display:inline-flex;align-items:center;gap:6px;font-weight:600;color:#1a1a1a;font-size:.95rem;border-bottom:1.5px solid #1a1a1a;padding-bottom:2px" data-i18n="home.products.browsecatalog">Parcourez le catalogue complet - 4 600 vêtements vierges de Gildan, Bella+Canvas, Comfort Colors et plus →</a></p>
       </div>
     </div>
   </section>
@@ -1020,7 +1020,7 @@
       <div class="text-center">
         <span class="label">Estimation en direct</span>
         <h2>Combien coûtera votre commande ?</h2>
-        <p class="subhead" style="margin:0 auto;max-width:620px">Choisissez un produit, glissez le curseur — obtenez un vrai prix unitaire et un vrai total. L'impression sur plusieurs faces, la broderie et les vêtements vierges entièrement canadiens sont chiffrés dans votre soumission officielle.</p>
+        <p class="subhead" style="margin:0 auto;max-width:620px">Choisissez un produit, glissez le curseur - obtenez un vrai prix unitaire et un vrai total. L'impression sur plusieurs faces, la broderie et les vêtements vierges entièrement canadiens sont chiffrés dans votre soumission officielle.</p>
       </div>
       <div class="sp-calc" data-sp-track="pricing_calculator_visible">
         <div class="sp-calc__row sp-calc__row--products">
@@ -1074,7 +1074,7 @@
       /* Ticks sit BELOW the slider at the same width.
          padding:0 10px compensates for the native range-thumb half-width,
          so each tick lines up under the thumb-CENTER when slider hits that
-         value — the actual aligning trick that fixes the visual bug. */
+         value - the actual aligning trick that fixes the visual bug. */
       .sp-calc__row--ticks{display:flex;justify-content:space-between;font-size:.7rem;color:#999;font-weight:600;margin-top:6px;padding:0 10px}
       .sp-calc__result{display:grid;grid-template-columns:1fr 1fr auto;gap:14px;align-items:end;padding:20px 18px;background:#fafaf6;border:1.5px solid #1a1a1a;border-radius:14px;margin-top:8px}
       .sp-calc__result-cell{display:flex;flex-direction:column;gap:2px}
@@ -1095,7 +1095,7 @@
     </style>
     <script>
       (function() {
-        // Initial values are a FALLBACK only — the live engine on the
+        // Initial values are a FALLBACK only - the live engine on the
         // CRM is the source of truth. On page load we fetch
         // https://singhsprint-crm.vercel.app/api/pricing/homepage-tiers
         // (edge-cached 10 min) and replace this object with whatever
@@ -1103,13 +1103,13 @@
         // we keep these conservative numbers so the homepage never
         // shows broken state. The fetch + replace happens inside the
         // DOMContentLoaded handler below.
-        // Fallback TIERS — used if the live fetch to /api/pricing/
+        // Fallback TIERS - used if the live fetch to /api/pricing/
         // homepage-tiers fails. Seven bands per garment matching the
         // ENGINE's breakpoints: 1-4 (base + micro-run premium) / 5-11 /
         // 12-23 / 24-69 / 70-149 / 150-299 / 300+ (moved 2026-12-08 to the
         // embroidery contractor's breaks; each band kept its price).
         //
-        // 2026-09-20 — the top two bands used to read 100-249 / 250+,
+        // 2026-09-20 - the top two bands used to read 100-249 / 250+,
         // copied from the published chart rather than the engine, which
         // breaks at 200. Quantities 200-249 were quoted a band high:
         // tee $11.95 vs $9.95, hoodie $26.95 vs $24.95, longsleeve
@@ -1122,7 +1122,7 @@
         // every garment, owner 2026-10-17): the engine refuses under five,
         // the live endpoint repeats the [5-11] number in the [1-4] row, and
         // effectiveQty() below clamps the display to 5 and says
-        // "Embroidered · 5-piece minimum" — the cap stays on the slider,
+        // "Embroidered · 5-piece minimum" - the cap stays on the slider,
         // tagged, never hidden. This row has to match that: it read 36.95,
         // the old print-ladder micro-run rung, and check-homepage-tiers
         // flagged the live 28.95 as "below the fallback" when it was the
@@ -1162,9 +1162,9 @@
                   }
                 });
                 // Refresh the "from $X" chip labels with the live
-                // bottom-tier price (the last band — read by index, not position).
+                // bottom-tier price (the last band - read by index, not position).
                 // Skips chips the customer's i18n layer has already
-                // localized via data-i18n — that locks the string.
+                // localized via data-i18n - that locks the string.
                 document.querySelectorAll('.sp-calc__chip').forEach(function(chip) {
                   var g = chip.getAttribute('data-garment');
                   var tier = TIERS[g];
@@ -1195,10 +1195,10 @@
           } catch (e) { /* keep fallback */ }
         })();
         var state = { garment: 'tshirt', qty: 50 };
-        // 2026-05-24 — per-garment method awareness. Hats are embroidery-
+        // 2026-05-24 - per-garment method awareness. Hats are embroidery-
         // only (no DTF/DTG capability), so the slider needs to:
         //   1. Label the per-unit hint as "Embroidered" instead of
-        //      "1-side print" — DTF/DTG don't apply to hats.
+        //      "1-side print" - DTF/DTG don't apply to hats.
         //   2. Clamp display qty to ≥5 because the engine has no qty<5
         //      tier for hat (embroidery's 5-piece minimum is a real
         //      production constraint). The slider thumb can still drag
@@ -1213,7 +1213,7 @@
         };
         function methodFor(g) { return GARMENT_METHODS[g] || 'dtf'; }
         function effectiveQty(g, q) {
-          // Hat = embroidery — clamp to engine's qty=5 floor.
+          // Hat = embroidery - clamp to engine's qty=5 floor.
           // Site minimums (2026-12-07): 10 embroidered, 5 printed.
           if (methodFor(g) === 'embroidery') return Math.max(10, q);
           return Math.max(5, q);
@@ -1278,7 +1278,7 @@
           // of the bar; we map slider position to quantity via piecewise-
           // linear interpolation between those stops. Result: thumb position
           // always lines up with the label range the customer is picking from.
-          // 2026-05-24 — bottom stop dropped from qty=5 to qty=1 to expose
+          // 2026-05-24 - bottom stop dropped from qty=5 to qty=1 to expose
           // the new DTF/DTG micro-run tier. Slider starts at position 50
           // (qty=70) so the default impression is still bulk-order pricing.
           var SP_CALC_STOPS = [
@@ -1444,12 +1444,12 @@
     <div class="container">
       <div class="text-center"><span class="label" data-i18n="home.faq.label">FAQ</span><h2  data-i18n="home.faq.h2">Questions fréquentes</h2></div>
       <div class="faq-list">
-        <div class="faq-item"><button class="faq-q"  data-i18n="home.faq.q1">Quels services d'impression offrez-vous ?</button><div class="faq-a"><p  data-i18n="home.faq.a1">On se spécialise en DTG (impression directe sur vêtement), DTF (transfert sur film) et broderie. T-shirts, hoodies, crewnecks, uniformes, casquettes et plus — tout décoré selon la même norme à Montréal.</p></div></div>
+        <div class="faq-item"><button class="faq-q"  data-i18n="home.faq.q1">Quels services d'impression offrez-vous ?</button><div class="faq-a"><p  data-i18n="home.faq.a1">On se spécialise en DTG (impression directe sur vêtement), DTF (transfert sur film) et broderie. T-shirts, hoodies, crewnecks, uniformes, casquettes et plus - tout décoré selon la même norme à Montréal.</p></div></div>
         <div class="faq-item"><button class="faq-q"  data-i18n="home.faq.q2">Y a-t-il une commande minimum ?</button><div class="faq-a"><p  data-i18n="home.faq.a2">5 pièces imprimées d'un article (10 brodées), toutes couleurs confondues. La plupart des ateliers commencent à 24. Vous voulez en voir un d'abord? Demandez un échantillon.</p></div></div>
         <div class="faq-item"><button class="faq-q"  data-i18n="home.faq.q3">En combien de temps pouvez-vous compléter une commande ?</button><div class="faq-a"><p  data-i18n="home.faq.a3">Le délai standard est de 5 à 10 jours ouvrables après l'approbation du visuel, avec un service accéléré en 3 jours pour 25 % de plus. On vous donne un échéancier précis à l'étape de la soumission.</p></div></div>
         <div class="faq-item"><button class="faq-q"  data-i18n="home.faq.q4">Pouvez-vous fournir les vêtements vierges ?</button><div class="faq-a"><p  data-i18n="home.faq.a4">Oui ! On offre Gildan, Bella+Canvas, Comfort Colors, Champion, Next Level, Independent, American Apparel, Hanes et des dizaines d'autres. Ou apportez vos propres vêtements et on imprime sur n'importe quoi.</p></div></div>
         <div class="faq-item"><button class="faq-q"  data-i18n="home.faq.q5">Quels formats de fichier acceptez-vous ?</button><div class="faq-a"><p  data-i18n="home.faq.a5">PNG, JPG, PDF, AI, PSD, SVG. PNG transparent ou vectoriel recommandé. Pas de visuel prêt pour l'impression ? Notre studio de design vous aide gratuitement.</p></div></div>
-        <div class="faq-item"><button class="faq-q"  data-i18n="home.faq.q6">Puis-je voir un échantillon d'abord ?</button><div class="faq-a"><p  data-i18n="home.faq.a6">Vous approuvez une maquette photoréaliste avant qu'on imprime quoi que ce soit — couleurs, placement, taille.</p></div></div>
+        <div class="faq-item"><button class="faq-q"  data-i18n="home.faq.q6">Puis-je voir un échantillon d'abord ?</button><div class="faq-a"><p  data-i18n="home.faq.a6">Vous approuvez une maquette photoréaliste avant qu'on imprime quoi que ce soit - couleurs, placement, taille.</p></div></div>
         <div class="faq-item"><button class="faq-q"  data-i18n="home.faq.q7">Offrez-vous une garantie contre les erreurs d'impression ?</button><div class="faq-a"><p  data-i18n="home.faq.a7">Oui. S'il y a un problème de qualité d'impression ou un défaut de vêtement, on réimprime ou on remplace l'article sans frais.</p></div></div>
         <div class="faq-item"><button class="faq-q"  data-i18n="home.faq.q8">Des promotions en ce moment?</button><div class="faq-a"><p  data-i18n="home.faq.a8">Un t-shirt gratuit sur les commandes de 15 articles et plus, même design. Il est ajouté automatiquement quand vous demandez votre soumission.</p></div></div>
         <div class="faq-item"><button class="faq-q"  data-i18n="home.faq.q9">Quels secteurs desservez-vous ?</button><div class="faq-a"><p  data-i18n="home.faq.a9">On décore à Sainte-Anne-de-Bellevue et livre dans tout l'Ouest-de-l'Île de Montréal (Pointe-Claire, Dorval, Kirkland, Beaconsfield, Pierrefonds, Baie-d'Urfé, L'Île-Bizard), le grand Montréal, Laval et la Rive-Sud. Expédition partout au Canada pour les commandes plus importantes.</p></div></div>
@@ -1513,15 +1513,14 @@
       });
     }
 
-    // Client strip — rebuild the six names from portfolio_clients.
+    // Client strip - rebuild the six names from portfolio_clients.
     //
     // The first SHOWN_COUNT published rows, by sort_index, which is the order
     // the dashboard lists them in. So which six names appear is an ordering
     // decision made in /portfolio, with no deploy.
     //
     // The line beneath is NOT touched. It says "45+ businesses", which is a
-    // fact about the shop, not about how many rows happen to be published —
-    // deriving it from cs.length would make it drift to whatever the CMS
+    // fact about the shop, not about how many rows happen to be published - // deriving it from cs.length would make it drift to whatever the CMS
     // holds and would start understating the moment the table was tidied.
     var SHOWN_COUNT = 6;
     fetch(CRM + '/api/portfolio/clients', { cache: 'no-store' })
@@ -1537,7 +1536,7 @@
       })
       .catch(function () { /* keep hardcoded fallback */ });
 
-    // "Recent Work" mini-gallery — first 6 published portfolio_items.
+    // "Recent Work" mini-gallery - first 6 published portfolio_items.
     fetch(CRM + '/api/portfolio', { cache: 'no-store' })
       .then(function (r) { return r.json(); })
       .then(function (j) {
@@ -1581,10 +1580,10 @@
     var T = function(k, fb){ try { return (window.SP_LANG && SP_LANG.t && SP_LANG.t(k)) || fb; } catch(e){ return fb; } };
     // No embroidery note: the embroidery minimum is the order minimum (five
     // on every garment, 2026-10-17), and the smallest band is five.
-    if(lo>=15){ lines.push(T('fold.note.tee','<b>Free tee</b> included at this quantity \u2014 same design, added automatically.')); }
+    if(lo>=15){ lines.push(T('fold.note.tee','<b>Free tee</b> included at this quantity - same design, added automatically.')); }
     else if(hi!==null&&hi>=15){ lines.push(T('fold.note.tee15','Order <b>15 or more</b> and a free tee is added automatically.')); }
     else { lines.push(T('fold.note.nomin','From 5 pieces, any method.')); }
-    if(byo){ lines.push(T('fold.note.byo','You ship the garments \u2014 we quote decoration only.')); }
+    if(byo){ lines.push(T('fold.note.byo','You ship the garments - we quote decoration only.')); }
     note.innerHTML=lines.join('<br>');
 
     // THE HAND-OFF. quote.js already restores a part-filled form from a saved

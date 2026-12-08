@@ -118,7 +118,7 @@
         'RFP': 'Appel d\'offres', 'Pricing PDF': 'PDF de prix',
         'Inkwear partnership': 'Partenariat Inkwear',
         'Want this again?': 'Vous en voulez d\'autres ?',
-        'Your artwork stays on file — reorder this in one click from your account. Reorders take about 5 business days.': 'Votre visuel reste en dossier — recommandez en un clic depuis votre compte. Les réimpressions prennent environ 5 jours ouvrables.',
+        'Your artwork stays on file - reorder this in one click from your account. Reorders take about 5 business days.': 'Votre visuel reste en dossier - recommandez en un clic depuis votre compte. Les réimpressions prennent environ 5 jours ouvrables.',
         'Reorder this →': 'Recommander →'
       };
       return dict[en] || en;
@@ -173,7 +173,7 @@
   }
 
   function fmtDate(iso) {
-    if (!iso) return '—';
+    if (!iso) return ' - ';
     try {
       var d = new Date(iso);
       return d.toLocaleString('en-CA', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -187,7 +187,7 @@
     return d.toLocaleDateString(lang, { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
   }
   function fmtMoney(n) {
-    if (n == null) return '—';
+    if (n == null) return ' - ';
     return new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' }).format(n);
   }
   function esc(s) {
@@ -204,7 +204,7 @@
     var statusText = ORDER_STATUS_LABEL[data.status] || data.status;
     var html = '';
 
-    // Top card — order number + program + status pill + timeline
+    // Top card - order number + program + status pill + timeline
     html += '<div class="card">';
     html +=   '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">';
     html +=     '<div>';
@@ -235,14 +235,14 @@
       data.items.forEach(function (it) {
         var price = (it.priceCents != null && it.priceCents > 0)
           ? fmtMoney(it.priceCents / 100)
-          : (it.paidBy === 'organization' ? tFR('covered') : '—');
+          : (it.paidBy === 'organization' ? tFR('covered') : ' - ');
         // The print first, the blank second: the API sends label (the print,
         // or the garment when none is recorded), on_what (colour + garment,
         // verbatim) and sizes. Until 2026-10-27 a web order showed its
         // catalog product id here.
         html += '<div class="cart-row">';
         html +=   '<div style="min-width:0">';
-        html +=     '<div><strong>' + esc(it.label) + '</strong>' + (it.size ? ' <span style="color:#888">— ' + esc(it.size) + '</span>' : '') + '</div>';
+        html +=     '<div><strong>' + esc(it.label) + '</strong>' + (it.size ? ' <span style="color:#888">- ' + esc(it.size) + '</span>' : '') + '</div>';
         if (it.on_what) html += '<div class="cart-row__meta">' + esc(tFR('on')) + ' ' + esc(it.on_what) + '</div>';
         if (it.sizes)   html += '<div class="cart-row__meta">' + esc(it.sizes) + '</div>';
         html +=   '</div>';
@@ -273,14 +273,14 @@
     }
     html += '</div>';
 
-    // Reorder CTA — shipped/completed orders only. One-click reorder lives
+    // Reorder CTA - shipped/completed orders only. One-click reorder lives
     // in the account area (account/orders.html → /api/account/reorder);
     // this card routes repeat customers there instead of burying reorders
     // in "reply to the receipt email".
     if (data.status === 'shipped' || data.status === 'completed') {
       html += '<div class="card" style="background:#0f3a25;border-color:#1b6a44;color:#d4f5e3">';
       html +=   '<div class="label" style="color:#9fd9bb">' + esc(tFR('Want this again?')) + '</div>';
-      html +=   '<p style="margin:6px 0 12px;font-size:.9rem;line-height:1.5">' + esc(tFR('Your artwork stays on file — reorder this in one click from your account. Reorders take about 5 business days.')) + '</p>';
+      html +=   '<p style="margin:6px 0 12px;font-size:.9rem;line-height:1.5">' + esc(tFR('Your artwork stays on file - reorder this in one click from your account. Reorders take about 5 business days.')) + '</p>';
       html +=   '<a href="/account/orders" data-sp-track="reorder_cta_tracker" style="display:inline-block;background:#e8ff3c;color:#0f3a25;font-weight:700;padding:10px 18px;border-radius:9px;text-decoration:none;font-size:.9rem">' + esc(tFR('Reorder this →')) + '</a>';
       html += '</div>';
     }
@@ -294,7 +294,7 @@
       root.innerHTML = '<div class="card error">' + esc(tFR("We couldn't find an order with that link. Check it's complete, or email sales@singhsprint.com.")) + '</div>';
       return;
     }
-    // Dispatch on shape — 'order' uses production statuses, 'lead' (or
+    // Dispatch on shape - 'order' uses production statuses, 'lead' (or
     // missing shape for old responses) uses the original funnel.
     if (data.shape === 'order') {
       return renderOrder(data);
@@ -348,13 +348,13 @@
         html += '<div class="cart-row">';
         html +=   '<div style="min-width:0">';
         if (it.headline) {
-          // The print first (headline), the blank second (on_what) — both
+          // The print first (headline), the blank second (on_what) - both
           // built by the CRM so every surface says it the same way.
           html +=   '<div><strong>' + esc(it.headline) + '</strong></div>';
           if (it.on_what) html += '<div class="cart-row__meta">' + esc(tFR('on')) + ' ' + esc(it.on_what) + '</div>';
         } else {
-          html +=   '<div>' + esc((it.brand || '') + ' ' + (it.style_number || '')) + ' <span style="color:#888">— ' + esc(it.name || '') + '</span></div>';
-          html +=   '<div class="cart-row__meta">' + esc(it.color_name || '—') + '</div>';
+          html +=   '<div>' + esc((it.brand || '') + ' ' + (it.style_number || '')) + ' <span style="color:#888">- ' + esc(it.name || '') + '</span></div>';
+          html +=   '<div class="cart-row__meta">' + esc(it.color_name || ' - ') + '</div>';
         }
         html +=   '</div>';
         html +=   '<div class="cart-row__qty">' + (it.qty || '?') + ' × ' + (it.sides || 1) + ' ' + esc(tFR('side')) + ((it.sides || 1) > 1 ? 's' : '') + '</div>';

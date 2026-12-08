@@ -2,7 +2,7 @@
 """
 generate-catalog-index.py
 
-Regenerates /catalog/all/index.html and /fr/catalog/all/index.html — a flat
+Regenerates /catalog/all/index.html and /fr/catalog/all/index.html - a flat
 alphabetical index of every product page on the site, grouped by brand.
 
 Why this exists: catalog.html loads products via /api/catalog at runtime so
@@ -37,8 +37,8 @@ def extract_products(p_dir):
             continue
         title = m.group(1).strip()
         for suffix in [
-            ' — Custom Printing in Montreal · Singhs Print',
-            ' — Impression personnalisée à Montréal · Singhs Print',
+            ' - Custom Printing in Montreal · Singhs Print',
+            ' - Impression personnalisée à Montréal · Singhs Print',
             ' &middot; Singhs Print',
             ' · Singhs Print',
         ]:
@@ -61,8 +61,8 @@ def extract_products(p_dir):
 
 
 def render_page(products, lang):
-    h1 = ("Complete product catalog — every blank we print on" if lang == 'en'
-          else "Catalogue complet — tous les vêtements que nous décorons")
+    h1 = ("Complete product catalog - every blank we print on" if lang == 'en'
+          else "Catalogue complet - tous les vêtements que nous décorons")
     sub = (
         "All 4,600 blanks we carry, organized alphabetically by brand. Click any "
         "product to see live pricing, color options, and request a quote. Every item "
@@ -77,9 +77,9 @@ def render_page(products, lang):
         else "https://www.singhsprint.com/fr/catalog/all"
     )
     title = (
-        "Complete Product Catalog — 4,600 Custom Apparel Blanks · Singhs Print"
+        "Complete Product Catalog - 4,600 Custom Apparel Blanks · Singhs Print"
         if lang == 'en' else
-        "Catalogue complet — 4 600 vêtements personnalisables · Singhs Print"
+        "Catalogue complet - 4 600 vêtements personnalisables · Singhs Print"
     )
     meta = (
         "Browse our complete catalog of 4,600 apparel blanks for custom printing and "
@@ -87,7 +87,7 @@ def render_page(products, lang):
         "Champion, Comfort Colors and more. Free tee on orders of 15+."
         if lang == 'en' else
         "Parcourez notre catalogue de 4 600 vêtements à personnaliser. T-shirts, "
-        "hoodies, polos, casquettes, sacs fourre-tout — Gildan, Bella+Canvas, Champion, "
+        "hoodies, polos, casquettes, sacs fourre-tout - Gildan, Bella+Canvas, Champion, "
         "Comfort Colors et plus. T-shirt gratuit dès 15 articles."
     )
     home_link = "/" if lang == 'en' else "/fr/"

@@ -5,8 +5,8 @@
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
   <link rel="apple-touch-icon" href="/images/favicon-180.png">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Catalog | Singhs Print — Custom Apparel Montreal</title>
-  <meta name="description" content="Shop 4,600 printable blanks — Bella+Canvas, Gildan, Comfort Colors, Next Level, Champion, Independent, ATC and more. Live pricing at your quantity, every colour and size, from 5 pieces.">
+  <title>Catalog | Singhs Print - Custom Apparel Montreal</title>
+  <meta name="description" content="Shop 4,600 printable blanks - Bella+Canvas, Gildan, Comfort Colors, Next Level, Champion, Independent, ATC and more. Live pricing at your quantity, every colour and size, from 5 pieces.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,14 +26,14 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Singhs Print">
   <meta property="og:url" content="https://www.singhsprint.com/catalog">
-  <meta property="og:title" content="Apparel Catalog — Singhs Print">
+  <meta property="og:title" content="Apparel Catalog - Singhs Print">
   <meta property="og:description" content="4,600 blanks ready to decorate. Live pricing at your quantity, stock status, every colour.">
   <meta property="og:locale" content="en_CA">
   <meta property="og:image" content="https://www.singhsprint.com/images/share/site-catalog.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Apparel Catalog — Singhs Print">
+  <meta name="twitter:title" content="Apparel Catalog - Singhs Print">
   <meta name="twitter:description" content="4,600 blanks ready to decorate. Live pricing at your quantity, stock status, every colour.">
   <meta name="twitter:image" content="https://www.singhsprint.com/images/share/site-catalog.jpg">
   <script>
@@ -57,7 +57,7 @@
   </script>
 
   <!-- ====================================================================
-       Algolia bridge — feeds /catalog the slim 30-hits-at-a-time search
+       Algolia bridge - feeds /catalog the slim 30-hits-at-a-time search
        layer that replaces direct /api/catalog scans of 6,400 products.
        When SP_ALGOLIA_CONFIG is set with valid credentials, fetchPage()
        routes through window.SPCatalog. Clear the credentials below to
@@ -105,9 +105,9 @@
            product came from rue Saint-Patrick, which is delisted, so that
            line is no longer true of anything in the catalogue. The slot now
            carries the order minimum, which is the thing a first-time buyer
-           is actually scanning for — it was "No minimum" until the
+           is actually scanning for - it was "No minimum" until the
            5-piece minimum landed on 2026-10-16. -->
-      <span data-i18n="cat.hero.meta3"><strong>From 5 pieces</strong> — 5 or 1,000</span>
+      <span data-i18n="cat.hero.meta3"><strong>From 5 pieces</strong> - 5 or 1,000</span>
     </div>
   </section>
 
@@ -126,7 +126,7 @@
   <div class="cat-chips" id="chipRow"></div>
 
   <div class="cat-meta-row">
-    <div><strong id="resultCount">—</strong> <span data-i18n="cat.results.products">products</span></div>
+    <div><strong id="resultCount">-</strong> <span data-i18n="cat.results.products">products</span></div>
     <div class="cat-sort">
       <span data-i18n="cat.sort.label">Sort:</span>
       <select id="sortSelect" onchange="setSort(this.value)" style="font-family:inherit;font-weight:600;border:none;background:transparent;cursor:pointer;font-size:.95rem;color:var(--ink);padding:0">
@@ -218,9 +218,9 @@
     <span class="qty-bar__lede" data-i18n="cat.qty.label">Pricing for</span>
     <div class="qty-ladder" id="qtyLadder" role="group" aria-label="Quantity">
       <!-- The 1-4 rung came out on 2026-10-16 with the 5-piece order
-           minimum. The engine can still price 1-4 — the micro-run tier is
+           minimum. The engine can still price 1-4 - the micro-run tier is
            deliberately still in the pricing config so a human can quote a
-           three-piece job — but a button that sets a quantity checkout
+           three-piece job - but a button that sets a quantity checkout
            will refuse is a dead end with a price on it. -->
       <span class="qty-ladder__sep" aria-hidden="true"></span>
       <!-- The 1 rung is back (2026-10-17). It was removed when the minimum
@@ -248,7 +248,7 @@
     <script>
       (function () {
         var grid = document.currentScript.parentNode;
-        // Don't show skeletons on filter changes — only on the very first
+        // Don't show skeletons on filter changes - only on the very first
         // paint, when the grid is empty.
         if (grid.children.length > 1) return;
         var frag = document.createDocumentFragment();
@@ -272,12 +272,12 @@
   <div class="cat-loading" id="catLoading" style="display:none" data-i18n="cat.loading">Loading…</div>
   <div class="cat-empty" id="catEmpty" style="display:none"><h3 data-i18n="cat.empty.h3">No matches</h3><p data-i18n="cat.empty.p">Try removing a filter or check our "Bring your own blank" option.</p></div>
 
-  <!-- Floating cart bar — appears whenever the customer has 1+ items
+  <!-- Floating cart bar - appears whenever the customer has 1+ items
        queued for their quote. Stays sticky at the bottom of the viewport
        so they can keep browsing the catalog and add more without losing
        track of what they've already picked. -->
   <style>
-    /* 2026-05-24 — cart-bar is now an <a>. Adding text-decoration:none
+    /* 2026-05-24 - cart-bar is now an <a>. Adding text-decoration:none
        (anchor default), and lifting touch-action / tap-highlight up to
        the wrapper since the whole pill is one tap target. cursor:pointer
        for the small set of users on a hybrid touch/mouse device.
@@ -286,12 +286,12 @@
        transforms are smooth. transform-origin keeps the centered
        translateX(-50%) honest while scaling. */
     .cart-bar{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);transform-origin:bottom center;background:var(--ink);color:#fff;border-radius:50px;padding:10px 14px 10px 18px;display:none;align-items:center;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);z-index:60;max-width:calc(100vw - 36px);text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .18s cubic-bezier(.4,0,.2,1),box-shadow .18s ease}
-    /* Hover only on devices that actually hover (skip touch — otherwise
+    /* Hover only on devices that actually hover (skip touch - otherwise
        iOS sticks in the hover state after the first tap). */
     @media (hover:hover){
       .cart-bar:hover{transform:translateX(-50%) translateY(-3px);box-shadow:0 16px 38px rgba(0,0,0,.22)}
     }
-    /* Press-in tactile state — fires on mouse-down OR touch-start.
+    /* Press-in tactile state - fires on mouse-down OR touch-start.
        Faster transition than the resting one so the press feels snappy. */
     .cart-bar:active{transform:translateX(-50%) scale(.95);box-shadow:0 4px 12px rgba(0,0,0,.20);transition-duration:.08s}
     /* JS-driven flash when the user actually clicks/taps. Pulses a yellow
@@ -316,7 +316,7 @@
     .cart-bar.is-tapped{animation:cartBarFlash .42s ease-out}
     .cart-bar.is-tapped .cart-bar__count{animation:cartBarBadgePop .32s cubic-bezier(.34,1.56,.64,1)}
     .cart-bar.is-tapped .cart-bar__cta{animation:cartBarArrowGlide .32s ease-out}
-    /* Reduce-motion respect — preserve press-down for tactile clarity
+    /* Reduce-motion respect - preserve press-down for tactile clarity
        but skip the keyframe burst for users who prefer fewer animations. */
     @media (prefers-reduced-motion:reduce){
       .cart-bar.is-tapped,
@@ -342,7 +342,7 @@
     .dm-order-meter__bulk{color:#777}
     .cart-bar__label strong{font-weight:600}
     .cart-bar__label-suffix-short{display:none}
-    /* 2026-05-24 — CTA is now an <a> (was a <button> with onclick).
+    /* 2026-05-24 - CTA is now an <a> (was a <button> with onclick).
        text-decoration:none + display:inline-flex preserves the
        button-style look; -webkit-tap-highlight-color gives iOS the
        visual confirmation it needs that the tap landed; touch-action:
@@ -358,7 +358,7 @@
     /* The phone-only variants default to hidden HERE, before the media block.
        These two rules used to sit after it, and with equal specificity the
        later rule wins, so the media query's display:inline was overridden and
-       the phone CTA was an empty 28px yellow pill — "Quote →" never rendered
+       the phone CTA was an empty 28px yellow pill - "Quote →" never rendered
        on a phone. Measured on production 2026-10-17 at 390px: CTA text "". */
     .cart-bar__cta .cta-short{display:none}
     .cart-bar__meter-short{display:none}
@@ -368,7 +368,7 @@
       .cart-bar__label-suffix{display:none}
       .cart-bar__label-suffix-short{display:inline}
       .cart-bar__cta{padding:8px 14px;font-size:.82rem}
-      /* Shorter CTA copy on phones via the data-attr — same href, lighter chrome. */
+      /* Shorter CTA copy on phones via the data-attr - same href, lighter chrome. */
       .cart-bar__cta .cta-long{display:none}
       .cart-bar__cta .cta-short{display:inline}
       .cart-bar__meter-long,.cart-bar__pips,.cart-bar__met{display:none}
@@ -395,7 +395,7 @@
       overflow:hidden}
     @media(max-width:600px){.card .pick-note{font-size:.72rem;-webkit-line-clamp:3}}
 
-    /* /popular — the measured most-ordered page. Same cards, same prices,
+    /* /popular - the measured most-ordered page. Same cards, same prices,
        same modal; the controls that only make sense on 4,600 products are
        hidden. The class is set by catalog.js before first paint. */
     .is-popular .cat-toolbar,
@@ -405,7 +405,7 @@
     .is-popular #catSeoBlock{display:none}
     .is-popular .cat-grid{margin-top:18px}
   </style>
-  <!-- 2026-05-24 — Entire pill is now a single <a href> tap target.
+  <!-- 2026-05-24 - Entire pill is now a single <a href> tap target.
        Earlier iteration kept the count/label as plain spans and only
        made the rightmost CTA clickable; that left ~70% of the pill
        visually-looks-tappable but actually inert, which is exactly
@@ -430,7 +430,7 @@
   <!-- Filter slide-over -->
   <div class="filter-overlay" id="filterOverlay" onclick="closeFilterPanel()"></div>
 
-  <!-- Product detail modal — opened by "View details" on each card -->
+  <!-- Product detail modal - opened by "View details" on each card -->
   <div class="detail-overlay" id="detailOverlay" onclick="closeProductDetail()"></div>
   <div class="detail-modal" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
     <div class="detail-modal__inner">
@@ -440,7 +440,7 @@
           <div id="detailModalTitle" style="font-size:1.15rem;font-weight:700;margin-top:2px;line-height:1.25"></div>
         </div>
         <div id="detailModalPrice" class="detail-modal__price"></div>
-        <!-- Share this blank. Builds /b/<brand-style>/<colour> — server-rendered
+        <!-- Share this blank. Builds /b/<brand-style>/<colour> - server-rendered
              in api/share/blank.js purely so the link unfurls with THIS garment
              in THIS colour instead of the catalog's generic OG image. -->
         <button class="sp-share" type="button" id="spShareBtn" onclick="spShareToggle(event)"
@@ -452,7 +452,7 @@
         <button class="detail-modal__close" type="button" onclick="closeProductDetail()" aria-label="Close">✕</button>
       </div>
       <div class="detail-modal__body">
-        <!-- LEFT — single always-on live preview. The customizer's inline
+        <!-- LEFT - single always-on live preview. The customizer's inline
              stage (garment photo + draggable artwork overlay) IS the one
              garment view; no separate hero gallery. -->
         <div class="detail-modal__preview-col">
@@ -461,7 +461,7 @@
           <div id="detailModalSelectedSizes" style="font-size:.74rem;color:#666;text-align:center"></div>
         </div>
 
-        <!-- RIGHT — controls, always expanded + scrollable. Price + meta,
+        <!-- RIGHT - controls, always expanded + scrollable. Price + meta,
              color swatches, then the customizer (method / placements /
              uploads), with tech specs at the bottom. -->
         <div class="detail-modal__controls-col" id="dmczCustomizer">
@@ -470,7 +470,7 @@
           <div style="font-size:.74rem;color:#888;letter-spacing:.05em;text-transform:uppercase;margin-bottom:10px;font-weight:600"><span data-i18n="cat.detail.allcolors">All colors</span> (<span id="detailModalCount">0</span>)</div>
           <div class="detail-modal__swatches" id="detailModalSwatches"></div>
 
-          <!-- Customization bar — sits between the colors and tech specs. The
+          <!-- Customization bar - sits between the colors and tech specs. The
                customizer drawer (method / placements / artwork) animates out of
                this bar when the yellow footer button (or the bar) is clicked. -->
           <div id="dmczCustomizeBar" class="dmcz-bar" role="button" tabindex="0" aria-expanded="false" aria-controls="dmczCustomizeBody" onclick="dmczToggleCustomize()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();dmczToggleCustomize();}">
@@ -489,7 +489,7 @@
             </div>
           </div>
 
-          <!-- Tech specs — parsed from the S&S product description. Moved to
+          <!-- Tech specs - parsed from the S&S product description. Moved to
                the bottom of the controls column; still its collapsible self. -->
           <div id="detailModalSpecsWrap" style="margin-top:22px;display:none">
             <div style="font-size:.74rem;color:#888;letter-spacing:.05em;text-transform:uppercase;margin-bottom:10px;font-weight:600" data-i18n="cat.detail.specs">Tech specs</div>
@@ -517,7 +517,7 @@
     </div>
   </div>
 
-  <!-- Image lightbox — full-viewport overlay that pops open when the
+  <!-- Image lightbox - full-viewport overlay that pops open when the
        main image in the detail modal is clicked. Click outside the image
        or press ESC to close. Sits above the detail modal (z-index 1500). -->
   <div class="img-lightbox" id="imgLightbox" role="dialog" aria-modal="true" aria-label="Enlarged product image" onclick="closeImgLightbox(event)">
@@ -540,7 +540,7 @@
 
 
   <!-- ===== SEO: complete catalog index =====
-       Static link to /catalog/all/ — a flat alphabetical list of every
+       Static link to /catalog/all/ - a flat alphabetical list of every
        product page. Gives Googlebot a discoverable path to all 4,600
        product URLs that the dynamic JS-rendered catalog doesn't expose
        in the initial HTML. Visible to users too (people occasionally

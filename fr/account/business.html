@@ -108,7 +108,7 @@
 
     <label for="req-volume">Expected monthly volume</label>
     <select id="req-volume">
-      <option value="">— select —</option>
+      <option value="">- select -</option>
       <option value="under_1k">Under $1,000</option>
       <option value="1k_5k">$1,000 – $5,000</option>
       <option value="5k_25k">$5,000 – $25,000</option>
@@ -116,7 +116,7 @@
     </select>
 
     <label for="req-notes">Notes (optional)</label>
-    <textarea id="req-notes" placeholder="Anything we should know — net-30 terms needed, multiple shipping locations, branded sub-brands, etc."></textarea>
+    <textarea id="req-notes" placeholder="Anything we should know - net-30 terms needed, multiple shipping locations, branded sub-brands, etc."></textarea>
 
     <div style="margin-top:14px">
       <button id="req-submit" class="btn btn--primary" type="button">Submit request</button>
@@ -208,7 +208,7 @@
   const api = window.SP_AUTH_API;
 
   function fmtDate(iso) {
-    if (!iso) return '—';
+    if (!iso) return ' - ';
     try { return new Date(iso).toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' }); }
     catch (_) { return iso; }
   }
@@ -256,7 +256,7 @@
 
     // Banner
     if (isBiz) {
-      $('state-banner').innerHTML = '<div class="banner banner--biz">Business account — unlocked features below.</div>';
+      $('state-banner').innerHTML = '<div class="banner banner--biz">Business account - unlocked features below.</div>';
     } else if (pending) {
       $('state-banner').innerHTML = '<div class="banner banner--pending">Your business request is under review. We\'ll email you when there\'s a decision.</div>';
     } else if (rejected) {
@@ -275,7 +275,7 @@
       loadInvoices();
       // Net-30 + tier
       $('biz-net30').textContent = bizState.net30Approved ? 'Approved' : 'Not approved';
-      // Top strip — make the business identity unmistakable.
+      // Top strip - make the business identity unmistakable.
       $('biz-strip').classList.remove('hide');
       if (bizState.organizationName) $('biz-strip-name').textContent = bizState.organizationName;
       $('biz-strip-terms').textContent =
@@ -336,7 +336,7 @@
     (j.members || []).forEach((m) => {
       const tr = document.createElement('tr');
       tr.innerHTML = `
-        <td>${esc(m.email || m.displayName || '—')}${m.isPending ? ' <span class="pill">Invited</span>' : ''}</td>
+        <td>${esc(m.email || m.displayName || ' - ')}${m.isPending ? ' <span class="pill">Invited</span>' : ''}</td>
         <td>${esc(m.role)}</td>
         <td style="text-align:right">
           ${m.role !== 'owner' ? `<button class="btn btn--danger" data-rm="${esc(m.userId)}">Remove</button>` : ''}
@@ -463,7 +463,7 @@
     j.invoices.forEach((inv) => {
       const tr = document.createElement('tr');
       const period = (inv.periodStart && inv.periodEnd)
-        ? fmtDate(inv.periodStart) + ' – ' + fmtDate(inv.periodEnd) : '—';
+        ? fmtDate(inv.periodStart) + ' – ' + fmtDate(inv.periodEnd) : ' - ';
       tr.innerHTML = `
         <td><strong>${esc(inv.number || inv.id.slice(0,12))}</strong></td>
         <td>${esc(fmtDate(inv.createdAt))}</td>
@@ -492,7 +492,7 @@
           a.classList.remove('hide');
         }
       }
-    } catch (_) { /* portal not configured — link stays hidden */ }
+    } catch (_) { /* portal not configured - link stays hidden */ }
   }
 
   $('upload-btn').onclick = async function () {

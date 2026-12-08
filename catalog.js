@@ -54,7 +54,7 @@
             history.replaceState({}, '', location.pathname + (q ? '?' + q : '') + location.hash);
             renderCartBar();
             // Subtle toast so they know their cart came back.
-            showCartToast({ brand: '✓ Cart restored', style_number: '— ' + d.items.length + ' item' + (d.items.length === 1 ? '' : 's') });
+            showCartToast({ brand: '✓ Cart restored', style_number: '- ' + d.items.length + ' item' + (d.items.length === 1 ? '' : 's') });
           }
         })
         .catch(function(){});
@@ -425,7 +425,7 @@
   // item shape matches exactly what /quote and the CRM expect.
   // =====================================================================
   var DMCZ_placementPresets = {
-    'left-chest':   { loc: 'front',        size: 'left-chest',  cx: 0.38, cy: 0.32, label: 'Left Chest',        desc: '~3-4" — logo / pocket', sil:'shirt-front', rect:{x:11,y:14,w:6, h:5}  },
+    'left-chest':   { loc: 'front',        size: 'left-chest',  cx: 0.38, cy: 0.32, label: 'Left Chest',        desc: '~3-4" - logo / pocket', sil:'shirt-front', rect:{x:11,y:14,w:6, h:5}  },
     'center-chest': { loc: 'front',        size: 'medium',      cx: 0.50, cy: 0.40, label: 'Center Chest',      desc: '~7" mid-chest',         sil:'shirt-front', rect:{x:14,y:17,w:14,h:10} },
     'full-front':   { loc: 'front',        size: 'large',       cx: 0.50, cy: 0.50, label: 'Full Front',        desc: '~11" chest panel',      sil:'shirt-front', rect:{x:11,y:14,w:20,h:18} },
     'oversized':    { loc: 'front',        size: 'xl',          cx: 0.50, cy: 0.58, label: 'Oversized Front',   desc: '~18" chest to waist',   sil:'shirt-front', rect:{x:9, y:12,w:24,h:28} },
@@ -613,13 +613,13 @@
   // "~11\" chest panel" are meaningless on a stitched job, so swap the copy
   // when Embroidery is the active method.
   var EMB_PLACEMENT_DESC = {
-    'left-chest':   '4\" x 4\" — logo / pocket',
-    'center-chest': '7\" x 7\" — medium crest',
-    'full-front':   '11\" x 7\" — large crest',
-    'back-top':     '4\" x 4\" — under collar',
-    'back-across':  '11\" x 7\" — large upper back',
-    'left-sleeve':  '4\" x 4\" — bicep',
-    'right-sleeve': '4\" x 4\" — bicep'
+    'left-chest':   '4\" x 4\" - logo / pocket',
+    'center-chest': '7\" x 7\" - medium crest',
+    'full-front':   '11\" x 7\" - large crest',
+    'back-top':     '4\" x 4\" - under collar',
+    'back-across':  '11\" x 7\" - large upper back',
+    'left-sleeve':  '4\" x 4\" - bicep',
+    'right-sleeve': '4\" x 4\" - bicep'
   };
 
   // Three customer-facing methods. Map onto the pricing API's
@@ -1560,7 +1560,7 @@
     dmczPutArtwork(file)
       .then(function(d){
         if (!d || !d.path) {
-          setStatus(t('cat.detail.uploadfail') || 'Upload failed — you can try again.', true);
+          setStatus(t('cat.detail.uploadfail') || 'Upload failed - you can try again.', true);
           return;
         }
         _dmczState.uploads[pid] = { path: d.path, signed_url: d.signed_url || '', filename: file.name, file: file };
@@ -1603,7 +1603,7 @@
         }
       })
       .catch(function(){
-        setStatus(t('cat.detail.uploadfail') || 'Upload failed — you can try again.', true);
+        setStatus(t('cat.detail.uploadfail') || 'Upload failed - you can try again.', true);
       });
   }
 
@@ -2143,7 +2143,7 @@
       if (!baked && _vw && color.color_id
           && _dmczSleevePending[color.color_id + '|' + dmczSleeveSide(active) + '|' + _vw]) {
         _dmczSleeveNote = t('cat.detail.sleevewarm')
-          || 'Matching this sleeve view to your garment colour — about 15 seconds, and only the first time anyone picks this colour.';
+          || 'Matching this sleeve view to your garment colour - about 15 seconds, and only the first time anyone picks this colour.';
       } else {
         _dmczSleeveNote = '';
       }
@@ -2183,7 +2183,7 @@
     var renderBadge = (hasArt && dmczBlankView(active))
       ? '<span class="dmcz__render-tag" title="' +
           esc(t('cat.detail.rendertip') || 'This view is generated to show placement. The garment colour is matched to your pick; it is not a photograph of the printed item.') +
-        '">' + esc(t('cat.detail.rendertag') || 'Render \u2014 placement guide') + '</span>'
+        '">' + esc(t('cat.detail.rendertag') || 'Render - placement guide') + '</span>'
       : '';
 
     // Front/back/side thumbnail switcher — only in the blank state (when art is
@@ -2866,7 +2866,7 @@
     // outlined for low -- so the two remain distinguishable to the ~1 in 12
     // men who cannot separate these ambers, and in a black-and-white printout
     // of a quote.
-    var backTxt = spAvailT('cat.detail.backorder', 'on backorder — about a month');
+    var backTxt = spAvailT('cat.detail.backorder', 'on backorder - about a month');
     var lowTxt  = spAvailT('cat.detail.lowstock', 'only a few left');
     var hasBack = false, hasLow = false;
     var chips = sizes.map(function (s) {
@@ -2876,12 +2876,12 @@
       // stronger and more actionable fact.
       if (s.basis === 'backorder') {
         hasBack = true;
-        return '<span class="szchip szchip--back" title="' + esc(name + ' — ' + backTxt) +
+        return '<span class="szchip szchip--back" title="' + esc(name + ' - ' + backTxt) +
                '" aria-label="' + esc(name + ', ' + backTxt) + '">' + name + '</span>';
       }
       if (s.low === true) {
         hasLow = true;
-        return '<span class="szchip szchip--low" title="' + esc(name + ' — ' + lowTxt) +
+        return '<span class="szchip szchip--low" title="' + esc(name + ' - ' + lowTxt) +
                '" aria-label="' + esc(name + ', ' + lowTxt) + '">' + name + '</span>';
       }
       // in_stock and unknown look identical on purpose. Marking `unknown` as
@@ -3162,7 +3162,7 @@
   function dmMultiT(k, d) { var t = (typeof SP_LANG !== 'undefined' && SP_LANG.t) ? SP_LANG.t(k) : ''; return t || d; }
   function dmMultiIdxs() { return Object.keys(_dmPicked).map(Number).sort(function (a, b) { return a - b; }); }
   function dmMultiTotal() { return dmMultiIdxs().reduce(function (t, i) { return t + (Number(_dmPicked[i]) || 0); }, 0); }
-  function dmMultiName(i) { var c = ((_detailProduct && _detailProduct.colors) || [])[i] || {}; return (c.color_name || '').replace(/_\d+$/, '') || '—'; }
+  function dmMultiName(i) { var c = ((_detailProduct && _detailProduct.colors) || [])[i] || {}; return (c.color_name || '').replace(/_\d+$/, '') || ' - '; }
   function dmMultiReset() { _dmMulti = false; _dmPicked = {}; }
   function dmMultiMount() {
     var host = document.getElementById('detailModalSwatches');
@@ -3358,7 +3358,7 @@
       const isSelected = i === _detailColorIdx;
       return `<button type="button" class="detail-modal__swatch ${oosCls}" data-idx="${i}" aria-selected="${isSelected ? 'true' : 'false'}" title="${cleanName}${hasStock ? '' : ' (out of stock)'}">
         <span class="detail-modal__swatch-dot" style="background:${bg}"></span>
-        <span class="detail-modal__swatch-name">${cleanName || '—'}</span>
+        <span class="detail-modal__swatch-name">${cleanName || ' - '}</span>
       </button>`;
     }).join('');
     host.querySelectorAll('.detail-modal__swatch').forEach(s => {
@@ -3407,7 +3407,7 @@
     const mainImg = document.getElementById('detailModalImg');
     if (mainImg) {
       mainImg.src = currentView.url;
-      mainImg.alt = (p.brand || '') + ' ' + (p.style_number || '') + ' — ' + ((c.color_name || '').replace(/_\d+$/, '')) + ' (' + currentView.label + ')';
+      mainImg.alt = (p.brand || '') + ' ' + (p.style_number || '') + ' - ' + ((c.color_name || '').replace(/_\d+$/, '')) + ' (' + currentView.label + ')';
     }
     // Main image click → open lightbox with the current full-size view
     const mainBtn = document.getElementById('detailModalMainBtn');
@@ -3440,7 +3440,7 @@
       }
     }
 
-    document.getElementById('detailModalSelectedColor').textContent = (_t('cat.detail.color') || 'Color:') + ' ' + ((c.color_name || '').replace(/_\d+$/, '') || '—');
+    document.getElementById('detailModalSelectedColor').textContent = (_t('cat.detail.color') || 'Color:') + ' ' + ((c.color_name || '').replace(/_\d+$/, '') || ' - ');
     // The size line has two possible sources and the SERVER's wins. Until it
     // answers — and again if it fails — this stays the catalogue's own list,
     // untouched. See SP-AVAIL-START for why that list is not evidence on its
@@ -4437,12 +4437,12 @@
         var heroImg = imgUrl(heroColor.mockup_front_url || p.hero_image_url || '');
         var prod = {
           '@type': 'Product',
-          'name': ((p.brand || '') + ' ' + (p.style_number || '') + ' — ' + (p.name || '')).replace(/\s+/g, ' ').trim(),
+          'name': ((p.brand || '') + ' ' + (p.style_number || '') + ' - ' + (p.name || '')).replace(/\s+/g, ' ').trim(),
           'brand': { '@type': 'Brand', 'name': p.brand || '' },
           'sku': p.style_number || p.product_id,
           'mpn': p.style_number || undefined,
           'image': heroImg ? [heroImg] : undefined,
-          'description': (p.description || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 500) || ((p.brand || '') + ' ' + (p.name || '') + ' decorated by Singhs Print Montreal — DTG, DTF, embroidery or screen.'),
+          'description': (p.description || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 500) || ((p.brand || '') + ' ' + (p.name || '') + ' decorated by Singhs Print Montreal - DTG, DTF, embroidery or screen.'),
           'category': p.garment_type || 'Custom Apparel',
           'url': BASE + '/catalog?product=' + encodeURIComponent(p.product_id || ''),
           'offers': (typeof p.price_from === 'number' && p.price_from > 0) ? {
@@ -4771,7 +4771,7 @@
         var strong = document.createElement('strong');
         strong.textContent = '🌐 Traduction automatique active';
         badge.appendChild(strong);
-        badge.appendChild(document.createTextNode(' — les noms de produits et couleurs sont traduits automatiquement depuis l\'anglais. Le reste du site est en français professionnel.'));
+        badge.appendChild(document.createTextNode(' - les noms de produits et couleurs sont traduits automatiquement depuis l\'anglais. Le reste du site est en français professionnel.'));
         heroMeta.parentNode.insertBefore(badge, heroMeta);
       }
     }
@@ -5165,7 +5165,7 @@
     a.innerHTML = `
       <div class="add">+</div>
       <strong data-i18n="cat.byo.title">Bring your own blank</strong>
-      <span data-i18n="cat.byo.sub">Got a SKU or tech pack? Send it over — we'll source and quote it.</span>
+      <span data-i18n="cat.byo.sub">Got a SKU or tech pack? Send it over - we'll source and quote it.</span>
     `;
     return a;
   }
@@ -6004,7 +6004,7 @@
           {color_id:'c-olive',  color_name:'Olive',    hex_code:'#5b6e3f'},
           {color_id:'c-tan',    color_name:'Tan',      hex_code:'#c2b66f'}
         ]},
-      { product_id:'demo-as5026', brand:'AS Colour', style_number:'5026', name:'Staple Tee — Premium Cotton', weight_oz:6.5, price_from:13.95, is_canadian_made:false,
+      { product_id:'demo-as5026', brand:'AS Colour', style_number:'5026', name:'Staple Tee - Premium Cotton', weight_oz:6.5, price_from:13.95, is_canadian_made:false,
         hero_image_url:'/images/product-tshirt-studio.jpg',
         colors:[
           {color_id:'c-as-black', color_name:'Black', hex_code:'#111111'},
@@ -6165,7 +6165,7 @@
   function spNativeShare(payload) {
     return navigator.share({
       title: payload.title,
-      text:  [payload.title, payload.colorName].filter(Boolean).join(' — '),
+      text:  [payload.title, payload.colorName].filter(Boolean).join(' - '),
       url:   payload.url
     });
   }
@@ -6326,7 +6326,7 @@
       var msg = reason === 'email_required'
         ? spShareT('cat.share.bademail', 'That email doesn’t look right.')
         : reason === 'rate_limited'
-          ? spShareT('cat.share.toomany', 'Too many links just now — try again shortly.')
+          ? spShareT('cat.share.toomany', 'Too many links just now - try again shortly.')
           : spShareT('cat.share.failed', 'Could not create the link. Try again.');
       throw new Error(msg);
     });
@@ -6399,7 +6399,7 @@
           (who.mockup_url ? '<img class="sp-shared-banner__thumb" src="' + esc(who.mockup_url) + '" alt="">' : '') +
           '<div class="sp-shared-banner__txt">' +
             '<div class="sp-shared-banner__t">' + esc(tS('cat.share.sharedwithyou') || 'A design was shared with you') + '</div>' +
-            '<div class="sp-shared-banner__s">' + esc(tS('cat.share.sharedwithyousub') || 'Change the colour, placement or quantity — the artwork stays as it was sent.') + '</div>' +
+            '<div class="sp-shared-banner__s">' + esc(tS('cat.share.sharedwithyousub') || 'Change the colour, placement or quantity - the artwork stays as it was sent.') + '</div>' +
           '</div>';
         head.parentNode.insertBefore(bar, head.nextSibling);
       }
@@ -6491,7 +6491,7 @@
     if (mode === 'design') {
       var first = design.designs.filter(function (d) { return !!d.mockup_url; })[0] || design.designs[0];
       img   = (first && first.mockup_url) || payload.image;
-      title = payload.title + ' — ' + spShareT('cat.share.customized', 'customized');
+      title = payload.title + ' - ' + spShareT('cat.share.customized', 'customized');
       sub   = design.designs.map(function (d) { return spPlacementLabel(d.placement); }).join(' + ');
       urlLine = shared || (location.host.replace(/^www\./, '') + '/d/…');
     } else {

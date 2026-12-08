@@ -388,7 +388,7 @@
         .catch(function () { return null; }) // a failed logo never loses the lead
         .then(function (up) {
           var notes = 'Quick quote from ' + location.pathname + ': ' + qty + ' x ' + item +
-            (file && !up ? ' (logo upload failed — ask them to email it)' : '') +
+            (file && !up ? ' (logo upload failed - ask them to email it)' : '') +
             (file ? '' : ' (no logo attached)');
           payload = {
             kind: 'quote',

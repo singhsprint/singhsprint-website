@@ -31,7 +31,7 @@
     .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px}
     @media (max-width:760px){.grid{grid-template-columns:1fr}}
     .cards-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:18px}
-    /* Nav-card variant — keeps the unified .acct-card surface from
+    /* Nav-card variant - keeps the unified .acct-card surface from
        _account-ui.js but adds the inline column layout used here. */
     .nav-card{display:flex;flex-direction:column;gap:6px}
     .nav-card h3{font-size:1.02rem;font-weight:700}
@@ -73,18 +73,18 @@
   <div class="grid">
     <a href="/account/orders" class="acct-card" id="stat-active">
       <div class="acct-stat__label" data-i18n="account.dash.stat.active">Active quotes</div>
-      <div class="acct-stat__value" id="stat-active-val">—</div>
+      <div class="acct-stat__value" id="stat-active-val">-</div>
       <div class="acct-stat__sub" data-i18n="account.dash.stat.active.sub">In review or being contacted</div>
     </a>
     <a href="/account/orders#past" class="acct-card" id="stat-past">
       <div class="acct-stat__label" data-i18n="account.dash.stat.past">Past orders</div>
-      <div class="acct-stat__value" id="stat-past-val">—</div>
+      <div class="acct-stat__value" id="stat-past-val">-</div>
       <div class="acct-stat__sub" data-i18n="account.dash.stat.past.sub">Reorder with one click</div>
     </a>
     <a href="/account/referrals" class="acct-card acct-card--accent">
       <div class="acct-stat__label" data-i18n="account.dash.stat.credit">Credit &amp; referrals</div>
       <div class="acct-stat__row">
-        <div class="acct-stat__value" id="stat-credit-val">—</div>
+        <div class="acct-stat__value" id="stat-credit-val">-</div>
         <span class="pip" id="stat-ref-pip">0 <span data-i18n="account.dash.stat.ref.signed">signed up</span></span>
       </div>
       <div class="acct-stat__sub" id="stat-credit-sub" data-i18n="account.dash.stat.credit.sub">From referrals and rewards</div>
@@ -112,7 +112,7 @@
     </a>
     <a href="/account/designs" class="acct-card nav-card">
       <h3 data-i18n="account.dash.card.designs">Your designs</h3>
-      <p data-i18n="account.dash.card.designs.sub">Every garment you've customized or shared. Pick one up where you left off &mdash; artwork, colour and print position come back exactly as you set them.</p>
+      <p data-i18n="account.dash.card.designs.sub">Every garment you've customized or shared. Pick one up where you left off - artwork, colour and print position come back exactly as you set them.</p>
       <span class="arrow" data-i18n="account.cta.view">View →</span>
     </a>
     <a href="/account/referrals" class="acct-card nav-card">
@@ -227,8 +227,8 @@
     ]);
 
     // Hide the access-code strip if the student already belongs to a
-    // program. (We don't remove it — they might want to redeem additional
-    // codes for second cohorts later — but it gets out of the way.)
+    // program. (We don't remove it - they might want to redeem additional
+    // codes for second cohorts later - but it gets out of the way.)
     if (myProgR.status === 'fulfilled' && (myProgR.value.programs || []).length > 0) {
       const strip = $('redeem-strip');
       if (strip) strip.style.display = 'none';
@@ -241,9 +241,9 @@
 
     if (creditsR.status === 'fulfilled') {
       $('stat-credit-val').textContent = fmtMoney(creditsR.value.balanceCents || 0);
-      // 2026-07-25 — the balance now combines referral credit AND store
+      // 2026-07-25 - the balance now combines referral credit AND store
       // credit the shop granted (refunds-to-credit, goodwill). When store
-      // credit is part of it, say so under the tile — "from referrals"
+      // credit is part of it, say so under the tile - "from referrals"
       // alone would confuse a customer who was just given a $40 refund.
       const storeCents = creditsR.value.storeCreditCents || 0;
       if (storeCents > 0) {
@@ -253,7 +253,7 @@
                             'Inclut ' + fmtMoney(storeCents) + ' de crédit boutique de Singhs Print')
           : 'Includes ' + fmtMoney(storeCents) + ' store credit from Singhs Print';
       }
-    } else { $('stat-credit-val').textContent = '$—'; }
+    } else { $('stat-credit-val').textContent = '$ - '; }
 
     if (refR.status === 'fulfilled') {
       const s = refR.value.stats || {};
@@ -287,7 +287,7 @@
         $('card-business-sub').textContent   = 'Manage your team, artwork library, payment terms, and pricing tier.';
         $('card-business-arrow').textContent = 'Open →';
       } else if (pending) {
-        $('card-business-title').textContent = 'Business request — pending';
+        $('card-business-title').textContent = 'Business request - pending';
         $('card-business-sub').textContent   = 'Our team is reviewing your request. We\'ll email you when there\'s a decision.';
         $('card-business-arrow').textContent = 'View status →';
       } else if (!bizR.value.canRequest) {

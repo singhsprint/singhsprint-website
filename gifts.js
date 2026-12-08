@@ -39,7 +39,7 @@
     return raw;
   }
   function money(n) {
-    if (n == null || isNaN(n)) return '—';
+    if (n == null || isNaN(n)) return ' - ';
     var s = Number(n).toLocaleString(L === 'fr' ? 'fr-CA' : 'en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     return L === 'fr' ? s + ' $' : '$' + s;
   }
@@ -460,7 +460,7 @@
   function vMbar() {
     var ok = S.price && S.price.ok;
     var dis = (S.step === 1 && !S.items.length) || (S.step === 4 && (S.paying || !ok));
-    return '<div class="gb-mbar"><div><small>' + t.per + '</small><b id="gbMbarPrice">' + (ok ? money(S.price.per_recipient.subtotal) : '—') + '</b></div>' +
+    return '<div class="gb-mbar"><div><small>' + t.per + '</small><b id="gbMbarPrice">' + (ok ? money(S.price.per_recipient.subtotal) : ' - ') + '</b></div>' +
       '<button class="gx-btn' + (S.step === 4 ? ' hi' : '') + '" data-act="mnext"' + (dis ? ' disabled' : '') + '>' + t.nexts[S.step - 1] + '</button></div>';
   }
   function sendLink() {
@@ -600,7 +600,7 @@
     return '<div class="gb-card"><span class="gb-lbl">' + t.yourbox + '</span><div class="gb-lines">' + items + '</div><p class="gb-note">' + (p ? boxSize(p.box_size) + ' ' + t.box + ' · ' : '') + (o.delivery_mode === 'ship_each' ? t.d1[0] : t.d2[0]) + ' · ' + S.recipients.length + ' ' + t.listed + ' · ' + (o.card_mode === 'personalized' ? t.perscard : t.stdcard) + '</p></div>' +
       '<div class="gb-card"><span class="gb-lbl">' + t.totals + '</span>' + tot + '</div>' +
       '<div class="gb-card"><span class="gb-lbl">' + t.pay + '</span><div class="gb-pay">' +
-      '<div class="on" style="grid-column:1/-1"><small>' + t.full + '</small><b>' + (ok ? money(p.order.total) : '—') + '</b><small>' + t.fullsub + '</small></div></div>' +
+      '<div class="on" style="grid-column:1/-1"><small>' + t.full + '</small><b>' + (ok ? money(p.order.total) : ' - ') + '</b><small>' + t.fullsub + '</small></div></div>' +
       '<div class="gb-okbox" style="margin-top:12px">✓ ' + t.promise + '</div>' +
       '<button class="gx-btn hi" style="width:100%;margin-top:12px;padding:16px" data-act="pay"' + (S.paying || !ok ? ' disabled' : '') + '>' + (S.paying ? t.paying : t.paybtn) + '</button>' +
       '<p class="gb-note" style="text-align:center;margin-top:8px">' + t.secure + '</p></div>';
@@ -735,7 +735,7 @@
     var lbls = O.groups.map(function (g) { return '<span>' + g + '</span>'; }).join('');
     var kpis = [[cn.total || o.recipient_count, O.boxes], [cn.done || 0, O.sizesin], [(cn.opened || 0) + (cn.sent || 0), collecting ? O.waiting : O.notans], [cn.shipped || 0, O.shipped]].map(function (k) { return '<div><b>' + k[0] + '</b><span>' + k[1] + '</span></div>'; }).join('');
     var rows = (d.recipients || []).map(function (r) {
-      return '<tr><td><b>' + esc(r.name) + '</b>' + (r.city ? '<div class="gb-note">' + esc(r.city) + '</div>' : '') + '</td><td>' + (r.sizes && r.sizes.some(Boolean) ? r.sizes.map(function (s) { return esc(s || '—'); }).join(' / ') : '<span class="gb-mute">—</span>') + '</td>' +
+      return '<tr><td><b>' + esc(r.name) + '</b>' + (r.city ? '<div class="gb-note">' + esc(r.city) + '</div>' : '') + '</td><td>' + (r.sizes && r.sizes.some(Boolean) ? r.sizes.map(function (s) { return esc(s || ' - '); }).join(' / ') : '<span class="gb-mute">-</span>') + '</td>' +
         '<td><span class="go-pill ' + esc(r.status) + '">' + esc(O.st[r.status] || r.status) + '</span></td><td style="font-size:.8rem">' +
         (r.tracking_number ? '<a style="text-decoration:underline" target="_blank" rel="noreferrer" href="https://www.canadapost-postescanada.ca/track-reperage/' + L + '#/search?searchFor=' + encodeURIComponent(r.tracking_number) + '">' + esc(r.tracking_number) + '</a>' : '<span class="gb-mute">' + O.afterShip + '</span>') + '</td></tr>';
     }).join('');

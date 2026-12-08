@@ -328,7 +328,7 @@ const I18N = {
   fbAvailability:  { en: 'Availability',   fr: 'Disponibilité' },
   outOfStock:      { en: 'Out of stock',   fr: 'En rupture' },
   inStock:         { en: 'In stock',       fr: 'En stock' },
-  none:            { en: '—',              fr: '—' },
+  none:            { en: ' - ',              fr: ' - ' },
 
   // Body sections
   bodyH2Title:     { en: 'Custom printing on the',
@@ -428,7 +428,7 @@ function buildPage(p, lang = 'en') {
   const hasTiers = !usingFloor && [t5, t50, t250].every(v => typeof v === 'number' && v > 0) && t5 >= t50 && t50 >= t250;
   const oz = fabricOz(p);
   const note = (p.pick_note && p.pick_note[lang]) || (NOTES[slug] && NOTES[slug][lang]) || '';
-  const title = `${brand} ${style} ${name} — ${t('titleSuffix', lang)}`;
+  const title = `${brand} ${style} ${name} - ${t('titleSuffix', lang)}`;
   const meta  = hasTiers
     ? `${t('metaPrefix', lang)} ${brand} ${style} ${name} ${t('metaCore', lang)} $${t5.toFixed(2)}${t('metaAtFive', lang)} $${t250.toFixed(2)} ${t('metaAt250', lang)} ${t('metaTail', lang)}`
     : `${t('metaPrefix', lang)} ${brand} ${style} ${name} ${t('metaCore', lang)} $${priceFrom.toFixed(2)}${t('metaPerUnit', lang)}. ${t('metaTail', lang)}`;

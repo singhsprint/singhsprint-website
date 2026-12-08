@@ -190,7 +190,7 @@
           kind: 'other',
           email: emailOk ? email : null,
           phone: phone || null,
-          notes: 'Popup capture — visitor opted into the free-tee offer (15+).',
+          notes: 'Popup capture - visitor opted into the free-tee offer (15+).',
           cart_items: [],
           size_breakdown: {},
           meta: {
