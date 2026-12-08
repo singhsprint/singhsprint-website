@@ -33,6 +33,7 @@ ok('M11 one piece of a colour in a multi-colour add is not a sample', /!payload\
 ok('M12 a hidden stepper is really hidden (its class sets display)', /\.detail-modal__qty\[hidden\][^{]*\{display:none\}/.test(css))
 ok('M13 phone: the photo steps back and the controls are finger-sized', /@media \(max-width:760px\)\{[\s\S]*\.is-multi \.detail-modal__preview-col \.dmcz__stage\{max-width:190px\}[\s\S]*\.dm-multi-row \.detail-modal__qty-btn\{width:36px;height:36px\}/.test(css))
 ok('M14 the words are in both languages', ['off', 'on', 'note', 'across', 'colors', 'remove'].every((k) => new RegExp("'cat\\.detail\\.multi\\." + k + "': \\{ en: '[^']+', fr: '[^']+' \\}").test(lang)))
+ok('M16 a colour in the list can be tapped to see the mockup on it', /data-act="show"/.test(cat) && /if \(b\.dataset\.act === 'show'\) \{ if \(i !== _detailColorIdx\) \{ dmMultiShow\(i\); dmMultiPaint\(\); \} \}/.test(cat))
 ok('M15 no em dash in the new copy', !/cat\.detail\.multi\.[a-z.]+': \{[^}]*—/.test(lang))
 
 console.log(`\n${pass} passed, ${fails.length} failed`)

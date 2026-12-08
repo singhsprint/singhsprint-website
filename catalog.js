@@ -3274,8 +3274,10 @@
           var sw = spSwatchUrl(c);
           var bg = (!c.hex_code && sw) ? 'url(' + imgUrl(sw, 64) + ') center/cover #f3f1ea' : (c.hex_code || '#ccc');
           var nm = dmMultiName(i).replace(/</g, '&lt;');
-          return '<div class="dm-multi-row" data-idx="' + i + '">' +
-            '<span class="dm-multi-row__name"><span class="dm-multi-row__dot" style="background:' + bg + '"></span>' + nm + '</span>' +
+          // The name is a button: tap it to see the mockup on that colour.
+          return '<div class="dm-multi-row' + (i === _detailColorIdx ? ' is-shown' : '') + '" data-idx="' + i + '">' +
+            '<button type="button" class="dm-multi-row__name" data-act="show" aria-pressed="' + (i === _detailColorIdx ? 'true' : 'false') + '"><span class="dm-multi-row__dot" style="background:' + bg + '"></span><span>' + nm + '</span>' +
+              (i === _detailColorIdx ? '<span class="dm-multi-row__eye">' + dmMultiT('cat.detail.multi.showing', 'showing') + '</span>' : '') + '</button>' +
             '<span class="dm-multi-row__ctl">' +
               '<button type="button" class="detail-modal__qty-btn" data-act="dec" aria-label="' + dmMultiT('cat.detail.multi.fewer', 'Fewer') + ' ' + nm + '">−</button>' +
               '<input type="number" inputmode="numeric" min="1" max="10000" class="detail-modal__qty-input dm-multi-row__qty" value="' + _dmPicked[i] + '" aria-label="' + nm + '">' +
@@ -3289,7 +3291,8 @@
         list.addEventListener('click', function (ev) {
           var b = ev.target.closest('[data-act]'); if (!b) return;
           var i = parseInt(b.closest('.dm-multi-row').dataset.idx, 10);
-          if (b.dataset.act === 'drop') dmMultiDrop(i);
+          if (b.dataset.act === 'show') { if (i !== _detailColorIdx) { dmMultiShow(i); dmMultiPaint(); } }
+          else if (b.dataset.act === 'drop') dmMultiDrop(i);
           else dmMultiSetQty(i, (Number(_dmPicked[i]) || 0) + (b.dataset.act === 'inc' ? 1 : -1));
         });
         list.addEventListener('change', function (ev) {

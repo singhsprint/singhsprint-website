@@ -1369,6 +1369,7 @@ var SP_LANG = (function() {
     'cat.detail.multi.fewer': { en: 'Fewer', fr: 'Moins de' },
     'cat.detail.multi.more': { en: 'More', fr: 'Plus de' },
     'cat.detail.multi.remove': { en: 'Remove', fr: 'Retirer' },
+    'cat.detail.multi.showing': { en: 'showing', fr: 'affichée' },
     // ── Site minimums and samples (2026-12-07) ──
     'quote.sample.nocheckout': { en: 'Your cart has a sample, so it goes in as a sample request instead of checkout. Tap “Get my free quote” and we\'ll get back to you within the hour.', fr: 'Votre panier contient un échantillon, alors il part comme demande d’échantillon plutôt qu’au paiement. Touchez « Obtenir ma soumission gratuite » et nous revenons vers vous dans l’heure.' },
     'quote.min.product.title': { en: 'Below the minimum.', fr: 'Sous le minimum.' },
