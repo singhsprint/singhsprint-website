@@ -8178,7 +8178,7 @@
           document.getElementById('catalogPickMeta').textContent = metaParts.join(' · ');
           if (typeof p.price_from === 'number') {
             document.getElementById('catalogPickPrice').innerHTML =
-              'Ordering 200+? As low as <strong>$' + p.price_from.toFixed(2) + '</strong>.';
+              'Ordering 300+? As low as <strong>$' + p.price_from.toFixed(2) + '</strong>.';
           }
 
           // Hidden inputs that ride along on quote submit
@@ -8333,12 +8333,12 @@
     // the checkout refuses less, and a chip offering a quantity the shop will
     // not sell was the one thing on this page still saying otherwise.
     var SP_QTY_BANDS_FALLBACK = [
-      { id: 'b5',   label: '5–9',      qty: 5 },
-      { id: 'b10',  label: '10–24',    qty: 10 },
-      { id: 'b25',  label: '25–49',    qty: 25 },
-      { id: 'b50',  label: '50–99',    qty: 50 },
-      { id: 'b100', label: '100–199',  qty: 100 },
-      { id: 'b200', label: '200+',     qty: 200 },
+      { id: 'b5',   label: '5–11',     qty: 5 },
+      { id: 'b12',  label: '12–23',    qty: 12 },
+      { id: 'b24',  label: '24–69',    qty: 24 },
+      { id: 'b70',  label: '70–149',   qty: 70 },
+      { id: 'b150', label: '150–299',  qty: 150 },
+      { id: 'b300', label: '300+',     qty: 300 },
     ];
     var SP_QTY_BANDS = SP_QTY_BANDS_FALLBACK.slice();
 
@@ -8429,7 +8429,7 @@
         // Pinned by VALUE, not by a literal id: band ids are derived from the
         // engine's minimums now, so a hardcoded 'b25' would quietly stop
         // matching the day a tier boundary moves.
-        var popular = b.qty === 25;
+        var popular = b.qty === 24 || b.qty === 25;   // the 24-69 break (25 until the OS breaks move)
         html += '<button type="button" class="qty-band' + (popular ? ' qty-band--popular' : '') +
           (on ? ' is-selected' : '') + '" aria-pressed="' + (on ? 'true' : 'false') + '" data-band="' + b.id + '">' +
           (popular ? '<span class="qty-band__badge">' + spTierT('quote.qty.popular', 'Most popular') + '</span>' : '') +
@@ -10664,7 +10664,9 @@
       // a mangled or hand-edited link degrades to a normal empty form.
       // 'u5' stays accepted so an old homepage link still lands somewhere:
       // spSetQtyBandById maps it onto the smallest real band.
-      var URL_BANDS = ['u5', 'b5', 'b10', 'b25', 'b50', 'b100', 'b200'];
+      // The old ids stay accepted: spSetQtyBandById lands them in the band that
+      // covers that quantity now (b25 and b50 -> 24-69, b100 -> 70-149).
+      var URL_BANDS = ['u5', 'b5', 'b12', 'b24', 'b70', 'b150', 'b300', 'b10', 'b25', 'b50', 'b100', 'b200'];
       function startFromUrl() {
         var sp;
         try { sp = new URLSearchParams(location.search); } catch (e) { return false; }

@@ -833,7 +833,7 @@
               </div>
               <div class="f">
                 <label for="q-qty" data-i18n="fold.pieces">Pieces</label>
-                <select id="q-qty"><option value="b5" data-i18n="fold.opt.b5">5&ndash;9</option><option value="b10" data-i18n="fold.opt.b10">10&ndash;24</option><option value="b25" data-i18n="fold.opt.b25" selected>25&ndash;49</option><option value="b50" data-i18n="fold.opt.b50">50&ndash;99</option><option value="b100" data-i18n="fold.opt.b100">100&ndash;199</option><option value="b200" data-i18n="fold.opt.b200">200+</option></select>
+                <select id="q-qty"><option value="b5" data-i18n="fold.opt.b5">5&ndash;11</option><option value="b12" data-i18n="fold.opt.b12">12&ndash;23</option><option value="b24" data-i18n="fold.opt.b24" selected>24&ndash;69</option><option value="b70" data-i18n="fold.opt.b70">70&ndash;149</option><option value="b150" data-i18n="fold.opt.b150">150&ndash;299</option><option value="b300" data-i18n="fold.opt.b300">300+</option></select>
               </div>
               <div class="f">
                 <label for="q-method" data-i18n="fold.decoration">Decoration</label>
@@ -1115,16 +1115,16 @@
         <div class="sp-calc__row sp-calc__row--qty">
           <div class="sp-calc__qty-head">
             <label for="sp-calc-qty" data-i18n="home.calc.qty">Quantity</label>
-            <output for="sp-calc-qty" id="sp-calc-qty-out">50</output>
+            <output for="sp-calc-qty" id="sp-calc-qty-out">70</output>
           </div>
           <!-- 2026-05-24 — slider now starts at 1 (was 5) to expose the
                new qty 1-4 micro-run tier. 7 stops at positions
                0/16.67/33.33/50/66.67/83.33/100; the JS spCalcPosToQty
                interpolates between them. Initial position 50 (= qty 50)
                keeps the default in the bulk-order sweet spot. -->
-          <input type="range" id="sp-calc-qty" min="0" max="100" value="50" step="1" aria-valuemin="5" aria-valuemax="500" aria-valuenow="50">
+          <input type="range" id="sp-calc-qty" min="0" max="100" value="50" step="1" aria-valuemin="5" aria-valuemax="500" aria-valuenow="70">
           <div class="sp-calc__row--ticks">
-            <span>1</span><span>10</span><span>25</span><span>50</span><span>100</span><span>200</span><span>500</span>
+            <span>5</span><span>12</span><span>24</span><span>70</span><span>150</span><span>300</span><span>500</span>
           </div>
         </div>
         <div class="sp-calc__result">
@@ -1196,8 +1196,9 @@
         // DOMContentLoaded handler below.
         // Fallback TIERS — used if the live fetch to /api/pricing/
         // homepage-tiers fails. Seven bands per garment matching the
-        // ENGINE's breakpoints: 1-4 (base + micro-run premium) / 5-9 /
-        // 10-24 / 25-49 / 50-99 / 100-199 / 200+.
+        // ENGINE's breakpoints: 1-4 (base + micro-run premium) / 5-11 /
+        // 12-23 / 24-69 / 70-149 / 150-299 / 300+ (moved 2026-12-08 to the
+        // embroidery contractor's breaks; each band kept its price).
         //
         // 2026-09-20 — the top two bands used to read 100-249 / 250+,
         // copied from the published chart rather than the engine, which
@@ -1210,7 +1211,7 @@
         // micro_run_premium_cad ($6 tshirt, $7 hoodie, $4 longsleeve).
         // Hat has no sub-5 price at all (embroidery 5-piece minimum on
         // every garment, owner 2026-10-17): the engine refuses under five,
-        // the live endpoint repeats the [5-9] number in the [1-4] row, and
+        // the live endpoint repeats the [5-11] number in the [1-4] row, and
         // effectiveQty() below clamps the display to 5 and says
         // "Embroidered · 5-piece minimum" — the cap stays on the slider,
         // tagged, never hidden. This row has to match that: it read 36.95,
@@ -1218,10 +1219,10 @@
         // flagged the live 28.95 as "below the fallback" when it was the
         // fallback that was stale.
         var TIERS = {
-          tshirt:    [[1,4,24.95],[5,9,18.95],[10,24,16.95],[25,49,14.95],[50,99,13.95],[100,199,11.95],[200,99999,9.95]],
-          hoodie:    [[1,4,44.95],[5,9,37.95],[10,24,33.95],[25,49,29.95],[50,99,27.95],[100,199,26.95],[200,99999,24.95]],
-          longsleeve:[[1,4,30.95],[5,9,26.95],[10,24,23.95],[25,49,21.95],[50,99,19.95],[100,199,17.95],[200,99999,14.95]],
-          cap:       [[1,4,28.95],[5,9,28.95],[10,24,21.95],[25,49,19.95],[50,99,17.95],[100,199,16.95],[200,99999,14.95]]
+          tshirt:    [[1,4,24.95],[5,11,18.95],[12,23,16.95],[24,69,14.95],[70,149,13.95],[150,299,11.95],[300,99999,9.95]],
+          hoodie:    [[1,4,44.95],[5,11,37.95],[12,23,33.95],[24,69,29.95],[70,149,27.95],[150,299,26.95],[300,99999,24.95]],
+          longsleeve:[[1,4,30.95],[5,11,26.95],[12,23,23.95],[24,69,21.95],[70,149,19.95],[150,299,17.95],[300,99999,14.95]],
+          cap:       [[1,4,28.95],[5,11,28.95],[12,23,21.95],[24,69,19.95],[70,149,17.95],[150,299,16.95],[300,99999,14.95]]
         };
         // Hit the live tier endpoint once and overwrite TIERS in place
         // so subsequent recalc() calls use the fresh numbers. Done
@@ -1244,7 +1245,7 @@
                 ['tshirt','hoodie','longsleeve','cap'].forEach(function(g) {
                   // Accept 6 or 7 bands so this stays compatible with
                   // either side of the 2026-05-24 split (the old
-                  // schema collapsed qty 1-4 and 5-9 into a single
+                  // schema collapsed qty 1-4 and 5-11 into a single
                   // band; the new one separates them so the slider
                   // can show the micro-run premium).
                   if (Array.isArray(j.tiers[g]) && j.tiers[g].length >= 6) {
@@ -1259,8 +1260,8 @@
                   var g = chip.getAttribute('data-garment');
                   var tier = TIERS[g];
                   if (!tier) return;
-                  // The 5-9 row: five is the minimum, so that is the first price
-                  // anyone can get. It used to read the LAST row, the 200+ price.
+                  // The 5-11 row: five is the minimum, so that is the first price
+                  // anyone can get. It used to read the LAST row, the 300+ price.
                   var fromPrice = null;
                   for (var ti = 0; ti < tier.length; ti++) if (tier[ti][0] <= 5 && tier[ti][1] >= 5) fromPrice = tier[ti][2];
                   var span = chip.querySelector('span');
@@ -1271,7 +1272,7 @@
                 // ...and the product cards above, which used to carry a
                 // TYPED price. Two of the eight were a band off: the hoodie
                 // card said $29.95 and the cap card $19.95, which are those
-                // garments' 25-49 prices, printed under the words "Starting
+                // garments' 24-69 prices, printed under the words "Starting
                 // at" while the t-shirt and long-sleeve cards used the real
                 // floor. One source now feeds both the cards and the chips,
                 // so they cannot drift apart again. The four cards with no
@@ -1364,20 +1365,20 @@
           // The time-aware hero stamp was removed 2026-09-20 along with its
           // markup above; nothing sets heroStampTag / heroStampHours now.
           // Slider domain is 0..100 (positional). 7 visible labels
-          // (1/10/25/50/100/200/500) sit at 0/16.67/33.33/50/66.67/83.33/100%
+          // (5/12/24/70/150/300/500) sit at 0/16.67/33.33/50/66.67/83.33/100%
           // of the bar; we map slider position to quantity via piecewise-
           // linear interpolation between those stops. Result: thumb position
           // always lines up with the label range the customer is picking from.
           // 2026-05-24 — bottom stop dropped from qty=5 to qty=1 to expose
           // the new DTF/DTG micro-run tier. Slider starts at position 50
-          // (qty=50) so the default impression is still bulk-order pricing.
+          // (qty=70) so the default impression is still bulk-order pricing.
           var SP_CALC_STOPS = [
             { pos: 0,     qty: 5   },   // the site sells from 5 (2026-12-07); one piece is a sample, with no price
-            { pos: 16.67, qty: 10  },
-            { pos: 33.33, qty: 25  },
-            { pos: 50,    qty: 50  },
-            { pos: 66.67, qty: 100 },
-            { pos: 83.33, qty: 200 },
+            { pos: 16.67, qty: 12  },
+            { pos: 33.33, qty: 24  },
+            { pos: 50,    qty: 70  },
+            { pos: 66.67, qty: 150 },
+            { pos: 83.33, qty: 300 },
             { pos: 100,   qty: 500 }
           ];
           function spCalcPosToQty(pos) {
@@ -1689,8 +1690,8 @@
   // Band id -> the lowest quantity it covers. These are the engine's own tier
   // minimums (the same ones /quote probes each chip at), so every rule below
   // is evaluated on the lowest quantity in the band and cannot over-promise.
-  var BAND_MIN={b5:5,b10:10,b25:25,b50:50,b100:100,b200:200};
-  var BAND_MAX={b5:9,b10:24,b25:49,b50:99,b100:199,b200:null};
+  var BAND_MIN={b5:5,b12:12,b24:24,b70:70,b150:150,b300:300};
+  var BAND_MAX={b5:11,b12:23,b24:69,b70:149,b150:299,b300:null};
 
   function refresh(){
     var band=q.value, lo=BAND_MIN[band], hi=BAND_MAX[band],

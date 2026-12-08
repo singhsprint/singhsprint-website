@@ -44,8 +44,8 @@
   var NOTE_HEAD = 'Short ad form - no sizes or colours yet';
 
   var BANDS = [
-    { label: '5-9', min: 5, max: 9 }, { label: '10-24', min: 10, max: 24 }, { label: '25-49', min: 25, max: 49 },
-    { label: '50-99', min: 50, max: 99 }, { label: '100+', min: 100, max: null }
+    { label: '5-11', min: 5, max: 11 }, { label: '12-23', min: 12, max: 23 }, { label: '24-69', min: 24, max: 69 },
+    { label: '70-149', min: 70, max: 149 }, { label: '150+', min: 150, max: null }
   ];
 
   // ---- pure: what this link asks for ---------------------------------------

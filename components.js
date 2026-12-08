@@ -2256,13 +2256,13 @@ function loadSchema() {
         "sameAs": ["https://www.instagram.com/singhsprint", "https://maps.app.goo.gl/FX8o2QEvQzngxeiv7"],
         "makesOffer": [
           { "@type": "Offer", "name": "Custom T-Shirt Printing — Bulk",
-            "priceSpecification": { "@type": "UnitPriceSpecification", "price": "9.95", "priceCurrency": "CAD", "unitText": "per unit at 250+ qty", "minPrice": "9.95", "maxPrice": "29.95" } },
+            "priceSpecification": { "@type": "UnitPriceSpecification", "price": "9.95", "priceCurrency": "CAD", "unitText": "per unit at 300+ qty", "minPrice": "9.95", "maxPrice": "29.95" } },
           { "@type": "Offer", "name": "Custom Hoodie Printing — Bulk",
-            "priceSpecification": { "@type": "UnitPriceSpecification", "price": "24.95", "priceCurrency": "CAD", "unitText": "per unit at 200+ qty", "minPrice": "24.95", "maxPrice": "49.95" } },
+            "priceSpecification": { "@type": "UnitPriceSpecification", "price": "24.95", "priceCurrency": "CAD", "unitText": "per unit at 300+ qty", "minPrice": "24.95", "maxPrice": "49.95" } },
           { "@type": "Offer", "name": "Embroidered Caps & Toques — Bulk",
-            "priceSpecification": { "@type": "UnitPriceSpecification", "price": "15.95", "priceCurrency": "CAD", "unitText": "per unit at 200+ qty", "minPrice": "15.95", "maxPrice": "32.95" } },
+            "priceSpecification": { "@type": "UnitPriceSpecification", "price": "15.95", "priceCurrency": "CAD", "unitText": "per unit at 300+ qty", "minPrice": "15.95", "maxPrice": "32.95" } },
           { "@type": "Offer", "name": "Long-Sleeve Bulk Printing",
-            "priceSpecification": { "@type": "UnitPriceSpecification", "price": "13.95", "priceCurrency": "CAD", "unitText": "per unit at 200+ qty", "minPrice": "13.95", "maxPrice": "36.95" } }
+            "priceSpecification": { "@type": "UnitPriceSpecification", "price": "13.95", "priceCurrency": "CAD", "unitText": "per unit at 300+ qty", "minPrice": "13.95", "maxPrice": "36.95" } }
         ]
       },
       {
@@ -2932,12 +2932,12 @@ function loadProductModal() {
     body.innerHTML = t('Loading…', 'Chargement…');
 
     // qty drives which volume tier the API computes price_from at. Most
-    // industry cards advertise "/unit at 200+" so we default to 200 — that
+    // industry cards advertise "/unit at 300+" so we default to 300 — that
     // way the modal price matches the card price the customer just saw.
     // Pages with a different tier (e.g. Race Tees @ 250+) set
     // data-modal-qty explicitly on the card.
     var qtyVal = parseInt(qty, 10);
-    if (!Number.isFinite(qtyVal) || qtyVal < 1) qtyVal = 200;
+    if (!Number.isFinite(qtyVal) || qtyVal < 1) qtyVal = 300;   // the top break (300+ since 2026-12-08)
 
     var key = (brand ? brand + '|' : '') + style + '|' + qtyVal;
     if (cache[key]) { render(cache[key], fallbackHref, qtyVal); return; }
@@ -3013,16 +3013,16 @@ function loadProductModal() {
 // =========================================================================
 window.SP_FROM = window.SP_FROM || (function () {
   var TIERS = {
-    "tshirt":[[1,4,24.95],[5,9,18.95],[10,24,16.95],[25,49,14.95],[50,99,13.95],[100,199,11.95],[200,99999,9.95]],
-    "hoodie":[[1,4,44.95],[5,9,37.95],[10,24,33.95],[25,49,29.95],[50,99,27.95],[100,199,26.95],[200,99999,24.95]],
-    "longsleeve":[[1,4,30.95],[5,9,26.95],[10,24,23.95],[25,49,21.95],[50,99,19.95],[100,199,17.95],[200,99999,14.95]],
-    "cap":[[1,4,28.95],[5,9,28.95],[10,24,21.95],[25,49,19.95],[50,99,17.95],[100,199,16.95],[200,99999,14.95]],
-    "crewneck":[[1,4,41.95],[5,9,34.95],[10,24,30.95],[25,49,26.95],[50,99,24.95],[100,199,23.95],[200,99999,21.95]],
-    "polo":[[1,4,31.95],[5,9,27.95],[10,24,24.95],[25,49,22.95],[50,99,20.95],[100,199,18.95],[200,99999,15.95]],
-    "joggers":[[1,4,39.95],[5,9,32.95],[10,24,28.95],[25,49,24.95],[50,99,22.95],[100,199,21.95],[200,99999,19.95]],
-    "tote":[[1,4,26.95],[5,9,21.95],[10,24,19.95],[25,49,17.95],[50,99,16.95],[100,199,14.95],[200,99999,12.95]],
-    "hivis":[[1,4,31.95],[5,9,27.95],[10,24,24.95],[25,49,22.95],[50,99,20.95],[100,199,18.95],[200,99999,15.95]],
-    "polo_embroidery":[[1,4,45.95],[5,9,45.95],[10,24,31.95],[25,49,26.95],[50,99,23.95],[100,199,20.95],[200,99999,20.95]]
+    "tshirt":[[1,4,24.95],[5,11,18.95],[12,23,16.95],[24,69,14.95],[70,149,13.95],[150,299,11.95],[300,99999,9.95]],
+    "hoodie":[[1,4,44.95],[5,11,37.95],[12,23,33.95],[24,69,29.95],[70,149,27.95],[150,299,26.95],[300,99999,24.95]],
+    "longsleeve":[[1,4,30.95],[5,11,26.95],[12,23,23.95],[24,69,21.95],[70,149,19.95],[150,299,17.95],[300,99999,14.95]],
+    "cap":[[1,4,28.95],[5,11,28.95],[12,23,21.95],[24,69,19.95],[70,149,17.95],[150,299,16.95],[300,99999,14.95]],
+    "crewneck":[[1,4,41.95],[5,11,34.95],[12,23,30.95],[24,69,26.95],[70,149,24.95],[150,299,23.95],[300,99999,21.95]],
+    "polo":[[1,4,31.95],[5,11,27.95],[12,23,24.95],[24,69,22.95],[70,149,20.95],[150,299,18.95],[300,99999,15.95]],
+    "joggers":[[1,4,39.95],[5,11,32.95],[12,23,28.95],[24,69,24.95],[70,149,22.95],[150,299,21.95],[300,99999,19.95]],
+    "tote":[[1,4,26.95],[5,11,21.95],[12,23,19.95],[24,69,17.95],[70,149,16.95],[150,299,14.95],[300,99999,12.95]],
+    "hivis":[[1,4,31.95],[5,11,27.95],[12,23,24.95],[24,69,22.95],[70,149,20.95],[150,299,18.95],[300,99999,15.95]],
+    "polo_embroidery":[[1,4,45.95],[5,11,45.95],[12,23,31.95],[24,69,26.95],[70,149,23.95],[150,299,20.95],[300,99999,19.95]]
   };
   var ALIAS = { hat: 'cap', hats: 'cap', sweatpants: 'joggers' };
   var live = false, waiting = [];
