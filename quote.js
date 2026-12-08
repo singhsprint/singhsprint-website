@@ -5373,9 +5373,9 @@
         // chip so customers see it without having to re-open the
         // picker. Skipped for $0 placements + for embroidery.
         var stitched = mixOK && p !== 'neck-tag' && spPlMethod(it, p) === 'embroidery';
-        var surcharge = stitched ? 0 : placementSurchargeFor(p, isMixRow ? 'dtg' : effectiveMethod);
-        var surchargeBadge = surcharge > 0
-          ? ' <small class="ci-chip__surcharge">+$' + surcharge + '</small>'
+        var chipLabel = spRowChipLabel(idx, p);
+        var surchargeBadge = (chipLabel && chipLabel !== 'Included' && chipLabel !== '+$0/ea')
+          ? ' <small class="ci-chip__surcharge">' + escapeAttr(chipLabel) + '</small>'
           : '';
         var inner = escapeAttr(_placementLabel(p)) + surchargeBadge +
           (stitched ? ' <small class="ci-chip__surcharge">' + escapeAttr(spMixT('quote.cart.emb.tag', 'embroidered')) + '</small>' : '');
@@ -5426,30 +5426,62 @@
       'center-chest': '5×5″ hoop',
       'full-front':   'larger jumbo hoop',
     };
-    // 2026-05-24 — Per-placement DTF/DTG surcharges, mirrored from the
-    // pricing_size_modifiers matrix in the CRM (Settings → Pricing →
-    // Size matrix). Used for in-picker labels like "Full Front · +$3/pc"
-    // so customers see the cost of bigger prints before they click.
-    // Placements not listed have no surcharge (Left Chest, Center Chest,
-    // sleeves, hood, cap panels, etc.). Embroidery uses a different
-    // pricing path (engine's embroidery_placement_multipliers) so the
-    // chip label only renders for DTG/DTF/Not-sure on garments that
-    // support those methods.
-    var DTF_PLACEMENT_SURCHARGE_CAD = {
-      'full-front':  3,
-      'oversized':   4,
-      'back-across': 4,
-      'back-full':   5,
-    };
-    // 2026-05-24 — Resolve the per-piece DTF/DTG surcharge for a given
-    // placement, or 0 when the placement carries none / when the
-    // current method is embroidery (different pricing path). Used by
-    // the picker chip labels so customers see "+$3/pc" on Full Front
-    // before they click.
-    function placementSurchargeFor(presetId, method) {
-      var m = String(method || '').toLowerCase();
-      if (m === 'embroidery') return 0; // embroidery pricing handled by engine multipliers
-      return Number(DTF_PLACEMENT_SURCHARGE_CAD[presetId] || 0);
+    // Placement prices on cart rows, from the pricing engine (owner, 2026-12-08).
+    // These were a hand-kept mirror of the size matrix (Full Front +$3,
+    // Back +$4 ...) and drifted from what the cart charged. Each row now asks
+    // /api/pricing/placement-deltas once for every chip it shows: what each
+    // placement adds per piece to that row as it stands, priced by the same
+    // engine checkout uses. While a row is being priced its chips show no price.
+    var _spRowChips = {};       // idx -> { key, chips }
+    var _spRowChipsWant = {};   // idx -> key in flight
+    var _spRowChipsTimer = null;
+    function spRowChipsBody(idx) {
+      var it = (SinghsCart.read().items || [])[idx];
+      if (!it || it.is_byo || it.is_jersey || !it.product_id) return null;
+      var ids = [];
+      placementGroupsFor(it.garment_type).forEach(function (g) {
+        g.ids.forEach(function (id) { if (ids.indexOf(id) < 0) ids.push(id); });
+      });
+      var groups = {};
+      ids.forEach(function (id) {
+        var pre = (typeof placementPresets !== 'undefined' && placementPresets[id]) || {};
+        if (pre.loc && id !== 'neck-tag') groups[id] = pre.loc;
+      });
+      var t = String(it.decoration_type || '').toLowerCase();
+      var sel = (Array.isArray(it.placements) ? it.placements : []).slice();
+      if (it.neck_tag && sel.indexOf('neck-tag') < 0) sel.push('neck-tag');
+      return {
+        product_id: it.product_id, color_id: it.color_id || null, qty: Number(it.qty) || 1,
+        decoration_method: t === 'embroidery' ? 'embroidery' : 'dtg',
+        placement_methods: t === 'mixed' ? spMixMethods(it) : null,
+        selected: sel, candidates: ids, groups: groups
+      };
+    }
+    function spLoadRowChips() {
+      clearTimeout(_spRowChipsTimer);
+      _spRowChipsTimer = setTimeout(function () {
+        (SinghsCart.read().items || []).forEach(function (_it, idx) {
+          var body = spRowChipsBody(idx); if (!body) return;
+          var key = JSON.stringify(body);
+          if ((_spRowChips[idx] || {}).key === key || _spRowChipsWant[idx] === key) return;
+          _spRowChipsWant[idx] = key;
+          fetch('https://singhsprint-crm.vercel.app/api/pricing/placement-deltas', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: key
+          }).then(function (r) { return r.json(); }).then(function (d) {
+            if (_spRowChipsWant[idx] !== key) return;
+            _spRowChips[idx] = { key: key, chips: (d && d.ok && d.chips) || {} };
+            try { renderCartList(); } catch (_) {}
+          }).catch(function () {});
+        });
+      }, 250);
+    }
+    // The chip's label for this row as it stands, or '' while it is priced.
+    function spRowChipLabel(idx, pid) {
+      var body = spRowChipsBody(idx); if (!body) return '';
+      var have = _spRowChips[idx];
+      if (!have || have.key !== JSON.stringify(body)) { spLoadRowChips(); return ''; }
+      var c = have.chips[pid];
+      return c && c.label ? c.label : '';
     }
     function renderCartPlacementPicker(idx, picked, garmentType) {
       var groups = placementGroupsFor(garmentType);
@@ -5481,10 +5513,8 @@
           if (isEmb && EMB_PLACEMENT_HINT[id]) {
             hint = ' <small style="opacity:.7;font-weight:500">· ' + EMB_PLACEMENT_HINT[id] + '</small>';
           } else {
-            var surcharge = placementSurchargeFor(id, effectiveMethod);
-            if (surcharge > 0) {
-              hint = ' <small class="ci-picker__surcharge">+$' + surcharge + '/pc</small>';
-            }
+            var lbl = spRowChipLabel(idx, id);
+            if (lbl) hint = ' <small class="ci-picker__surcharge">' + escapeAttr(lbl) + '</small>';
           }
           html += '    <button type="button" class="ci-picker__opt' + sel + '" onclick="cartAddPlacement(' + idx + ',\'' + id + '\')">' + escapeAttr(_placementLabel(id)) + hint + '</button>';
         });
