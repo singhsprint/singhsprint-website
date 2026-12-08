@@ -4287,6 +4287,7 @@
       } finally {
         state.loading = false;
         document.getElementById('catLoading').style.display = 'none';
+        if (state._again) { state._again = false; resetAndFetch(); }
       }
       return;
     }
@@ -5906,6 +5907,11 @@
     state.products = []; state.done = false;
     state.pageIndex = 0; state.totalPages = 1; writePageParam();
     if (window.SPCatalog && window.SPCatalog.clearCache) window.SPCatalog.clearCache();
+    // A search already in flight was asked with the OLD filters, and fetchPage
+    // ignores a second call while one is loading. Without this, a second
+    // filter tapped during a load was dropped: the pill counted it and the
+    // results did not have it. Ask again when the running one lands.
+    if (state.loading) state._again = true;
     fetchPage();
   }
 

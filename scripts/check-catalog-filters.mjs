@@ -22,6 +22,7 @@ const dead = handlers.filter((h) => /state\.filters\.[a-zA-Z]+ = /.test(h) && !/
 ok('F4 every inline control that sets a filter also commits it', handlers.length >= 6 && dead.length === 0);
 ok('F5 the lists come from the search facets', /category_effective/.test(body('renderFilterPanel') + js.slice(js.indexOf('function renderFilterPanel('), js.indexOf('body.innerHTML = `', js.indexOf('function renderFilterPanel(')))) && /_brandFacetAll/.test(js) && /_typeFacetAll/.test(js));
 ok('F6 the open panel is redrawn after each search', /classList\.contains\('open'\)\) \{[\s\S]{0,400}renderFilterPanel\(\)/.test(js));
+ok('F8 a filter tapped while a search is loading is not dropped', /if \(state\.loading\) state\._again = true;/.test(js) && /if \(state\._again\) \{ state\._again = false; resetAndFetch\(\); \}/.test(js));
 ok('F7 there is no Apply button to forget', !/onclick="applyFilters\(\)"/.test(html + js));
 ok('H1 the line under the catalogue heading is gone', !/priced live at your quantity/.test(html) && /<p hidden><\/p>/.test(html));
 ok('H2 /popular still shows its own line', /p\.hidden = false; p\.setAttribute\('data-i18n', 'pop\.hero\.p'\)/.test(js));
