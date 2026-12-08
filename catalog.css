@@ -666,3 +666,46 @@
   .sp-shared-banner{padding:9px 14px;gap:9px}
   .sp-shared-banner__s{display:none}
 }
+
+/* ── Several colours of one blank (2026-12-08): the pill on the "All colors"
+   line, the per-colour list under the swatches, the total in the footer. ── */
+.dm-multi-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dm-multi-toggle{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px 0 10px;border-radius:50px;border:1.5px solid #d8d5cb;background:#fff;color:#1a1a1a;font-family:inherit;font-size:.78rem;font-weight:600;letter-spacing:0;text-transform:none;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
+.dm-multi-toggle:hover{border-color:#1a1a1a}
+.dm-multi-toggle[aria-pressed="true"]{background:#1a1a1a;border-color:#1a1a1a;color:#fff}
+.dm-multi-toggle__mark{width:16px;height:16px;border-radius:50%;border:1.5px solid currentColor;display:inline-flex;align-items:center;justify-content:center;font-size:.68rem;line-height:1;box-sizing:border-box}
+.detail-modal__swatch{position:relative}
+.dm-multi-badge{position:absolute;top:4px;right:8px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:20px;background:#1a1a1a;color:#fff;font-size:.68rem;font-weight:700;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.detail-modal__inner.is-multi .detail-modal__swatches{margin-bottom:12px}
+.dm-multi-list{margin-bottom:4px}
+.dm-multi-rows{border:1.5px solid #e0ddd2;border-radius:12px;padding:2px 14px}
+.dm-multi-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0}
+.dm-multi-row + .dm-multi-row{border-top:1px solid #eeece5}
+.dm-multi-row__name{display:flex;align-items:center;gap:9px;font-size:.84rem;font-weight:600;min-width:0;line-height:1.2;color:#1a1a1a}
+.dm-multi-row__dot{width:18px;height:18px;border-radius:50%;border:1.5px solid #ddd;box-sizing:border-box;flex-shrink:0}
+.dm-multi-row__ctl{display:inline-flex;align-items:center;gap:8px;flex-shrink:0}
+.dm-multi-row__qty{width:52px}
+.dm-multi-row__x{width:30px;height:30px;border:0;background:none;color:#888;font-size:.92rem;cursor:pointer;padding:0;font-family:inherit}
+.dm-multi-row__x:hover{color:#1a1a1a}
+.dm-multi-row__x:disabled{opacity:.3;cursor:default}
+.dm-multi-note{font-size:.75rem;color:#666;margin:6px 2px 0;line-height:1.4}
+.dm-multi-total{display:inline-flex;align-items:baseline;gap:8px}
+.dm-multi-total[hidden],.dm-multi-list[hidden],.detail-modal__qty[hidden],.dm-multi-toggle[hidden]{display:none}
+.dm-multi-total__label{font-size:.7rem;color:#888;letter-spacing:.06em;text-transform:uppercase;font-weight:700}
+.dm-multi-total strong{font-size:1.06rem;font-weight:700;color:#1a1a1a;font-variant-numeric:tabular-nums}
+.dm-multi-total__sub{font-size:.78rem;color:#666}
+@media (max-width:760px){
+  /* On a phone the photo comes first and the colours sit under it. With several
+     colours on, the photo steps back so the swatches and the list share the screen. */
+  .detail-modal__inner.is-multi .detail-modal__preview-col .dmcz__stage{max-width:190px}
+  .dm-multi-toggle{height:40px;padding:0 14px 0 12px;font-size:.8rem}
+  .dm-multi-rows{padding:2px 12px}
+  .dm-multi-row{gap:8px;padding:8px 0}
+  .dm-multi-row__ctl{gap:6px}
+  .dm-multi-row .detail-modal__qty-btn{width:36px;height:36px}
+  .dm-multi-row__qty{width:46px;height:36px}
+  .dm-multi-row__x{width:32px;height:36px}
+}
+@media (max-width:640px){
+  .dm-multi-total{justify-content:center}
+}

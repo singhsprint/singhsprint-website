@@ -67,7 +67,7 @@ ok('B9 samples never pool for a price band', /A sample is never priced and never
 ok('B10 the row price asks the server with the product\'s cart total', /&product_qty=/.test(quote) && /&product_qty=/.test(cat))
 ok('B11 catalogue: 1 is a Sample with no price on the card', /if \(qty === 1\) \{\s*return `<strong data-i18n="cat\.card\.sample">/.test(cat))
 ok('B12 catalogue: a typed 2-4 goes to the printed minimum', /setQty\(\(n <= 1 && spSamplesOnNow\(\)\) \? 1 : Math\.min\(10000, Math\.max\(catMinOrder\(\), n\)\)\)/.test(cat))
-ok('B13 catalogue: a one-piece add is a sample line, kept apart from real lines', /is_sample:\s*\(qty === 1 && spSamplesOnNow\(\)\) \? true : undefined/.test(cat) && /'sample' : ''/.test(cat))
+ok('B13 catalogue: a one-piece add is a sample line, kept apart from real lines', /is_sample:\s*\(qty === 1 && spSamplesOnNow\(\) && !payload\.multi_colour\) \? true : undefined/.test(cat) && /'sample' : ''/.test(cat))
 ok('B14 the modal shows no price for a sample', /if \(ownQty === 1 && spSamplesOnNow\(\)\) \{[\s\S]{0,300}cat\.detail\.sample/.test(cat))
 ok('B15 the credit line exists in English and French', /credited back when you order 25 or more of a similar item/.test(comp) && /crédités quand vous commandez 25 pièces ou plus/.test(comp))
 for (const k of ['quote.sample.nocheckout', 'quote.cart.item.sample', 'cat.card.sample', 'cat.detail.sample', 'cat.qty.sample'])

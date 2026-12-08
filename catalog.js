@@ -2937,6 +2937,7 @@
   // ═══════════════════════════════════════════════════════════════════════
 
   function openProductDetail(p, initialColorIdx) {
+    dmMultiReset();   // every window opens on one colour
     if (typeof spCloseSharePop === 'function') spCloseSharePop();
     _detailProduct = p;
     _detailColorIdx = (Number.isFinite(initialColorIdx) && initialColorIdx >= 0 && initialColorIdx < (p.colors || []).length)
@@ -3140,6 +3141,194 @@
   // by openProductDetail with the slim Algolia data, then called again
   // when the full /api/catalog?product_id=… payload arrives so the
   // entire colorway (with names, swatch images, full size arrays) lands.
+
+  // ── SEVERAL COLOURS OF ONE BLANK (owner, 2026-12-08) ────────────────────
+  // A pill on the "All colors" line. Off, the window is what it always was:
+  // one colour, one quantity. On, the swatches take ticks, each ticked colour
+  // gets its own quantity, and one Add puts a line per colour in the cart.
+  //
+  // What does NOT multiply: the design. The logo is uploaded and placed once;
+  // every colour's line carries the same placements, artwork and design_boxes,
+  // so the print sits in the same place on each. The photoreal mockup is made
+  // once, on the colour on screen; the other colours do not get their own.
+  //
+  // The hidden quantity box holds the TOTAL while this is on, so the price,
+  // the minimum and the embroidery floor all read the whole run, which is how
+  // the shop counts it (per product, across colours).
+  let _dmMulti = false;
+  let _dmPicked = {};          // colour index -> pieces
+  const DM_MULTI_START = 5;    // what a newly ticked colour starts at
+  function dmMultiT(k, d) { var t = (typeof SP_LANG !== 'undefined' && SP_LANG.t) ? SP_LANG.t(k) : ''; return t || d; }
+  function dmMultiIdxs() { return Object.keys(_dmPicked).map(Number).sort(function (a, b) { return a - b; }); }
+  function dmMultiTotal() { return dmMultiIdxs().reduce(function (t, i) { return t + (Number(_dmPicked[i]) || 0); }, 0); }
+  function dmMultiName(i) { var c = ((_detailProduct && _detailProduct.colors) || [])[i] || {}; return (c.color_name || '').replace(/_\d+$/, '') || '—'; }
+  function dmMultiReset() { _dmMulti = false; _dmPicked = {}; }
+  function dmMultiMount() {
+    var host = document.getElementById('detailModalSwatches');
+    if (!host) return;
+    var label = host.previousElementSibling;
+    if (label && !document.getElementById('dmMultiToggle')) {
+      label.classList.add('dm-multi-head');
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.id = 'dmMultiToggle'; btn.className = 'dm-multi-toggle';
+      btn.setAttribute('aria-pressed', 'false');
+      btn.innerHTML = '<span class="dm-multi-toggle__mark" aria-hidden="true">+</span><span class="dm-multi-toggle__label"></span>';
+      btn.addEventListener('click', function () { dmMultiSet(!_dmMulti); });
+      label.appendChild(btn);
+    }
+    if (!document.getElementById('dmMultiList')) {
+      var list = document.createElement('div');
+      list.id = 'dmMultiList'; list.className = 'dm-multi-list'; list.hidden = true;
+      host.insertAdjacentElement('afterend', list);
+    }
+    var qty = document.querySelector('.detail-modal__foot .detail-modal__qty');
+    if (qty && !document.getElementById('dmMultiTotal')) {
+      var tot = document.createElement('div');
+      tot.id = 'dmMultiTotal'; tot.className = 'dm-multi-total'; tot.hidden = true;
+      qty.insertAdjacentElement('beforebegin', tot);
+    }
+  }
+  function dmMultiSet(on) {
+    var inp = document.getElementById('detailModalQtyInput');
+    if (on) {
+      // Start from what they already had: this colour, at the quantity in the box.
+      _dmPicked = {};
+      _dmPicked[_detailColorIdx] = Math.max(1, parseInt(inp && inp.value, 10) || DM_MULTI_START);
+    } else {
+      // Back to one colour: the one on screen, with the whole run.
+      if (inp) inp.value = Math.max(1, dmMultiTotal());
+      _dmPicked = {};
+    }
+    _dmMulti = !!on;
+    dmMultiPaint();
+    try { clampDetailQtyIfSingle(); } catch (_) {}
+  }
+  function clampDetailQtyIfSingle() { if (!_dmMulti) clampDetailQty(); }
+  function dmMultiSetQty(i, n) {
+    if (_dmPicked[i] == null) return;
+    _dmPicked[i] = Math.max(1, Math.min(10000, Math.trunc(Number(n) || 1)));
+    dmMultiPaint();
+  }
+  function dmMultiDrop(i) {
+    if (dmMultiIdxs().length <= 1) return;      // one colour always stays
+    delete _dmPicked[i];
+    if (_detailColorIdx === i) dmMultiShow(dmMultiIdxs()[0]);
+    dmMultiPaint();
+  }
+  // Put a colour on screen, with everything a colour change has always done.
+  function dmMultiShow(i) {
+    _detailColorIdx = i; _detailGalleryIdx = 0;
+    paintDetailHero();
+    try { spAvailRefresh(); } catch (_) {}
+    try { dmczWarmSelectedBlanks(); } catch (_) {}
+    try { dmczInvalidatePreview(); } catch (_) {}
+    if (typeof renderDmczPreview === 'function') renderDmczPreview();
+  }
+  // A swatch tap while several colours are on. Returns true when it handled the tap.
+  function dmMultiTap(i) {
+    if (!_dmMulti) return false;
+    var first = dmMultiIdxs().length === 1;
+    if (_dmPicked[i] == null) { _dmPicked[i] = DM_MULTI_START; dmMultiShow(i); }
+    else if (_detailColorIdx !== i) { dmMultiShow(i); }          // a ticked colour off screen: look at it
+    else if (dmMultiIdxs().length > 1) { delete _dmPicked[i]; dmMultiShow(dmMultiIdxs()[0]); }
+    dmMultiPaint();
+    // On a phone the list sits under the swatches, below the fold: bring it up
+    // the first time a second colour is ticked.
+    if (first && dmMultiIdxs().length === 2) {
+      try { document.getElementById('dmMultiList').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (_) {}
+    }
+    return true;
+  }
+  function dmMultiPaint() {
+    dmMultiMount();
+    var inner = document.querySelector('#detailModal .detail-modal__inner');
+    if (inner) inner.classList.toggle('is-multi', _dmMulti);
+    var btn = document.getElementById('dmMultiToggle');
+    if (btn) {
+      btn.setAttribute('aria-pressed', _dmMulti ? 'true' : 'false');
+      btn.querySelector('.dm-multi-toggle__mark').textContent = _dmMulti ? '✓' : '+';
+      btn.querySelector('.dm-multi-toggle__label').textContent = _dmMulti ? dmMultiT('cat.detail.multi.on', 'Several colours') : dmMultiT('cat.detail.multi.off', 'Add more colours');
+      // One colour on file: nothing to add.
+      btn.hidden = ((_detailProduct && _detailProduct.colors) || []).length < 2;
+    }
+    var idxs = dmMultiIdxs(), total = dmMultiTotal();
+    // Swatches: every ticked colour reads as selected and carries its count.
+    var host = document.getElementById('detailModalSwatches');
+    if (host) host.querySelectorAll('.detail-modal__swatch').forEach(function (s) {
+      var i = parseInt(s.dataset.idx, 10) || 0;
+      var on = _dmMulti ? _dmPicked[i] != null : i === _detailColorIdx;
+      s.setAttribute('aria-selected', on ? 'true' : 'false');
+      s.classList.toggle('is-shown', _dmMulti && i === _detailColorIdx);
+      var badge = s.querySelector('.dm-multi-badge');
+      if (_dmMulti && _dmPicked[i] != null) {
+        if (!badge) { badge = document.createElement('span'); badge.className = 'dm-multi-badge'; s.appendChild(badge); }
+        badge.textContent = String(_dmPicked[i]);
+      } else if (badge) badge.remove();
+    });
+    var list = document.getElementById('dmMultiList');
+    if (list) {
+      list.hidden = !_dmMulti;
+      list.innerHTML = !_dmMulti ? '' :
+        '<div class="dm-multi-rows">' + idxs.map(function (i) {
+          var c = ((_detailProduct && _detailProduct.colors) || [])[i] || {};
+          var sw = spSwatchUrl(c);
+          var bg = (!c.hex_code && sw) ? 'url(' + imgUrl(sw, 64) + ') center/cover #f3f1ea' : (c.hex_code || '#ccc');
+          var nm = dmMultiName(i).replace(/</g, '&lt;');
+          return '<div class="dm-multi-row" data-idx="' + i + '">' +
+            '<span class="dm-multi-row__name"><span class="dm-multi-row__dot" style="background:' + bg + '"></span>' + nm + '</span>' +
+            '<span class="dm-multi-row__ctl">' +
+              '<button type="button" class="detail-modal__qty-btn" data-act="dec" aria-label="' + dmMultiT('cat.detail.multi.fewer', 'Fewer') + ' ' + nm + '">−</button>' +
+              '<input type="number" inputmode="numeric" min="1" max="10000" class="detail-modal__qty-input dm-multi-row__qty" value="' + _dmPicked[i] + '" aria-label="' + nm + '">' +
+              '<button type="button" class="detail-modal__qty-btn" data-act="inc" aria-label="' + dmMultiT('cat.detail.multi.more', 'More') + ' ' + nm + '">+</button>' +
+              '<button type="button" class="dm-multi-row__x" data-act="drop" aria-label="' + dmMultiT('cat.detail.multi.remove', 'Remove') + ' ' + nm + '"' + (idxs.length <= 1 ? ' disabled' : '') + '>✕</button>' +
+            '</span></div>';
+        }).join('') + '</div>' +
+        '<div class="dm-multi-note">' + dmMultiT('cat.detail.multi.note', 'Same logo on every colour. The price is for all {n} together.').replace(/\{n\}/g, total) + '</div>';
+      if (_dmMulti && !list.dataset.wired) {
+        list.dataset.wired = '1';
+        list.addEventListener('click', function (ev) {
+          var b = ev.target.closest('[data-act]'); if (!b) return;
+          var i = parseInt(b.closest('.dm-multi-row').dataset.idx, 10);
+          if (b.dataset.act === 'drop') dmMultiDrop(i);
+          else dmMultiSetQty(i, (Number(_dmPicked[i]) || 0) + (b.dataset.act === 'inc' ? 1 : -1));
+        });
+        list.addEventListener('change', function (ev) {
+          var inp = ev.target.closest('.dm-multi-row__qty'); if (!inp) return;
+          dmMultiSetQty(parseInt(inp.closest('.dm-multi-row').dataset.idx, 10), inp.value);
+        });
+      }
+    }
+    // Footer: the stepper gives way to the total, and the hidden box holds it.
+    var qtyWrap = document.querySelector('.detail-modal__foot .detail-modal__qty');
+    if (qtyWrap) qtyWrap.hidden = _dmMulti;
+    var tot = document.getElementById('dmMultiTotal');
+    if (tot) {
+      tot.hidden = !_dmMulti;
+      tot.innerHTML = !_dmMulti ? '' :
+        '<span class="dm-multi-total__label">' + dmMultiT('cat.detail.multi.total', 'Total') + '</span>' +
+        '<strong>' + total + '</strong>' +
+        '<span class="dm-multi-total__sub">' + (idxs.length === 1
+          ? dmMultiT('cat.detail.multi.across.one', 'in 1 colour')
+          : dmMultiT('cat.detail.multi.across', 'across {n} colours').replace(/\{n\}/g, idxs.length)) + '</span>';
+    }
+    var cap = document.getElementById('detailModalSelectedColor');
+    if (cap && _dmMulti && idxs.length > 1) {
+      cap.textContent = dmMultiT('cat.detail.multi.colors', 'Colors:') + ' ' + (idxs.length > 2
+        ? dmMultiT('cat.detail.multi.picked', '{n} picked').replace(/\{n\}/g, idxs.length)
+        : idxs.map(dmMultiName).join(' + '));
+    }
+    if (_dmMulti) {
+      var inp = document.getElementById('detailModalQtyInput');
+      if (inp && String(inp.value) !== String(total)) {
+        inp.value = total;
+        try { if (typeof dmczLoadDeltas === 'function') dmczLoadDeltas(); } catch (_) {}
+        try { if (typeof refreshDmczPrice === 'function') refreshDmczPrice(); } catch (_) {}
+        try { if (typeof renderDmczMethods === 'function') renderDmczMethods(); } catch (_) {}
+      }
+      syncDetailAddBtn();
+    }
+  }
+
   function renderDetailModalSwatches() {
     const p = _detailProduct; if (!p) return;
     const host = document.getElementById('detailModalSwatches');
@@ -3162,6 +3351,8 @@
     }).join('');
     host.querySelectorAll('.detail-modal__swatch').forEach(s => {
       s.addEventListener('click', () => {
+        // Several colours on: a tap ticks, looks at, or unticks a colour.
+        if (dmMultiTap(parseInt(s.dataset.idx, 10) || 0)) return;
         _detailColorIdx = parseInt(s.dataset.idx, 10) || 0;
         _detailGalleryIdx = 0;
         host.querySelectorAll('.detail-modal__swatch').forEach(x => x.setAttribute('aria-selected', 'false'));
@@ -3187,6 +3378,7 @@
         if (typeof renderDmczPreview === 'function') renderDmczPreview();
       });
     });
+    dmMultiPaint();
   }
 
   function paintDetailHero() {
@@ -3314,6 +3506,9 @@
   function clampDetailQty() {
     const inp = document.getElementById('detailModalQtyInput');
     if (!inp) return 1;
+    // Several colours on: the box is the sum of the colours. It is not clamped
+    // (the Add handler refuses a short total and says why).
+    if (_dmMulti) return Math.max(1, dmMultiTotal());
     const typed = parseInt(inp.value, 10);
     let n = typed;
     const floor = dmczMinLineQty(_detailProduct);
@@ -3428,6 +3623,13 @@
       // The line floor applies on Add too: a typed 2 on a cap is clamped
       // here, not carried into the cart to be refused at checkout.
       const n = clampDetailQty();
+      // Several colours: the minimum is on the total. Short of it, say so
+      // (the meter above the buttons names the number) and add nothing.
+      if (_dmMulti) {
+        let _floor = 0;
+        try { _floor = dmczMinLineQty(p); } catch (_) {}
+        if (_floor && dmMultiTotal() < _floor) { try { renderOrderMeter(); } catch (_) {} return; }
+      }
 
       // Pull the customizer state. Default placement + DTF still apply
       // even if the customer skipped customizing entirely.
@@ -3553,7 +3755,11 @@
             (dmczT('cat.detail.prevpartial2') || 'Our team will produce it before printing.');
           try { renderDmczPreview(); } catch (_) {}
         }
-        addToCart(p.product_id, {
+        // One line per colour. The design rides on every one of them unchanged
+        // (placements, artwork, design_boxes); the mockup baked above is of
+        // the colour on screen and goes on that colour's line only.
+        const _addOne = function (c, n, _withMockups, _multi) { addToCart(p.product_id, {
+          multi_colour: _multi || undefined,
           color_id:     c.color_id || null,
           color_name:   (c.color_name || ''),
           brand:        p.brand || '',
@@ -3615,8 +3821,16 @@
             return hit ? dmczBgKeyFor(hit) : undefined;
           })(),
           // Photoreal mockups baked above (empty when no art was uploaded).
-          mockups:           mockups.length ? mockups : undefined,
-        });
+          mockups:           (_withMockups && mockups.length) ? mockups : undefined,
+        }); };
+        if (_dmMulti) {
+          dmMultiIdxs().forEach(function (i) {
+            const ci = (p.colors || [])[i] || {};
+            _addOne(ci, _dmPicked[i], i === _detailColorIdx, true);
+          });
+        } else {
+          _addOne(c, n, true, false);
+        }
         closeProductDetail();
         showCartToast({ brand: p.brand, style_number: p.style_number });
       });
@@ -3665,7 +3879,7 @@
       // catalog slider value (state.qty) for whole-card clicks.
       qty:          qty,
       // One piece is a SAMPLE (2026-12-07): no price, request checkout.
-      is_sample:    (qty === 1 && spSamplesOnNow()) ? true : undefined,
+      is_sample:    (qty === 1 && spSamplesOnNow() && !payload.multi_colour) ? true : undefined,
       sides:        sides,
       // Up-front decoration (read by /quote + the CRM). All optional —
       // omitted on bare whole-card adds.
