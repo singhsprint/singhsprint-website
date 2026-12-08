@@ -51,7 +51,7 @@ window.spMinShortfall = function (totalQty) {
 //
 //   - printed: at least SP_MIN_PRINTED (5) of a product
 //   - embroidered or mixed (any stitched placement, any cap/hat): at least
-//     SP_MIN_EMBROIDERED (10) of a product
+//     SP_MIN_EMBROIDERED (12) of a product
 //   - "of a product" = one product_id, counted across colours and designs
 //   - one piece is a SAMPLE: line.is_sample = true, qty 1, no price anywhere,
 //     and a cart holding one goes through the request checkout, never Pay
@@ -63,7 +63,7 @@ window.spMinShortfall = function (totalQty) {
 // minimums.mjs runs the same case table against the copy below.
 // ---------------------------------------------------------------------
 window.SP_MIN_PRINTED = 5;
-window.SP_MIN_EMBROIDERED = 10;
+window.SP_MIN_EMBROIDERED = 12;   // 12 since 2026-12-08 (the 12-23 break); the OS registry still overrides it
 window.SP_SAMPLE_QTY = 1;
 // Samples on/off (owner, 2026-12-07: "turn off samples for now"). The OS owns
 // it (Settings -> Shop, served as samples_enabled). OFF until the registry
