@@ -3168,6 +3168,11 @@
     if (!host) return;
     var label = host.previousElementSibling;
     if (label && !document.getElementById('dmMultiToggle')) {
+      // Keep "All colors (43)" together as one piece: as loose children of a
+      // flex row its words and brackets were spread across the line.
+      var words = document.createElement('span');
+      while (label.firstChild) words.appendChild(label.firstChild);
+      label.appendChild(words);
       label.classList.add('dm-multi-head');
       var btn = document.createElement('button');
       btn.type = 'button'; btn.id = 'dmMultiToggle'; btn.className = 'dm-multi-toggle';
@@ -3235,7 +3240,10 @@
     // On a phone the list sits under the swatches, below the fold: bring it up
     // the first time a second colour is ticked.
     if (first && dmMultiIdxs().length === 2) {
-      try { document.getElementById('dmMultiList').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (_) {}
+      // After the photo and the price have settled, or the list lands half under the footer.
+      setTimeout(function () {
+        try { document.getElementById('dmMultiList').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (_) {}
+      }, 350);
     }
     return true;
   }
