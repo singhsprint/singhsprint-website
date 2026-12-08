@@ -56,7 +56,7 @@ ok('C4 the catalogue buttons', stops === '1,6,12,24,50,100,150,200', stops);
 ok('C5 the fr catalogue buttons', [...read('fr/catalog.html').matchAll(/class="qty-tier" data-qty="(\d+)"/g)].map((m) => m[1]).join() === '1,6,12,24,50,100,150,200');
 ok('C6 the homepage picker and its rules', /BAND_MIN=\{b6:6,b12:12,b24:24,b50:50,b100:100,b150:150,b200:200\}/.test(home) && /BAND_MAX=\{b6:11,b12:23,b24:49,b50:99,b100:149,b150:199,b200:null\}/.test(home) && ['b6', 'b12', 'b24', 'b50', 'b100', 'b150', 'b200'].every((b) => home.includes('value="' + b + '"')));
 ok('C7 the quote page still takes an old band id from a saved link', /'b5', 'b10', 'b25', 'b70', 'b300'\]/.test(quote) && /id: 'b200', label: '200\+'/.test(quote) && /id: 'b6',   label: '6–11'/.test(quote));
-ok('C8 the ad form bands', /label: '6-11', min: 6, max: 11/.test(gap) && /label: '100\+', min: 100, max: null/.test(gap));
+ok('C8 the ad form bands start at 12', /label: '12-23', min: 12, max: 23/.test(gap) && /label: '150\+', min: 150, max: null/.test(gap) && !/min: [56],/.test(gap));
 ok('C9 the homepage slider stops are the breaks', [6, 12, 24, 50, 100, 150, 200].every((q) => new RegExp('qty: ' + q + '\\s').test(home)) && !/qty: (70|300|500)\s/.test(home));
 ok('C10 a band that straddles the minimum starts at the minimum', /var lo = Math\.max\(t\.min, _floor\);/.test(quote) && /var lo = Math\.max\(r\[0\], Math\.min\(minFor\(g\), r\[1\]\)\);/.test(comp));
 ok('C11 the printed minimum is 6 until the registry answers', /window\.SP_MIN_PRINTED = 6;/.test(comp) && /window\.SP_MIN_ORDER = 6;/.test(comp));

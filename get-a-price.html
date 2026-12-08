@@ -145,13 +145,15 @@
       </section>
 
       <form class="gp-form" id="gpForm" novalidate>
-        <div>
+        <div data-f="what">
           <span class="gp-q" id="gpWhatQ">What do you need?</span>
           <div class="gp-tiles" id="gpProducts" role="group" aria-labelledby="gpWhatQ"></div>
+          <span class="gp-err" aria-live="polite"></span>
         </div>
-        <div>
+        <div data-f="qty">
           <span class="gp-q" id="gpQtyQ">How many?</span>
           <div class="gp-seg" id="gpQty" role="radiogroup" aria-labelledby="gpQtyQ"></div>
+          <span class="gp-err" aria-live="polite"></span>
         </div>
         <div class="gp-fields">
           <div class="gp-row" data-f="name">
@@ -164,13 +166,13 @@
               <span class="gp-err" aria-live="polite"></span>
             </div>
             <div class="gp-row" data-f="email">
-              <input class="gp-in" id="gpEmail" name="email" type="email" autocomplete="email" inputmode="email" placeholder="Email (optional)" aria-label="Email (optional)" maxlength="200">
+              <input class="gp-in" id="gpEmail" name="email" type="email" autocomplete="email" inputmode="email" placeholder="Email" aria-label="Email" maxlength="200" required>
               <span class="gp-err" aria-live="polite"></span>
             </div>
           </div>
           <div class="gp-row" data-f="logo">
-            <label class="gp-file"><input id="gpLogo" name="logo" type="file" multiple accept="image/*,.pdf,.ai,.eps,.psd,.svg">
-              <span class="pick"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13V4M6.5 7.5 10 4l3.5 3.5M4 13v2.5h12V13"/></svg>Add your logo</span><span class="nm" id="gpLogoName">Optional. PNG, JPG or PDF</span></label>
+            <label class="gp-file"><input id="gpLogo" name="logo" type="file" multiple required accept="image/*,.pdf,.ai,.eps,.psd,.svg">
+              <span class="pick"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13V4M6.5 7.5 10 4l3.5 3.5M4 13v2.5h12V13"/></svg>Add your logo</span><span class="nm" id="gpLogoName">PNG, JPG or PDF</span></label>
             <span class="gp-err" aria-live="polite"></span>
           </div>
         </div>

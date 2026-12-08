@@ -17,8 +17,8 @@
  *     45s + 20s per extra file (site commit 9361d78b: a phone on LTE needs
  *     20-40s for a few MB), then sends the request either way. The page never
  *     navigates: the thank-you is a swap, and leaving mid-upload asks first.
- *   - fields: what, how many, a name, a mobile number (required), an email
- *     (optional), a logo (optional). A second button goes to /quote, the
+ *   - fields: what, how many, a name, a mobile number, an email and a logo.
+ *     Every one is required since 2026-12-08, and the smallest quantity is 12. A second button goes to /quote, the
  *     full builder.
  *   - request → POST /api/inbound, kind 'quote', meta.source 'ad-landing'
  *     with the preset, products, quantity band and every utm_*, fbclid, gclid.
@@ -44,8 +44,8 @@
   var NOTE_HEAD = 'Short ad form - no sizes or colours yet';
 
   var BANDS = [
-    { label: '6-11', min: 6, max: 11 }, { label: '12-23', min: 12, max: 23 }, { label: '24-49', min: 24, max: 49 },
-    { label: '50-99', min: 50, max: 99 }, { label: '100+', min: 100, max: null }
+    { label: '12-23', min: 12, max: 23 }, { label: '24-49', min: 24, max: 49 }, { label: '50-99', min: 50, max: 99 },
+    { label: '100-149', min: 100, max: 149 }, { label: '150+', min: 150, max: null }
   ];
 
   // ---- pure: what this link asks for ---------------------------------------
@@ -267,6 +267,7 @@
       var b = e.target.closest ? e.target.closest('.gp-chip') : null;
       if (!b) return;
       b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+      setErr('what', '');
       started();
     });
 
@@ -280,6 +281,7 @@
       var was = b.getAttribute('aria-checked') === 'true';
       Array.prototype.forEach.call(qtyBox.querySelectorAll('.gp-chip'), function (x) { x.setAttribute('aria-checked', 'false'); });
       if (!was) b.setAttribute('aria-checked', 'true');
+      setErr('qty', '');
       started();
     });
 
@@ -311,7 +313,7 @@
     fileInput.addEventListener('change', function () {
       var files = Array.prototype.slice.call(fileInput.files || [], 0, UPLOAD_MAX_FILES);
       var tooBig = files.filter(function (f) { return f.size > UPLOAD_MAX_BYTES; });
-      setErr('logo', tooBig.length ? 'That file is over 15 MB. Send it by text or email after.' : '');
+      setErr('logo', tooBig.length ? 'That file is over 15 MB. Pick a smaller one.' : '');
       files = files.filter(function (f) { return f.size <= UPLOAD_MAX_BYTES; });
       uploads = files.map(function (f) {
         var u = { file: f, result: null, done: false, failed: false };
@@ -319,7 +321,7 @@
           .catch(function () { u.failed = true; u.done = true; return null; });
         return u;
       });
-      fileName.textContent = files.length ? (files.length === 1 ? files[0].name : files.length + ' files') : 'Optional. PNG, JPG or PDF';
+      fileName.textContent = files.length ? (files.length === 1 ? files[0].name : files.length + ' files') : 'PNG, JPG or PDF';
       started();
     });
 
@@ -348,14 +350,24 @@
       var phone = phoneEl.value.trim();
       var email = emailEl.value.trim();
       var phoneOk = validPhone(phone);
-      var emailOk = !email || validEmail(email);   // optional, but not half-typed
+      // Every field is required (owner, 2026-12-08): what, how many, name,
+      // mobile, email and a logo.
+      var emailOk = validEmail(email);
+      var whatOk = !!prodBox.querySelector('.gp-chip[aria-pressed="true"]');
+      var qtyOk = !!qtyBox.querySelector('.gp-chip[aria-checked="true"]');
+      var logoOk = uploads.length > 0;
+      setErr('what', whatOk ? '' : 'Pick what you need.');
+      setErr('qty', qtyOk ? '' : 'Pick how many.');
       setErr('name', name ? '' : 'Add your name.');
       setErr('phone', phoneOk ? '' : 'Add a mobile number so we can text your price.');
-      setErr('email', emailOk ? '' : 'That email looks incomplete.');
-      var contact = { phone: phone, email: email || null };
-      if (!name || !phoneOk || !emailOk) {
-        var bad = form.querySelector('.gp-row.bad input');
-        if (bad) bad.focus();
+      setErr('email', emailOk ? '' : (email ? 'That email looks incomplete.' : 'Add your email.'));
+      if (!logoOk && !(form.querySelector('[data-f="logo"] .gp-err') || {}).textContent) setErr('logo', 'Add your logo.');
+      var contact = { phone: phone, email: email };
+      if (!whatOk || !qtyOk || !name || !phoneOk || !emailOk || !logoOk) {
+        var badEl = form.querySelector('.bad');
+        var bad = badEl ? badEl.querySelector('input, button') : null;
+        if (bad) { try { bad.focus(); } catch (x) {} }
+        if (badEl && badEl.scrollIntoView) { try { badEl.scrollIntoView({ block: 'center' }); } catch (x) {} }
         return;
       }
 
