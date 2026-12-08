@@ -362,8 +362,8 @@ const I18N = {
   // The separate embroidery figure is gone rather than corrected: at 7-11 it
   // sat INSIDE the 7-14 standard, so it read as embroidery being the fast
   // option, and nobody has given a measured embroidery window.
-  bodyP2:          { en: 'Minimum order is 5 pieces, counted across the whole order, whether it is DTG/DTF or embroidery. Standard turnaround is 5-10 business days from approved artwork, and rush in 3 days is available for 25% extra - ask when you request your quote. Local pickup in Sainte-Anne-de-Bellevue is free, and we ship Canada-wide.',
-                     fr: 'Commande minimum de 5 pièces, comptées sur la commande entière, en DTG/DTF comme en broderie. Délai standard : 5 à 10 jours ouvrables à partir de l\'approbation du visuel, et un service accéléré en 3 jours est offert pour 25 % de plus - demandez-le avec votre soumission. Ramassage gratuit à Sainte-Anne-de-Bellevue, et expédition partout au Canada.' },
+  bodyP2:          { en: 'Minimum order is 5 pieces of this item for DTG/DTF or 10 for embroidery, any mix of colours, and you can ask for a single piece as a sample first. Standard turnaround is 5-10 business days from approved artwork, and rush in 3 days is available for 25% extra - ask when you request your quote. Local pickup in Sainte-Anne-de-Bellevue is free, and we ship Canada-wide.',
+                     fr: 'Commande minimum de 5 pièces de cet article en DTG/DTF ou de 10 en broderie, toutes couleurs confondues, et vous pouvez d’abord demander une seule pièce comme échantillon. Délai standard : 5 à 10 jours ouvrables à partir de l\'approbation du visuel, et un service accéléré en 3 jours est offert pour 25 % de plus - demandez-le avec votre soumission. Ramassage gratuit à Sainte-Anne-de-Bellevue, et expédition partout au Canada.' },
 
   specsH2:         { en: 'Specifications', fr: 'Spécifications' },
   specBrand:       { en: 'Brand:',         fr: 'Marque :' },

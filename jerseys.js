@@ -1027,7 +1027,9 @@
       var frontP = frontDeco ? decoOnly(frontDeco.method, frontDeco.placement) : Promise.resolve(0);
       var engSides = (opts && opts.sides) || 1;
       var engPlacements = (opts && opts.placements && opts.placements.length) ? opts.placements : ['back-full'];
-      var engineUrl = PRICING_API + '?product_id=' + encodeURIComponent(prod.product_id) + '&qty=' + qty
+      // jersey=1: a team order is sized per player and priced as one; the
+      // storefront's per-product minimum (2026-12-07) does not apply to it.
+      var engineUrl = PRICING_API + '?product_id=' + encodeURIComponent(prod.product_id) + '&qty=' + qty + '&jersey=1'
                     + '&sides=' + engSides + '&decoration_method=dtf&embroidery_placements=' + encodeURIComponent(engPlacements.join(','));
       fetch(engineUrl).then(function(r){ return r.ok?r.json():null; })
         .then(function(j){ return (j && typeof j.unit_price==='number') ? { price: j.unit_price, full: true } : null; })

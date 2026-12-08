@@ -2455,6 +2455,8 @@
           var items = SinghsCart.read().items;
           var sizeTotal = 0, qtyTotal = 0;
           items.forEach(function (it) {
+            // A sample is not a piece of an order (2026-12-07).
+            if (it && it.is_sample === true) return;
             qtyTotal += Number(it.qty) || ((it.roster && it.roster.length) || 0);
             var sizes = (it.sizes && typeof it.sizes === 'object') ? it.sizes : {};
             Object.keys(sizes).forEach(function (k) {
@@ -2481,8 +2483,24 @@
     function spIsMicroRun() {
       var gs = document.getElementById('garmentSourceInput');
       if (gs && gs.value === 'BYOG') return false;
+      // Cart mode (2026-12-07): the minimum is per PRODUCT across colours
+      // (5 printed, 10 embroidered or mixed) and a sample is always fine. A
+      // cart of samples alone can go out as a request.
+      try {
+        if (typeof SinghsCart !== 'undefined' && SinghsCart.count() > 0 && typeof window.spMinimumProblems === 'function') {
+          var _items = SinghsCart.read().items;
+          if (window.spMinimumProblems(_items).length) return true;
+          var _any = _items.some(function (it) { return it && (it.is_sample === true || (Number(it.qty) || 0) > 0 || (it.roster && it.roster.length)); });
+          return !_any;
+        }
+      } catch (e) {}
       var q = spLiveTotalQty();
-      return q < QUOTE_MIN_QTY;
+      return q < spLegacyMinimum();
+    }
+    // The single-product (legacy) form has one garment and one method.
+    function spLegacyMinimum() {
+      var emb = /embroid/i.test(String((state && state.service) || ''));
+      return emb ? (window.SP_MIN_EMBROIDERED || 10) : (window.SP_MIN_PRINTED || QUOTE_MIN_QTY);
     }
 
     // The quantity gate on Continue. True when the step may advance.
@@ -2542,8 +2560,19 @@
     // One sentence for both warning boxes, by the size of the gap.
     function spQtyGateMessage() {
       var q = spLiveTotalQty();
-      var short = Math.max(0, QUOTE_MIN_QTY - q);
       var T = function (k, fb) { return (typeof SP_LANG !== 'undefined' && SP_LANG.t && SP_LANG.t(k)) || fb; };
+      // Cart mode: name the product that is short (2026-12-07).
+      try {
+        if (typeof SinghsCart !== 'undefined' && SinghsCart.count() > 0 && typeof window.spMinimumProblems === 'function') {
+          var _pr = window.spMinimumProblems(SinghsCart.read().items);
+          if (_pr.length) {
+            var _lang = (typeof SP_LANG !== 'undefined' && SP_LANG.getLang) ? SP_LANG.getLang() : 'en';
+            return '<strong>' + T('quote.min.product.title', 'Below the minimum') + '</strong> ' + window.spMinimumMessage(_pr, _lang === 'fr' ? 'fr' : 'en');
+          }
+        }
+      } catch (e) {}
+      var QUOTE_MIN_QTY = spLegacyMinimum();
+      var short = Math.max(0, QUOTE_MIN_QTY - q);
       return q <= 0
         ? T('quote.order.noqty.alert', '<strong>How many do you need?</strong> Pick a quantity above \u2014 orders start at {ordermin} pieces.').replace(/\{ordermin\}/g, QUOTE_MIN_QTY)
         : T('quote.order.minqty.alert', '<strong>Orders start at {ordermin} pieces</strong> and you have {n}. Add {short} more of anything \u2014 mixing items is fine.')
@@ -2565,7 +2594,13 @@
       try { hasByo = SinghsCart.read().items.some(function (it) { return it.is_byo; }); } catch (e) {}
       var payWrap = document.getElementById('orderPayBtn');
       var divWrap = document.getElementById('quoteCtaDivider');
-      if (hasByo) {
+      // A cart with a sample in it goes through the request checkout only
+      // (2026-12-07): no Pay button, and the credit line where they will read
+      // it before sending.
+      var hasSample = false;
+      try { hasSample = SinghsCart.read().items.some(function (it) { return it && it.is_sample === true; }); } catch (e) {}
+      spPaintSampleNote(hasSample);
+      if (hasByo || hasSample) {
         if (payWrap) payWrap.style.display = 'none';
         if (divWrap) divWrap.style.display = 'none';
         // #quoteOrderNote is the pay button's own sub-line ("Pay securely by
@@ -2616,6 +2651,24 @@
       // Quantity moved back to 5+ — clear any stale blocked-submit warning.
       var warn = document.getElementById('quoteMinQtyWarn');
       if (warn && !micro) warn.remove();
+    }
+
+    // The sample credit line, under the request button, EN or FR.
+    function spPaintSampleNote(on) {
+      var el = document.getElementById('quoteSampleNote');
+      if (!on) { if (el) el.style.display = 'none'; return; }
+      if (!el) {
+        var anchor = document.getElementById('quoteInsteadBtn') || document.getElementById('orderPayBtn');
+        if (!anchor || !anchor.parentElement) return;
+        el = document.createElement('p');
+        el.id = 'quoteSampleNote';
+        el.style.cssText = 'margin:10px 0 0;font-size:.86rem;line-height:1.5;color:#1a1a1a;text-align:center';
+        anchor.parentElement.insertBefore(el, anchor.nextSibling);
+      }
+      var lang = (typeof SP_LANG !== 'undefined' && SP_LANG.getLang) ? SP_LANG.getLang() : 'en';
+      var head = lang === 'fr' ? 'Demande d\'échantillon.' : 'Sample request.';
+      el.innerHTML = '<strong>' + head + '</strong> ' + (typeof window.spSampleCreditLine === 'function' ? window.spSampleCreditLine(lang === 'fr' ? 'fr' : 'en') : '');
+      el.style.display = '';
     }
 
     // Inline warning shown if a micro-run submit still gets through
@@ -3435,6 +3488,7 @@
             variant_id:        it.variant_id || null,
             color_id:          it.color_id || null,
             qty:               parseInt(it.qty, 10) || 0,
+            is_sample:         it.is_sample === true ? true : undefined,
             sizes:             (it.sizes && typeof it.sizes === 'object') ? it.sizes : {},
             placements:        Array.isArray(it.placements) ? it.placements : [],
             // A mixed row goes up as its print method plus the per-placement
@@ -3714,39 +3768,28 @@
         return;
       }
 
-      // ── The order minimum ──────────────────────────────────────────────
-      // Shop decision 2026-10-16: custom decoration sells in runs of
-      // SP_MIN_ORDER or more. Counted across the WHOLE order, not per line,
-      // so 2 tees and 3 hoodies is five pieces and goes through — which is
-      // also why this sits here, after items[] is assembled, rather than on
-      // the quantity field of any one row.
-      //
-      // This is the gate that makes the number real. The copy says five and
-      // the qty controls start at five, but a customer who edits a cart in
-      // another tab, restores an older cart from storage, or arrives on a
-      // link with ?qty=3 reaches this function with three pieces, and the
-      // engine would price it quite happily — the 1-4 micro-run tier is
-      // still in the pricing config on purpose.
-      //
-      // The quote path has the same floor (spIsMicroRun, 2026-10-17): the
-      // minimum is five for anything, and a form that sent a customer from
-      // one button to the other was a dead end with two doors.
-      var spMinOrder = (typeof window.SP_MIN_ORDER === 'number' && window.SP_MIN_ORDER > 0)
-        ? window.SP_MIN_ORDER : 5;
-      var spOrderPieces = items.reduce(function (n, i) { return n + (parseInt(i.qty, 10) || 0); }, 0);
-      if (spOrderPieces < spMinOrder) {
-        var _short = spMinOrder - spOrderPieces;
-        // {ordermin} is already filled by SP_LANG.t(); only the two numbers
-        // that belong to THIS cart are filled here.
-        alert(spByoT('quote.min.order',
-              'Our minimum is ' + spMinOrder + ' pieces per order and you have {n}. '
-              + 'Add {short} more of anything \u2014 mixing items is fine \u2014 and you can check out.')
-          .replace(/\{ordermin\}/g, spMinOrder)
-          .replace(/\{n\}/g,        spOrderPieces)
-          .replace(/\{short\}/g,    _short));
-        try { if (typeof goToStep === 'function') goToStep(1); } catch (e) {}
-        return;
-      }
+      // ── Samples and the per-product minimums (2026-12-07) ─────────────
+      // A sample has no price and goes through the request checkout only, so
+      // a cart holding one never reaches Stripe: send it to the request.
+      // Then the minimum per PRODUCT across colours: 5 printed, 10
+      // embroidered or mixed. /api/shop/checkout refuses both as well; this
+      // is so the customer hears it here, in plain words, first.
+      try {
+        var _cartNow = (typeof SinghsCart !== 'undefined') ? SinghsCart.read().items : [];
+        var _lang = (typeof SP_LANG !== 'undefined' && SP_LANG.getLang) ? SP_LANG.getLang() : 'en';
+        if (_cartNow.some(function (it) { return it && it.is_sample === true; })) {
+          alert(spByoT('quote.sample.nocheckout',
+            "Your cart has a sample, so it goes in as a sample request instead of checkout. Tap \u201cGet my free quote\u201d and we'll get back to you within the hour."));
+          try { spRefreshQuoteGate(); } catch (e) {}
+          return;
+        }
+        var _short = (typeof window.spMinimumProblems === 'function') ? window.spMinimumProblems(_cartNow) : [];
+        if (_short.length) {
+          alert(window.spMinimumMessage(_short, _lang === 'fr' ? 'fr' : 'en'));
+          try { if (typeof goToStep === 'function') goToStep(1); } catch (e) {}
+          return;
+        }
+      } catch (e) { /* the server gate still holds */ }
 
       // A colour is a hard requirement for a paid order -- we can't pull a
       // blank without knowing which one. Nothing auto-assigns a colour any
@@ -4958,7 +5001,10 @@
             // would hide that. Anything else leaves the fallback standing,
             // which errs high — advertising too many pieces costs a
             // conversation, too few promises a price checkout will refuse.
-            var n = d ? d.embroidery_min_qty : null;
+            // Since 2026-12-07 the SITE's embroidered minimum (Settings ->
+            // Shop, 10), not the ladder's lowest rung (5-9 stays for quotes
+            // made by hand). Older OS deploys without the field: ladder.
+            var n = d ? (Number.isInteger(d.site_min_embroidered) ? d.site_min_embroidered : d.embroidery_min_qty) : null;
             // Number.isInteger is the whole guard: it is false for a string
             // ('5'), for a fraction, for NaN and for Infinity, so one check
             // covers every malformed shape without a second that shadows it.
@@ -5636,13 +5682,14 @@
       var EMB_MIN = SP_EMB_MIN();
       var qtyNum  = Number(qty) || 0;
       // A mixed row has stitching on it, so the same minimum applies.
-      var embShort = ((current === 'embroidery' || (current === 'mixed' && mixKind !== 'dtf')) && qtyNum > 0 && qtyNum < EMB_MIN);
+      // One piece is a sample and can be stitched (2026-12-07): no warning.
+      var embShort = ((current === 'embroidery' || (current === 'mixed' && mixKind !== 'dtf')) && qtyNum > 1 && qtyNum < EMB_MIN);
 
       var hint;
       if (embShort) {
         hint = '<span class="ci-method-hint" style="color:#b45309;font-weight:600">'
-             + 'Embroidery needs ' + EMB_MIN + '+ pieces — add ' + (EMB_MIN - qtyNum)
-             + ' more, or switch to DTG</span>';
+             + 'Embroidery needs ' + EMB_MIN + '+ pieces of this item - add ' + (EMB_MIN - qtyNum)
+             + ' more, switch to DTG, or make it a sample</span>';
       } else if (embroideryOnly) {
         hint = '<span class="ci-method-hint">Caps are embroidery-only on our press</span>';
       } else if (!current) {
@@ -5816,6 +5863,12 @@
         patch.qty = sizeSum;
         flashQty = true;
       }
+      // The sizes are the count, so they also decide sample or not
+      // (2026-12-07): one piece is a sample, more than one is not. Without
+      // this a sample row given three sizes stayed a "Sample" and the server
+      // cut it back to one piece without telling anyone.
+      if (sizeSum === 1 && it.is_sample !== true) patch.is_sample = true;
+      else if (sizeSum > 1 && it.is_sample === true) patch.is_sample = false;
       SinghsCart.update(idx, patch);
 
       if (flashQty) {
@@ -6179,6 +6232,8 @@
       var groups = {}, pools = {}, methodOf = {};
       (items || []).forEach(function (it) {
         if (it && it.is_byo) return;
+        // A sample is never priced and never pools (2026-12-07).
+        if (it && it.is_sample === true) return;
         var k = spBulkGroupKey(it);
         groups[k] = (groups[k] || 0) + spLineQty(it);
         methodOf[k] = spBulkPresses(it);
@@ -6374,6 +6429,17 @@
       if (tq) url += '&tier_qty=' + tq;
       if (neckTag) url += '&neck_tag=1';
       if (colorId) url += '&color_id=' + encodeURIComponent(colorId);
+      // The site minimum is per PRODUCT across colours and designs
+      // (2026-12-07): send what the cart holds of this product so a row of 3
+      // beside a row of 2 of the same tee is not refused as a 3.
+      try {
+        var _pq = 0;
+        SinghsCart.read().items.forEach(function (o) {
+          if (!o || o.is_sample === true || o.is_byo || String(o.product_id || '') !== String(productId || '')) return;
+          _pq += Number(o.qty) || 0;
+        });
+        if (_pq > Number(qty)) url += '&product_qty=' + _pq;
+      } catch (e) {}
       fetch(url)
         .then(function(r){ return r.ok ? r.json() : null; })
         .then(function(d){
@@ -6523,6 +6589,62 @@
         '  </div>' +
         '</div>';
     }
+
+    // ---- Cart row quantity: Sample, then the minimum, then up (2026-12-07).
+    // There is no 2, 3 or 4 (2 to 9 for embroidery). A typed number under the
+    // minimum goes up to it; 1 or less becomes a sample. The minimum is per
+    // product across colours (spMinimumProblems), so the floor on one row is
+    // what this product still needs beyond its other rows, never less than 1.
+    function _spT(k) { return (typeof SP_LANG !== 'undefined' && SP_LANG.t) ? (SP_LANG.t(k) || '') : ''; }
+    function spRowMinimum(idx, it) {
+      var min = (typeof window.spLineMinimum === 'function') ? window.spLineMinimum(it) : 5;
+      var others = 0;
+      try {
+        var emb = window.spIsEmbroideredLine ? window.spIsEmbroideredLine(it) : false;
+        SinghsCart.read().items.forEach(function (o, j) {
+          if (j === idx || !o || o.is_sample === true || o.product_id !== it.product_id) return;
+          if ((window.spIsEmbroideredLine ? window.spIsEmbroideredLine(o) : false) !== emb) return;
+          others += window.spSitePieces ? window.spSitePieces(o) : (Number(o.qty) || 0);
+        });
+      } catch (e) {}
+      return Math.max(2, min - others);
+    }
+    function spCartQtyControl(idx, it, lblQty) {
+      var _t = _spT;
+      var lab = 'display:flex;flex-direction:column;font-size:.7rem;color:#888;font-weight:600;letter-spacing:.04em;text-transform:uppercase';
+      var link = 'background:none;border:none;padding:0;margin-top:4px;cursor:pointer;font:inherit;font-size:.72rem;font-weight:600;color:#555;text-decoration:underline;text-transform:none;letter-spacing:0';
+      var min = (typeof window.spLineMinimum === 'function') ? window.spLineMinimum(it) : 5;
+      if (it.is_sample === true) {
+        return '    <div style="' + lab + '">' + lblQty +
+          '      <span style="margin-top:3px;padding:6px 10px;border:1.5px solid #1a1a1a;border-radius:8px;font-weight:700;color:#1a1a1a;text-transform:none;letter-spacing:0">' + (_t('quote.cart.item.sample') || 'Sample') + '</span>' +
+          '      <button type="button" onclick="spSetRowQty(' + idx + ', ' + min + ')" style="' + link + '">' + ((_t('quote.cart.item.order_min') || 'Order {min}+ instead').replace(/\{min\}/g, min)) + '</button>' +
+          '    </div>';
+      }
+      var floor = spRowMinimum(idx, it);
+      return '    <label style="' + lab + '">' + lblQty +
+        '      <input type="number" inputmode="numeric" min="' + floor + '" max="10000" value="' + (it.qty||50) + '" onchange="spSetRowQty(' + idx + ', this.value)" style="width:80px;padding:6px 8px;margin-top:3px;border:1.5px solid #e8e6df;border-radius:8px;font-weight:600;font-family:inherit;text-align:right"/>' +
+        '      <button type="button" onclick="spSetRowQty(' + idx + ', 1)" style="' + link + '">' + (_t('quote.cart.item.make_sample') || 'Just a sample') + '</button>' +
+        '    </label>';
+    }
+    function spSetRowQty(idx, raw) {
+      var it = SinghsCart.read().items[idx];
+      if (!it) return;
+      var n = Math.trunc(Number(raw) || 0);
+      if (n <= 1) {
+        // One piece, one size: keep the first size they had picked, if any.
+        var sizes = (it.sizes && typeof it.sizes === 'object') ? it.sizes : {};
+        var first = Object.keys(sizes).filter(function (k) { return Number(sizes[k]) > 0; })[0];
+        var one = {}; if (first) one[first] = 1;
+        onCartItemChange(idx, { qty: 1, is_sample: true, sizes: one });
+        return;
+      }
+      var floor = it.is_sample === true ? ((typeof window.spLineMinimum === 'function') ? window.spLineMinimum(it) : 5) : spRowMinimum(idx, it);
+      var q = Math.min(10000, Math.max(floor, n));
+      var patch = { qty: q, is_sample: false };
+      if (it.is_sample === true) patch.sizes = {};
+      onCartItemChange(idx, patch);
+    }
+    window.spSetRowQty = spSetRowQty;
 
     function renderCartList() {
       // Also here, not only from updateCartTotal: that one returns early on an
@@ -6674,9 +6796,7 @@
           '    <div class="cart-item-price" id="ci-price-' + idx + '" style="font-size:.82rem;color:#666;margin-top:6px">$— /unit</div>' +
           '  </div>' +
           '  <div style="display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap">' +
-          '    <label style="display:flex;flex-direction:column;font-size:.7rem;color:#888;font-weight:600;letter-spacing:.04em;text-transform:uppercase">' + lblQty +
-          '      <input type="number" inputmode="numeric" min="1" max="10000" value="' + (it.qty||50) + '" onchange="onCartItemChange(' + idx + ', {qty: parseInt(this.value)||1})" style="width:80px;padding:6px 8px;margin-top:3px;border:1.5px solid #e8e6df;border-radius:8px;font-weight:600;font-family:inherit;text-align:right"/>' +
-          '    </label>' +
+          spCartQtyControl(idx, it, lblQty) +
           '    <button type="button" id="spCartCzBtn-' + idx + '" onclick="spLaunchCartCustomizer(' + idx + ')" style="' + (spCartHasMockup(it) ? 'background:#143a14;color:#9dff9d;' : 'background:#1a1a1a;color:#e8ff3c;') + 'border:none;cursor:pointer;font-size:.78rem;font-weight:700;padding:7px 12px;border-radius:50px">' + (spCartHasMockup(it) ? '✓ Mockup ready · edit' : 'Customize') + '</button>' +
           '    <button type="button" onclick="removeCartItem(' + idx + ')" style="background:transparent;border:none;color:#a01a1a;cursor:pointer;font-size:.86rem;font-weight:600;padding:6px 8px" aria-label="Remove">' + lblRemove + '</button>' +
           '  </div>' +
@@ -6711,6 +6831,22 @@
         // catalog fetch below would run with product_id=null. They are
         // priced decoration-only instead. (2026-09-08)
         if (it.is_byo)    { spPaintByoRowPrice(idx, it); return; }
+        // A sample has no price, here or anywhere (2026-12-07): paint the
+        // swatches so the colour can still be picked, and fetch no price.
+        if (it.is_sample === true) {
+          var _sEl = document.getElementById('ci-price-' + idx);
+          if (_sEl) _sEl.innerHTML = '<strong style="color:#1a1a1a">' + (_spT('quote.cart.item.sample') || 'Sample') + '</strong> · ' + (_spT('quote.cart.item.sample_noprice') || 'one decorated piece, no price shown');
+          if (_spRowColors[it.product_id]) paintCartItemSwatches(idx, _spRowColors[it.product_id], it.color_id);
+          else fetch(CATALOG_API_FOR_QUOTE + '?product_id=' + encodeURIComponent(it.product_id))
+            .then(function(r){ return r.ok ? r.json() : null; })
+            .then(function(d) {
+              if (!d || !d.products || !d.products.length) return;
+              _spRowColors[it.product_id] = d.products[0].colors || [];
+              paintCartItemSwatches(idx, d.products[0].colors || [], it.color_id);
+            }).catch(function(){});
+          updateCartTotal();
+          return;
+        }
         // Fetch the product's full colour list once so the customer can
         // switch colours per cart row without going back to the catalog.
         // 2026-11-26: the list is kept once fetched. Every change to a row
@@ -7515,12 +7651,30 @@
 
     function updateCartTotal() {
       spByoSyncPayButtons();
-      var items = SinghsCart.read().items;
+      var allItems = SinghsCart.read().items;
+      // Samples are never priced and never in a total (2026-12-07). They are
+      // counted on their own and the strip says so.
+      var sampleCount = allItems.filter(function (it) { return it && it.is_sample === true; }).length;
+      var items = allItems.filter(function (it) { return !(it && it.is_sample === true); });
       spPaintFreeTee(items);
-      if (items.length === 0) return;
+      try { spRefreshQuoteGate(); } catch (e) {}
+      if (allItems.length === 0) return;
       var strip = document.getElementById('livePriceStrip');
       if (!strip) return;
       strip.style.display = 'block';
+      var _sampleNote = sampleCount > 0
+        ? ' · ' + (sampleCount === 1 ? (_spT('quote.cart.sample.one') || '1 sample, no price') : (_spT('quote.cart.sample.many') || '{n} samples, no price').replace(/\{n\}/g, sampleCount))
+        : '';
+      if (items.length === 0) {
+        // Only samples: there is nothing to price.
+        var _u = document.getElementById('livePriceUnit');
+        if (_u) _u.textContent = sampleCount === 1 ? (_spT('quote.cart.sample.title.one') || '1 sample') : (_spT('quote.cart.sample.title.many') || '{n} samples').replace(/\{n\}/g, sampleCount);
+        var _sf = document.getElementById('livePriceUnitSuffix'); if (_sf) _sf.style.display = 'none';
+        var _q = document.getElementById('livePriceQty'); if (_q) _q.textContent = _spT('quote.cart.sample.noprice') || 'Samples have no price here. We confirm them with you.';
+        var _tw = document.getElementById('livePriceTotalWrap'); if (_tw) _tw.style.display = 'none';
+        var _tt = document.getElementById('livePriceTotal'); if (_tt) _tt.textContent = '$—';
+        return;
+      }
 
       // Per-item unit prices live in _priceCache keyed by
       // product_id + qty + sides + decoration_method + placements.
@@ -7617,7 +7771,7 @@
           cartUnits + (cartUnits === 1 ? ' piece' : ' pieces') +
           (cartSizeTotal > 0 && cartSizeTotal !== cartUnits
             ? ' · sizes filled: ' + cartSizeTotal
-            : '');
+            : '') + _sampleNote;
         totalWrap.style.display = 'block';
         spSetTotalLabel(false);
         document.getElementById('livePriceTotal').textContent =
@@ -8202,7 +8356,9 @@
         // The ladder starts where the shop does. A rung under the order
         // minimum (an engine config that still carries a 1-4 band) is not a
         // quantity this page offers.
-        if (t.min < spOrderMinimum()) return;
+        // Per method since 2026-12-07: 5 printed, 10 embroidered.
+        var _emb = /embroid/i.test(String(method || (state && state.service) || '')) || /^(hat|cap)$/i.test(String(garmentKey || ''));
+        if (t.min < (_emb ? (window.SP_MIN_EMBROIDERED || 10) : spOrderMinimum())) return;
         var open = (t.max == null || !isFinite(t.max));
         out.push({
           id:    'b' + t.min,
@@ -8224,7 +8380,8 @@
     // The one order minimum, read from the policy constant components.js
     // sets, never a literal here.
     function spOrderMinimum() {
-      return (typeof window.SP_MIN_ORDER === 'number' && window.SP_MIN_ORDER > 0) ? window.SP_MIN_ORDER : 5;
+      // The printed minimum per product (2026-12-07, components.js).
+      return (typeof window.SP_MIN_PRINTED === 'number' && window.SP_MIN_PRINTED > 0) ? window.SP_MIN_PRINTED : 5;
     }
 
     // The selector doubles as a pricing ladder ("order more, pay less per

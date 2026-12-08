@@ -123,6 +123,10 @@
       m, pl,
       spCartDesignKey(it),
       (it && it.neck_tag) ? 'nt' : '',
+      // A sample is its own line (2026-12-07): adding 25 of a tee must not
+      // turn the sample beside it into 26, and a second identical sample is
+      // still one sample.
+      (it && it.is_sample === true) ? 'sample' : '',
       // A mixed line is also WHICH spot is stitched: left chest stitched with
       // a printed back is not the same garment as the reverse.
       (m === 'mixed' && it.placement_methods && typeof it.placement_methods === 'object')
@@ -184,12 +188,15 @@
       // in quote.js (spBulkGroupKey): three white and two black of one print
       // are two lines but one five-piece run.
       const dup = c.items.find(x => spCartLineKey(x) === spCartLineKey(item));
-      if (dup) dup.qty = (dup.qty || 0) + (item.qty || 0);
+      if (dup && item.is_sample === true) { /* that sample is already in the cart */ }
+      else if (dup) dup.qty = (dup.qty || 0) + (item.qty || 0);
       else c.items.push(item);
       this.write(c);
     },
     count() { return this.read().items.length; },
-    totalUnits() { return this.read().items.reduce((s, i) => s + (Number(i.qty) || 0), 0); },
+    // Samples are not units of an order (2026-12-07).
+    totalUnits() { return this.read().items.reduce((s, i) => s + (i && i.is_sample === true ? 0 : (Number(i.qty) || 0)), 0); },
+    samples() { return this.read().items.filter((i) => i && i.is_sample === true).length; },
   };
 
   function renderCartBar() {
@@ -207,7 +214,14 @@
     // how far from five the ORDER is — any item closes the gap. The minimum
     // is per order; a bar that only counts this product would re-teach the
     // per-item reading the card copy just stopped giving.
-    const meter = (typeof window.spOrderMeter === 'function') ? window.spOrderMeter(units, 0) : null;
+    // Since 2026-12-07 the minimum is per PRODUCT (5 printed, 10 embroidered,
+    // across colours) and one piece is a sample. The bar names the first
+    // product still short; nothing short means no meter at all.
+    const _short = (typeof window.spMinimumProblems === 'function') ? window.spMinimumProblems(SinghsCart.read().items) : [];
+    const _samples = SinghsCart.samples();
+    const meter = _short.length
+      ? { met: false, short: _short[0].short, total: _short[0].pieces, min: _short[0].min, filled: Math.min(_short[0].min, _short[0].pieces), label: _short[0].label }
+      : null;
     const label = bar.querySelector('.cart-bar__label');
     const ctaLong = bar.querySelector('.cta-long');
     const ctaShort = bar.querySelector('.cta-short');
@@ -218,33 +232,32 @@
       bar.dataset.short = String(meter.short);
       if (label) label.innerHTML =
         '<span class="cart-bar__meter-long">' +
-          (_t('cat.cart.meter') || '<strong>{n}</strong> of {ordermin} pieces · any items count')
-            .replace(/\{n\}/g, meter.total).replace(/\{ordermin\}/g, meter.min) +
+          (_t('cat.cart.meter.item') || '{item}: <strong>{n}</strong> of {min}')
+            .replace(/\{item\}/g, meter.label).replace(/\{n\}/g, meter.total).replace(/\{min\}/g, meter.min) +
         '</span><span class="cart-bar__meter-short">' +
-          (_t('cat.cart.meter.phone') || '<strong>{n}</strong>/{ordermin} pieces · mix items')
-            .replace(/\{n\}/g, meter.total).replace(/\{ordermin\}/g, meter.min) +
+          (_t('cat.cart.meter.item.phone') || '<strong>{n}</strong>/{min}')
+            .replace(/\{n\}/g, meter.total).replace(/\{min\}/g, meter.min) +
         '</span>' +
         ' <span class="cart-bar__pips" aria-hidden="true">' + pipsHtml(meter) + '</span>';
-      if (ctaLong)  ctaLong.textContent  = (_t('cat.cart.meter.cta') || 'Add {short} more of anything →').replace(/\{short\}/g, meter.short);
+      if (ctaLong)  ctaLong.textContent  = (_t('cat.cart.meter.item.cta') || 'Add {short} more of it, or make it a sample →').replace(/\{short\}/g, meter.short);
       if (ctaShort) ctaShort.textContent = (_t('cat.cart.meter.short') || 'Add {short} more').replace(/\{short\}/g, meter.short);
     } else {
       bar.classList.remove('is-short');
       delete bar.dataset.short;
-      // Once the order clears the floor the tag STAYS, as met: the bar was
-      // telling the customer about the minimum two adds ago, and a tag that
-      // vanishes the moment it is satisfied reads as the rule having been
-      // dropped, not as the rule having been met (owner, 2026-10-17). Full
-      // pips, same meter, one word changed.
-      if (meter) bar.classList.add('is-met'); else bar.classList.remove('is-met');
+      // Once every product clears its minimum the tag STAYS, as met: a tag
+      // that vanishes the moment it is satisfied reads as the rule having
+      // been dropped (owner, 2026-10-17). Per product since 2026-12-07, so
+      // it says "minimums met" with no single number.
+      if (units > 0) bar.classList.add('is-met'); else bar.classList.remove('is-met');
+      const _metBit = units > 0 ? ' <span class="cart-bar__met">' + (_t('cat.cart.met.items') || '· minimums met ✓') + '</span>' : '';
+      const _sampleBit = _metBit + (_samples > 0
+        ? ' <span class="cart-bar__met">· ' + (_samples === 1 ? (_t('cat.cart.sample.one') || '1 sample') : (_t('cat.cart.sample.many') || '{n} samples').replace(/\{n\}/g, _samples)) + '</span>'
+        : '');
       if (label) label.innerHTML =
-        '<strong id="cartUnits">' + units + '</strong> ' +
+        (units > 0 ? '<strong id="cartUnits">' + units + '</strong> ' : '') +
         '<span class="cart-bar__label-suffix" data-i18n="cat.cart.units">' + (_t('cat.cart.units') || 'units in your quote') + '</span>' +
         '<span class="cart-bar__label-suffix-short" data-i18n="cat.cart.units.short">' + (_t('cat.cart.units.short') || 'in cart') + '</span>' +
-        (meter
-          ? ' <span class="cart-bar__met">' +
-              (_t('cat.cart.met') || '· minimum of {ordermin} met ✓').replace(/\{ordermin\}/g, meter.min) +
-            '</span><span class="cart-bar__pips" aria-hidden="true">' + pipsHtml(meter) + '</span>'
-          : '');
+        _sampleBit;
       if (ctaLong)  ctaLong.textContent  = _t('cat.cart.cta') || 'Continue to quote →';
       if (ctaShort) ctaShort.textContent = _t('cat.cart.cta.short') || 'Quote →';
     }
@@ -257,32 +270,25 @@
 
   // The detail modal's meter: the order as it would stand AFTER this add.
   // Reads the modal's own qty (never state.qty — see dmczCurrentQty).
+  // Per product since 2026-12-07: what THIS line needs, or that it is a
+  // sample. Says nothing once the line is fine.
   function renderOrderMeter() {
     const host = document.getElementById('dmOrderMeter');
-    if (!host || typeof window.spOrderMeter !== 'function') return;
+    if (!host) return;
     const inp = document.getElementById('detailModalQtyInput');
     const adding = Math.max(0, parseInt(inp && inp.value, 10) || 0);
-    const meter = window.spOrderMeter(SinghsCart.totalUnits(), adding);
     const _t = (typeof SP_LANG !== 'undefined' && SP_LANG.t) ? SP_LANG.t : function(){ return ''; };
-    // The meter exists to close a gap. Once there is none it says nothing:
-    // "Order minimum met — 25 pieces across your order" over a 25-piece line
-    // was a sentence about a problem the customer never had (owner,
-    // 2026-10-17). An empty host is display:none.
-    if (meter.met) { host.className = 'dm-order-meter'; host.innerHTML = ''; return; }
-    let msg;
-    {
-      msg = (_t('cat.detail.meter.short') || 'Your order would be <strong>{n} of {ordermin}</strong> pieces — add {short} more of this or anything else to reach the minimum.')
-        .replace(/\{n\}/g, meter.total).replace(/\{ordermin\}/g, meter.min).replace(/\{short\}/g, meter.short);
+    if (adding === 1) {
+      host.className = 'dm-order-meter is-met';
+      host.innerHTML = '<span>' + (_t('cat.detail.meter.sample') || '<strong>Sample:</strong> one decorated piece, no price shown. It goes in as a sample request with your cart.') + '</span>';
+      return;
     }
-    // The OTHER five. Only while this line is under it, and only for a
-    // product the engine prices by run — not the per-order rule above.
-    let bulk = '';
-    if (adding > 0 && adding < 5) {
-      bulk = ' <span class="dm-order-meter__bulk">' +
-        (_t('cat.detail.meter.bulk') || '{bulk}+ of this item with one design gets the bulk rate.').replace(/\{bulk\}/g, 5) + '</span>';
-    }
-    host.className = 'dm-order-meter' + (meter.met ? ' is-met' : ' is-short');
-    host.innerHTML = '<span class="dm-order-meter__pips" aria-hidden="true">' + pipsHtml(meter) + '</span><span>' + msg + bulk + '</span>';
+    let floor = 0;
+    try { floor = dmczMinLineQty(_detailProduct); } catch (_) {}
+    if (!floor || adding >= floor) { host.className = 'dm-order-meter'; host.innerHTML = ''; return; }
+    host.className = 'dm-order-meter is-short';
+    host.innerHTML = '<span>' + (_t('cat.detail.meter.min') || 'Add at least <strong>{min}</strong> of this item (the minimum counts every colour already in your cart), or pick 1 for a sample.')
+      .replace(/\{min\}/g, floor) + '</span>';
   }
   window.addEventListener('singhsCartChange', renderOrderMeter);
   // Both surfaces build their sentences in code, so a language switch has to
@@ -823,15 +829,20 @@
   // registry: the lowest rung of each ladder). Fetched once per page; five
   // until it answers, which is what every ladder reads today. quote.js
   // reads the same endpoint for the same reason.
-  var _spEmbMin = { overall: 5, by: {} };
+  var _spEmbMin = { overall: 10, by: {} };   // the site minimum (2026-12-07) until the registry answers
   (function () {
     try {
       fetch('https://singhsprint-crm.vercel.app/api/v1/registry', { cache: 'force-cache' })
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (j) {
           if (!j) return;
-          if (typeof j.embroidery_min_qty === 'number' && j.embroidery_min_qty > 0) _spEmbMin.overall = j.embroidery_min_qty;
-          if (j.embroidery_min_qty_by_garment && typeof j.embroidery_min_qty_by_garment === 'object') _spEmbMin.by = j.embroidery_min_qty_by_garment;
+          // The SITE's embroidered minimum since 2026-12-07 (flat, every
+          // garment). The ladder's own minimums stay for hand quotes.
+          if (typeof j.site_min_embroidered === 'number' && j.site_min_embroidered > 0) { _spEmbMin.overall = j.site_min_embroidered; _spEmbMin.by = {}; }
+          else {
+            if (typeof j.embroidery_min_qty === 'number' && j.embroidery_min_qty > 0) _spEmbMin.overall = j.embroidery_min_qty;
+            if (j.embroidery_min_qty_by_garment && typeof j.embroidery_min_qty_by_garment === 'object') _spEmbMin.by = j.embroidery_min_qty_by_garment;
+          }
         }).catch(function () {});
     } catch (_) {}
   })();
@@ -844,15 +855,30 @@
   // the same run is already in the cart — the owner's rule, 2026-10-17: open
   // a cap at five and do not let it go lower. For everything else, one; the
   // ORDER minimum is counted across the cart, not on a line.
+  // The least this line can be when it is not a sample (2026-12-07): the
+  // product's site minimum (5 printed, 10 embroidered or mixed) less what the
+  // cart already holds of the same product decorated the same way, never
+  // under 2. One piece is always allowed: it is a sample.
+  function dmczIsEmbroideredWindow(p) {
+    if (dmczEmbroideryOnly(p)) return true;
+    try {
+      var v = dmczVariant(dmczEmbSpot());
+      return v.method === 'embroidery' || !!v.param;
+    } catch (_) { return false; }
+  }
   function dmczMinLineQty(p) {
-    if (!p || !dmczEmbroideryOnly(p)) return 1;
-    var min = dmczEmbMinFor(p);
+    if (!p) return 2;
+    var emb = dmczIsEmbroideredWindow(p);
+    var min = emb ? (window.SP_MIN_EMBROIDERED || 10) : (window.SP_MIN_PRINTED || 5);
     var inCart = 0;
     try {
-      var pl = dmczPricingPlacements(_dmczState.placements).slice().sort().join(',');
-      inCart = spCartRunQty(SinghsCart.read().items, p.product_id, 'embroidery', pl, 0).inCart;
+      SinghsCart.read().items.forEach(function (it) {
+        if (!it || it.is_sample === true || String(it.product_id || '') !== String(p.product_id || '')) return;
+        if ((window.spIsEmbroideredLine ? window.spIsEmbroideredLine(it) : false) !== emb) return;
+        inCart += window.spSitePieces ? window.spSitePieces(it) : (Number(it.qty) || 0);
+      });
     } catch (_) {}
-    return Math.max(1, min - inCart);
+    return Math.max(2, min - inCart);
   }
 
   function initDmczCustomizer(p) {
@@ -933,7 +959,8 @@
       // selectable, /api/pricing answered 400, and the modal fell back to the
       // catalogue's own price - $9.95 on a Gildan 5000 at qty 7, the 500-unit
       // rate. Reported from production 2026-08-01.
-      var blocked = (m.id === 'Embroidery' && _dmczEmbMinQty != null && qty < _dmczEmbMinQty);
+      // A Sample (one piece) can be stitched: never blocked (2026-12-07).
+      var blocked = (m.id === 'Embroidery' && _dmczEmbMinQty != null && qty < _dmczEmbMinQty && dmczCurrentQty() !== 1);
       if (blocked) {
         var need = _dmczEmbMinQty - qty;
         desc = (t('cat.detail.embmin') || 'Needs {min}+ · add {n} more')
@@ -2299,6 +2326,15 @@
     var t = (typeof SP_LANG !== 'undefined' && SP_LANG.t) ? SP_LANG.t : function(){ return ''; };
     var qtyInput = document.getElementById('detailModalQtyInput');
     var ownQty = Math.max(1, parseInt(qtyInput && qtyInput.value, 10) || (state && state.qty) || 25);
+    if (ownQty === 1) {
+      // A sample (2026-12-07): no price here or anywhere. It goes in the
+      // cart as a sample line and through the request checkout.
+      ++_dmczState.priceSeq;
+      priceEl.innerHTML = '<strong>' + (t('cat.detail.sample') || 'Sample') + '</strong> <span style="color:#666;font-weight:500">' +
+        (t('cat.detail.sample.note') || 'One decorated piece. No price shown, we confirm it with you.') + '</span>';
+      dmczSetAddBlocked(false);
+      return;
+    }
     var placements = dmczPricingPlacements(_dmczState.placements);
     var addonParams = dmczAddonParams(_dmczState.placements);
     var sides = placements.length || 1;
@@ -2366,7 +2402,11 @@
     // The engine refused. Say so, in the customer's terms, and never price it.
     var refuse = function(info) {
       var msg;
-      if (info && info.reason === 'below_embroidery_minimum' && info.min_qty) {
+      if (info && info.reason === 'below_product_minimum' && info.min_qty) {
+        msg = (t('cat.detail.minprice') || 'Minimum {min} of this item, or pick Sample')
+                .replace('{min}', info.min_qty);
+        if (info.embroidered) { _dmczEmbMinQty = info.min_qty; try { renderDmczMethods(); } catch (_) {} }
+      } else if (info && info.reason === 'below_embroidery_minimum' && info.min_qty) {
         _dmczEmbMinQty = info.min_qty;
         var need = Math.max(0, info.min_qty - (info.qty || 0));
         msg = (t('cat.detail.embminprice') || 'Embroidery needs {min}+ · add {n} more')
@@ -2475,8 +2515,18 @@
               (v.param ? '&placement_methods=' + encodeURIComponent(v.param) : '') +
               (printTierQty ? '&print_tier_qty=' + encodeURIComponent(printTierQty) : '') +
               (tierQty ? '&tier_qty=' + encodeURIComponent(tierQty) : '') +
-              (supplierUnits > 0 ? '&supplier_units=' + encodeURIComponent(supplierUnits) : '');
+              (supplierUnits > 0 ? '&supplier_units=' + encodeURIComponent(supplierUnits) : '') +
+              // The site minimum is per product across colours and designs:
+              // tell the server what the cart already holds of this product.
+              '&product_qty=' + encodeURIComponent(productQty);
     };
+    var productQty = ownQty;
+    try {
+      SinghsCart.read().items.forEach(function (it) {
+        if (!it || it.is_sample === true || it.is_byo || String(it.product_id || '') !== String(p.product_id || '')) return;
+        productQty += Number(it.qty) || 0;
+      });
+    } catch (_) {}
     var url = urlFor(cur);
 
     // The offer's figure: this window priced the other way, minus this way.
@@ -2956,10 +3006,11 @@
     // the product's placements (see the note above).
     {
       const lineFloor = dmczMinLineQty(p);
-      const seeded = Math.max(lineFloor, state.qty || 25);
+      // The catalogue's Sample stays a sample in the window.
+      const seeded = state.qty === 1 ? 1 : Math.max(lineFloor, state.qty || 25);
       const lifted = seeded !== (parseInt(qtyInput.value, 10) || 0);
       qtyInput.value = seeded;
-      qtyInput.min = String(lineFloor);
+      qtyInput.min = '1';   // 1 is always allowed: it is a sample
       syncDetailAddBtn();
       // initDmczCustomizer() already asked the engine for a price at the
       // slider's quantity. If the floor lifted it, ask again — otherwise a
@@ -3235,7 +3286,8 @@
     const n = parseInt(raw, 10);
     // Label shows the typed value (or blank if mid-edit / invalid).
     const label = document.getElementById('detailModalAddQty');
-    if (label) label.textContent = (raw === '' || isNaN(n)) ? '' : String(n);
+    const _tt = (typeof SP_LANG !== 'undefined' && SP_LANG.t) ? SP_LANG.t : function(){ return ''; };
+    if (label) label.textContent = (raw === '' || isNaN(n)) ? '' : (n === 1 ? (_tt('cat.detail.sample') || 'Sample') : String(n));
     if (typeof renderOrderMeter === 'function') renderOrderMeter();
   }
   // Final clamp — called on blur and on Add click.
@@ -3245,7 +3297,9 @@
     const typed = parseInt(inp.value, 10);
     let n = typed;
     const floor = dmczMinLineQty(_detailProduct);
-    if (!n || n < floor) n = floor;
+    // 1 is a sample; 2 up to the floor goes up to the floor (2026-12-07).
+    if (!n || n < 1) n = floor;
+    else if (n > 1 && n < floor) n = floor;
     if (n > 10000) n = 10000;
     inp.value = n;
     syncDetailAddBtn();
@@ -3266,7 +3320,9 @@
     const qtyMinus = document.getElementById('detailModalQtyMinus');
     const qtyPlus  = document.getElementById('detailModalQtyPlus');
     if (qtyMinus) qtyMinus.addEventListener('click', () => {
-      qtyInp.value = Math.max(dmczMinLineQty(_detailProduct), (parseInt(qtyInp.value, 10) || 1) - 1);
+      // Down from the minimum is a Sample, not 4 (2026-12-07).
+      const _cur = parseInt(qtyInp.value, 10) || 1, _floor = dmczMinLineQty(_detailProduct);
+      qtyInp.value = _cur <= _floor ? 1 : _cur - 1;
       syncDetailAddBtn();
       if (typeof dmczLoadDeltas === 'function') dmczLoadDeltas();  // refresh chip $ hints across the qty-50 break
       if (typeof refreshDmczPrice === 'function') refreshDmczPrice();
@@ -3275,7 +3331,9 @@
       if (typeof renderDmczMethods === 'function') renderDmczMethods();
     });
     if (qtyPlus) qtyPlus.addEventListener('click', () => {
-      qtyInp.value = Math.min(10000, (parseInt(qtyInp.value, 10) || 0) + 1);
+      // Up from a Sample is the minimum, not 2 (2026-12-07).
+      const _curUp = parseInt(qtyInp.value, 10) || 0;
+      qtyInp.value = _curUp <= 1 ? dmczMinLineQty(_detailProduct) : Math.min(10000, _curUp + 1);
       syncDetailAddBtn();
       if (typeof dmczLoadDeltas === 'function') dmczLoadDeltas();
       if (typeof refreshDmczPrice === 'function') refreshDmczPrice();
@@ -3586,6 +3644,8 @@
       // Modal can override the page-slider qty per-item; fall back to the
       // catalog slider value (state.qty) for whole-card clicks.
       qty:          qty,
+      // One piece is a SAMPLE (2026-12-07): no price, request checkout.
+      is_sample:    qty === 1 ? true : undefined,
       sides:        sides,
       // Up-front decoration (read by /quote + the CRM). All optional —
       // omitted on bare whole-card adds.
@@ -3719,7 +3779,8 @@
     // and avoids cart accumulation when first-time shoppers add a few
     // items quickly. Bulk shoppers can drag the slider up. The URL can
     // pre-select any tier via ?qty=N.
-    qty:     Math.max(1, Math.min(10000, parseInt(getQueryParam('qty') || '50', 10) || 50)),
+    // A link with ?qty=3 lands on the printed minimum; ?qty=1 is the Sample.
+    qty:     (function () { var q = Math.max(1, Math.min(10000, parseInt(getQueryParam('qty') || '50', 10) || 50)); return q === 1 ? 1 : Math.max(catMinOrder(), q); })(),
     products: [],
     page: 0,
     loading: false,
@@ -3750,24 +3811,29 @@
   // oninput handler and would throw on first drag.
   function onQtySliderChanged() { /* slider removed 2026-08-01 */ }
   /** The order minimum, from the one place that owns it. */
+  // The printed minimum per product (2026-12-07; components.js owns it).
+  // Named for its old job so every caller keeps working.
   function catMinOrder() {
-    return (typeof window !== 'undefined' && typeof window.SP_MIN_ORDER === 'number'
-            && window.SP_MIN_ORDER > 0) ? window.SP_MIN_ORDER : 5;
+    return (typeof window !== 'undefined' && typeof window.SP_MIN_PRINTED === 'number'
+            && window.SP_MIN_PRINTED > 0) ? window.SP_MIN_PRINTED : 5;
+  }
+  function catMinEmb() {
+    return (typeof window !== 'undefined' && typeof window.SP_MIN_EMBROIDERED === 'number'
+            && window.SP_MIN_EMBROIDERED > 0) ? window.SP_MIN_EMBROIDERED : 10;
   }
 
   function onQtyInputChanged(val) {
     const n = parseInt(val, 10);
     if (!Number.isFinite(n) || n < 1) return;
-    // A typed 1 stays 1. This used to clamp UP to the order minimum, which
-    // read the minimum as five OF THIS ONE; it is five per ORDER, and the
-    // customer buying one of five different things needs the price of one.
-    // The per-order rule is said beside the number (cat.qty.note.few,
-    // cat.card.few-at-tier) and enforced where it belongs, at the cart.
-    setQty(Math.min(10000, Math.max(1, n)));
+    // 2026-12-07: the minimum is per PRODUCT again (5 printed, 10
+    // embroidered) and one piece is a Sample. A typed 1 stays 1 and reads as
+    // Sample; 2 to 4 go up to the printed minimum. Embroidered cards tag
+    // their own minimum (priceLockup), since this one box serves every card.
+    setQty(n <= 1 ? 1 : Math.min(10000, Math.max(catMinOrder(), n)));
   }
   function setQty(n, opts) {
     state.qty = n;
-    const few = n < catMinOrder();
+    const few = n === 1;   // the Sample rung (2026-12-07)
 
     // Ladder: mark the active tier. A custom number that isn't a tier lands
     // on the tier it actually prices at (largest tier <= n), which is the
@@ -3784,12 +3850,12 @@
     const note = document.getElementById('qtyNote');
     if (note) {
       const _t = (typeof SP_LANG !== 'undefined' && SP_LANG.t) ? SP_LANG.t : function () { return ''; };
-      note.setAttribute('data-i18n', few ? 'cat.qty.note.few' : 'cat.qty.note.bulk');
+      note.setAttribute('data-i18n', few ? 'cat.qty.note.sample' : 'cat.qty.note.bulk');
       // Through the translator, not a literal: this wrote "5-piece minimum"
       // straight into the node and applyLang() only runs on a language
       // switch, so the per-item wording survived the per-order rewrite.
       note.innerHTML = few
-        ? (_t('cat.qty.note.few') || (catMinOrder() + ' pieces per order \u2014 mix any items'))
+        ? (_t('cat.qty.note.sample') || 'Sample: one decorated piece, no price shown')
         : (_t('cat.qty.note.bulk') || 'Per-unit price \u00b7 1 print side');
     }
 
@@ -4215,7 +4281,7 @@
       keyOfProduct: function (p) { return p.product_id; },
       mountedCards: function (grid) { return Array.prototype.slice.call(grid.querySelectorAll('[data-product-id]')); },
       makeCard:     function (p, i) { return productCard(p, { eager: i < 6 }); },
-      updateCard:   function (node, p) { repriceCard(node, p, state.qty, catMinOrder()); },
+      updateCard:   function (node, p) { repriceCard(node, p, state.qty, catMinOrder(), catMinEmb()); },
       makeTailCard: function () { return byoCard(); },
       isTailCard:   function (node) { return node.classList && node.classList.contains('card-byo'); },
       initialCount: INITIAL_RENDER,
@@ -4523,71 +4589,67 @@
    * `qty` is a parameter rather than a read of state.qty so
    * scripts/check-price-lockup.mjs can exercise every branch.
    */
-  function priceLockup(p, qty, minOrder) {
+  function priceLockup(p, qty, minOrder, minEmb) {
+    // ONE PIECE IS A SAMPLE (owner, 2026-12-07). It has no price anywhere on
+    // the site, so the card shows none: not the qty-1 rung the index still
+    // carries, not a "from". It is decided before anything else, a missing
+    // price included, so no branch below can put a number beside it.
+    if (qty === 1) {
+      return `<strong data-i18n="cat.card.sample">Sample</strong>` +
+        `<span class="price-sub"><span data-i18n="cat.card.sample-sub">One decorated piece \u00b7 no price shown</span></span>`;
+    }
     if (!(typeof p.price_from === 'number' && p.price_from > 0)) {
       return `<strong data-i18n="cat.card.quote-on-request">Quote on request</strong>`;
     }
-    // The order minimum arrives as an ARGUMENT, not from window. This block
-    // is extracted and eval'd on its own by check-price-lockup.mjs and
+    // The minimums arrive as ARGUMENTS, not from window. This block is
+    // extracted and eval'd on its own by check-price-lockup.mjs and
     // check-catalog-reprice.mjs, which forbid it reaching for state., window.
-    // or document. — a rule worth keeping: "two places deciding what quantity
-    // means" is the exact bug those checkers exist to prevent. The fallback
-    // mirrors SP_EMB_MIN's: a number the caller forgot to pass must not become
-    // zero and silently make every quantity look like a short run.
-    const few  = qty < (minOrder || 5);
-    // An embroidery-only garment under the embroidery floor is still LISTED —
-    // the owner's rule, 2026-10-17: never make an item disappear at a
-    // quantity, tag it. It shows the price of the smallest run we stitch and
-    // says so, instead of "/each · Flat price at this tier" over a number the
-    // engine would refuse. The floor is the embroidery minimum, which equals
-    // the order minimum today; both are five.
+    // or document. The fallbacks are the shop's numbers: a value the caller
+    // forgot to pass must not become zero and make every quantity look fine.
+    //
+    // Since 2026-12-07 the site sells at least 5 of a printed product and 10
+    // of an embroidered one. A card asked about fewer is still LISTED (owner,
+    // 2026-10-17: never make an item disappear at a quantity, tag it): it
+    // shows the price at its minimum and says so.
     const embOnly = !!SP_EMBROIDERY_ONLY[String(p.garment_type || '').toLowerCase()];
+    const floor = embOnly ? (minEmb || 10) : (minOrder || 5);
     // The server says so too: /api/catalog sets price_min_qty when the price
-    // it returned is for a larger quantity than was asked (the Popular page,
-    // which has no per-tier ladder to read). Either signal tags the card.
+    // it returned is for a larger quantity than was asked. Either signal tags
+    // the card.
     const serverMin = Number(p.price_min_qty) || 0;
-    const embShort = few && (embOnly || serverMin > qty);
-    const tagQty = serverMin > qty ? serverMin : (minOrder || 5);
+    const short = qty < floor || serverMin > qty;
+    const tagQty = Math.max(floor, serverMin > qty ? serverMin : 0);
     const from = `<span class="price-from" data-i18n="cat.card.from">From</span> `;
 
-    // The SMALLEST QUANTITY WE SELL, not the smallest the engine can price.
-    // This read ladder[1] and the card said "Just one from $X" on every one
-    // of 4,600 products — a single-unit price advertised beside a checkout
-    // that refuses anything under the minimum. The engine still publishes a
-    // qty-1 rung (PRICE_TIERS starts at 1 and the micro-run tier is still in
-    // the pricing config on purpose), so the fix is to stop reading it here
-    // rather than to remove it there.
-    //
-    // Exact key first, then the lowest rung at or above the minimum, so this
-    // survives the minimum moving to a quantity that is not a tier boundary.
+    // The price at the smallest quantity we sell of THIS product. Exact key
+    // first, then the lowest rung at or above it, so this survives a minimum
+    // that is not a tier boundary. Never a rung below it: the index still
+    // carries a qty-1 rung (the engine prices 1-4 for hand quotes).
     const ladder = p.prices_by_qty || null;
-    const floor  = minOrder || 5;
     let single = null;
     if (ladder) {
-      single = ladder[floor] != null ? ladder[floor] : ladder[String(floor)];
+      single = ladder[tagQty] != null ? ladder[tagQty] : ladder[String(tagQty)];
       if (!(typeof single === 'number' && single > 0)) {
         const rungs = Object.keys(ladder)
           .map(Number)
-          .filter((k) => Number.isFinite(k) && k >= floor && ladder[k] > 0)
+          .filter((k) => Number.isFinite(k) && k >= tagQty && ladder[k] > 0)
           .sort((a, b) => a - b);
         single = rungs.length ? ladder[rungs[0]] : null;
       }
     }
 
-    const headline = (embShort && typeof single === 'number' && single > 0) ? single : p.price_from;
+    const headline = (short && typeof single === 'number' && single > 0) ? single : p.price_from;
     const main = from + `<strong>$${headline.toFixed(2)}</strong>` +
-      ((few && !embShort) ? `<span data-i18n="cat.card.pereach">/each</span>`
-                          : `<span data-i18n="cat.card.perunit">/unit</span>`);
+      `<span data-i18n="cat.card.perunit">/unit</span>`;
 
     let sub;
-    if (embShort) {
-      sub = `<span class="price-tag price-tag--min" data-i18n="cat.card.embmin">Minimum ${tagQty} \u00b7 embroidery</span>`;
-    } else if (few) {
-      sub = `<span data-i18n="cat.card.flat-no-min">Flat price at this tier</span>`;
+    if (short) {
+      sub = embOnly
+        ? `<span class="price-tag price-tag--min">Minimum ${tagQty} \u00b7 <span data-i18n="cat.card.emb-word">embroidery</span></span>`
+        : `<span class="price-tag price-tag--min">Minimum ${tagQty}</span>`;
     } else if (typeof single === 'number' && single > 0 && single !== p.price_from) {
-      // Same caveat as the headline: this rung is the cheapest colourway's
-      // price, so it keeps the "from" wording rather than a bare figure.
-      sub = `<span data-i18n="cat.card.justone-from">${floor} from</span> <b>$${single.toFixed(2)}</b>`;
+      // This rung is the cheapest colourway's price, so it keeps "from".
+      sub = `${tagQty} <span data-i18n="cat.card.justone-from">from</span> <b>$${single.toFixed(2)}</b>`;
     } else {
       sub = `<span data-i18n="cat.card.oneside">1-side print</span>`;
     }
@@ -4602,8 +4664,8 @@
    * way a card could get a new price was to be rebuilt from scratch — and
    * stopped being fine the moment reconcileGrid started reusing nodes.
    */
-  function priceCellHtml(p, qty, minOrder) {
-    return priceLockup(p, qty, minOrder) +
+  function priceCellHtml(p, qty, minOrder, minEmb) {
+    return priceLockup(p, qty, minOrder, minEmb) +
       (p.weight_oz ? ' \u00b7 <span class="price-meta">' + p.weight_oz + ' oz</span>' : '');
   }
 
@@ -4638,16 +4700,15 @@
    * saying "50 units" over a price computed for 1.
    */
   function ctaSubHtml(qty, minOrder) {
-    var floor = minOrder || 5;
-    return qty < floor
-      ? '<span data-i18n="cat.card.few-at-tier">' + floor + ' per order \u00b7 mix items</span>'
+    return qty === 1
+      ? '<span data-i18n="cat.card.sample-cta">Sample \u00b7 request it with your cart</span>'
       : '<span class="card-cta__qty">' + qty + '</span> <span data-i18n="cat.card.units-at-tier">units \u00b7 adjust qty later</span>';
   }
 
-  function repriceCard(node, p, qty, minOrder) {
+  function repriceCard(node, p, qty, minOrder, minEmb) {
     var cell = node.querySelector && node.querySelector('.price');
     if (!cell) return;
-    cell.innerHTML = priceCellHtml(p, qty, minOrder);
+    cell.innerHTML = priceCellHtml(p, qty, minOrder, minEmb);
     var sub = node.querySelector('.card-cta__sub');
     if (sub) sub.innerHTML = ctaSubHtml(qty, minOrder);
     // setQty() painted this on to say "a new number is coming". The number
@@ -4767,7 +4828,7 @@
         ${pickNoteHtml(p)}
         <div class="swatches">${renderSwatches()}${extra}</div>
         <div class="selected-color-name" style="font-size:.72rem;color:var(--soft);min-height:1em;margin-bottom:6px">${esc((heroColor.color_name || '').replace(/_\d+$/, ''))}</div>
-        <div class="price">${priceCellHtml(p, state.qty, catMinOrder())}</div>
+        <div class="price">${priceCellHtml(p, state.qty, catMinOrder(), catMinEmb())}</div>
         <div class="card-cta">
           <span class="card-cta__main" data-i18n="cat.card.view-details-cta">View details &amp; add</span>
           <span class="card-cta__sub">${ctaSubHtml(state.qty, catMinOrder())}</span>

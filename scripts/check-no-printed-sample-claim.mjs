@@ -10,6 +10,12 @@
  * Marketing copy gets pasted between pages, so this guards the whole tree
  * rather than the handful of files that happened to carry it.
  *
+ * 2026-12-07: the owner now offers a SAMPLE (one decorated piece, asked for
+ * through the request checkout; lib/shop/site-minimums in the OS). The site
+ * calls it a "sample" and never states its price, so the phrases below stay
+ * banned: they promise a specific kind of proof and, in "cost of a blank",
+ * a price. The mockup promise is still true and still kept.
+ *
  * Run: node scripts/check-no-printed-sample-claim.mjs
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs'

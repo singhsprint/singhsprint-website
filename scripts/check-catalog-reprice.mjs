@@ -144,7 +144,7 @@ for (const qty of [1, 4, 5, 10, 25, 50, 100, 200, 500]) {
   // "$30.95/each" and its sub-line still said "50 units · adjust qty later".
   eq(`…and its sub-line too`, reused.sub.innerHTML, fresh.sub.innerHTML)
 }
-eq('below the minimum the sub-line says per order', /per order/.test(ctaSubHtml(1, 5)), true)
+eq('at 1 the sub-line says Sample (2026-12-07)', /cat\.card\.sample-cta/.test(ctaSubHtml(1, 5)), true)
 eq('at or above it, the quantity', /card-cta__qty">5</.test(ctaSubHtml(5, 5)), true)
 
 // A product whose price the engine will not give still has to stop being dim,
@@ -189,8 +189,8 @@ ok('renderOpts supplies updateCard', /updateCard\s*:/.test(src))
 // quantity does. Both are still required to be the CURRENT ones.
 ok('…wired to repriceCard at the current catalogue quantity',
   /updateCard\s*:[^\n]*repriceCard\(\s*node\s*,\s*p\s*,\s*state\.qty\s*[,)]/.test(src))
-ok('…and at the current order minimum, not a literal',
-  /updateCard\s*:[^\n]*repriceCard\([^)]*catMinOrder\(\)\s*\)/.test(src))
+ok('…and at the current per-product minimums, not literals',
+  /updateCard\s*:[^\n]*repriceCard\([^)]*catMinOrder\(\)\s*,\s*catMinEmb\(\)\s*\)/.test(src))
 
 // One definition of the price cell. The bug was survivable only because the
 // markup existed in exactly one place; two would have drifted instead.
