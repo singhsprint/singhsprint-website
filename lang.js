@@ -887,10 +887,6 @@ var SP_LANG = (function() {
 
     // ===== CATALOG =====
     'cat.hero.h1': { en: 'Shop blanks', fr: 'Vêtements vierges' },
-    'cat.hero.p': {
-      en: '<strong id="catCount">4,600</strong> styles, priced live at your quantity.',
-      fr: '<strong id="catCount">4 600</strong> modèles, au prix réel de votre quantité.'
-    },
     // ===== POPULAR (/popular) =====
     'pop.hero.h1': { en: 'What people order most', fr: 'Ce qu\u2019on commande le plus' },
     'pop.hero.p': {

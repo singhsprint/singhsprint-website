@@ -3963,7 +3963,7 @@
       var h1 = document.querySelector('.cat-hero h1'),
           p  = document.querySelector('.cat-hero p');
       if (h1) { h1.setAttribute('data-i18n', 'pop.hero.h1'); h1.textContent = 'What people order most'; }
-      if (p)  { p.setAttribute('data-i18n', 'pop.hero.p');   p.innerHTML = 'The tees, hoodies, crews, caps and polos that come back most often in orders.'; }
+      if (p)  { p.hidden = false; p.setAttribute('data-i18n', 'pop.hero.p');   p.innerHTML = 'The tees, hoodies, crews, caps and polos that come back most often in orders.'; }
       var meta = document.querySelectorAll('.cat-hero .meta span');
       if (meta.length >= 5) {
         meta[0].setAttribute('data-i18n', 'pop.hero.meta1'); meta[0].innerHTML = 'Ordered by <strong>what actually sells</strong>';
@@ -4265,6 +4265,21 @@
         state._algoliaTotal  = r.total;
         state._corrected     = r.corrected || null;
         render();
+        // The panel's lists and counts come from this response: redraw it if
+        // it is open, keeping its scroll position and the brand search box.
+        try {
+          var _fp = document.getElementById('filterPanel'), _fb = document.getElementById('filterBody');
+          if (_fp && _fb && _fp.classList.contains('open')) {
+            var _top = _fb.scrollTop, _bs = document.getElementById('brandSearch'), _q = _bs ? _bs.value : '',
+                _bl = document.getElementById('brandList'), _blTop = _bl ? _bl.scrollTop : 0, _had = document.activeElement === _bs;
+            renderFilterPanel();
+            _fb.scrollTop = _top;
+            var _bs2 = document.getElementById('brandSearch'), _bl2 = document.getElementById('brandList');
+            if (_bs2 && _q) { _bs2.value = _q; if (window.filterBrandList) window.filterBrandList(_q); }
+            if (_bl2) _bl2.scrollTop = _blTop;
+            if (_had && _bs2) _bs2.focus();
+          }
+        } catch (e) {}
       } catch (e) {
         console.error('Algolia search failed; falling back to empty state:', e);
         state.products = [];
@@ -4272,6 +4287,7 @@
       } finally {
         state.loading = false;
         document.getElementById('catLoading').style.display = 'none';
+        if (state._again) { state._again = false; resetAndFetch(); }
       }
       return;
     }
@@ -5373,13 +5389,43 @@
     // Sort types by count desc, then alphabetically — most populous shows
     // first. Sort brands by count desc too (already does — but capped at
     // 200 so the search-box filter below has room to shine).
-    const orderedTypes = GARMENT_TYPES
-      .filter(([gt]) => typeCounts[gt])
-      .sort((a, b) => (typeCounts[b[0]] || 0) - (typeCounts[a[0]] || 0));
-    const orderedBrands = Array.from(brandMap.values())
-      .sort((a, b) => b.count - a.count)
-      .slice(0, 200)
-      .map(b => [b.label, b.count]);
+    // 2026-12-08: the lists come from the SEARCH's own facets, not from the
+    // 25 cards on screen. Built from the cards, the panel offered only the
+    // types and brands that happened to be on page one ("T-shirts 2"), and
+    // its brand labels ("ATC™") were not the values the search filters on.
+    // A type or brand filter narrows its own facet to itself, so the full list
+    // is remembered from the last search made without that filter; counts are
+    // shown only while they are current.
+    const catFacet   = (state._algoliaFacets || {}).category_effective || null;
+    const brandFacet = (state._algoliaFacets || {}).brand_norm || null;
+    if (catFacet && !state.filters.type)            state._typeFacetAll  = catFacet;
+    if (brandFacet && !state.filters.brand.length)  state._brandFacetAll = brandFacet;
+    const typeAll  = state._typeFacetAll  || null;
+    const brandAll = state._brandFacetAll || null;
+    const typeCountsLive  = !state.filters.type;
+    const brandCountsLive = !state.filters.brand.length;
+
+    const orderedTypes = typeAll
+      ? GARMENT_TYPES
+          .filter(([gt]) => typeAll[gt] || gt === state.filters.type)
+          .sort((a, b) => (typeAll[b[0]] || 0) - (typeAll[a[0]] || 0))
+      : GARMENT_TYPES.filter(([gt]) => typeCounts[gt] || gt === state.filters.type || !state.products.length);
+    const typeCountOf = (gt) => typeAll ? (typeCountsLive ? (typeAll[gt] || '') : '') : (typeCounts[gt] || '');
+
+    let orderedBrands;
+    if (brandAll) {
+      const seen = Object.assign({}, brandAll);
+      state.filters.brand.forEach(b => { if (!(b in seen)) seen[b] = 0; });
+      orderedBrands = Object.keys(seen)
+        .sort((a, b) => (seen[b] - seen[a]) || a.localeCompare(b))
+        .slice(0, 200)
+        .map(b => [b, brandCountsLive ? seen[b] : '']);
+    } else {
+      orderedBrands = Array.from(brandMap.values())
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 200)
+        .map(b => [b.label, b.count]);
+    }
 
     body.innerHTML = `
       <div style="padding:18px 22px">
@@ -5393,7 +5439,7 @@
                 onclick="toggleType('${gt}')"
                 style="font-size:.84rem;padding:8px 14px;border-radius:50px;border:1px solid ${active ? 'var(--ink)' : 'var(--line)'};background:${active ? 'var(--ink)' : '#fff'};color:${active ? '#fff' : 'var(--ink)'};cursor:pointer;font-family:inherit;font-weight:${active ? 600 : 500};display:inline-flex;align-items:center;gap:8px;transition:all .15s">
                 <span>${label}</span>
-                <span style="font-size:.74rem;color:${active ? 'rgba(255,255,255,.65)' : 'var(--soft)'};font-weight:500">${typeCounts[gt]}</span>
+                <span style="font-size:.74rem;color:${active ? 'rgba(255,255,255,.65)' : 'var(--soft)'};font-weight:500">${typeCountOf(gt)}</span>
               </button>`;
             }).join('')}
           </div>
@@ -5584,12 +5630,20 @@
     });
   }
 
-  function toggleType(gt)             { state.filters.type = (state.filters.type === gt) ? null : gt; }
+  // 2026-12-08: these two only changed state. The Apply button that used to
+  // commit them is gone (filters apply live), so picking a garment type or a
+  // brand in the panel did nothing at all. They commit like every other control.
+  function toggleType(gt) {
+    state.filters.type = (state.filters.type === gt) ? null : gt;
+    renderFilterPanel(); commitFilters();
+  }
   function toggleBrand(brand, on) {
     state.filters.brand = on
       ? Array.from(new Set([...state.filters.brand, brand]))
       : state.filters.brand.filter(b => b !== brand);
+    commitFilters();
   }
+  window.toggleType = toggleType; window.toggleBrand = toggleBrand;
 
   // =========================================================================
   // Chips (top of page)
@@ -5853,6 +5907,11 @@
     state.products = []; state.done = false;
     state.pageIndex = 0; state.totalPages = 1; writePageParam();
     if (window.SPCatalog && window.SPCatalog.clearCache) window.SPCatalog.clearCache();
+    // A search already in flight was asked with the OLD filters, and fetchPage
+    // ignores a second call while one is loading. Without this, a second
+    // filter tapped during a load was dropped: the pill counted it and the
+    // results did not have it. Ask again when the running one lands.
+    if (state.loading) state._again = true;
     fetchPage();
   }
 
