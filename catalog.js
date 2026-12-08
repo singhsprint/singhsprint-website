@@ -842,7 +842,10 @@
   // block is extracted and run on its own by two checkers.
   function dmczEmbroideryOnly(p) {
     var gt = String((p && p.garment_type) || '').toLowerCase();
-    return !!SP_EMBROIDERY_ONLY[gt];
+    // The search index carries the supplier's garment_type (a quarter-zip
+    // reads 'crewneck'); the corrected category says quarter_zip.
+    var cat = String((p && (p.category_effective || p.category)) || '').toLowerCase();
+    return !!SP_EMBROIDERY_ONLY[gt] || !!SP_EMBROIDERY_ONLY[cat];
   }
 
   // The embroidery minimum, per garment, from the engine (GET /api/v1/
@@ -990,7 +993,7 @@
       // selectable. Same sentence the quote page uses.
       if (m.id !== 'Embroidery' && dmczEmbroideryOnly(_detailProduct)) {
         blocked = true;
-        desc = String((_detailProduct && _detailProduct.garment_type) || '').toLowerCase() === 'quarter_zip'
+        desc = /quarter_zip/.test(String((_detailProduct && (_detailProduct.category_effective || _detailProduct.category || _detailProduct.garment_type)) || '').toLowerCase())
           ? (t('cat.detail.qzembonly') || 'Quarter-zips are embroidery only')
           : (t('cat.detail.capembonly') || 'Caps are embroidery-only on our press');
       }
@@ -3786,7 +3789,10 @@
           brand:        p.brand || '',
           style_number: p.style_number || '',
           name:         p.name || '',
-          garment_type: p.garment_type || null,
+          // A quarter-zip goes in the cart as quarter_zip (its pricing type), so
+          // the quote page and the OS treat it as stitched only; the index
+          // carries the supplier's garment_type ('crewneck').
+          garment_type: String(p.category_effective || p.category || '').toLowerCase() === 'quarter_zip' ? 'quarter_zip' : (p.garment_type || null),
           // Whose PO this blank comes off. The supplier order fee is charged
           // once per supplier per order, so the cart has to know which lines
           // share a PO — the modal counts these units and sends them to
@@ -4887,7 +4893,8 @@
     // of an embroidered one. A card asked about fewer is still LISTED (owner,
     // 2026-10-17: never make an item disappear at a quantity, tag it): it
     // shows the price at its minimum and says so.
-    const embOnly = !!SP_EMBROIDERY_ONLY[String(p.garment_type || '').toLowerCase()];
+    const embOnly = !!SP_EMBROIDERY_ONLY[String(p.garment_type || '').toLowerCase()]
+      || !!SP_EMBROIDERY_ONLY[String(p.category_effective || p.category || '').toLowerCase()];   // quarter-zips index as 'crewneck'
     const floor = embOnly ? (minEmb || 12) : (minOrder || 6);
     // The server says so too: /api/catalog sets price_min_qty when the price
     // it returned is for a larger quantity than was asked. Either signal tags
