@@ -16,7 +16,7 @@
  *    not when the OS says spam, and from nowhere else. A popup claim is
  *    FreeTeeClaim. A price-sheet download is PriceSheetDownload.
  * P  Prices: no $9.95 before 200+ is picked; "Pick a quantity" before any
- *    quantity; the picked tier's price at once; every "from" is the 5-9 row
+ *    quantity; the picked tier's price at once; every "from" is the 5-11 row
  *    and the homepage and /quote agree.
  * D  Details: one name, one set of hours, one rating.
  */
@@ -146,7 +146,7 @@ const PRESETS = [
     if (sub) ok(`G4 ${tag} subhead`, m.sub === sub, m.sub)
     ok(`G5 ${tag} chips ${chips.join(', ')}; preselected: ${selected.join(', ') || 'none'}`, JSON.stringify(m.chips.map((c) => c.t)) === JSON.stringify(chips) && JSON.stringify(m.chips.filter((c) => c.on).map((c) => c.t)) === JSON.stringify(selected), JSON.stringify(m.chips.map((c) => [c.t, c.on])))
     ok(`G6 ${tag} every chip is at least 44px tall`, [...m.chips, ...m.qty].every((c) => c.h >= 44), JSON.stringify([...m.chips, ...m.qty].map((c) => Math.round(c.h))))
-    ok(`G7 ${tag} the five quantity chips sit on one row inside 390px`, m.qty.length === 5 && new Set(m.qty.map((c) => Math.round(c.top))).size === 1 && m.qty.every((c) => c.left >= 0 && c.right <= m.vw) && JSON.stringify(m.qty.map((c) => c.t)) === JSON.stringify(['5-9', '10-24', '25-49', '50-99', '100+']), JSON.stringify(m.qty.map((c) => [c.t, Math.round(c.top), Math.round(c.right)])))
+    ok(`G7 ${tag} the five quantity chips sit on one row inside 390px`, m.qty.length === 5 && new Set(m.qty.map((c) => Math.round(c.top))).size === 1 && m.qty.every((c) => c.left >= 0 && c.right <= m.vw) && JSON.stringify(m.qty.map((c) => c.t)) === JSON.stringify(['5-11', '12-23', '24-69', '70-149', '150+']), JSON.stringify(m.qty.map((c) => [c.t, Math.round(c.top), Math.round(c.right)])))
     const cover = m.fixed.filter((f) => f.top < m.btn.bottom && f.bottom > m.btn.top && f.left < m.btn.right && f.right > m.btn.left)
     const bar = m.fixed.find((f) => /consent/i.test(String(f.id)))
     ok(`G8 ${tag} form and button on one 390x844 screen, cookie bar up, nothing over the button (button ends at ${Math.round(m.btn.bottom)}px, bar starts at ${bar ? Math.round(bar.top) : 'n/a'}px)`, m.scrollY === 0 && m.btn.bottom <= m.vh && m.nameY.top > 0 && m.logoY.bottom < m.btn.top && cover.length === 0 && !!bar && m.btn.bottom <= bar.top, JSON.stringify({ btn: m.btn, cover }))
@@ -175,18 +175,18 @@ async function submit({ q, name, tel, mail, tapProducts = [], band, consent, spa
   return out
 }
 {
-  const a = await submit({ q: '?product=hoodie&preset=cafe&utm_source=ig&utm_medium=paid&utm_campaign=hoodie-season-cafes&utm_content=video1&utm_placement=reels&fbclid=FBCLID123', name: 'Sam', tel: '514 555 0199', tapProducts: ['Hats'], band: '10-24', consent: 'denied' })
+  const a = await submit({ q: '?product=hoodie&preset=cafe&utm_source=ig&utm_medium=paid&utm_campaign=hoodie-season-cafes&utm_content=video1&utm_placement=reels&fbclid=FBCLID123', name: 'Sam', tel: '514 555 0199', tapProducts: ['Hats'], band: '12-23', consent: 'denied' })
   const b = a.state.inbound[0] || {}
   ok('G11 phone and no email: exactly one request to the OS', a.state.inbound.length === 1, String(a.state.inbound.length))
   ok('G12 it is a website quote request (the kind that becomes a lead), phone set, no email', b.kind === 'quote' && b.phone === '514 555 0199' && b.email === null && b.contact_name === 'Sam' && Array.isArray(b.cart_items) && b.cart_items.length === 0)
-  ok('G13 source ad-landing, preset, products, quantity band', b.meta?.source === 'ad-landing' && b.meta?.preset === 'hoodie-cafe' && JSON.stringify(b.meta?.products) === JSON.stringify(['Hoodies', 'Hats']) && b.meta?.quantity_band === '10-24' && b.meta?.quantity_min === 10 && b.meta?.quantity_max === 24 && b.total_qty === 10, JSON.stringify(b.meta))
+  ok('G13 source ad-landing, preset, products, quantity band', b.meta?.source === 'ad-landing' && b.meta?.preset === 'hoodie-cafe' && JSON.stringify(b.meta?.products) === JSON.stringify(['Hoodies', 'Hats']) && b.meta?.quantity_band === '12-23' && b.meta?.quantity_min === 10 && b.meta?.quantity_max === 24 && b.total_qty === 10, JSON.stringify(b.meta))
   const at = b.meta?.attribution || {}
   ok('G14 every utm_*, and the fbclid, saved on the request', at.utm_source === 'ig' && at.utm_medium === 'paid' && at.utm_campaign === 'hoodie-season-cafes' && at.utm_content === 'video1' && at.utm_placement === 'reels' && at.fbclid === 'FBCLID123', JSON.stringify(at))
   ok('G15 notes open with "Short ad form - no sizes or colours yet"', String(b.notes || '').split('\n')[0] === 'Short ad form - no sizes or colours yet', String(b.notes).slice(0, 60))
   ok('G16 no price is sent (nothing was priced)', b.estimated_total === 0)
   ok('G17 the page did not navigate; it swapped to the thank-you', a.url === a.urlBefore && a.done && /Got it\. We’re on it\./.test(a.text) && /We’ll text you a price and a mockup, usually within the hour \(9am-6pm\)\./.test(a.text))
-  ok('G18 thank-you: what you sent, and Call + Text', /What you sent/i.test(a.text) && /Hoodies, Hats/.test(a.text) && /10-24/.test(a.text) && (await a.page.locator('#gp a[href="tel:4385443800"]').count()) === 1 && (await a.page.locator('#gp a[href="sms:4385443800"]').count()) === 1)
-  ok('G19 10-24 can reach 15: the free-tee line says "Order 15 or more"', /Order 15 or more and you get a free tee/.test(a.text))
+  ok('G18 thank-you: what you sent, and Call + Text', /What you sent/i.test(a.text) && /Hoodies, Hats/.test(a.text) && /12-23/.test(a.text) && (await a.page.locator('#gp a[href="tel:4385443800"]').count()) === 1 && (await a.page.locator('#gp a[href="sms:4385443800"]').count()) === 1)
+  ok('G19 12-23 can reach 15: the free-tee line says "Order 15 or more"', /Order 15 or more and you get a free tee/.test(a.text))
   // L: Lead, once, Pixel + server sharing an id
   const px = await pixel(a.page, 'Lead'), sv = await beacons(a.page, 'Lead', a.state)
   ok('L1 one Lead on the Pixel and one server copy', px.length === 1 && sv.length === 1, `${px.length} / ${sv.length}`)
@@ -194,18 +194,18 @@ async function submit({ q, name, tel, mail, tapProducts = [], band, consent, spa
   ok('L3 without cookie consent the server copy carries no name, phone or email', !JSON.stringify(sv[0]?.body.user_data || {}).match(/Sam|5145550199|514 555/))
   await a.ctx.close()
 
-  const e = await submit({ q: '?product=business', name: 'Dana', tel: '(438) 555-0142', mail: 'dana@cafe.ca', band: '25-49', consent: 'granted' })
+  const e = await submit({ q: '?product=business', name: 'Dana', tel: '(438) 555-0142', mail: 'dana@cafe.ca', band: '24-69', consent: 'granted' })
   const eb = e.state.inbound[0] || {}
   ok('G20 phone and email: exactly one request, both saved', e.state.inbound.length === 1 && eb.email === 'dana@cafe.ca' && eb.phone === '(438) 555-0142')
   ok('G21 nothing preselected on the business link and none tapped: products empty, said so in the notes', JSON.stringify(eb.meta?.products) === '[]' && /Wants: not picked/.test(eb.notes))
-  ok('G22 thank-you lists the phone and the email, and 25-49 gets the free tee', /We’ll text you a price and a mockup/.test(e.text) && /dana@cafe\.ca/.test(e.text) && /\(438\) 555-0142/.test(e.text) && /Your order qualifies for a free tee/.test(e.text))
+  ok('G22 thank-you lists the phone and the email, and 24-69 gets the free tee', /We’ll text you a price and a mockup/.test(e.text) && /dana@cafe\.ca/.test(e.text) && /\(438\) 555-0142/.test(e.text) && /Your order qualifies for a free tee/.test(e.text))
   const px2 = await pixel(e.page, 'Lead')
   ok('L4 with consent: one Pixel Lead, one server Lead to the OS, same id', px2.length === 1 && e.state.capi.filter((c) => c.event === 'Lead').length === 1 && e.state.capi[0].body.event_id === px2[0][3].eventID && (await beacons(e.page, 'Lead', e.state)).length === 0)
   await e.ctx.close()
 
   const bad = await submit({ q: '', name: '', tel: '12345' })
   ok('G23 no name or a short phone number: nothing is sent, the fields say why', bad.state.inbound.length === 0 && !bad.done && /Add your name/.test(bad.text) && /Add a mobile number/.test(bad.text))
-  const eo = await submit({ q: '?product=hat', name: 'Lee', mail: 'lee@shop.ca', band: '5-9' })
+  const eo = await submit({ q: '?product=hat', name: 'Lee', mail: 'lee@shop.ca', band: '5-11' })
   ok('G23b an email with no phone number is not enough: nothing is sent, and the phone field says why', eo.state.inbound.length === 0 && !eo.done && /Add a mobile number/.test(eo.text) && (await pixel(eo.page, 'Lead')).length === 0)
   await eo.ctx.close()
   const he = await submit({ q: '', name: 'Kim', tel: '514-555-0111', mail: 'kim@' })
@@ -272,18 +272,18 @@ async function submit({ q, name, tel, mail, tapProducts = [], band, consent, spa
   const pick = async (re) => { await page.evaluate((src) => { const el = [...document.querySelectorAll('#qtyBandSection .qty-band')].find((e) => new RegExp(src).test(e.querySelector('.qty-band__label').textContent.trim())); if (el) el.click() }, re); await page.waitForTimeout(1500) }
   await pick('^25')
   s = await strip()
-  ok(`P4 T-Shirt → 25-49: the estimate reads ${usd(priceAt('tshirt', 25))} straight away, with no blank chosen`, s.unit === usd(priceAt('tshirt', 25)) && /25.49 units/.test(s.text) && !/9\.95/.test(s.text), s.text)
+  ok(`P4 T-Shirt → 24-69: the estimate reads ${usd(priceAt('tshirt', 24))} straight away, with no blank chosen`, s.unit === usd(priceAt('tshirt', 24)) && /24.69 units/.test(s.text) && !/9\.95/.test(s.text), s.text)
   ok('P5 it does not say "starting at 200+"', !/starting at|200\+/.test(s.text), s.text)
   await pick('^200')
   s = await strip()
   ok(`P6 only when 200+ is picked does it read ${usd(priceAt('tshirt', 200))}`, s.unit === usd(priceAt('tshirt', 200)) && /200\+ units/.test(s.text), s.text)
   await ctx.close()
 
-  // "from" prices: every one is the 5-9 row; the homepage and /quote agree
+  // "from" prices: every one is the 5-11 row; the homepage and /quote agree
   const from = (rel) => [...read(rel).matchAll(/data-sp-from="([a-z_]+)"(?: data-sp-fmt="([a-z0-9]+)")?[^>]*>([^<]*)</g)].map((m) => ({ g: m[1], fmt: m[2] || 'five', text: m[3] }))
   const home = from('index.html'), tiles = from('quote.html')
-  ok('P7 homepage: 8 product cards, each "5 for $X each" from the 5-9 row, with its 25+ line', home.filter((f) => f.fmt === 'five').length === 8 && home.filter((f) => f.fmt === 'five').every((f) => f.text === `5 for ${usd(priceAt(f.g, 5))} each`) && home.filter((f) => f.fmt === 'at25').length === 8 && home.filter((f) => f.fmt === 'at25').every((f) => f.text === `${usd(priceAt(f.g, 25))} each at 25+`), JSON.stringify(home.slice(0, 3)))
-  ok('P8 /quote: 9 product tiles, each "5 for $X each" from the 5-9 row', tiles.length === 9 && tiles.every((f) => f.text === `5 for ${usd(priceAt(f.g, 5))} each`), JSON.stringify(tiles.slice(0, 3)))
+  ok('P7 homepage: 8 product cards, each "5 for $X each" from the 5-11 row, with its 25+ line', home.filter((f) => f.fmt === 'five').length === 8 && home.filter((f) => f.fmt === 'five').every((f) => f.text === `5 for ${usd(priceAt(f.g, 5))} each`) && home.filter((f) => f.fmt === 'at25').length === 8 && home.filter((f) => f.fmt === 'at25').every((f) => f.text === `${usd(priceAt(f.g, 25))} each at 25+`), JSON.stringify(home.slice(0, 3)))
+  ok('P8 /quote: 9 product tiles, each "5 for $X each" from the 5-11 row', tiles.length === 9 && tiles.every((f) => f.text === `5 for ${usd(priceAt(f.g, 5))} each`), JSON.stringify(tiles.slice(0, 3)))
   const both = home.filter((f) => f.fmt === 'five').filter((h) => tiles.some((t) => t.g === h.g))
   ok(`P9 the homepage and /quote show the same "from" price for every product they share (${both.length})`, both.length >= 8 && both.every((h) => tiles.find((t) => t.g === h.g).text === h.text))
   ok('P10 hats and long sleeves no longer disagree (homepage $14.95/$14.95 vs /quote $15.95/$13.95)', home.find((f) => f.g === 'cap' && f.fmt === 'five').text === tiles.find((f) => f.g === 'cap').text && home.find((f) => f.g === 'longsleeve' && f.fmt === 'five').text === tiles.find((f) => f.g === 'longsleeve').text)
@@ -314,7 +314,7 @@ async function submit({ q, name, tel, mail, tapProducts = [], band, consent, spa
     const l = await phone({ consent: 'denied' })
     await l.page.goto(`${BASE}/${rel}`, { waitUntil: 'domcontentloaded' }); await l.page.waitForTimeout(1500)
     const got = await l.page.evaluate(() => [...document.querySelectorAll('[data-sp-price="cap@25"]')].map((e) => e.textContent))
-    ok(`P16 /${rel}, live: the 25-49 row reads "${want}"`, got.length === 2 && got.every((g) => g === want), JSON.stringify(got))
+    ok(`P16 /${rel}, live: the 24-69 row reads "${want}"`, got.length === 2 && got.every((g) => g === want), JSON.stringify(got))
     await l.ctx.close()
   }
 }
@@ -342,7 +342,7 @@ if (LIVE) {
     const j = await (await fetch('https://singhsprint-crm.vercel.app/api/pricing/homepage-tiers?d=' + Date.now())).json()
     for (const g of Object.keys(TIERS)) {
       const live = j.tiers?.[g]
-      ok(`LIVE ${g}: baked ladder equals the OS's`, JSON.stringify(live) === JSON.stringify(TIERS[g]), live ? `live 5-9 ${live.find((r) => r[0] === 5)?.[2]}, baked ${priceAt(g, 5)}` : 'the OS does not return this garment yet (deploy the OS first)')
+      ok(`LIVE ${g}: baked ladder equals the OS's`, JSON.stringify(live) === JSON.stringify(TIERS[g]), live ? `live 5-11 ${live.find((r) => r[0] === 5)?.[2]}, baked ${priceAt(g, 5)}` : 'the OS does not return this garment yet (deploy the OS first)')
     }
   } catch (e) { ok('LIVE the OS answered', false, String(e)) }
 }

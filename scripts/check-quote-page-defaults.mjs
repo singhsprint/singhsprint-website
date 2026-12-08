@@ -173,11 +173,11 @@ ok('6d the surviving literal is named a fallback',
    /SP_QTY_BANDS_FALLBACK/.test(js) && !/var SP_QTY_BANDS = \[/.test(js))
 ok('6e the fallback no longer carries the 250 boundary',
    !/label: '100–249'/.test(js) && !/label: '250\+'/.test(js))
-ok('6f the fallback matches the engine: 100–199 then 200+',
-   /label: '100–199'/.test(js) && /label: '200\+'/.test(js))
+ok('6f the fallback matches the engine: 150–299 then 300+',
+   /label: '150–299'/.test(js) && /label: '300\+'/.test(js) && !/label: '100–199'/.test(js))
 // Ids are derived now, so anything that pinned a literal id had to move.
 ok('6g "most popular" is pinned by quantity, not by a literal id',
-   /var popular = b\.qty === 25/.test(js))
+   /var popular = b\.qty === 24/.test(js))
 ok('6h the savings baseline is the cheapest real band, not a named one',
    /var baselineId = numeric\.length \? numeric\[0\]\.id : null/.test(js))
 // A saved draft stores the band id; old ids must still land somewhere.

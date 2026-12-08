@@ -1866,7 +1866,8 @@
   // "add N more for $X each" at a quantity where the price does not change:
   // a savings promise the engine cannot keep. Mirrors QTY_TIER_FLOORS in the
   // CRM domain registry (GET /api/v1/registry).
-  var DMCZ_BREAKS = [5, 10, 25, 50, 100, 200];
+  // 2026-12-08: the breaks moved to 5-11 / 12-23 / 24-69 / 70-149 / 150-299 / 300+.
+  var DMCZ_BREAKS = [5, 12, 24, 70, 150, 300];
   var _dmczBreakPrice = {};   // cache key -> unit price at the next break
 
   function dmczNextBreak(qty) {
@@ -4048,7 +4049,9 @@
   // No client-side price plumbing was needed: hitToProduct() already resolves
   // a qty to the largest tier <= it, so once the Algolia sync emits a `1` cell
   // (PRICE_TIERS in api/cron/sync-algolia) a qty of 1-4 lands on it by itself.
-  const QTY_TIERS = [1, 5, 10, 25, 50, 100, 200, 500];
+  // 2026-12-08: the engine's breaks (5-11 / 12-23 / 24-69 / 70-149 / 150-299 / 300+).
+  // The 500 stop is gone: nothing gets cheaper past 300.
+  const QTY_TIERS = [1, 5, 12, 24, 70, 150, 300];
   let _qtyDebounce = null;
 
   // Retained as a no-op: the slider is gone, but a browser holding a cached
