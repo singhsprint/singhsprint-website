@@ -65,19 +65,43 @@ window.spMinShortfall = function (totalQty) {
 window.SP_MIN_PRINTED = 5;
 window.SP_MIN_EMBROIDERED = 10;
 window.SP_SAMPLE_QTY = 1;
+// Samples on/off (owner, 2026-12-07: "turn off samples for now"). The OS owns
+// it (Settings -> Shop, served as samples_enabled). OFF until the registry
+// says on: a page that cannot reach the OS must not offer what it refuses.
+// Off = no Sample rung, no "Just a sample", and one piece goes up to the
+// product's minimum like 2, 3 and 4 do.
+window.SP_SAMPLES_ENABLED = false;
+window.spSamplesOn = function () { return window.SP_SAMPLES_ENABLED === true; };
+// Lines of copy that offer a sample have a '.nosample' twin in lang.js. The
+// English text is baked into the HTML, so re-fill those nodes at load and
+// again when the registry answers. Every page loads this file.
+window.spPaintSampleCopy = function () {
+  try {
+    if (typeof SP_LANG === 'undefined' || !SP_LANG.t) return;
+    ['cat.hero.meta3', 'home.faq.a2', 'quote.order.minqty.note'].forEach(function (k) {
+      document.querySelectorAll('[data-i18n="' + k + '"]').forEach(function (el) { var v = SP_LANG.t(k); if (v) el.innerHTML = v; });
+    });
+  } catch (e) {}
+};
+(function () {
+  if (typeof document === 'undefined') return;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', window.spPaintSampleCopy); else window.spPaintSampleCopy();
+  document.addEventListener('sp:site-minimums', window.spPaintSampleCopy);
+})();
 
 // Pull the live numbers once per page. Best effort: the defaults above are
 // the shop's numbers, and the server refuses anything they would let through.
 (function () {
   try {
     if (typeof fetch !== 'function') return;
-    fetch('https://singhsprint-crm.vercel.app/api/v1/registry', { cache: 'force-cache' })
+    fetch('https://singhsprint-crm.vercel.app/api/v1/registry')
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
         if (!j) return;
         var p = Number(j.site_min_printed), e = Number(j.site_min_embroidered);
         if (p >= 2 && p <= 500) window.SP_MIN_PRINTED = Math.trunc(p);
         if (e >= 2 && e <= 500) window.SP_MIN_EMBROIDERED = Math.trunc(e);
+        if (typeof j.samples_enabled === 'boolean') window.SP_SAMPLES_ENABLED = j.samples_enabled;
         try { document.dispatchEvent(new CustomEvent('sp:site-minimums')); } catch (x) {}
       })
       .catch(function () {});
@@ -156,15 +180,33 @@ function spSnapQty(n, min) {
   return { sample: false, qty: Math.min(10000, q) };
 }
 // ===== SP_SITE_MIN_END
+// This file is a classic script, so the functions declared above ARE
+// window.spLineMinimum, window.spMinimumProblems and window.spSnapQty. Giving
+// window a wrapper of the same name replaces the function the wrapper calls,
+// and it then calls itself until the stack runs out (live from 2026-12-07
+// 23:35 to the fix: every cart-bar repaint and every minimum check threw).
+// Hold the pure ones under other names first, and call those.
+var _spLineMinimumPure = spLineMinimum, _spMinimumProblemsPure = spMinimumProblems, _spSnapQtyPure = spSnapQty;
 window.spIsSampleLine = spIsSampleLine;
 window.spIsEmbroideredLine = spIsEmbroideredLine;
 window.spSitePieces = spSitePieces;
-window.spLineMinimum = function (it) { return spLineMinimum(it, window.SP_MIN_PRINTED, window.SP_MIN_EMBROIDERED); };
-window.spMinimumProblems = function (items) { return spMinimumProblems(items, window.SP_MIN_PRINTED, window.SP_MIN_EMBROIDERED); };
-window.spSnapQty = spSnapQty;
+window.spLineMinimum = function (it) { return _spLineMinimumPure(it, window.SP_MIN_PRINTED, window.SP_MIN_EMBROIDERED); };
+window.spMinimumProblems = function (items) { return _spMinimumProblemsPure(items, window.SP_MIN_PRINTED, window.SP_MIN_EMBROIDERED); };
+// The page's own snap: with samples off, 1 or less lands on the minimum.
+window.spSnapQty = function (n, min) {
+  var r = _spSnapQtyPure(n, min);
+  return (r.sample && !window.spSamplesOn()) ? { sample: false, qty: min } : r;
+};
 window.spCartHasSamples = function (items) { return (items || []).some(spIsSampleLine); };
 /** One plain sentence per short product, in the page's language. */
 window.spMinimumMessage = function (problems, lang) {
+  if (!window.spSamplesOn()) {
+    return (problems || []).map(function (p) {
+      return lang === 'fr'
+        ? p.label + ' : le minimum est de ' + p.min + ' pièces ' + (p.embroidered ? 'brodées' : 'imprimées') + ' (couleurs combinées) et vous en avez ' + p.pieces + '. Ajoutez-en ' + p.short + '.'
+        : p.label + ': the minimum is ' + p.min + ' ' + (p.embroidered ? 'embroidered' : 'printed') + ' pieces (any mix of colours) and you have ' + p.pieces + '. Add ' + p.short + ' more.';
+    }).join(' ');
+  }
   return (problems || []).map(function (p) {
     return lang === 'fr'
       ? p.label + ' : le minimum est de ' + p.min + ' pièces ' + (p.embroidered ? 'brodées' : 'imprimées') + ' (couleurs combinées) et vous en avez ' + p.pieces + '. Ajoutez-en ' + p.short + ' ou choisissez Échantillon.'

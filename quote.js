@@ -5689,7 +5689,7 @@
       if (embShort) {
         hint = '<span class="ci-method-hint" style="color:#b45309;font-weight:600">'
              + 'Embroidery needs ' + EMB_MIN + '+ pieces of this item - add ' + (EMB_MIN - qtyNum)
-             + ' more, switch to DTG, or make it a sample</span>';
+             + ' more' + ((typeof window.spSamplesOn === 'function' && window.spSamplesOn()) ? ', switch to DTG, or make it a sample' : ' or switch to DTG') + '</span>';
       } else if (embroideryOnly) {
         hint = '<span class="ci-method-hint">Caps are embroidery-only on our press</span>';
       } else if (!current) {
@@ -5867,7 +5867,7 @@
       // (2026-12-07): one piece is a sample, more than one is not. Without
       // this a sample row given three sizes stayed a "Sample" and the server
       // cut it back to one piece without telling anyone.
-      if (sizeSum === 1 && it.is_sample !== true) patch.is_sample = true;
+      if (sizeSum === 1 && it.is_sample !== true && typeof window.spSamplesOn === 'function' && window.spSamplesOn()) patch.is_sample = true;
       else if (sizeSum > 1 && it.is_sample === true) patch.is_sample = false;
       SinghsCart.update(idx, patch);
 
@@ -6623,14 +6623,18 @@
       var floor = spRowMinimum(idx, it);
       return '    <label style="' + lab + '">' + lblQty +
         '      <input type="number" inputmode="numeric" min="' + floor + '" max="10000" value="' + (it.qty||50) + '" onchange="spSetRowQty(' + idx + ', this.value)" style="width:80px;padding:6px 8px;margin-top:3px;border:1.5px solid #e8e6df;border-radius:8px;font-weight:600;font-family:inherit;text-align:right"/>' +
-        '      <button type="button" onclick="spSetRowQty(' + idx + ', 1)" style="' + link + '">' + (_t('quote.cart.item.make_sample') || 'Just a sample') + '</button>' +
+        // "Just a sample" only while samples are on (Settings -> Shop in the OS).
+        ((typeof window.spSamplesOn === 'function' && window.spSamplesOn())
+          ? '      <button type="button" onclick="spSetRowQty(' + idx + ', 1)" style="' + link + '">' + (_t('quote.cart.item.make_sample') || 'Just a sample') + '</button>'
+          : '') +
         '    </label>';
     }
     function spSetRowQty(idx, raw) {
       var it = SinghsCart.read().items[idx];
       if (!it) return;
       var n = Math.trunc(Number(raw) || 0);
-      if (n <= 1) {
+      // Samples off: 1 or less goes up to the row's minimum below, like 2 to 4.
+      if (n <= 1 && typeof window.spSamplesOn === 'function' && window.spSamplesOn()) {
         // One piece, one size: keep the first size they had picked, if any.
         var sizes = (it.sizes && typeof it.sizes === 'object') ? it.sizes : {};
         var first = Object.keys(sizes).filter(function (k) { return Number(sizes[k]) > 0; })[0];

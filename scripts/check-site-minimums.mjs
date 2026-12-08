@@ -60,20 +60,54 @@ ok('B2 Pay checks the per-product minimums', /window\.spMinimumProblems\(_cartNo
 ok('B3 the per-ORDER gate is gone from Pay', !/spOrderPieces < spMinOrder/.test(quote))
 ok('B4 the request gate measures products, and a cart of samples can go out', /window\.spMinimumProblems\(_items\)\.length\) return true/.test(quote))
 ok('B5 a cart with a sample hides Pay and shows the credit line', /if \(hasByo \|\| hasSample\)/.test(quote) && /spPaintSampleNote\(hasSample\)/.test(quote))
-ok('B6 cart rows: Sample, then the minimum, then up', /function spSetRowQty/.test(quote) && /if \(n <= 1\) \{[\s\S]{0,600}is_sample: true/.test(quote))
+ok('B6 cart rows: Sample, then the minimum, then up', /function spSetRowQty/.test(quote) && /if \(n <= 1 && [^)]*spSamplesOn\(\)\) \{[\s\S]{0,600}is_sample: true/.test(quote))
 ok('B7 a sample row fetches no price', /if \(it\.is_sample === true\) \{\s*var _sEl/.test(quote))
 ok('B8 samples are out of the total and the piece count', /items = allItems\.filter\(function \(it\) \{ return !\(it && it\.is_sample === true\); \}\)/.test(quote) && /A sample is not a piece of an order/.test(quote))
 ok('B9 samples never pool for a price band', /A sample is never priced and never pools/.test(quote))
 ok('B10 the row price asks the server with the product\'s cart total', /&product_qty=/.test(quote) && /&product_qty=/.test(cat))
 ok('B11 catalogue: 1 is a Sample with no price on the card', /if \(qty === 1\) \{\s*return `<strong data-i18n="cat\.card\.sample">/.test(cat))
-ok('B12 catalogue: a typed 2-4 goes to the printed minimum', /setQty\(n <= 1 \? 1 : Math\.min\(10000, Math\.max\(catMinOrder\(\), n\)\)\)/.test(cat))
-ok('B13 catalogue: a one-piece add is a sample line, kept apart from real lines', /is_sample:\s*qty === 1 \? true : undefined/.test(cat) && /'sample' : ''/.test(cat))
-ok('B14 the modal shows no price for a sample', /if \(ownQty === 1\) \{[\s\S]{0,300}cat\.detail\.sample/.test(cat))
+ok('B12 catalogue: a typed 2-4 goes to the printed minimum', /setQty\(\(n <= 1 && spSamplesOnNow\(\)\) \? 1 : Math\.min\(10000, Math\.max\(catMinOrder\(\), n\)\)\)/.test(cat))
+ok('B13 catalogue: a one-piece add is a sample line, kept apart from real lines', /is_sample:\s*\(qty === 1 && spSamplesOnNow\(\)\) \? true : undefined/.test(cat) && /'sample' : ''/.test(cat))
+ok('B14 the modal shows no price for a sample', /if \(ownQty === 1 && spSamplesOnNow\(\)\) \{[\s\S]{0,300}cat\.detail\.sample/.test(cat))
 ok('B15 the credit line exists in English and French', /credited back when you order 25 or more of a similar item/.test(comp) && /crédités quand vous commandez 25 pièces ou plus/.test(comp))
 for (const k of ['quote.sample.nocheckout', 'quote.cart.item.sample', 'cat.card.sample', 'cat.detail.sample', 'cat.qty.sample'])
   ok(`B16 ${k} has en and fr`, new RegExp(`'${k.replace(/\./g, '\\.')}': \\{ en: '(?:[^'\\\\]|\\\\.)+', fr: '(?:[^'\\\\]|\\\\.)+'`).test(lang))
 ok('B17 no customer copy left says the minimum is per order', !/across the whole order|any items count|mixing items is fine/.test(lang))
 ok('B18 the em dash stays out of the new sample copy', !/Sample[^']{0,120}—/.test(lang.split("Site minimums and samples")[1] || ''))
+
+// ── Samples on/off (2026-12-07) ──────────────────────────────────────────
+ok('S1 samples are off until the registry says on', /window\.SP_SAMPLES_ENABLED = false;/.test(comp) && /typeof j\.samples_enabled === 'boolean'/.test(comp))
+ok('S2 the registry is not read from a cache that never expires', !/registry', \{ cache: 'force-cache' \}/.test(comp))
+{
+  // The page's snap, run both ways.
+  const mk = (on) => { const window = { SP_SAMPLES_ENABLED: on }; window.spSamplesOn = () => window.SP_SAMPLES_ENABLED === true; const snap = (n, min) => { const r = R.spSnapQty(n, min); return (r.sample && !window.spSamplesOn()) ? { sample: false, qty: min } : r }; return snap }
+  eq('S3 off: a typed 1 lands on the minimum; on: it is a sample', [mk(false)(1, 5), mk(false)(1, 10), mk(true)(1, 5)], [{ sample: false, qty: 5 }, { sample: false, qty: 10 }, { sample: true, qty: 1 }])
+}
+ok('S4 off: the Sample rung is hidden and a state of 1 is lifted', /qty-tier\[data-qty="1"\]/.test(cat) && /if \(n === 1 && !spSamplesOnNow\(\)\) n = catMinOrder\(\)/.test(cat))
+ok('S5 off: the modal stepper stops at the minimum', /_cur <= _floor \? \(spSamplesOnNow\(\) \? 1 : _floor\)/.test(cat) && /\(n > 1 \|\| !spSamplesOnNow\(\)\) && n < floor/.test(cat))
+ok('S6 off: no "Just a sample" on a cart row, and one size does not make a sample', /spSamplesOn\(\)\)\s*\n\s*\? '      <button type="button" onclick="spSetRowQty/.test(quote) && /sizeSum === 1 && it\.is_sample !== true && typeof window\.spSamplesOn/.test(quote))
+ok('S7 off: the copy that offers a sample has a twin without it, EN and FR', ['quote.order.minqty.alert', 'cat.detail.meter.min', 'cat.cart.meter.item.cta', 'cat.detail.minprice', 'home.faq.a2'].every((k) => new RegExp("'" + k.replace(/\./g, '\\.') + "\\.nosample': \\{ en: '[^']*', fr: '").test(lang)) && !/\.nosample': \{ en: '[^}]*[Ss]ample/.test(lang))
+
+// ── The page's wrappers must not call themselves (2026-12-08) ────────────
+// components.js is a classic script: its top-level functions are window
+// properties, so `window.spX = function () { return spX(...) }` recurses
+// forever. Run the file's minimums section the way a browser does and call
+// every wrapper.
+{
+  const vm = await import('node:vm')
+  const from = comp.indexOf('window.SP_MIN_PRINTED = 5;'), to = comp.indexOf('// ===== SP_ORDER_METER_START')
+  ok('W0 the minimums section is where it is expected', from > 0 && to > from)
+  const sandbox = { document: { addEventListener() {}, dispatchEvent() {}, querySelectorAll() { return [] }, readyState: 'complete' }, CustomEvent: function () {} }
+  sandbox.window = sandbox
+  vm.createContext(sandbox)
+  let threw = null
+  try {
+    vm.runInContext(comp.slice(from, to), sandbox)
+    const line = { product_id: 'tee', qty: 3 }
+    sandbox.__out = [sandbox.spMinimumProblems([line]).length, sandbox.spLineMinimum(line), sandbox.spSnapQty(3, 5).qty, sandbox.spSnapQty(1, 5).qty, typeof sandbox.spMinimumMessage(sandbox.spMinimumProblems([line]), 'en')]
+  } catch (e) { threw = String(e).slice(0, 120) }
+  eq('W1 every wrapper answers instead of calling itself', [threw, sandbox.__out], [null, [1, 5, 5, 5, 'string']])
+}
 
 console.log(`\n${pass} passed, ${fails.length} failed`)
 if (fails.length) process.exit(1)

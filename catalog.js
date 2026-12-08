@@ -268,6 +268,26 @@
     return s;
   }
 
+  // Samples on/off (components.js SP_SAMPLES_ENABLED, from the OS registry).
+  function spSamplesOnNow() { return typeof window.spSamplesOn === 'function' && window.spSamplesOn(); }
+  // The Sample rung on the quantity ladder, and the lines that offer a sample,
+  // exist only while samples are on. Runs at load and again when the registry answers.
+  function spPaintSamplesSwitch() {
+    var on = spSamplesOnNow();
+    try { document.querySelectorAll('.qty-tier[data-qty="1"]').forEach(function (b) { b.hidden = !on; b.style.display = on ? '' : 'none'; }); } catch (_) {}
+    try {
+      var tr = (typeof SP_LANG !== 'undefined' && SP_LANG.t) ? SP_LANG.t : null;
+      if (tr) ['cat.hero.meta3', 'home.faq.a2', 'quote.order.minqty.note'].forEach(function (k) {
+        document.querySelectorAll('[data-i18n="' + k + '"]').forEach(function (el) { var v = tr(k); if (v) el.innerHTML = v; });
+      });
+    } catch (_) {}
+    try { if (!on && typeof state !== 'undefined' && state && state.qty === 1 && typeof setQty === 'function') setQty(catMinOrder()); } catch (_) {}
+  }
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', spPaintSamplesSwitch); else spPaintSamplesSwitch();
+    document.addEventListener('sp:site-minimums', spPaintSamplesSwitch);
+  }
+
   // The detail modal's meter: the order as it would stand AFTER this add.
   // Reads the modal's own qty (never state.qty — see dmczCurrentQty).
   // Per product since 2026-12-07: what THIS line needs, or that it is a
@@ -278,7 +298,7 @@
     const inp = document.getElementById('detailModalQtyInput');
     const adding = Math.max(0, parseInt(inp && inp.value, 10) || 0);
     const _t = (typeof SP_LANG !== 'undefined' && SP_LANG.t) ? SP_LANG.t : function(){ return ''; };
-    if (adding === 1) {
+    if (adding === 1 && spSamplesOnNow()) {
       host.className = 'dm-order-meter is-met';
       host.innerHTML = '<span>' + (_t('cat.detail.meter.sample') || '<strong>Sample:</strong> one decorated piece, no price shown. It goes in as a sample request with your cart.') + '</span>';
       return;
@@ -2326,7 +2346,7 @@
     var t = (typeof SP_LANG !== 'undefined' && SP_LANG.t) ? SP_LANG.t : function(){ return ''; };
     var qtyInput = document.getElementById('detailModalQtyInput');
     var ownQty = Math.max(1, parseInt(qtyInput && qtyInput.value, 10) || (state && state.qty) || 25);
-    if (ownQty === 1) {
+    if (ownQty === 1 && spSamplesOnNow()) {
       // A sample (2026-12-07): no price here or anywhere. It goes in the
       // cart as a sample line and through the request checkout.
       ++_dmczState.priceSeq;
@@ -3007,10 +3027,10 @@
     {
       const lineFloor = dmczMinLineQty(p);
       // The catalogue's Sample stays a sample in the window.
-      const seeded = state.qty === 1 ? 1 : Math.max(lineFloor, state.qty || 25);
+      const seeded = (state.qty === 1 && spSamplesOnNow()) ? 1 : Math.max(lineFloor, state.qty || 25);
       const lifted = seeded !== (parseInt(qtyInput.value, 10) || 0);
       qtyInput.value = seeded;
-      qtyInput.min = '1';   // 1 is always allowed: it is a sample
+      qtyInput.min = spSamplesOnNow() ? '1' : String(lineFloor);   // 1 is a sample, when samples are on
       syncDetailAddBtn();
       // initDmczCustomizer() already asked the engine for a price at the
       // slider's quantity. If the floor lifted it, ask again — otherwise a
@@ -3287,7 +3307,7 @@
     // Label shows the typed value (or blank if mid-edit / invalid).
     const label = document.getElementById('detailModalAddQty');
     const _tt = (typeof SP_LANG !== 'undefined' && SP_LANG.t) ? SP_LANG.t : function(){ return ''; };
-    if (label) label.textContent = (raw === '' || isNaN(n)) ? '' : (n === 1 ? (_tt('cat.detail.sample') || 'Sample') : String(n));
+    if (label) label.textContent = (raw === '' || isNaN(n)) ? '' : ((n === 1 && spSamplesOnNow()) ? (_tt('cat.detail.sample') || 'Sample') : String(n));
     if (typeof renderOrderMeter === 'function') renderOrderMeter();
   }
   // Final clamp — called on blur and on Add click.
@@ -3299,7 +3319,7 @@
     const floor = dmczMinLineQty(_detailProduct);
     // 1 is a sample; 2 up to the floor goes up to the floor (2026-12-07).
     if (!n || n < 1) n = floor;
-    else if (n > 1 && n < floor) n = floor;
+    else if ((n > 1 || !spSamplesOnNow()) && n < floor) n = floor;   // samples off: 1 goes up too
     if (n > 10000) n = 10000;
     inp.value = n;
     syncDetailAddBtn();
@@ -3322,7 +3342,7 @@
     if (qtyMinus) qtyMinus.addEventListener('click', () => {
       // Down from the minimum is a Sample, not 4 (2026-12-07).
       const _cur = parseInt(qtyInp.value, 10) || 1, _floor = dmczMinLineQty(_detailProduct);
-      qtyInp.value = _cur <= _floor ? 1 : _cur - 1;
+      qtyInp.value = _cur <= _floor ? (spSamplesOnNow() ? 1 : _floor) : _cur - 1;
       syncDetailAddBtn();
       if (typeof dmczLoadDeltas === 'function') dmczLoadDeltas();  // refresh chip $ hints across the qty-50 break
       if (typeof refreshDmczPrice === 'function') refreshDmczPrice();
@@ -3645,7 +3665,7 @@
       // catalog slider value (state.qty) for whole-card clicks.
       qty:          qty,
       // One piece is a SAMPLE (2026-12-07): no price, request checkout.
-      is_sample:    qty === 1 ? true : undefined,
+      is_sample:    (qty === 1 && spSamplesOnNow()) ? true : undefined,
       sides:        sides,
       // Up-front decoration (read by /quote + the CRM). All optional —
       // omitted on bare whole-card adds.
@@ -3780,7 +3800,7 @@
     // items quickly. Bulk shoppers can drag the slider up. The URL can
     // pre-select any tier via ?qty=N.
     // A link with ?qty=3 lands on the printed minimum; ?qty=1 is the Sample.
-    qty:     (function () { var q = Math.max(1, Math.min(10000, parseInt(getQueryParam('qty') || '50', 10) || 50)); return q === 1 ? 1 : Math.max(catMinOrder(), q); })(),
+    qty:     (function () { var q = Math.max(1, Math.min(10000, parseInt(getQueryParam('qty') || '50', 10) || 50)); return (q === 1 && spSamplesOnNow()) ? 1 : Math.max(catMinOrder(), q); })(),
     products: [],
     page: 0,
     loading: false,
@@ -3829,9 +3849,11 @@
     // embroidered) and one piece is a Sample. A typed 1 stays 1 and reads as
     // Sample; 2 to 4 go up to the printed minimum. Embroidered cards tag
     // their own minimum (priceLockup), since this one box serves every card.
-    setQty(n <= 1 ? 1 : Math.min(10000, Math.max(catMinOrder(), n)));
+    setQty((n <= 1 && spSamplesOnNow()) ? 1 : Math.min(10000, Math.max(catMinOrder(), n)));
   }
   function setQty(n, opts) {
+    // Samples off: there is no rung under the minimum.
+    if (n === 1 && !spSamplesOnNow()) n = catMinOrder();
     state.qty = n;
     const few = n === 1;   // the Sample rung (2026-12-07)
 
