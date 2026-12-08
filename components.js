@@ -45,9 +45,137 @@ window.spMinShortfall = function (totalQty) {
   return n > 0 && n < min ? min - n : 0;
 };
 
-// ===== SP_ORDER_METER_START — extracted and executed by
-// scripts/check-order-minimum.mjs; keep it pure (no DOM, no window reads
-// beyond the two arguments it is handed).
+// ---------------------------------------------------------------------
+// SITE MINIMUMS AND SAMPLES (owner, 2026-12-07). Replaces the per-ORDER
+// minimum above as the gate; SP_MIN_ORDER stays only for older copy.
+//
+//   - printed: at least SP_MIN_PRINTED (5) of a product
+//   - embroidered or mixed (any stitched placement, any cap/hat): at least
+//     SP_MIN_EMBROIDERED (10) of a product
+//   - "of a product" = one product_id, counted across colours and designs
+//   - one piece is a SAMPLE: line.is_sample = true, qty 1, no price anywhere,
+//     and a cart holding one goes through the request checkout, never Pay
+//
+// The OS owns the numbers (Settings -> Shop, served by /api/v1/registry as
+// site_min_printed / site_min_embroidered) and enforces them on every route.
+// This is the page's mirror so the controls never offer what the server
+// refuses. lib/shop/site-minimums.ts is the rule; scripts/check-site-
+// minimums.mjs runs the same case table against the copy below.
+// ---------------------------------------------------------------------
+window.SP_MIN_PRINTED = 5;
+window.SP_MIN_EMBROIDERED = 10;
+window.SP_SAMPLE_QTY = 1;
+
+// Pull the live numbers once per page. Best effort: the defaults above are
+// the shop's numbers, and the server refuses anything they would let through.
+(function () {
+  try {
+    if (typeof fetch !== 'function') return;
+    fetch('https://singhsprint-crm.vercel.app/api/v1/registry', { cache: 'force-cache' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j) return;
+        var p = Number(j.site_min_printed), e = Number(j.site_min_embroidered);
+        if (p >= 2 && p <= 500) window.SP_MIN_PRINTED = Math.trunc(p);
+        if (e >= 2 && e <= 500) window.SP_MIN_EMBROIDERED = Math.trunc(e);
+        try { document.dispatchEvent(new CustomEvent('sp:site-minimums')); } catch (x) {}
+      })
+      .catch(function () {});
+  } catch (e) {}
+})();
+
+/** The refund line shown at the request checkout when the cart has samples. */
+window.spSampleCreditLine = function (lang) {
+  return lang === 'fr'
+    ? "Les frais d'échantillon sont crédités quand vous commandez 25 pièces ou plus d'un article semblable."
+    : 'Any sample fee is credited back when you order 25 or more of a similar item.';
+};
+
+// ===== SP_SITE_MIN_START — extracted and executed by
+// scripts/check-site-minimums.mjs; keep it pure (no DOM, no window reads:
+// the minimums arrive as arguments).
+function spIsSampleLine(it) { return !!it && it.is_sample === true; }
+function spIsExemptLine(it) {
+  if (!it) return true;
+  if (it.is_byo === true || it.is_jersey === true) return true;
+  if (Array.isArray(it.roster) && it.roster.length > 0) return true;
+  return !String(it.product_id == null ? '' : it.product_id).trim();
+}
+function spSitePieces(it) {
+  var sizes = (it && it.sizes && typeof it.sizes === 'object') ? it.sizes : {};
+  var sum = 0;
+  Object.keys(sizes).forEach(function (k) { sum += Math.max(0, Math.trunc(Number(sizes[k]) || 0)); });
+  return sum > 0 ? sum : Math.max(0, Math.trunc(Number(it && it.qty) || 0));
+}
+function spIsEmbroideredLine(it) {
+  if (!it) return false;
+  var g = String(it.garment_type || '').toLowerCase();
+  if (g === 'hat' || g === 'cap') return true;
+  var m = String(it.decoration_type || it.decoration_method || '').toLowerCase();
+  if (m.indexOf('embroid') >= 0 || m === 'mixed') return true;
+  var pm = it.placement_methods;
+  if (pm && typeof pm === 'object') {
+    for (var k in pm) { if (Object.prototype.hasOwnProperty.call(pm, k) && String(pm[k]).toLowerCase().indexOf('embroid') >= 0) return true; }
+  }
+  return false;
+}
+function spLineMinimum(it, minPrinted, minEmb) {
+  return spIsEmbroideredLine(it) ? (minEmb || 10) : (minPrinted || 5);
+}
+/** Every product in the cart under its minimum. [] = fine. */
+function spMinimumProblems(items, minPrinted, minEmb) {
+  var groups = {}, order = [];
+  (items || []).forEach(function (it, i) {
+    if (!it || spIsSampleLine(it) || spIsExemptLine(it)) return;
+    var n = spSitePieces(it);
+    if (n <= 0) return;
+    var emb = spIsEmbroideredLine(it);
+    var k = String(it.product_id).trim() + '|' + (emb ? 'emb' : 'print');
+    if (!groups[k]) {
+      groups[k] = { product_id: String(it.product_id).trim(), embroidered: emb, pieces: 0,
+        min: emb ? (minEmb || 10) : (minPrinted || 5), lines: [],
+        label: [it.brand, it.style_number].filter(Boolean).join(' ') || String(it.name || '').trim() || 'this item' };
+      order.push(k);
+    }
+    groups[k].pieces += n;
+    groups[k].lines.push(i);
+  });
+  var out = [];
+  order.forEach(function (k) {
+    var g = groups[k];
+    if (g.pieces < g.min) { g.short = g.min - g.pieces; out.push(g); }
+  });
+  return out;
+}
+/** Where a typed quantity lands: 1 or less is a sample, 2..min-1 goes up to
+ *  the minimum, anything else stays. Returns { sample, qty }. */
+function spSnapQty(n, min) {
+  var q = Math.trunc(Number(n) || 0);
+  if (q <= 1) return { sample: true, qty: 1 };
+  if (q < min) return { sample: false, qty: min };
+  return { sample: false, qty: Math.min(10000, q) };
+}
+// ===== SP_SITE_MIN_END
+window.spIsSampleLine = spIsSampleLine;
+window.spIsEmbroideredLine = spIsEmbroideredLine;
+window.spSitePieces = spSitePieces;
+window.spLineMinimum = function (it) { return spLineMinimum(it, window.SP_MIN_PRINTED, window.SP_MIN_EMBROIDERED); };
+window.spMinimumProblems = function (items) { return spMinimumProblems(items, window.SP_MIN_PRINTED, window.SP_MIN_EMBROIDERED); };
+window.spSnapQty = spSnapQty;
+window.spCartHasSamples = function (items) { return (items || []).some(spIsSampleLine); };
+/** One plain sentence per short product, in the page's language. */
+window.spMinimumMessage = function (problems, lang) {
+  return (problems || []).map(function (p) {
+    return lang === 'fr'
+      ? p.label + ' : le minimum est de ' + p.min + ' pièces ' + (p.embroidered ? 'brodées' : 'imprimées') + ' (couleurs combinées) et vous en avez ' + p.pieces + '. Ajoutez-en ' + p.short + ' ou choisissez Échantillon.'
+      : p.label + ': the minimum is ' + p.min + ' ' + (p.embroidered ? 'embroidered' : 'printed') + ' pieces (any mix of colours) and you have ' + p.pieces + '. Add ' + p.short + ' more, or pick Sample instead.';
+  }).join(' ');
+};
+
+// ===== SP_ORDER_METER_START — RETIRED 2026-12-07: nothing gates on the
+// per-order count any more (see SITE MINIMUMS AND SAMPLES above, and
+// scripts/check-site-minimums.mjs). Kept so a cached page that still calls
+// it does not throw.
 //
 // THE MINIMUM IS PER ORDER, NOT PER ITEM. Five pieces of five different
 // garments is a valid order. The catalogue used to say "5-piece minimum" on

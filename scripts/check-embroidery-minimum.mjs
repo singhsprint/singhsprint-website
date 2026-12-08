@@ -209,19 +209,26 @@ ok('C5 …and a shared design cannot reopen it on print',
 // shouldn't let us go lower"). The floor is the embroidery minimum less what
 // of the same run is already in the cart, so three black caps in the cart
 // open a white one at two.
-ok('C12 the modal seeds an embroidery-only garment at its line floor',
-   /initDmczCustomizer\(p\);[\s\S]{0,400}const lineFloor = dmczMinLineQty\(p\);\s*const seeded = Math\.max\(lineFloor, state\.qty \|\| 25\);[\s\S]{0,200}qtyInput\.value = seeded;\s*qtyInput\.min = String\(lineFloor\);/.test(cat))
+// 2026-12-07: the window's floor is the SITE minimum per product (5 printed,
+// 10 embroidered or mixed) less what the cart holds of the same product, and
+// one piece is always allowed: it is a sample. Down from the floor is Sample,
+// up from Sample is the floor; 2 up to the floor is never offered.
+ok('C12 the modal seeds at the line floor, and keeps the catalogue\'s Sample',
+   /initDmczCustomizer\(p\);[\s\S]{0,400}const lineFloor = dmczMinLineQty\(p\);[\s\S]{0,120}const seeded = state\.qty === 1 \? 1 : Math\.max\(lineFloor, state\.qty \|\| 25\);/.test(cat))
 ok('C12b …and re-prices when the floor lifted the slider\'s number',
    /if \(lifted\) \{\s*try \{ refreshDmczPrice\(\); \} catch \(_\) \{\}/.test(cat))
-ok('C13 …the stepper cannot go under it',
-   /qtyInp\.value = Math\.max\(dmczMinLineQty\(_detailProduct\), \(parseInt\(qtyInp\.value, 10\) \|\| 1\) - 1\);/.test(cat))
-ok('C14 …nor a typed number on blur or Add',
-   /const floor = dmczMinLineQty\(_detailProduct\);\s*if \(!n \|\| n < floor\) n = floor;/.test(cat) && /const n = clampDetailQty\(\);/.test(cat))
-ok('C15 …and the floor counts what of the run is already in the cart',
-   /function dmczMinLineQty[\s\S]{0,700}spCartRunQty\(SinghsCart\.read\(\)\.items, p\.product_id, 'embroidery', pl, 0\)\.inCart;[\s\S]{0,80}return Math\.max\(1, min - inCart\);/.test(cat))
-ok('C16 …and reads the minimum from the engine\'s registry, five until it answers',
-   /api\/v1\/registry/.test(cat) && /embroidery_min_qty_by_garment/.test(cat) && /_spEmbMin = \{ overall: 5, by: \{\} \}/.test(cat))
-ok('C17 a printed garment keeps a floor of one', /if \(!p \|\| !dmczEmbroideryOnly\(p\)\) return 1;/.test(cat))
+ok('C13 …the stepper goes from the floor down to Sample, and from Sample up to the floor',
+   /qtyInp\.value = _cur <= _floor \? 1 : _cur - 1;/.test(cat) && /qtyInp\.value = _curUp <= 1 \? dmczMinLineQty\(_detailProduct\)/.test(cat))
+ok('C14 …a typed 2 up to the floor goes to the floor on blur or Add; 1 stays a sample',
+   /else if \(n > 1 && n < floor\) n = floor;/.test(cat) && /const n = clampDetailQty\(\);/.test(cat))
+ok('C15 …and the floor counts what of the product is already in the cart, never under 2',
+   /function dmczMinLineQty[\s\S]{0,900}inCart \+=[\s\S]{0,200}return Math\.max\(2, min - inCart\);/.test(cat))
+ok('C16 …the site minimums come from the registry (site_min_embroidered), ten until it answers',
+   /api\/v1\/registry/.test(cat) && /site_min_embroidered/.test(cat) && /_spEmbMin = \{ overall: 10, by: \{\} \}/.test(cat))
+ok('C17 a printed garment\'s floor is the printed minimum',
+   /var min = emb \? \(window\.SP_MIN_EMBROIDERED \|\| 10\) : \(window\.SP_MIN_PRINTED \|\| 5\);/.test(cat))
+ok('C18 a Sample can be stitched: the embroidery card is never blocked at 1',
+   /dmczCurrentQty\(\) !== 1\)/.test(cat))
 ok('C6 the print card on a cap is blocked, with the same sentence the quote page uses',
    /dmczEmbroideryOnly\(_detailProduct\)\)\s*\{\s*blocked = true;/.test(cat) && /capembonly/.test(cat))
 

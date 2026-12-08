@@ -43,7 +43,10 @@
   var UPLOAD_RELAY_API = CRM + '/api/inbound/upload';
   var UPLOAD_MAX_BYTES = 15 * 1024 * 1024;
   var UPLOAD_WAIT_MS = 45000;
-  var MIN = 5;
+  // Toques are embroidered: the site minimum for embroidery is 10 (owner,
+  // 2026-12-07). The OS landing config can raise it, never lower it below
+  // the site minimum (the OS clamps what it serves).
+  var MIN = 10;
   var EMAIL = 'sales@singhsprint.com';
   var PHONE = '(438) 544-3800';
   var PHONE_HREF = '4385443800';
@@ -345,7 +348,7 @@
       dealOn = !!dealTxt;
       every = (d.deal && Number(d.deal.every) >= 2) ? Math.floor(Number(d.deal.every)) : EVERY;
       var o = d.order || {};
-      minQty = Number(o.min) >= 1 ? Math.floor(Number(o.min)) : MIN;
+      minQty = Number(o.min) >= 1 ? Math.max(MIN, Math.floor(Number(o.min))) : MIN;
       var start = Number(o.default) >= minQty ? Math.floor(Number(o.default)) : Math.max(minQty, START);
       if (pick) pick.min = String(minQty);
       var fq = document.getElementById('tqQty');

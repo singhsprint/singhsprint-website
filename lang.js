@@ -242,7 +242,7 @@ var SP_LANG = (function() {
     'home.faq.q1': { en: 'What printing services do you offer?', fr: 'Quels services d\'impression offrez-vous ?' },
     'home.faq.a1': { en: 'We specialize in DTG (Direct-to-Garment), DTF (Direct-to-Film), and embroidery. Custom t-shirts, hoodies, crewnecks, uniforms, hats, and more, all decorated to the same standard in Montreal.', fr: 'On se spécialise en DTG (impression directe sur vêtement), DTF (transfert sur film) et broderie. T-shirts, hoodies, crewnecks, uniformes, casquettes et plus — tout décoré selon la même norme à Montréal.' },
     'home.faq.q2': { en: 'Is there a minimum order?', fr: 'Y a-t-il une commande minimum ?' },
-    'home.faq.a2': { en: '{ordermin} pieces, counted across the whole order \u2014 mix garments and colours however you like. Most shops start at 24. We print {ordermin} items or 1,000+, for small brands, creators, schools, gyms, cafes, and businesses of any size.', fr: '{ordermin} pi\u00e8ces, compt\u00e9es sur la commande enti\u00e8re \u2014 m\u00e9langez les v\u00eatements et les couleurs comme vous voulez. La plupart des ateliers commencent \u00e0 24. On imprime {ordermin} articles ou 1 000+, pour les petites marques, cr\u00e9ateurs, \u00e9coles, gyms, caf\u00e9s et entreprises de toute taille.' },
+    'home.faq.a2': { en: '5 printed pieces of an item (10 embroidered), any mix of colours. Most shops start at 24. Want to see one first? Ask for a sample.', fr: '5 pièces imprimées d\'un article (10 brodées), toutes couleurs confondues. La plupart des ateliers commencent à 24. Vous voulez en voir un d\'abord? Demandez un échantillon.' },
     'home.faq.q3': { en: 'How fast can you complete an order?', fr: 'En combien de temps pouvez-vous compléter une commande ?' },
     'home.faq.a3': { en: "Standard turnaround is 5-10 business days from approved artwork, and rush in 3 days is available for 25% extra. You'll get an exact timeline at the quote stage.", fr: "Le délai standard est de 5 à 10 jours ouvrables après l'approbation du visuel, avec un service accéléré en 3 jours pour 25 % de plus. On vous donne un échéancier précis à l'étape de la soumission." },
     'home.faq.q4': { en: 'Can you supply the blank apparel?', fr: 'Pouvez-vous fournir les vêtements vierges ?' },
@@ -413,8 +413,8 @@ var SP_LANG = (function() {
       fr: 'Notre travail part vers des organisations étudiantes de McGill (sororités, fraternités, clubs sportifs), des associations de Concordia, des restaurants et gyms de l\'Ouest-de-l\'Île, des entreprises de construction et d\'aménagement paysager, des institutions québécoises comme l\'Arboretum Morgan, et des créateurs de contenu qui lancent des drops merch. Sigma Chi, McGill Pizza, Old Soul, Montreal Pinball, CUSEC, Artwood Construction, Durante Landscapers, CANAUST et des dizaines d\'autres.'
     },
     'about.clients.p2': {
-      en: 'Our minimum is {ordermin} pieces on any decoration, counted across the whole order, which is lower than most decorators in the city. No judgment for first-timers, no extra friction for repeat clients. Standing accounts move onto Net-30 terms after a couple of clean orders, and procurement-led organizations can sign an MSA and submit RFPs through our intake form.',
-      fr: 'Notre minimum est de {ordermin} pi\u00e8ces pour toute d\u00e9coration, compt\u00e9es sur la commande enti\u00e8re, ce qui est plus bas que la plupart des d\u00e9corateurs de la ville. Pas de jugement pour les nouveaux clients, pas de friction supplémentaire pour les habitués. Les comptes récurrents passent aux modalités Net-30 après quelques commandes propres, et les organisations pilotées par les achats peuvent signer une entente-cadre et soumettre des appels d\'offres via notre formulaire d\'admission.'
+      en: 'Our minimum is 5 printed pieces of an item, or 10 embroidered, any mix of colours, which is lower than most decorators in the city. No judgment for first-timers, no extra friction for repeat clients. Standing accounts move onto Net-30 terms after a couple of clean orders, and procurement-led organizations can sign an MSA and submit RFPs through our intake form.',
+      fr: 'Notre minimum est de {ordermin} pi\u00e8ces imprim\u00e9es d\u2019un article, ou 10 brod\u00e9es, toutes couleurs confondues, ce qui est plus bas que la plupart des d\u00e9corateurs de la ville. Pas de jugement pour les nouveaux clients, pas de friction supplémentaire pour les habitués. Les comptes récurrents passent aux modalités Net-30 après quelques commandes propres, et les organisations pilotées par les achats peuvent signer une entente-cadre et soumettre des appels d\'offres via notre formulaire d\'admission.'
     },
 
     'about.values.h2': { en: 'How we work', fr: 'Comment on travaille' },
@@ -711,7 +711,7 @@ var SP_LANG = (function() {
     'quote.lead.note': { en: 'No payment now — we\'ll email your quote within an hour during business hours.', fr: 'Aucun paiement maintenant — nous vous enverrons votre soumission par courriel en moins d\'une heure pendant les heures d\'ouverture.' },
     'quote.order.or': { en: 'or', fr: 'ou' },
     'quote.order.quoteinstead': { en: 'Get my free quote', fr: 'Obtenir ma soumission gratuite' },
-    'quote.order.minqty.note': { en: 'Orders start at {ordermin} pieces, any mix of items.', fr: 'Les commandes commencent à {ordermin} pièces, tous articles confondus.' },
+    'quote.order.minqty.note': { en: '5 printed or 10 embroidered of an item, any mix of colours. Or pick Sample.', fr: '5 imprimées ou 10 brodées d\'un article, toutes couleurs confondues. Ou choisissez Échantillon.' },
     'quote.tiers.h': { en: 'Blank quality', fr: 'Qualité du vêtement' },
     'quote.tiers.sub': { en: 'Pick a quality tier — we handle the blank. Price updates live; you can order right away.', fr: 'Choisissez un niveau de qualité — on s\'occupe du vêtement. Le prix se met à jour en direct; vous pouvez commander immédiatement.' },
     'quote.tiers.standard': { en: 'Standard', fr: 'Standard' },
@@ -754,8 +754,8 @@ var SP_LANG = (function() {
     'quote.teaser.drop': { en: 'Drop your logo here — see it on the garment', fr: 'Déposez votre logo ici — voyez-le sur le vêtement' },
     'quote.teaser.edit': { en: 'Logo added — tap to adjust it on the garment', fr: 'Logo ajouté — touchez pour l\'ajuster sur le vêtement' },
     'quote.other.hint': { en: 'Aprons, workwear, anything at all — describe it in the notes on the next step and we\'ll quote it.', fr: 'Tabliers, vêtements de travail, n\'importe quoi — décrivez-le dans les notes à l\'étape suivante et on vous fait un prix.' },
-    'quote.order.minqty.alert': { en: '<strong>Orders start at {ordermin} pieces</strong> and you have {n}. Add {short} more of anything \u2014 mixing items is fine.', fr: '<strong>Les commandes commencent à {ordermin} pièces</strong> et vous en avez {n}. Ajoutez-en {short}, n\u2019importe quel article \u2014 vous pouvez mélanger.' },
-    'quote.order.noqty.alert': { en: '<strong>How many do you need?</strong> Pick a quantity above \u2014 orders start at {ordermin} pieces.', fr: '<strong>Combien en voulez-vous?</strong> Choisissez une quantité ci-dessus \u2014 les commandes commencent à {ordermin} pièces.' },
+    'quote.order.minqty.alert': { en: '<strong>The minimum is {ordermin} pieces of an item</strong> and you have {n}. Add {short} more, or pick Sample.', fr: '<strong>Le minimum est de {ordermin} pièces d\'un article</strong> et vous en avez {n}. Ajoutez-en {short}, ou choisissez Échantillon.' },
+    'quote.order.noqty.alert': { en: '<strong>How many do you need?</strong> Pick a quantity above - {ordermin} or more of an item, or a sample.', fr: '<strong>Combien en voulez-vous?</strong> Choisissez une quantité ci-dessus - {ordermin} ou plus d\'un article, ou un échantillon.' },
     'quote.garmentcolor': { en: 'Garment Color', fr: 'Couleur du vêtement' },
     'quote.placement': { en: 'Print Placement', fr: 'Emplacement de l\'impression' },
     'quote.placement.front': { en: 'Front', fr: 'Avant' },
@@ -902,7 +902,7 @@ var SP_LANG = (function() {
     'pop.nav': { en: 'Popular', fr: 'Populaires' },
     'cat.hero.meta1': { en: '<strong>Stock + prices</strong> refresh daily', fr: '<strong>Stock et prix</strong> mis à jour chaque jour' },
     'cat.hero.meta2': { en: '<strong>5-10 day</strong> typical turnaround', fr: 'Délai habituel de <strong>5 à 10 jours</strong>' },
-    'cat.hero.meta3': { en: '<strong>From {ordermin} pieces per order</strong> \u2014 mix items, {ordermin} or 1,000', fr: '<strong>\u00c0 partir de {ordermin} pi\u00e8ces par commande</strong> \u2014 m\u00e9langez, {ordermin} ou 1 000' },
+    'cat.hero.meta3': { en: '<strong>From 5 pieces of an item</strong> - 10 for embroidery, or one sample', fr: '<strong>À partir de 5 pièces d\'un article</strong> - 10 en broderie, ou un échantillon' },
 
     // ===== SPORTS JERSEYS HUB (jerseys.html) =====
     'jersey.title':   { en: 'Custom Team Jerseys', fr: 'Maillots d\'équipe personnalisés' },
@@ -1029,7 +1029,7 @@ var SP_LANG = (function() {
     'cat.qty.label': { en: 'Pricing for', fr: 'Prix pour' },
     'cat.qty.units': { en: 'units', fr: 'unités' },
     'cat.qty.note.bulk': { en: 'Per-unit price · 1 print side', fr: 'Prix unitaire · 1 côté imprimé' },
-    'cat.qty.note.few': { en: '{ordermin} pieces per order \u2014 mix any items', fr: '{ordermin} pi\u00e8ces par commande \u2014 m\u00e9langez les articles' },
+    'cat.qty.note.few': { en: 'Sample: one decorated piece, no price shown', fr: 'Échantillon : une pièce décorée, sans prix affiché' },
     'cat.qty.oneside': { en: '· 1 print side', fr: '· 1 côté imprimé' },
     'cat.qty.custom': { en: 'Custom', fr: 'Personnalisé' },
     'cat.results.products': { en: 'products', fr: 'produits' },
@@ -1085,23 +1085,24 @@ var SP_LANG = (function() {
     'cat.card.perunit': { en: '/unit', fr: '/unité' },
     'cat.card.pereach': { en: '/each', fr: '/chacun' },
     'cat.card.justone': { en: '{ordermin} pieces', fr: '{ordermin} pi\u00e8ces' },
-    'cat.card.justone-from': { en: '{ordermin} from', fr: '{ordermin} \u00e0 partir de' },
-    'cat.card.embmin': { en: 'Minimum {ordermin} \u00b7 embroidery', fr: 'Minimum {ordermin} \u00b7 broderie' },
+    // The quantity is written beside it by the card (5, or 10 for a cap).
+    'cat.card.justone-from': { en: 'from', fr: '\u00e0 partir de' },
+    'cat.card.embmin': { en: 'Minimum {minemb} · embroidery', fr: 'Minimum {minemb} · broderie' },
     'cat.card.flat-no-min': { en: 'Flat price at this tier', fr: 'Prix fixe \u00e0 ce palier' },
     'cat.detail.embmin': { en: 'Needs {min}+ · add {n} more', fr: 'Minimum {min} · ajoutez-en {n}' },
     'cat.detail.runnote': { en: 'run of {run} with the {n} already in your order', fr: 's\u00e9rie de {run} avec les {n} d\u00e9j\u00e0 dans votre commande' },
     'cat.detail.capembonly': { en: 'Caps are embroidery-only on our press', fr: 'Les casquettes sont brod\u00e9es seulement sur notre presse' },
     'cat.detail.embminprice': { en: 'Embroidery needs {min}+ · add {n} more', fr: 'Broderie : minimum {min} · ajoutez-en {n}' },
-    'cat.card.few-at-tier': { en: '{ordermin} per order \u00b7 mix items', fr: '{ordermin} par commande \u00b7 m\u00e9langez' },
+    'cat.card.few-at-tier': { en: 'Sample · request it with your cart', fr: 'Échantillon · demandez-le avec votre panier' },
     // The floating cart bar while the order is still under the floor. The CTA
     // keeps navigating to /quote; only the words change.
-    'cat.cart.meter': { en: '<strong>{n}</strong> of {ordermin} pieces \u00b7 any items count', fr: '<strong>{n}</strong> pi\u00e8ces sur {ordermin} \u00b7 tous les articles comptent' },
+    'cat.cart.meter': { en: '<strong>{n}</strong> of {ordermin} pieces', fr: '<strong>{n}</strong> pièces sur {ordermin}' },
     'cat.cart.meter.short': { en: 'Add {short} more', fr: 'Ajoutez-en {short}' },
-    'cat.cart.meter.phone': { en: '<strong>{n}</strong>/{ordermin} pieces \u00b7 mix items', fr: '<strong>{n}</strong>/{ordermin} pi\u00e8ces \u00b7 m\u00e9langez' },
+    'cat.cart.meter.phone': { en: '<strong>{n}</strong>/{ordermin} pieces', fr: '<strong>{n}</strong>/{ordermin} pièces' },
     'cat.cart.met': { en: '\u00b7 minimum of {ordermin} met \u2713', fr: '\u00b7 minimum de {ordermin} atteint \u2713' },
     'cat.cart.meter.cta': { en: 'Add {short} more of anything \u2192', fr: 'Ajoutez {short} de plus, n\u2019importe quoi \u2192' },
     // The detail modal's meter: the order as it would stand AFTER this add.
-    'cat.detail.meter.short': { en: 'Your order would be <strong>{n} of {ordermin}</strong> pieces \u2014 add {short} more of this or anything else to reach the minimum.', fr: 'Votre commande serait de <strong>{n} pi\u00e8ces sur {ordermin}</strong> \u2014 ajoutez-en {short}, de ceci ou de n\u2019importe quoi d\u2019autre, pour atteindre le minimum.' },
+    'cat.detail.meter.short': { en: 'This item needs <strong>{ordermin}</strong> or more, or pick 1 for a sample.', fr: 'Cet article demande <strong>{ordermin}</strong> pièces ou plus, ou choisissez 1 pour un échantillon.' },
     // Said next to the meter only while THIS line is under five: the two
     // fives are different rules and the customer deserves both in one breath.
     'cat.detail.meter.bulk': { en: '{bulk}+ of this item with one design gets the bulk rate.', fr: '{bulk} et plus de cet article avec un seul visuel : tarif de volume.' },
@@ -1342,8 +1343,37 @@ var SP_LANG = (function() {
     'quote.byoline.err.addfirst': { en: 'Add your garments to the quote first — the button under the estimate.', fr: 'Ajoutez d\'abord vos vêtements à la soumission — le bouton sous l\'estimation.' },
     'quote.byoline.err.ordmin':   { en: 'Orders start at {min} pieces \u2014 add {n} more', fr: 'Les commandes commencent à {min} pièces \u2014 ajoutez-en {n}' },
     'quote.min.order': {
-      en: 'Our minimum is {ordermin} pieces per order and you have {n}. Add {short} more of anything \u2014 mixing items is fine \u2014 and you can check out.',
-      fr: 'Notre minimum est de {ordermin} pi\u00e8ces par commande et vous en avez {n}. Ajoutez-en {short}, n\u2019importe quel article \u2014 vous pouvez m\u00e9langer \u2014 et vous pourrez payer.' },
+      en: 'The minimum is {ordermin} pieces of an item and you have {n}. Add {short} more, or pick Sample.',
+      fr: 'Le minimum est de {ordermin} pi\u00e8ces d\u2019un article et vous en avez {n}. Ajoutez-en {short}, ou choisissez \u00c9chantillon.' },
+    // ── Site minimums and samples (2026-12-07) ──
+    'quote.sample.nocheckout': { en: 'Your cart has a sample, so it goes in as a sample request instead of checkout. Tap “Get my free quote” and we\'ll get back to you within the hour.', fr: 'Votre panier contient un échantillon, alors il part comme demande d’échantillon plutôt qu’au paiement. Touchez « Obtenir ma soumission gratuite » et nous revenons vers vous dans l’heure.' },
+    'quote.min.product.title': { en: 'Below the minimum.', fr: 'Sous le minimum.' },
+    'quote.cart.item.sample': { en: 'Sample', fr: 'Échantillon' },
+    'quote.cart.item.sample_noprice': { en: 'one decorated piece, no price shown', fr: 'une pièce décorée, sans prix affiché' },
+    'quote.cart.item.make_sample': { en: 'Just a sample', fr: 'Juste un échantillon' },
+    'quote.cart.item.order_min': { en: 'Order {min}+ instead', fr: 'Commander {min}+ à la place' },
+    'quote.cart.sample.one': { en: '1 sample, no price', fr: '1 échantillon, sans prix' },
+    'quote.cart.sample.many': { en: '{n} samples, no price', fr: '{n} échantillons, sans prix' },
+    'quote.cart.sample.title.one': { en: '1 sample', fr: '1 échantillon' },
+    'quote.cart.sample.title.many': { en: '{n} samples', fr: '{n} échantillons' },
+    'quote.cart.sample.noprice': { en: 'Samples have no price here. We confirm them with you.', fr: 'Les échantillons n’ont pas de prix ici. Nous les confirmons avec vous.' },
+    'cat.qty.sample': { en: 'Sample', fr: 'Échantillon' },
+    'cat.qty.note.sample': { en: 'Sample: one decorated piece, no price shown', fr: 'Échantillon : une pièce décorée, sans prix affiché' },
+    'cat.card.sample': { en: 'Sample', fr: 'Échantillon' },
+    'cat.card.sample-sub': { en: 'One decorated piece · no price shown', fr: 'Une pièce décorée · sans prix affiché' },
+    'cat.card.sample-cta': { en: 'Sample · request it with your cart', fr: 'Échantillon · demandez-le avec votre panier' },
+    'cat.card.emb-word': { en: 'embroidery', fr: 'broderie' },
+    'cat.cart.meter.item': { en: '{item}: <strong>{n}</strong> of {min}', fr: '{item} : <strong>{n}</strong> sur {min}' },
+    'cat.cart.meter.item.phone': { en: '<strong>{n}</strong>/{min}', fr: '<strong>{n}</strong>/{min}' },
+    'cat.cart.meter.item.cta': { en: 'Add {short} more of it, or make it a sample →', fr: 'Ajoutez-en {short}, ou faites-en un échantillon →' },
+    'cat.cart.met.items': { en: '· minimums met ✓', fr: '· minimums atteints ✓' },
+    'cat.cart.sample.one': { en: '1 sample', fr: '1 échantillon' },
+    'cat.cart.sample.many': { en: '{n} samples', fr: '{n} échantillons' },
+    'cat.detail.sample': { en: 'Sample', fr: 'Échantillon' },
+    'cat.detail.sample.note': { en: 'One decorated piece. No price shown, we confirm it with you.', fr: 'Une pièce décorée. Sans prix affiché, nous la confirmons avec vous.' },
+    'cat.detail.minprice': { en: 'Minimum {min} of this item, or pick Sample', fr: 'Minimum {min} de cet article, ou choisissez Échantillon' },
+    'cat.detail.meter.sample': { en: '<strong>Sample:</strong> one decorated piece, no price shown. It goes in as a sample request with your cart.', fr: '<strong>Échantillon :</strong> une pièce décorée, sans prix affiché. Il part comme demande d’échantillon avec votre panier.' },
+    'cat.detail.meter.min': { en: 'Add at least <strong>{min}</strong> of this item (the minimum counts every colour already in your cart), or pick 1 for a sample.', fr: 'Ajoutez au moins <strong>{min}</strong> de cet article (le minimum compte toutes les couleurs déjà dans votre panier), ou choisissez 1 pour un échantillon.' },
     'quote.byoline.nocheckout':   { en: 'Orders with your own garments are quoted, not checked out — we confirm the count and the blanks when they arrive. Tap “Get my free quote” and we\'ll come back within the hour.', fr: 'Les commandes avec vos propres vêtements sont chiffrées, pas payées en ligne — nous confirmons la quantité et les vêtements à leur arrivée. Touchez « Obtenir ma soumission gratuite » et nous revenons vers vous dans l’heure.' },
     'quote.byo.sides1': { en: '1 side', fr: '1 côté' },
     'quote.byo.qty': { en: 'Qty', fr: 'Qté' },
@@ -1797,6 +1827,13 @@ var SP_LANG = (function() {
     // NOT {min}: that token belongs to the EMBROIDERY minimum, which comes
     // from the pricing engine, is a different number whenever the config
     // moves, and is filled by its own caller. Two minimums, two tokens.
+    // {minprint} / {minemb}: the per-product minimums since 2026-12-07
+    // (components.js SP_MIN_PRINTED / SP_MIN_EMBROIDERED).
+    if (v.indexOf('{minprint}') !== -1 || v.indexOf('{minemb}') !== -1) {
+      var mp = (typeof window !== 'undefined' && window.SP_MIN_PRINTED > 0) ? window.SP_MIN_PRINTED : 5;
+      var me = (typeof window !== 'undefined' && window.SP_MIN_EMBROIDERED > 0) ? window.SP_MIN_EMBROIDERED : 10;
+      v = v.replace(/\{minprint\}/g, String(mp)).replace(/\{minemb\}/g, String(me));
+    }
     if (v.indexOf('{ordermin}') !== -1) {
       var m = (typeof window !== 'undefined' && typeof window.SP_MIN_ORDER === 'number'
                && window.SP_MIN_ORDER > 0) ? window.SP_MIN_ORDER : 5;

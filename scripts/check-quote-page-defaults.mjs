@@ -127,7 +127,7 @@ const unsafe = body.split('\n')
 ok('2g every spQtyBand dereference in the renderer is guarded', unsafe.length === 0,
    `unguarded: ${JSON.stringify(unsafe)}`)
 // 2026-10-17 — the under-5 band and its note are gone: the order minimum is
-// five, so the smallest chip is five. check-order-minimum block I owns this.
+// five, so the smallest chip is five. check-site-minimums owns the minimums now.
 ok('2h no under-5 note remains to guard',
    !/quote\.qty\.under5note/.test(js))
 // The reveal walk must follow the new DOM order or it scrolls past the cards.

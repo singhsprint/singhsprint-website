@@ -99,7 +99,7 @@ function main() {
     { label: 'tier price with a cheaper single',  p: { price_from: 16.95, prices_by_qty: { 1: 26.95, 50: 16.95 } }, qty: 50 },
     { label: 'tier price, no ladder',             p: { price_from: 16.95 },                                          qty: 50 },
     { label: 'tier price, ladder repeats it',     p: { price_from: 16.95, prices_by_qty: { 1: 16.95 } },             qty: 50 },
-    { label: 'small-qty flat pricing',            p: { price_from: 26.95, prices_by_qty: { 1: 26.95 } },             qty: 1 },
+    { label: 'at the printed minimum',            p: { price_from: 18.95, prices_by_qty: { 1: 26.95, 5: 18.95 } },   qty: 5 },
     { label: 'string-keyed ladder',               p: { price_from: 16.95, prices_by_qty: { '1': 26.95 } },           qty: 50 },
   ]
   for (const c of cases) {
@@ -139,11 +139,13 @@ function main() {
        /cat\.card\.oneside/.test(html), true)
   }
 
-  // ── /each branch is qualified too ───────────────────────────────────────
-  {
-    const html = priceLockup({ price_from: 26.95 }, 1)
-    eq('the /each branch says From as well', /cat\.card\.from/.test(html), true)
-    eq('…and reads /each, not /unit', /cat\.card\.pereach/.test(html), true)
+  // ── One piece is a SAMPLE: no price at all (owner, 2026-12-07) ────────
+  // Not the qty-1 rung, not a "from", not price_from: the site shows no price
+  // for a sample anywhere. It wins over a missing price too.
+  for (const p of [{ price_from: 26.95, prices_by_qty: { 1: 26.95 } }, { garment_type: 'hat', price_from: 36.95 }, { price_from: null }]) {
+    const html = priceLockup(p, 1, 5, 10)
+    eq(`sample (${JSON.stringify(p).slice(0, 40)}): no dollar figure`, figures(html).length, 0)
+    eq('…and it says Sample', /data-i18n="cat\.card\.sample"/.test(html), true)
   }
 
   // ── No price, no qualifier — and no invented number ──────────────────────
@@ -168,36 +170,34 @@ function main() {
     }
   }
 
-  // ── An embroidery-only garment under the floor is TAGGED, not mispriced ──
+  // ── Under a product's minimum the card is TAGGED, not mispriced ────────
   // The owner's rule, 2026-10-17: never make an item disappear at a quantity;
-  // tag it. A cap at the 1 rung used to print the stale print-ladder rung as
-  // "/each · Flat price at this tier" — a number the engine refuses. It must
-  // print the smallest run we stitch, per unit, with the minimum on it.
+  // tag it. Since 2026-12-07 the minimum is per product: 5 printed, 10
+  // embroidered (caps and hats are embroidery-only). A card asked about fewer
+  // shows the price at its own minimum, per unit, with the minimum on it.
   {
+    const TAG = /price-tag--min/
     const cap = { garment_type: 'hat', price_from: 36.95, prices_by_qty: { 1: 36.95, 5: 28.95, 10: 21.95 } }
-    const h1 = priceLockup(cap, 1, 5)
-    eq('cap at 1: the headline is the five-piece price, not the stale 1 rung', figures(h1)[0]?.amount, '28.95')
-    eq('cap at 1: priced per unit, not "/each"', /cat\.card\.perunit/.test(h1) && !/cat\.card\.pereach/.test(h1), true)
-    eq('cap at 1: carries the minimum tag', /cat\.card\.embmin/.test(h1) && /Minimum 5/.test(h1), true)
-    eq('cap at 1: does not claim a flat price at this tier', /flat-no-min/.test(h1), false)
-    const h5 = priceLockup(cap, 5, 5)
-    eq('cap at 5: no tag, ordinary card', /cat\.card\.embmin/.test(h5), false)
-    const tee = { garment_type: 'tshirt', price_from: 24.95, prices_by_qty: { 1: 24.95, 5: 18.95 } }
-    const t1 = priceLockup(tee, 1, 5)
-    eq('tee at 1: still /each with its own price', figures(t1)[0]?.amount === '24.95' && /cat\.card\.pereach/.test(t1), true)
-    eq('tee at 1: no embroidery tag', /cat\.card\.embmin/.test(t1), false)
+    const c5 = priceLockup(cap, 5, 5, 10)
+    eq('cap at 5: the headline is the ten-piece price, not the 5 rung', figures(c5)[0]?.amount, '21.95')
+    eq('cap at 5: priced per unit', /cat\.card\.perunit/.test(c5), true)
+    eq('cap at 5: carries "Minimum 10 · embroidery"', TAG.test(c5) && /Minimum 10/.test(c5) && /cat\.card\.emb-word/.test(c5), true)
+    eq('cap at 10: no tag, ordinary card', TAG.test(priceLockup(cap, 10, 5, 10)), false)
+    eq('the embroidered minimum follows its argument', /Minimum 12/.test(priceLockup(cap, 10, 5, 12)), true)
+    const tee = { garment_type: 'tshirt', price_from: 18.95, prices_by_qty: { 1: 24.95, 5: 18.95 } }
+    const t5 = priceLockup(tee, 5, 5, 10)
+    eq('tee at 5: no tag', TAG.test(t5), false)
+    eq('tee at 5: never quotes the 1 rung', /\$24\.95/.test(t5), false)
     // A cap whose ladder has NO rung at or above the floor falls back to its
     // own price_from rather than printing nothing or NaN.
     const bare = { garment_type: 'cap', price_from: 30.95 }
-    eq('cap with no ladder: still prints a price', figures(priceLockup(bare, 1, 5))[0]?.amount, '30.95')
+    eq('cap with no ladder: still prints a price', figures(priceLockup(bare, 5, 5, 10))[0]?.amount, '30.95')
     // The server's word is enough on its own: /api/catalog sets price_min_qty
-    // on the Popular page, where no per-tier ladder exists and the card has
-    // only the garment type to go on — and the garment type can be wrong.
-    const flagged = { garment_type: 'other', price_from: 28.95, price_min_qty: 5 }
-    const hf = priceLockup(flagged, 1, 5)
-    eq('server-flagged at 1: tagged with the server\'s minimum', /Minimum 5/.test(hf) && /cat\.card\.embmin/.test(hf) && /cat\.card\.perunit/.test(hf), true)
-    eq('server-flagged: the tag carries the server\'s number, not the page\'s', /Minimum 10/.test(priceLockup({ ...flagged, price_min_qty: 10 }, 1, 5)), true)
-    eq('server-flagged at 5: no tag', /cat\.card\.embmin/.test(priceLockup(flagged, 5, 5)), false)
+    // when it priced at a larger quantity than asked.
+    const flagged = { garment_type: 'other', price_from: 28.95, price_min_qty: 10 }
+    eq('server-flagged: tagged with the server\'s minimum', /Minimum 10/.test(priceLockup(flagged, 5, 5, 10)) && TAG.test(priceLockup(flagged, 5, 5, 10)), true)
+    eq('server-flagged at 10: no tag', TAG.test(priceLockup(flagged, 10, 5, 10)), false)
+    eq('a forgotten minimum argument still means 5 / 10, not zero', TAG.test(priceLockup(cap, 5)), true)
   }
 
   if (problems.length) {

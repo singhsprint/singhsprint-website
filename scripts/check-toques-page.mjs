@@ -14,7 +14,7 @@
  *          name, email, quantity (5+) and logo.
  *   O1-O9  the order box: the owner's free-toque table at 5-27 (same rule as
  *          the OS), the countdown and when it hides, the button text,
- *          the picker (min 5, starts at 10), the quantity it sends.
+ *          the picker (min 10, starts at 10), the quantity it sends.
  *   W1-W3  the French mirror skips toques.html, the sticky bar skips the
  *          page, no French mirror of it at fr/toques.html.
  *
@@ -65,7 +65,7 @@ const p = S.buildPayload({ lang: 'en', name: 'Sam', email: 'sam@cafe.ca', qty: 2
 ok('P6 the request: landing:toques, the slug, the quantity', p.meta.source === 'landing:toques' && p.meta.landing_slug === 'toques' && p.total_qty === 25 && p.kind === 'quote' && p.service === 'embroidery')
 ok('P7 the logo and the mailing recipient travel with it', p.design_path === 'designs/x.png' && p.designs.length === 1 && p.meta.mailing_recipient === att.mr && p.meta.attribution.utm_campaign === 'toques')
 ok('P8 notes say where it came from and that they saw the deal', /Toque page/.test(p.notes) && /Quantity: 25/.test(p.notes) && /deal banner/.test(p.notes))
-ok('P9 checks: email, 5 minimum, whole numbers', S.validEmail('a@b.ca') && !S.validEmail('a@b') && S.validQty(5) && !S.validQty(4) && !S.validQty(5.5) && S.validQty(250))
+ok('P9 checks: email, 10 minimum (embroidery, 2026-12-07), whole numbers', S.validEmail('a@b.ca') && !S.validEmail('a@b') && S.validQty(10) && !S.validQty(9) && !S.validQty(10.5) && S.validQty(250))
 ok('P10 posts to /api/inbound with the honeypot as website', js.includes("CRM + '/api/inbound'") && /website: s\.honeypot/.test(js) && en.includes('name="sp_hp_7f3"'))
 ok('P11 a page turned off in the OS says so', /d\.enabled === false/.test(js) && S.T.en.off && S.T.fr.off)
 ok('P12 both languages have every message', Object.keys(S.T.en).every((k) => k in S.T.fr))
@@ -93,8 +93,8 @@ ok('O4 French countdown and lines', S.countdownText('2026-12-19', true, S.COPY.f
 ok('O5 the main button and the submit button say "Get my mockup" / "Recevoir ma maquette"',
   /id="tqJump" href="#send">Get my mockup</.test(en) && /id="tqBtn" type="submit">Get my mockup</.test(en)
   && /id="tqJump" href="#send">Recevoir ma maquette</.test(fr) && /id="tqBtn" type="submit">Recevoir ma maquette</.test(fr) && S.T.en.send === 'Get my mockup' && S.T.fr.send === 'Recevoir ma maquette')
-ok('O6 the picker sits above the button: min 5, starts at 10, with the countdown under the banner',
-  [en, fr].every((h) => /id="tqDeal" hidden><\/p>\s*<p class="tq-count" id="tqCount" hidden><\/p>\s*<div class="tq-order"/.test(h) && /id="tqPick" type="number" inputmode="numeric" min="5" step="1" value="10"/.test(h) && h.indexOf('id="tqPick"') < h.indexOf('id="tqJump"')))
+ok('O6 the picker sits above the button: min 10, starts at 10, with the countdown under the banner',
+  [en, fr].every((h) => /id="tqDeal" hidden><\/p>\s*<p class="tq-count" id="tqCount" hidden><\/p>\s*<div class="tq-order"/.test(h) && /id="tqPick" type="number" inputmode="numeric" min="10" step="1" value="10"/.test(h) && h.indexOf('id="tqPick"') < h.indexOf('id="tqJump"')))
 ok('O7 the button fills the form\'s quantity and goes to the form', /jump\.addEventListener\('click'[\s\S]{0,200}setQty\(pickQty\(\)\)[\s\S]{0,200}getElementById\('send'\)/.test(js) && /if \(fq && from !== 'form'\) fq\.value = String\(n\)/.test(js))
 const pay = S.buildPayload({ lang: 'en', name: 'A', email: 'a@b.co', qty: 20, free: 2, uploads: [], path: '/toques' })
 ok('O8 the request carries the quantity and the free ones (the OS works them out again itself)', pay.total_qty === 20 && pay.meta.quantity === 20 && pay.meta.free_qty === 2 && /Free with the deal: 2 \(22 total\)/.test(pay.notes))

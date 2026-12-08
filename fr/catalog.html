@@ -82,7 +82,12 @@
     
     <p  data-i18n="cat.hero.p"><strong id="catCount">4 600</strong> modèles, au prix réel de votre quantité.</p>
     <div class="meta">
-      <span data-i18n="cat.hero.meta1"><strong>Stock et prix</strong> mis à jour chaque jour</span> <span>·</span> <span data-i18n="cat.hero.meta2">Délai habituel de <strong>5 à 10 jours</strong></span> <span>·</span> <span data-i18n="cat.hero.meta3"><strong>À partir de {ordermin} pièces par commande</strong> — mélangez, {ordermin} ou 1 000</span>
+      <span  data-i18n="cat.hero.meta1"><strong>Stock et prix</strong> mis à jour chaque jour</span>
+      <span>·</span>
+      <span  data-i18n="cat.hero.meta2">Délai habituel de <strong>5 à 10 jours</strong></span>
+      <span>·</span>
+      
+      <span  data-i18n="cat.hero.meta3"><strong>À partir de 5 pièces d'un article</strong> - 10 en broderie, ou un échantillon</span>
     </div>
   </section>
 
@@ -191,7 +196,7 @@
       
       <span class="qty-ladder__sep" aria-hidden="true"></span>
       
-      <button type="button" class="qty-tier" data-qty="1"   aria-pressed="false" onclick="setQty(1)">1</button>
+      <button type="button" class="qty-tier" data-qty="1"   aria-pressed="false" onclick="setQty(1)"  data-i18n="cat.qty.sample">Échantillon</button>
       <button type="button" class="qty-tier" data-qty="5"   aria-pressed="false" onclick="setQty(5)">5</button>
       <button type="button" class="qty-tier" data-qty="10"  aria-pressed="false" onclick="setQty(10)">10</button>
       <button type="button" class="qty-tier" data-qty="25"  aria-pressed="false" onclick="setQty(25)">25</button>
