@@ -2777,6 +2777,12 @@
     if (!host || !host.parentNode) return;
     var existing = document.getElementById('spStockChip');
     var caveat = _spAvail && _spAvail.promise && _spAvail.promise.caveat;
+    // Jerico (owner, 2026-12-08): there is no stock sync for this supplier yet,
+    // so EVERY Jerico size is uncounted and the chip said "not yet confirmed"
+    // on every one of its products. That is a fact about our sync, not about
+    // the garment, so it is not shown. A real backorder still is.
+    var _basis0 = _spAvail && _spAvail.promise && _spAvail.promise.basis;
+    if (caveat && _basis0 !== 'backorder' && /jerico/i.test(String((_detailProduct && _detailProduct.supplier_code) || ''))) caveat = null;
     if (!caveat) { if (existing && existing.remove) existing.remove(); return; }
     var chip = existing;
     if (!chip) {
