@@ -5292,7 +5292,7 @@
             // Without this, a hat added from the catalog with no method
             // chosen would default to '' → /api/pricing returns null →
             // live total never resolves.
-            if (it.garment_type === 'hat' || it.garment_type === 'cap') {
+            if (it.garment_type === 'hat' || it.garment_type === 'cap' || it.garment_type === 'quarter_zip') {
               if (it.decoration_type !== 'embroidery') it.decoration_type = 'embroidery';
             }
           });
@@ -5592,7 +5592,7 @@
     // customer). When the cart row is one of these, the per-item
     // picker shows only the Embroidery chip + auto-snaps
     // decoration_type to 'embroidery' so the live price resolves.
-    var EMBROIDERY_ONLY_GARMENTS = { hat: 1, cap: 1 };
+    var EMBROIDERY_ONLY_GARMENTS = { hat: 1, cap: 1, quarter_zip: 1 };   // quarter-zips stitched only since 2026-12-08
     function renderCartItemMethod(idx, current, garmentType, qty) {
       var embroideryOnly = !!(garmentType && EMBROIDERY_ONLY_GARMENTS[garmentType]);
 
@@ -5689,9 +5689,11 @@
       if (embShort) {
         hint = '<span class="ci-method-hint" style="color:#b45309;font-weight:600">'
              + 'Embroidery needs ' + EMB_MIN + '+ pieces of this item - add ' + (EMB_MIN - qtyNum)
-             + ' more' + ((typeof window.spSamplesOn === 'function' && window.spSamplesOn()) ? ', switch to DTG, or make it a sample' : ' or switch to DTG') + '</span>';
+             + ' more' + (embroideryOnly
+                 ? ((typeof window.spSamplesOn === 'function' && window.spSamplesOn()) ? ' or make it a sample' : '')
+                 : ((typeof window.spSamplesOn === 'function' && window.spSamplesOn()) ? ', switch to DTG, or make it a sample' : ' or switch to DTG')) + '</span>';
       } else if (embroideryOnly) {
-        hint = '<span class="ci-method-hint">Caps are embroidery-only on our press</span>';
+        hint = '<span class="ci-method-hint">' + (garmentType === 'quarter_zip' ? 'Quarter-zips are embroidery only' : 'Caps are embroidery-only on our press') + '</span>';
       } else if (!current) {
         hint = '<span class="ci-method-hint">Pick how each item gets decorated</span>';
       } else {

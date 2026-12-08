@@ -834,7 +834,7 @@
   // DTG and priced it as print. Measured on production 2026-10-17, Richardson
   // 112 at one piece: modal $36.95 (DTF), quote page $40.95 (embroidery). The
   // customer saw one number and was asked for another four dollars on the
-  // next page. The list is the same two words as quote.js's; keep them in
+  // next page. The list is the same words as quote.js's; keep them in
   // step, and keep them in step with EMBROIDERY_ONLY_GARMENTS in the CRM's
   // lib/domain/registry.
   // The list itself lives inside the SP_PRICE_LOCKUP block below
@@ -990,7 +990,9 @@
       // selectable. Same sentence the quote page uses.
       if (m.id !== 'Embroidery' && dmczEmbroideryOnly(_detailProduct)) {
         blocked = true;
-        desc = t('cat.detail.capembonly') || 'Caps are embroidery-only on our press';
+        desc = String((_detailProduct && _detailProduct.garment_type) || '').toLowerCase() === 'quarter_zip'
+          ? (t('cat.detail.qzembonly') || 'Quarter-zips are embroidery only')
+          : (t('cat.detail.capembonly') || 'Caps are embroidery-only on our press');
       }
       return '<button type="button" class="dmcz__method' + (blocked ? ' is-blocked' : '') + '"' +
              ' data-method="' + m.id + '" aria-pressed="' + (on && !blocked) + '"' +
@@ -4826,7 +4828,7 @@
   // Garments decorated only by embroidery on this press (owner, 2026-10-17).
   // Same two words as quote.js's EMBROIDERY_ONLY_GARMENTS and the CRM's
   // registry; check-embroidery-minimum C1 holds the two pages together.
-  var SP_EMBROIDERY_ONLY = { hat: 1, cap: 1 };
+  var SP_EMBROIDERY_ONLY = { hat: 1, cap: 1, quarter_zip: 1 };   // quarter-zips stitched only since 2026-12-08
   /**
    * The price on a catalogue card.
    *
