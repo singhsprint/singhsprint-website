@@ -49,7 +49,7 @@ eq('A13 a lone un-flagged 1 is short', short([P({ qty: 1 })]), ['tee:print:1/5']
 eq('A14 sizes win over qty', short([P({ qty: 5, sizes: { S: 2, M: 2 } })]), ['tee:print:4/5'])
 eq('A15 BYO and jersey lines are exempt', short([P({ qty: 2, is_byo: true }), P({ qty: 3, is_jersey: true })]), [])
 eq('A19 the minimums follow their arguments', R.spMinimumProblems([P({ qty: 6 })], 8, 12).length, 1)
-eq('A20 a forgotten argument still means 5 / 10', [R.spLineMinimum(P({})), R.spLineMinimum(E({}))], [5, 10])
+eq('A20 a forgotten argument still means 6 / 12', [R.spLineMinimum(P({})), R.spLineMinimum(E({}))], [6, 12])
 eq('A21 typed quantities: 1 is a sample, 3 goes to 5, 7 stays', [R.spSnapQty(1, 5), R.spSnapQty(3, 5), R.spSnapQty(7, 5), R.spSnapQty(0, 10)],
   [{ sample: true, qty: 1 }, { sample: false, qty: 5 }, { sample: false, qty: 7 }, { sample: true, qty: 1 }])
 
@@ -95,7 +95,7 @@ ok('S7 off: the copy that offers a sample has a twin without it, EN and FR', ['q
 // every wrapper.
 {
   const vm = await import('node:vm')
-  const from = comp.indexOf('window.SP_MIN_PRINTED = 5;'), to = comp.indexOf('// ===== SP_ORDER_METER_START')
+  const from = comp.indexOf('window.SP_MIN_PRINTED = 6;'), to = comp.indexOf('// ===== SP_ORDER_METER_START')
   ok('W0 the minimums section is where it is expected', from > 0 && to > from)
   const sandbox = { document: { addEventListener() {}, dispatchEvent() {}, querySelectorAll() { return [] }, readyState: 'complete' }, CustomEvent: function () {} }
   sandbox.window = sandbox
@@ -106,7 +106,7 @@ ok('S7 off: the copy that offers a sample has a twin without it, EN and FR', ['q
     const line = { product_id: 'tee', qty: 3 }
     sandbox.__out = [sandbox.spMinimumProblems([line]).length, sandbox.spLineMinimum(line), sandbox.spSnapQty(3, 5).qty, sandbox.spSnapQty(1, 5).qty, typeof sandbox.spMinimumMessage(sandbox.spMinimumProblems([line]), 'en')]
   } catch (e) { threw = String(e).slice(0, 120) }
-  eq('W1 every wrapper answers instead of calling itself', [threw, sandbox.__out], [null, [1, 5, 5, 5, 'string']])
+  eq('W1 every wrapper answers instead of calling itself', [threw, sandbox.__out], [null, [1, 6, 5, 5, 'string']])
 }
 
 console.log(`\n${pass} passed, ${fails.length} failed`)

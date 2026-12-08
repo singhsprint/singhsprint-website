@@ -301,21 +301,21 @@ const I18N = {
   coloursAvail:    { en: 'colours available', fr: 'couleurs disponibles' },
   from:            { en: 'From',           fr: 'À partir de' },
   perUnit:         { en: '/unit',          fr: '/unité' },
-  hintEngine:      { en: 'Decorated, 1-side print, at 300+ qty. Smaller orders priced on your quote.',
-                     fr: 'Décoré, impression 1 côté, à 300+ unités. Les petites commandes sont chiffrées dans votre soumission.' },
+  hintEngine:      { en: 'Decorated, 1-side print, at 200+ qty. Smaller orders priced on your quote.',
+                     fr: 'Décoré, impression 1 côté, à 200+ unités. Les petites commandes sont chiffrées dans votre soumission.' },
   // 2026-11-24 — the page leads with the price at the 5-piece minimum, the
   // one a first-time buyer actually pays, and says where it goes with volume.
   // It used to lead with the 250+ price under the word "From".
-  atFive:          { en: 'at 5 pieces',    fr: 'pour 5 pièces' },
+  atFive:          { en: 'at 6 pieces',    fr: 'pour 6 pièces' },
   hintTiersA:      { en: 'Decorated with a 1-side print. Drops to',
                      fr: 'Décoré, impression 1 côté. Descend à' },
-  hintTiersB:      { en: 'at 70 pieces and',  fr: 'à 70 pièces et à' },
-  hintTiersC:      { en: 'at 300 or more.',   fr: 'à 300 et plus.' },
-  metaAtFive:      { en: '/unit at 5 pieces,', fr: '/unité pour 5 pièces,' },
-  metaAt250:       { en: 'at 300+.',           fr: 'à 300+.' },
+  hintTiersB:      { en: 'at 50 pieces and',  fr: 'à 50 pièces et à' },
+  hintTiersC:      { en: 'at 200 or more.',   fr: 'à 200 et plus.' },
+  metaAtFive:      { en: '/unit at 6 pieces,', fr: '/unité pour 6 pièces,' },
+  metaAt250:       { en: 'at 200+.',           fr: 'à 200+.' },
   noteH2:          { en: 'Why we pick it',     fr: 'Pourquoi on le choisit' },
-  hintFloor:       { en: 'Starting tier for this garment category, decorated 1-side at 300+ qty. We&rsquo;ll send your exact per-unit price with the quote.',
-                     fr: 'Palier de départ pour cette catégorie, décoré 1 côté à 300+ unités. Le prix unitaire exact arrive avec votre soumission.' },
+  hintFloor:       { en: 'Starting tier for this garment category, decorated 1-side at 200+ qty. We&rsquo;ll send your exact per-unit price with the quote.',
+                     fr: 'Palier de départ pour cette catégorie, décoré 1 côté à 200+ unités. Le prix unitaire exact arrive avec votre soumission.' },
   ctaQuote:        { en: 'Get a quote →', fr: 'Demander une soumission →' },
   ctaInCatalog:    { en: 'See in catalog', fr: 'Voir dans le catalogue' },
   coloursAria:     { en: 'Available colours', fr: 'Couleurs disponibles' },
@@ -328,7 +328,7 @@ const I18N = {
   fbAvailability:  { en: 'Availability',   fr: 'Disponibilité' },
   outOfStock:      { en: 'Out of stock',   fr: 'En rupture' },
   inStock:         { en: 'In stock',       fr: 'En stock' },
-  none:            { en: ' - ',              fr: ' - ' },
+  none:            { en: '-',                fr: '-' },
 
   // Body sections
   bodyH2Title:     { en: 'Custom printing on the',
@@ -362,8 +362,8 @@ const I18N = {
   // The separate embroidery figure is gone rather than corrected: at 7-11 it
   // sat INSIDE the 7-14 standard, so it read as embroidery being the fast
   // option, and nobody has given a measured embroidery window.
-  bodyP2:          { en: 'Minimum order is 5 pieces of this item for DTG/DTF or 12 for embroidery, any mix of colours, and you can ask for a single piece as a sample first. Standard turnaround is 5-10 business days from approved artwork, and rush in 3 days is available for 25% extra - ask when you request your quote. Local pickup in Sainte-Anne-de-Bellevue is free, and we ship Canada-wide.',
-                     fr: 'Commande minimum de 5 pièces de cet article en DTG/DTF ou de 12 en broderie, toutes couleurs confondues, et vous pouvez d’abord demander une seule pièce comme échantillon. Délai standard : 5 à 10 jours ouvrables à partir de l\'approbation du visuel, et un service accéléré en 3 jours est offert pour 25 % de plus - demandez-le avec votre soumission. Ramassage gratuit à Sainte-Anne-de-Bellevue, et expédition partout au Canada.' },
+  bodyP2:          { en: 'Minimum order is 6 pieces of this item for DTG/DTF or 12 for embroidery, any mix of colours, and you can ask for a single piece as a sample first. Standard turnaround is 5-10 business days from approved artwork, and rush in 3 days is available for 25% extra - ask when you request your quote. Local pickup in Sainte-Anne-de-Bellevue is free, and we ship Canada-wide.',
+                     fr: 'Commande minimum de 6 pièces de cet article en DTG/DTF ou de 12 en broderie, toutes couleurs confondues, et vous pouvez d’abord demander une seule pièce comme échantillon. Délai standard : 5 à 10 jours ouvrables à partir de l\'approbation du visuel, et un service accéléré en 3 jours est offert pour 25 % de plus - demandez-le avec votre soumission. Ramassage gratuit à Sainte-Anne-de-Bellevue, et expédition partout au Canada.' },
 
   specsH2:         { en: 'Specifications', fr: 'Spécifications' },
   specBrand:       { en: 'Brand:',         fr: 'Marque :' },
@@ -419,12 +419,13 @@ function buildPage(p, lang = 'en') {
 
   const priceFrom = resolvedPrice(p);
   const usingFloor = !(typeof p.price_from === 'number' && p.price_from > 0);
-  // Engine prices at the 5-piece minimum, 70 and 300 (main() attaches them).
+  // Engine prices at the 6-piece minimum, 50 and 200 (main() attaches them).
+  // 2026-12-09: the breaks are 6-11 / 12-23 / 24-49 / 50-99 / 100-149 / 150-199 / 200+.
   // 2026-12-08: the breaks are 5-11 / 12-23 / 24-69 / 70-149 / 150-299 / 300+,
   // so 70 and 300 are where the old 50 and 250 prices now start.
   // The tiers are shown only when all three exist and step down; otherwise
   // the page keeps the single "From" price it had.
-  const t5 = p._price5, t50 = p._price70, t250 = p._price300;
+  const t5 = p._price6, t50 = p._price50, t250 = p._price200;
   const hasTiers = !usingFloor && [t5, t50, t250].every(v => typeof v === 'number' && v > 0) && t5 >= t50 && t50 >= t250;
   const oz = fabricOz(p);
   const note = (p.pick_note && p.pick_note[lang]) || (NOTES[slug] && NOTES[slug][lang]) || '';
@@ -439,7 +440,7 @@ function buildPage(p, lang = 'en') {
   const colors = (p.colors || []).slice(0, 24);
   const offers = {
     '@type': 'AggregateOffer',
-    // The real range: 300+ at the bottom, the 5-piece minimum at the top.
+    // The real range: 200+ at the bottom, the 6-piece minimum at the top.
     // highPrice used to be lowPrice + 20, a number nothing produced.
     'lowPrice': (hasTiers ? t250 : priceFrom).toFixed(2),
     'highPrice': (hasTiers ? t5 : priceFrom + 20).toFixed(2),
@@ -635,6 +636,11 @@ ${note ? `
 `;
 }
 
+// The site carries no em dashes (2026-12-08). Supplier descriptions do, so the
+// page is cleaned as it is written, not by a pass over the files afterwards.
+const EM_DASH = new RegExp(String.fromCharCode(8212) + '|&' + 'mdash;', 'g');   // spelled so this file carries none itself
+const noEmDash = (html) => html.replace(EM_DASH, '-');
+
 async function main() {
   console.log(`fetching ${API_URL}`);
   const res = await fetch(API_URL);
@@ -646,9 +652,9 @@ async function main() {
   const products = (data.products || []).slice();
   console.log(`got ${products.length} products`);
 
-  // Prices at the 5-piece minimum, 70 and 300, from the same engine.
+  // Prices at the 6-piece minimum, 50 and 200, from the same engine.
   const sep = API_URL.includes('?') ? '&' : '?';
-  for (const qty of [5, 70, 300]) {
+  for (const qty of [6, 50, 200]) {
     try {
       const r = await fetch(API_URL + sep + 'qty=' + qty);
       if (!r.ok) throw new Error('status ' + r.status);
@@ -684,12 +690,12 @@ async function main() {
     // EN
     const dirEn = path.join(OUT_DIR, slug);
     await fs.mkdir(dirEn, { recursive: true });
-    await fs.writeFile(path.join(dirEn, 'index.html'), buildPage(p, 'en'), 'utf8');
+    await fs.writeFile(path.join(dirEn, 'index.html'), noEmDash(buildPage(p, 'en')), 'utf8');
 
     // FR
     const dirFr = path.join(FR_OUT_DIR, slug);
     await fs.mkdir(dirFr, { recursive: true });
-    await fs.writeFile(path.join(dirFr, 'index.html'), buildPage(p, 'fr'), 'utf8');
+    await fs.writeFile(path.join(dirFr, 'index.html'), noEmDash(buildPage(p, 'fr')), 'utf8');
 
     generated.push({ slug, brand: p.brand, style: p.style_number, name: p.name });
     console.log(`  /p/${slug}  +  /fr/p/${slug}`);

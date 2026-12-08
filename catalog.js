@@ -889,7 +889,7 @@
   function dmczMinLineQty(p) {
     if (!p) return 2;
     var emb = dmczIsEmbroideredWindow(p);
-    var min = emb ? (window.SP_MIN_EMBROIDERED || 10) : (window.SP_MIN_PRINTED || 5);
+    var min = emb ? (window.SP_MIN_EMBROIDERED || 12) : (window.SP_MIN_PRINTED || 6);
     var inCart = 0;
     try {
       SinghsCart.read().items.forEach(function (it) {
@@ -1867,7 +1867,8 @@
   // a savings promise the engine cannot keep. Mirrors QTY_TIER_FLOORS in the
   // CRM domain registry (GET /api/v1/registry).
   // 2026-12-08: the breaks moved to 5-11 / 12-23 / 24-69 / 70-149 / 150-299 / 300+.
-  var DMCZ_BREAKS = [5, 12, 24, 70, 150, 300];
+  // 2026-12-09: 6-11 / 12-23 / 24-49 / 50-99 / 100-149 / 150-199 / 200+.
+  var DMCZ_BREAKS = [6, 12, 24, 50, 100, 150, 200];
   var _dmczBreakPrice = {};   // cache key -> unit price at the next break
 
   function dmczNextBreak(qty) {
@@ -4057,7 +4058,8 @@
   // (PRICE_TIERS in api/cron/sync-algolia) a qty of 1-4 lands on it by itself.
   // 2026-12-08: the engine's breaks (5-11 / 12-23 / 24-69 / 70-149 / 150-299 / 300+).
   // The 500 stop is gone: nothing gets cheaper past 300.
-  const QTY_TIERS = [1, 5, 12, 24, 70, 150, 300];
+  // 2026-12-09: 6-11 / 12-23 / 24-49 / 50-99 / 100-149 / 150-199 / 200+.
+  const QTY_TIERS = [1, 6, 12, 24, 50, 100, 150, 200];
   let _qtyDebounce = null;
 
   // Retained as a no-op: the slider is gone, but a browser holding a cached
@@ -4069,11 +4071,11 @@
   // Named for its old job so every caller keeps working.
   function catMinOrder() {
     return (typeof window !== 'undefined' && typeof window.SP_MIN_PRINTED === 'number'
-            && window.SP_MIN_PRINTED > 0) ? window.SP_MIN_PRINTED : 5;
+            && window.SP_MIN_PRINTED > 0) ? window.SP_MIN_PRINTED : 6;
   }
   function catMinEmb() {
     return (typeof window !== 'undefined' && typeof window.SP_MIN_EMBROIDERED === 'number'
-            && window.SP_MIN_EMBROIDERED > 0) ? window.SP_MIN_EMBROIDERED : 10;
+            && window.SP_MIN_EMBROIDERED > 0) ? window.SP_MIN_EMBROIDERED : 12;
   }
 
   function onQtyInputChanged(val) {
@@ -4884,7 +4886,7 @@
     // 2026-10-17: never make an item disappear at a quantity, tag it): it
     // shows the price at its minimum and says so.
     const embOnly = !!SP_EMBROIDERY_ONLY[String(p.garment_type || '').toLowerCase()];
-    const floor = embOnly ? (minEmb || 10) : (minOrder || 5);
+    const floor = embOnly ? (minEmb || 12) : (minOrder || 6);
     // The server says so too: /api/catalog sets price_min_qty when the price
     // it returned is for a larger quantity than was asked. Either signal tags
     // the card.

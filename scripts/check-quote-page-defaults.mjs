@@ -110,8 +110,8 @@ ok('2d bandQty tolerates a missing band',
 // Without a band the card shows what five pieces cost ("5 for $18.95 each"),
 // priced by the engine at qty 5. It used to print a "From $9.95" floor, the
 // 200+ price, on a card for a 5-piece minimum (2026-11-15).
-ok('2e without a band the card is priced at five pieces, not a From floor',
-   /liveUnitPrice\(t\.product_id, 5, 1, \[\]/.test(js) && /spTierT\('quote\.tiers\.fivefor', '5 for'\)/.test(js) &&
+ok('2e without a band the card is priced at the minimum (six pieces), not a From floor',
+   /liveUnitPrice\(t\.product_id, spOrderMinimum\(\), 1, \[\]/.test(js) && /spTierT\('quote\.tiers\.fivefor', '6 for'\)/.test(js) &&
    !/spTierT\('quote\.tiers\.from', 'From'\) \+ ' ' \+ from/.test(js))
 ok('2f repricing is gated on an actual band',
    /if \(bandQty\) \{/.test(js))
@@ -166,15 +166,17 @@ ok('6a bands are derived per garment and method',
    /spLadderFor\(garmentKey/.test(js))
 ok('6b they are re-derived on every render',
    /SP_QTY_BANDS = spQtyBandsFor\(garmentKey/.test(js))
-ok('6c each band probes at its own minimum',
-   /qty:\s*t\.min/.test(js))
+// 2026-12-09: a band that straddles the shop minimum starts AT the minimum
+// (the engine's first row is 5-11, the shop sells from 6).
+ok('6c each band probes at its own minimum, never under the shop minimum',
+   /var lo = Math\.max\(t\.min, _floor\);/.test(js) && /qty:\s*lo,/.test(js))
 // The literal survives only as a pre-load fallback, and must itself be right.
 ok('6d the surviving literal is named a fallback',
    /SP_QTY_BANDS_FALLBACK/.test(js) && !/var SP_QTY_BANDS = \[/.test(js))
 ok('6e the fallback no longer carries the 250 boundary',
    !/label: '100–249'/.test(js) && !/label: '250\+'/.test(js))
-ok('6f the fallback matches the engine: 150–299 then 300+',
-   /label: '150–299'/.test(js) && /label: '300\+'/.test(js) && !/label: '100–199'/.test(js))
+ok('6f the fallback matches the engine: 6–11 up to 150–199 then 200+',
+   /label: '6–11'/.test(js) && /label: '100–149'/.test(js) && /label: '150–199'/.test(js) && /label: '200\+'/.test(js) && !/label: '300\+'/.test(js))
 // Ids are derived now, so anything that pinned a literal id had to move.
 ok('6g "most popular" is pinned by quantity, not by a literal id',
    /var popular = b\.qty === 24/.test(js))
@@ -323,7 +325,7 @@ ok('11f the translation key is gone with it',
 // Every band the selector can now produce carries a real quantity, so the
 // `|| 50` prefill can no longer fire. That is the whole point of the removal.
 ok('11g every derived band carries a numeric qty',
-   /out\.push\(\{\s*\n?\s*id:\s*'b' \+ t\.min,[\s\S]{0,200}qty:\s+t\.min,/.test(js))
+   /out\.push\(\{\s*\n?\s*id:\s*'b' \+ lo,[\s\S]{0,200}qty:\s+lo,/.test(js))
 // A draft saved before the removal names a band that no longer exists.
 ok('11h a legacy ns draft restores as unanswered, not as a wrong quantity',
    /String\(bandId \|\| ''\) === 'ns'\) return;/.test(js))

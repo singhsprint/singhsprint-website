@@ -226,7 +226,7 @@ ok('C15 …and the floor counts what of the product is already in the cart, neve
 ok('C16 …the site minimums come from the registry (site_min_embroidered), ten until it answers',
    /api\/v1\/registry/.test(cat) && /site_min_embroidered/.test(cat) && /_spEmbMin = \{ overall: 10, by: \{\} \}/.test(cat))
 ok('C17 a printed garment\'s floor is the printed minimum',
-   /var min = emb \? \(window\.SP_MIN_EMBROIDERED \|\| 10\) : \(window\.SP_MIN_PRINTED \|\| 5\);/.test(cat))
+   /var min = emb \? \(window\.SP_MIN_EMBROIDERED \|\| 12\) : \(window\.SP_MIN_PRINTED \|\| 6\);/.test(cat))
 ok('C18 a Sample can be stitched: the embroidery card is never blocked at 1',
    /dmczCurrentQty\(\) !== 1\)/.test(cat))
 ok('C6 the print card on a cap is blocked, with the same sentence the quote page uses',
