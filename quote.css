@@ -1557,3 +1557,18 @@
 @media(max-width:760px){
   #cartAddMore .lc-add{padding:12px;border-radius:16px}
 }
+
+/* Phone tap targets + pinned name bar for the open item (2026-12-09) */
+.lc-stick{position:fixed;top:0;left:0;right:0;z-index:900;display:flex;align-items:center;gap:10px;padding:8px 12px 8px 16px;background:#fff;border-bottom:1px solid #e8e6df;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.lc-stick[hidden]{display:none}
+.lc-stick__name{flex:1;min-width:0;font-weight:800;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:760px){
+  #cartList .lc-s__acts{gap:14px}
+  #cartList .lc-s__edit{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;box-sizing:border-box;font-size:.86rem}
+  #cartList .lc-s__remove{min-height:44px;min-width:44px;padding:0 8px;font-size:.84rem}
+  #cartList .lc-x,.lc-stick .lc-x{width:44px;height:44px}
+  #cartList .ci-picker__opt{min-height:44px;padding:0 14px;display:inline-flex;align-items:center;gap:4px;font-size:.84rem}
+  #cartList .ci-method-chip{min-height:44px;padding:0 18px;font-size:.86rem}
+  #cartList .ci-chip--add{min-height:44px}
+  #cartList .lc-foot input{min-height:44px}
+}

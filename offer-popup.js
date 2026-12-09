@@ -121,6 +121,13 @@
 
   function show() {
     if (!overlay || overlay.classList.contains('show') || dismissed()) return;
+    // Someone already building a quote is not interrupted.
+    if (isQuote) {
+      try {
+        var c = JSON.parse(sessionStorage.getItem('singhsCart_v1') || '{}');
+        if (c && c.items && c.items.length) return;
+      } catch (_) {}
+    }
     overlay.classList.add('show');
     var i = overlay.querySelector('input[name="phone"]');
     if (i && window.matchMedia && window.matchMedia('(min-width:768px)').matches) i.focus();

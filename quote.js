@@ -6781,6 +6781,7 @@
       var lblRemove = _t('quote.cart.item.remove') || 'Remove';
       // Combined-order volume banner: when two or more 5+ lines pool, say
       // so plainly — it's a real discount and the reason to add more items.
+      spOneDefaultMethod(items);
       var _bulkCtx = spBulkContext(items);
       spLcSyncOpen(items);
       spOneApplyLogo(items);
@@ -7379,11 +7380,45 @@
       var items = SinghsCart.read().items;
       if (!spLcIsCatalogRow(items[idx])) return;
       if (_spLcOpen !== idx) { _spLcBack = false; _spLcArtOpen = false; }
+      // Phone: an item that already has placements opens with the long
+      // placement list folded to its chips ("+ Add placement" reopens it).
+      try {
+        if (_spLcOpen !== idx && window.innerWidth <= 760 && (items[idx].placements || []).length) _cartPickerClosedIdx.add(idx);
+      } catch (e) {}
       _spLcOpen = idx;
       _spLcScrollTo = idx;
       spLcClosePanel();
       renderCartList();
     }
+    // Phone: once the open item's header scrolls away, a slim bar keeps its
+    // name and the close button on screen. Fixed, so nothing in the page moves.
+    function spLcStickSync() {
+      var bar = document.getElementById('spLcStick');
+      var card = document.querySelector('#cartList .cart-item.lc--open');
+      var on = false;
+      if (card && window.innerWidth <= 760) {
+        var head = card.querySelector('.lc-head');
+        var hr = head ? head.getBoundingClientRect() : null;
+        var cr = card.getBoundingClientRect();
+        on = !!hr && hr.bottom < 0 && cr.bottom > 160;
+      }
+      if (!on) { if (bar) bar.hidden = true; return; }
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.id = 'spLcStick'; bar.className = 'lc-stick';
+        bar.innerHTML = '<span class="lc-stick__name"></span><button type="button" class="lc-x" onclick="spLcClose()" aria-label="' + escapeAttr(spLcT('quote.one.close', 'Close')) + '">✕</button>';
+        document.body.appendChild(bar);
+      }
+      var nm = card.querySelector('.lc-name');
+      bar.firstChild.textContent = nm ? nm.textContent : '';
+      bar.hidden = false;
+    }
+    (function () {
+      var t = false;
+      var f = function () { if (t) return; t = true; requestAnimationFrame(function () { t = false; spLcStickSync(); }); };
+      window.addEventListener('scroll', f, { passive: true });
+      window.addEventListener('resize', f);
+    })();
     function spLcDone(idx) {
       var it = SinghsCart.read().items[idx];
       if (!it) return;
@@ -7429,6 +7464,7 @@
     }
     var _spLcScrollTo = -1;
     function spLcAfterRender() {
+      try { spLcStickSync(); } catch (e) {}
       document.body.classList.toggle('sp-line-open', _spLcOpen >= 0);
       if (_spLcScrollTo >= 0) {
         var target = _spLcScrollTo; _spLcScrollTo = -1;
@@ -7601,6 +7637,18 @@
     }
     // Fill the gaps. Called from renderCartList with the items it is about to
     // draw, so this render already shows the logo on new items/placements.
+    // Lines with no method yet (older carts) start on Print, the same as a
+    // new line, so the embroider option shows without a click first.
+    function spOneDefaultMethod(items) {
+      var c = SinghsCart.read(), changed = false;
+      (c.items || []).forEach(function (it, idx) {
+        if (!spLcIsCatalogRow(it) || it.decoration_type) return;
+        it.decoration_type = EMBROIDERY_ONLY_GARMENTS[it.garment_type] ? 'embroidery' : 'dtg';
+        if (items && items[idx]) items[idx].decoration_type = it.decoration_type;
+        changed = true;
+      });
+      if (changed) SinghsCart.writeSilent(c);
+    }
     function spOneApplyLogo(items) {
       var c = SinghsCart.read();
       var logo = c.order_logo;
