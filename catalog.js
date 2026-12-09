@@ -4744,7 +4744,7 @@
   // Garments decorated only by embroidery on this press (owner, 2026-10-17).
   // Same two words as quote.js's EMBROIDERY_ONLY_GARMENTS and the CRM's
   // registry; check-embroidery-minimum C1 holds the two pages together.
-  var SP_EMBROIDERY_ONLY = { hat: 1, cap: 1, quarter_zip: 1 };   // quarter-zips stitched only since 2026-12-08
+  var SP_EMBROIDERY_ONLY = { hat: 1, cap: 1 };   // quarter-zips can be printed again (2026-12-09)
   /**
    * The price on a catalogue card.
    *
