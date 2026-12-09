@@ -1519,3 +1519,34 @@
     /* Reserve the photo strip and sizes line so a redraw doesn't shift the window. */
     .lc-thumbs{min-height:88px;align-content:flex-start}
     .lc-avail{min-height:22px}
+
+    /* The item opens in place in "Your order" (2026-12-09), not as a
+       popup: these undo the overlay sizing above for #cartList. */
+    #cartList .cart-item.lc--open{width:auto;max-height:none;height:auto;margin:12px -10px;border:2px solid #1a1a1a;border-radius:18px;box-shadow:0 12px 32px rgba(0,0,0,.08);overflow:clip;background:#fff}
+    #cartList .lc-grab{display:none !important}
+    #cartList .lc-scroll{overflow:visible;min-height:0}
+    #cartList .lc-head{padding:18px 20px 14px}
+    #cartList .lc-name{font-size:1.2rem}
+    #cartList .lc-big{font-size:1.75rem}
+    #cartList .lc-body{grid-template-columns:minmax(0,240px) minmax(0,1fr) !important;gap:22px;padding:18px 20px 6px}
+    #cartList .lc-left{position:static}
+    #cartList .lc-colors{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));max-height:230px}
+    .lc-more{display:flex;flex-direction:column;gap:20px;padding:14px 20px 20px}
+    #cartList .lc-foot{position:sticky;bottom:0;z-index:5;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px))}
+    @media(max-width:900px){
+      body.sp-onepage.sp-line-open .sp-onebar{display:none}
+    }
+    @media(max-width:760px){
+      #cartList .cart-item.lc--open{margin:10px -8px;border-radius:16px}
+      #cartList .lc-head{padding:14px 14px 12px}
+      #cartList .lc-head{flex-wrap:wrap;row-gap:6px}
+      #cartList .lc-head__id{flex:1 1 calc(100% - 52px)}
+      #cartList .lc-name{font-size:1.05rem}
+      #cartList .lc-x{order:2}
+      #cartList .lc-head__price{order:3;flex-basis:100%;text-align:left;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+      #cartList .lc-body{grid-template-columns:1fr !important;gap:14px;padding:14px 14px 4px}
+      #cartList .lc-stage{max-width:260px}
+      #cartList .lc-colors{grid-template-columns:repeat(4,minmax(0,1fr));max-height:none;overflow:visible}
+      .lc-more{padding:12px 14px 16px;gap:18px}
+      #cartList .lc-foot{padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px))}
+    }

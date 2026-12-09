@@ -6801,6 +6801,8 @@
         return '<div class="spComboStrip" data-press="' + pp.press + '" style="flex-basis:100%;display:flex;align-items:center;gap:8px;background:#eefaf1;border:1px solid #bfe8cd;border-radius:10px;padding:9px 12px;font-size:.8rem;color:#155c33;font-weight:600">' +
           '<span aria-hidden="true" style="font-size:.9rem">✓</span><span>' + comboMsg + '</span></div>';
       }).join('');
+      var _cg = host.querySelector('.lc--open .lc-colors'), _cgTop = _cg ? _cg.scrollTop : 0;
+      var _cgIdx = _cg ? _cg.closest('.lc--open').getAttribute('data-idx') : null;
       host.innerHTML = '<h2 class="sp-sec-h">' + escapeAttr(_spT('quote.one.order') || 'Your order') + '</h2>' + comboStrip + items.map(function(it, idx) {
         if (it.is_jersey) return jerseyCartItemHtml(it, idx);
         if (it.is_byo)    return byoCartItemHtml(it, idx);
@@ -6827,9 +6829,9 @@
         // "DTG tote + DTF tee + embroidered hat" cleanly.
         var methodHtml     = renderCartItemMethod(idx, it.decoration_type || '', it.garment_type, it.qty || 0);
         var sizesHtml      = renderCartItemSizes(idx, it.sizes || {}, it.qty || 0, it);
-        // The open line's window: the same renderers, shown in #spSheet.
-        _spLcSheetHtml = spLcOpenHtml(it, idx, { placements: placementsHtml, method: methodHtml, uploads: uploadsHtml });
-        return _saved;
+        // The open line expands in place in the list (owner, 2026-12-09:
+        // no popup). The same renderers as before, inside it.
+        return spLcOpenHtml(it, idx, { placements: placementsHtml, method: methodHtml, uploads: uploadsHtml });
       }).join('') + (spFreeTeeQualifies(items)
         ? '<div id="freeTeeCartRow" style="display:flex;align-items:center;justify-content:space-between;'
           + 'gap:12px;padding:12px 14px;border:1px dashed #1b6a44;border-radius:12px;'
@@ -6840,6 +6842,7 @@
         : '');
 
       spLcRenderSheet();
+      if (_cgIdx !== null && String(_spLcOpen) === _cgIdx) { var _cg2 = host.querySelector('.lc--open .lc-colors'); if (_cg2) _cg2.scrollTop = _cgTop; }
       spMixProbe(items);
       spMixPopFix();
       // Inject per-row swatches + fetch live unit prices.
@@ -6998,6 +7001,7 @@
         // A line was just added (tier pick, the add sheet, another colour):
         // it opens so the customer finishes it.
         _spLcOpen = n - 1; _spLcBack = false; _spLcArtOpen = false;
+        _spLcScrollTo = n - 1;
       }
       if (_spLcOpen >= n || (_spLcOpen >= 0 && !spLcIsCatalogRow(items[_spLcOpen]))) _spLcOpen = -1;
       _spLcCount = n;
@@ -7080,7 +7084,7 @@
         ? (spLcT('quote.one.logo.using', 'Logo: {f} (your order logo)')).replace('{f}', _ol.filename || 'logo')
         : (hasArt ? spLcT('quote.one.logo.attached', 'Artwork attached') : spLcT('quote.one.logo.none', 'No logo on this item yet'));
       return '' +
-        '<div class="cart-item lc lc--open" data-idx="' + idx + '" role="dialog" aria-modal="true" aria-label="' + escapeAttr(it.name || '') + '">' +
+        '<div class="cart-item lc lc--open" data-idx="' + idx + '" role="group" aria-label="' + escapeAttr(it.name || '') + '">' +
         '  <div class="lc-grab" aria-hidden="true"></div>' +
         '  <div class="lc-head">' +
         '    <div class="lc-head__id">' +
@@ -7110,6 +7114,9 @@
         '          </div>' +
         '          <div class="lc-colors" id="ci-swatches-' + idx + '">' + (_spRowColors[it.product_id] ? spLcColorsHtml(spLcColorList(_spRowColors[it.product_id], it.color_id), it.color_id) : '<div class="lc-loading">' + escapeAttr(spLcT('quote.lc.loadingcolors', 'Loading colours…')) + '</div>') + '</div>' +
         '        </div>' +
+        '      </div>' +
+        '    </div>' +
+        '    <div class="lc-more">' +
         '        <div class="lc-sec lc-where">' +
         '          <div class="lc-sec__h"><span>' + escapeAttr(spLcT('quote.one.where', 'Where to print')) + '</span></div>' +
                    parts.placements +
@@ -7124,7 +7131,6 @@
         (hasArt ? '<button type="button" id="spCartCzBtn-' + idx + '" class="lc-czbtn' + (spCartHasMockup(it) ? ' is-ready' : '') + '" onclick="spLaunchCartCustomizer(' + idx + ')">' + (spCartHasMockup(it) ? escapeAttr(spLcT('quote.lc.mockupready', '✓ Mockup ready · edit')) : escapeAttr(spLcT('quote.lc.preview', 'Preview my logo on it'))) + '</button>' : '') +
         '        </div>' +
         '        <div class="lc-sec lc-specs" id="ci-specs-' + idx + '">' + spLcSpecsHtml(_spRowProducts[it.product_id]) + '</div>' +
-        '      </div>' +
         '    </div>' +
         '  </div>' +
         '  <div class="lc-foot">' +
@@ -7229,7 +7235,7 @@
           btn.classList.add('is-on'); btn.setAttribute('aria-pressed', 'true');
           var nameEl = document.getElementById('ci-color-' + idx);
           if (nameEl) { nameEl.textContent = c.name; nameEl.classList.remove('is-missing'); }
-          var mc = document.querySelector('#spSheet .lc-morecol'); if (mc) mc.disabled = false;
+          var mc = document.querySelector('#cartList .lc-morecol'); if (mc) mc.disabled = false;
           spLcMsg(idx, '');
           spLcPaintPhotos(idx, fresh, c);
           spRecolorMockups(idx, c.color_id);
@@ -7320,8 +7326,8 @@
     }
     function spLcToggleArt() {
       _spLcArtOpen = !_spLcArtOpen;
-      var b = document.querySelector('#spSheet .lc-art__body'); if (b) b.hidden = !_spLcArtOpen;
-      var t = document.querySelector('#spSheet .lc-art__toggle'); if (t) t.setAttribute('aria-expanded', String(_spLcArtOpen));
+      var b = document.querySelector('#cartList .lc-art__body'); if (b) b.hidden = !_spLcArtOpen;
+      var t = document.querySelector('#cartList .lc-art__toggle'); if (t) t.setAttribute('aria-expanded', String(_spLcArtOpen));
     }
 
     // "$11.95 each at 100+" - next break of the same ladder as catalog.js
@@ -7374,6 +7380,7 @@
       if (!spLcIsCatalogRow(items[idx])) return;
       if (_spLcOpen !== idx) { _spLcBack = false; _spLcArtOpen = false; }
       _spLcOpen = idx;
+      _spLcScrollTo = idx;
       spLcClosePanel();
       renderCartList();
     }
@@ -7382,13 +7389,14 @@
       if (!it) return;
       if (!spLcValid(it)) {
         spLcMsg(idx, spLcT('quote.lc.needcolour', 'Pick a colour to save this item'));
-        var g = document.querySelector('#spSheet .lc-colors');
+        var g = document.querySelector('#cartList .lc-colors');
         if (g) { try { g.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }
-        var card = document.querySelector('#spSheet .lc--open');
+        var card = document.querySelector('#cartList .lc--open');
         if (card) { card.classList.remove('lc-shake'); void card.offsetWidth; card.classList.add('lc-shake'); }
         return;
       }
       _spLcOpen = -1;
+      _spLcScrollTo = idx;
       if (window.spTrack) window.spTrack('quote_line_saved', { idx: idx, product_id: it.product_id });
       renderCartList();
     }
@@ -7396,6 +7404,7 @@
     // "Pick a colour" until it has one, and checkout opens it again.
     function spLcClose() {
       if (_spLcOpen < 0) return;
+      _spLcScrollTo = _spLcOpen;
       _spLcOpen = -1;
       renderCartList();
     }
@@ -7404,6 +7413,7 @@
       if (!spLcIsCatalogRow(items[idx])) return;
       spOnePayClose();
       _spLcOpen = idx;
+      _spLcScrollTo = idx;
       renderCartList();
     }
     function spLcAddColour(idx) {
@@ -7417,7 +7427,20 @@
       cart.items.push(copy);
       SinghsCart.write(cart);   // the copy opens (spLcSyncOpen)
     }
+    var _spLcScrollTo = -1;
     function spLcAfterRender() {
+      document.body.classList.toggle('sp-line-open', _spLcOpen >= 0);
+      if (_spLcScrollTo >= 0) {
+        var target = _spLcScrollTo; _spLcScrollTo = -1;
+        setTimeout(function () {
+          var el = document.querySelector('#cartList .cart-item[data-idx="' + target + '"]');
+          if (!el) return;
+          var r = el.getBoundingClientRect();
+          if (r.top < 60 || r.top > window.innerHeight * 0.5) {
+            try { window.scrollTo({ top: window.pageYOffset + r.top - 80, behavior: 'smooth' }); } catch (e) {}
+          }
+        }, 30);
+      }
       document.body.classList.toggle('sp-onepage', SinghsCart.read().items.length > 0);
       if (SinghsCart.read().items.length > 0) spOneSetup();
       spOneRenderLogo();
@@ -7445,7 +7468,7 @@
       var panel = document.getElementById('spLcAddPanel');
       if (!panel || panel.hidden) return;
       panel.hidden = true;
-      if (_spLcOpen < 0 && !_spPayOpen) document.body.classList.remove('sp-sheet-open');
+      if (!_spPayOpen) document.body.classList.remove('sp-sheet-open');
       var b = document.getElementById('spLcAddBtn'); if (b) b.setAttribute('aria-expanded', 'false');
     }
     var _spLcGarment = null;
@@ -7857,7 +7880,7 @@
         host.className = 'sp-sheet sp-paysheet';
         document.body.appendChild(host);
       }
-      if (!_spPayOpen) { host.hidden = true; host.innerHTML = ''; if (_spLcOpen < 0) document.body.classList.remove('sp-sheet-open'); return; }
+      if (!_spPayOpen) { host.hidden = true; host.innerHTML = ''; document.body.classList.remove('sp-sheet-open'); return; }
       var items = SinghsCart.read().items || [];
       var rows = items.map(function (it, idx) {
         if (!spLcIsCatalogRow(it) || !(typeof spSizesApplyTo === 'function' && spSizesApplyTo(it))) return '';
