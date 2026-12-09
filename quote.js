@@ -7032,6 +7032,23 @@
       return spLcPlacements(it).some(function (p) { return !!cartItemFiles[idx + '_' + p]; });
     }
 
+    // Which logo an item carries: 'order' (the whole-order logo), 'own'
+    // (art uploaded for this item only) or 'none'.
+    function spLcLogoKind(idx, it) {
+      var pd = it.placement_designs || {};
+      var keys = Object.keys(pd);
+      var own = keys.some(function (k) { return pd[k] && !pd[k].from_order_logo; }) ||
+                spLcPlacements(it).some(function (p) { return !!cartItemFiles[idx + '_' + p]; });
+      if (own) return 'own';
+      if (keys.some(function (k) { return pd[k] && pd[k].from_order_logo; })) return 'order';
+      if (spCartHasMockup(it) || it.design_path) return 'own';
+      return 'none';
+    }
+    function spOneLogoThumb(logo) {
+      var isImg = /^image\/(png|jpe?g|gif|webp|svg)/i.test(logo.mime || '') || /\.(png|jpe?g|gif|webp|svg)$/i.test(logo.filename || '');
+      return (isImg && logo.signed_url) ? '<img src="' + escapeAttr(logo.signed_url) + '" alt=""/>' : '<span>' + escapeAttr(((logo.filename || '').split('.').pop() || '').toUpperCase()) + '</span>';
+    }
+
     // ---- the row in "Your order" -----------------------------------------
     function spLcSavedHtml(it, idx) {
       var label = (it.color_name || '').replace(/_\d+$/, '');
@@ -7058,6 +7075,13 @@
         '    <span class="lc-s__name">' + escapeAttr(it.name || '') + '</span>' +
         '    <span class="lc-s__facts">' + colour + '<span class="lc-s__sep">·</span>' + qty + ' ' + escapeAttr(spLcT('quote.lc.pcs', 'pcs')) + '</span>' +
         '    <span class="lc-s__facts lc-s__spots">' + escapeAttr(spots) + ' · ' + escapeAttr(spLcMethodLabel(it)) + '</span>' +
+        (function () {
+          var k = spLcLogoKind(idx, it);
+          return '    <span class="lc-s__tag lc-s__tag--' + k + '">' + escapeAttr(
+            k === 'order' ? spLcT('quote.one.tag.order', 'Order logo')
+            : k === 'own' ? spLcT('quote.one.tag.own', 'Own logo')
+            : spLcT('quote.one.tag.none', 'No logo yet')) + '</span>';
+        })() +
         '  </span>' +
         '  <span class="lc-s__side">' +
         '    <span class="lc-s__price" id="ci-sprice-' + idx + '">' + price + '</span>' +
@@ -7081,6 +7105,7 @@
       // only then is the per-spot upload list folded behind a link.
       var _pls = it.placements || [];
       var coveredByOrder = !!(_ol && _pls.length && _pls.every(function (p) { return _pd[p] && _pd[p].from_order_logo; }));
+      var _kind = spLcLogoKind(idx, it);
       var artLine = _ol && Object.keys(_pd).some(function (p) { return _pd[p] && _pd[p].from_order_logo; })
         ? (spLcT('quote.one.logo.using', 'Logo: {f} (your order logo)')).replace('{f}', _ol.filename || 'logo')
         : (hasArt ? spLcT('quote.one.logo.attached', 'Artwork attached') : spLcT('quote.one.logo.none', 'No logo on this item yet'));
@@ -7124,11 +7149,18 @@
         '        </div>' +
         '        <div class="lc-sec lc-how">' + parts.method + '</div>' +
         '        <div class="lc-sec lc-art">' +
-        (coveredByOrder
-          ? '          <div class="lc-art__line"><span>' + escapeAttr(artLine) + '</span>' +
-            '            <button type="button" class="lc-art__toggle" onclick="spLcToggleArt()" aria-expanded="' + _spLcArtOpen + '">' + escapeAttr(spLcT('quote.one.logo.diff', 'Use a different logo')) + '</button></div>' +
-            '          <div class="lc-art__body"' + (_spLcArtOpen ? '' : ' hidden') + '>' + parts.uploads + '</div>'
-          : '          <div class="lc-sec__h"><span>' + escapeAttr(spLcT('quote.one.logo.item', 'Your logo')) + '</span></div>' + parts.uploads) +
+        '          <div class="lc-sec__h"><span>' + escapeAttr(spLcT('quote.one.logo.sec', 'Logo')) + '</span></div>' +
+        (_kind === 'own'
+          // Art chosen for this item only: its uploads show, labelled as such.
+          ? '          <p class="lc-art__scope">' + escapeAttr(spLcT('quote.one.logo.ownscope', 'This item only.')) + '</p>' + parts.uploads
+          : (coveredByOrder || _kind === 'order'
+              ? '          <div class="lc-art__status"><span class="sp-ol__thumb">' + spOneLogoThumb(_ol || {}) + '</span>' +
+                '<span class="lc-art__txt"><strong>' + escapeAttr(spLcT('quote.one.logo.usingorder', 'Using your order logo')) + '</strong><span>' + escapeAttr((_ol && _ol.filename) || '') + '</span></span></div>'
+              : '          <div class="lc-art__status lc-art__status--none"><span class="lc-art__txt"><strong>' + escapeAttr(spLcT('quote.one.logo.none', 'No logo yet')) + '</strong></span>' +
+                '<label class="lc-art__main" for="spOrderLogoInput">' + escapeAttr(spLcT('quote.one.logo.addorder', 'Add one logo for the whole order')) + '</label></div>') +
+            '          <button type="button" class="lc-art__toggle" onclick="spLcToggleArt()" aria-expanded="' + _spLcArtOpen + '">' +
+              escapeAttr(_kind === 'order' ? spLcT('quote.one.logo.diff', 'Use a different logo on this item only') : spLcT('quote.one.logo.justthis', 'or upload one for this item only')) + '</button>' +
+            '          <div class="lc-art__body"' + (_spLcArtOpen ? '' : ' hidden') + '>' + parts.uploads + '</div>') +
         (hasArt ? '<button type="button" id="spCartCzBtn-' + idx + '" class="lc-czbtn' + (spCartHasMockup(it) ? ' is-ready' : '') + '" onclick="spLaunchCartCustomizer(' + idx + ')">' + (spCartHasMockup(it) ? escapeAttr(spLcT('quote.lc.mockupready', '✓ Mockup ready · edit')) : escapeAttr(spLcT('quote.lc.preview', 'Preview my logo on it'))) + '</button>' : '') +
         '        </div>' +
         '        <div class="lc-sec lc-specs" id="ci-specs-' + idx + '">' + spLcSpecsHtml(_spRowProducts[it.product_id]) + '</div>' +
@@ -7282,7 +7314,7 @@
       thumbs.innerHTML = (views.length > 1 ? views.map(function (u, i) {
         return '<button type="button" class="lc-thumb' + (i === at ? ' is-on' : '') + '" data-i="' + i + '" data-src="' + escapeAttr(u) + '" aria-label="' + (i === 0 ? 'Front' : 'Back') + '"><img src="' + imgUrl(u) + '" alt=""/></button>';
       }).join('') : '') +
-        (spCartHasMockup(it) ? '' : '<div class="lc-thumbs__hint">' + escapeAttr(spLcT('quote.lc.uploadhint', 'Upload artwork to see it here')) + '</div>');
+        '';
       thumbs.querySelectorAll('.lc-thumb').forEach(function (b) {
         b.addEventListener('click', function () {
           img.src = imgUrl(b.getAttribute('data-src'));
@@ -7482,6 +7514,7 @@
       spOneRenderLogo();
       if (_spPayOpen) spOneRenderPay();
       spOneSync();
+      document.documentElement.classList.remove('sp-one-boot');
     }
 
     // ---- "+ Add another item" sheet --------------------------------------
@@ -7756,11 +7789,15 @@
         return;
       }
       if (logo && logo.path) {
-        var isImg = /^image\/(png|jpe?g|gif|webp|svg)/i.test(logo.mime || '') || /\.(png|jpe?g|gif|webp|svg)$/i.test(logo.filename || '');
-        var thumb = (isImg && logo.signed_url) ? '<img src="' + escapeAttr(logo.signed_url) + '" alt=""/>' : '<span>' + escapeAttr(((logo.filename || '').split('.').pop() || '').toUpperCase()) + '</span>';
+        var thumb = spOneLogoThumb(logo);
+        var nOrder = items.filter(function (it) { return spLcLogoKind(all.indexOf(it), it) === 'order'; }).length;
+        var nOwn = items.length - nOrder;
+        var onTxt = nOwn
+          ? spLcT('quote.one.logo.onsome', 'on {a} of {n} items · {o} with its own logo').replace('{a}', nOrder).replace('{n}', items.length).replace('{o}', nOwn)
+          : (items.length === 1 ? spLcT('quote.one.logo.onone', 'on your item') : spLcT('quote.one.logo.onalln', 'on all {n} items').replace('{n}', items.length));
         body.innerHTML = '<div class="sp-ol__file">' +
           '<span class="sp-ol__thumb">' + thumb + '</span>' +
-          '<span class="sp-ol__name"><strong>' + escapeAttr(logo.filename || 'logo') + '</strong><span>✓ ' + escapeAttr(spLcT('quote.one.logo.onall', 'on every item')) + '</span></span>' +
+          '<span class="sp-ol__name"><strong>' + escapeAttr(logo.filename || 'logo') + '</strong><span>✓ ' + escapeAttr(onTxt) + '</span></span>' +
           '<label class="sp-ol__change" for="spOrderLogoInput">' + escapeAttr(spLcT('quote.one.logo.change', 'Change')) + '</label>' +
           '<button type="button" class="sp-ol__remove" onclick="spOneClearLogo()">' + escapeAttr(spLcT('quote.cart.item.remove', 'Remove')) + '</button>' +
           '</div>' + err;
@@ -7801,8 +7838,8 @@
         var logo = document.createElement('section');
         logo.id = 'spOrderLogo';
         logo.className = 'sp-card sp-ol';
-        logo.innerHTML = '<h2 class="sp-sec-h" data-i18n="quote.one.logo.h">' + escapeAttr(lang('quote.one.logo.h', 'Your logo')) + '</h2>' +
-          '<p class="sp-sec-sub" data-i18n="quote.one.logo.sub">' + escapeAttr(lang('quote.one.logo.sub', 'Goes on every item. Use a different one on any item in Edit.')) + '</p>' +
+        logo.innerHTML = '<h2 class="sp-sec-h" data-i18n="quote.one.logo.h">' + escapeAttr(lang('quote.one.logo.h', 'One logo for your whole order')) + '</h2>' +
+          '<p class="sp-sec-sub" data-i18n="quote.one.logo.sub">' + escapeAttr(lang('quote.one.logo.sub', 'Goes on every item.')) + '</p>' +
           '<div class="sp-ol__body"></div>' +
           '<input type="file" id="spOrderLogoInput" accept=".png,.jpg,.jpeg,.pdf,.ai,.psd,.svg" style="display:none" onchange="spOneSetLogo(this.files && this.files[0])"/>';
         card.parentNode.insertBefore(logo, card.nextSibling);
@@ -7839,7 +7876,7 @@
           '<div class="sp-onetotal__sum"><span class="sp-one-pcs"></span><strong class="sp-one-total">$-</strong></div>' +
           '<button type="button" class="sp-one-quote" onclick="spOneQuote()" data-i18n="quote.one.quote">' + escapeAttr(lang('quote.one.quote', 'Get my quote')) + '</button>' +
           '<button type="button" class="sp-one-pay" onclick="spOnePay()" data-i18n="quote.one.pay">' + escapeAttr(lang('quote.one.pay', 'Pay now')) + '</button>' +
-          '<p class="sp-onetotal__note" data-i18n="quote.one.note">' + escapeAttr(lang('quote.one.note', 'No payment for a quote. We reply within the hour, 9am-6pm, with a mockup you approve before we print. Paying now? We ask for sizes at checkout.')) + '</p>';
+          '<p class="sp-onetotal__note" data-i18n="quote.one.note">' + escapeAttr(lang('quote.one.note', 'No payment needed for a quote.')) + '</p>';
         panel.insertBefore(tc, panel.firstChild);
       }
       document.addEventListener('keydown', function (e) {
@@ -8597,12 +8634,12 @@
       }).map(_placementLabel);
       var price = delta > 0
         ? '+$' + (delta % 1 === 0 ? delta.toFixed(0) : delta.toFixed(2)) + spMixT('quote.cart.emb.perpc', '/pc') : '';
-      var sub = spMixT('quote.cart.emb.sub', 'Stitched in thread instead of printed.');
+      var sub = '';
       if (others.length === 1) {
-        sub += ' ' + spMixT('quote.cart.emb.stays1', 'The {p} stays printed.').replace('{p}', others[0]);
+        sub += spMixT('quote.cart.emb.stays1', 'The {p} stays printed.').replace('{p}', others[0]);
       } else if (others.length > 1) {
         var last = others.pop();
-        sub += ' ' + spMixT('quote.cart.emb.staysn', '{p} stay printed.')
+        sub += spMixT('quote.cart.emb.staysn', '{p} stay printed.')
           .replace('{p}', others.join(', ') + ' ' + spMixT('quote.cart.emb.and', 'and') + ' ' + last);
       }
       return '<button type="button" class="ci-offer' + (on ? ' is-on' : '') + '" role="checkbox" aria-checked="' + (on ? 'true' : 'false') +
@@ -8611,7 +8648,7 @@
         '<span class="ci-offer__body"><span class="ci-offer__title">' +
           escapeAttr(spMixT('quote.cart.emb.title', 'Embroider the {p} logo').replace('{p}', _placementLabel(spot))) +
           (price ? ' <span class="ci-offer__price">' + escapeAttr(price) + '</span>' : '') +
-        '</span><span class="ci-offer__sub">' + escapeAttr(sub) + '</span></span></button>';
+        '</span>' + (sub ? '<span class="ci-offer__sub">' + escapeAttr(sub) + '</span>' : '') + '</span></button>';
     }
     // Price the row both ways (that spot stitched, that spot printed) at the
     // qty and pool each would really land in, and show the difference.
@@ -9539,8 +9576,7 @@
       }
       if (!priced) priced = std;
       var html = '<label style="display:block">' + spTierT('quote.qty.h', 'How many do you need?') + '</label>' +
-        '<p style="font-size:.82rem;color:#888;margin:2px 0 10px">' +
-        spTierT('quote.qty.sub', 'A rough count is fine - you’ll fine-tune exact sizes later. Quantity drives your per-unit price.') + '</p>' +
+        '<div style="height:8px"></div>' +
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin-bottom:10px">';
       SP_QTY_BANDS.forEach(function (b) {
         var on = spQtyBand && spQtyBand.id === b.id;
@@ -9741,8 +9777,7 @@
           premium:  spTierT('quote.tiers.premium', 'Premium'),
         };
         var html = '<label style="display:block">' + spTierT('quote.tiers.h', 'Blank quality') + '</label>' +
-          '<p style="font-size:.82rem;color:#888;margin:2px 0 10px">' +
-          spTierT('quote.tiers.sub', 'Pick a quality tier - we handle the blank. Price updates live; you can order right away.') + '</p>';
+          '<div style="height:8px"></div>';
         html += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">';
         tiers.forEach(function(t) {
           var from = (typeof t.price_from === 'number') ? ('$' + t.price_from.toFixed(2)) : '';

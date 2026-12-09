@@ -1586,3 +1586,22 @@
 @media(min-width:1151px){
   #cartList .lc-colors{max-height:330px}
 }
+
+/* Held back until the one-page quote is drawn (see the inline script at <body>) */
+html.sp-one-boot .page-header,html.sp-one-boot .customizer-layout{visibility:hidden}
+
+/* Whole-order logo vs this-item-only logo (2026-12-09) */
+.lc-s__tag{display:inline-block;align-self:flex-start;margin-top:4px;font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:50px;background:#f3f2ec;color:#444}
+.lc-s__tag--order{background:#eef7d0;color:#3d4a00}
+.lc-s__tag--own{background:#1a1a1a;color:#e8ff3c}
+.lc-s__tag--none{background:#fff4e0;color:#8a5200}
+.lc-art__status{display:flex;align-items:center;gap:12px;border:1px solid #e0ddd2;border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.lc-art__status--none{flex-wrap:wrap;justify-content:space-between;background:#fafaf6}
+.lc-art__txt{display:flex;flex-direction:column;min-width:0;font-size:.9rem}
+.lc-art__txt span{font-size:.8rem;color:#666;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lc-art__main{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:50px;background:#1a1a1a;color:#e8ff3c;font-weight:700;font-size:.88rem;cursor:pointer}
+.lc-art__toggle{display:inline-flex;align-items:center;min-height:44px}
+.lc-art__scope{margin:0 0 10px;font-size:.84rem;color:#555}
+
+/* Trimmed helper text (2026-12-09) */
+[data-i18n="quote.cart.empty.sub"],[data-i18n="quote.reassure.copy"],.sp-help__sub,[data-i18n="quote.step1.desc"],.cart-add-more__hint{display:none !important}
