@@ -1259,6 +1259,7 @@ var SP_LANG = (function() {
     'quote.one.logo.attached': { en: 'Artwork attached', fr: 'Visuel joint' },
     'quote.one.logo.none': { en: 'No logo on this item yet', fr: 'Pas encore de logo sur cet article' },
     'quote.one.logo.diff': { en: 'Use a different logo', fr: 'Utiliser un autre logo' },
+    'quote.one.logo.item': { en: 'Logo for this item', fr: 'Logo pour cet article' },
     'quote.one.where': { en: 'Where to print', fr: 'Où imprimer' },
     'quote.one.save': { en: 'Save', fr: 'Enregistrer' },
     'quote.one.close': { en: 'Close', fr: 'Fermer' },

@@ -6910,6 +6910,8 @@
     // product window both show it; the window asks again when the colour
     // changes, since the colour picks the variant (and its price).
     var _spLcUnit = {};          // idx -> last unit price painted
+    var _spLcNextTxt = {};       // idx -> last next-break line
+    var _spLcPromiseTxt = {};    // product|colour -> last delivery sentence
     function spPaintRowLivePrice(idx, it, _bulkCtx) {
         var _lp = spLinePricing(it, _bulkCtx);
         var _t = (typeof SP_LANG !== 'undefined' && SP_LANG.t) ? SP_LANG.t : function(){ return ''; };
@@ -7036,7 +7038,9 @@
         : '<span class="lc-s__needs">' + escapeAttr(spLcT('quote.one.pickcolour', 'Pick a colour')) + '</span>';
       var price = it.is_sample === true
         ? '<span class="lc-s__sub">' + escapeAttr(spLcT('quote.cart.item.sample', 'Sample')) + '</span>'
-        : '<span class="lc-s__unit">…</span>';
+        : (_spLcUnit[idx] != null
+            ? '<span class="lc-s__sub">' + spOneMoney(_spLcUnit[idx] * qty) + '</span><span class="lc-s__unit">' + spOneMoney(_spLcUnit[idx]) + (spLcT('quote.one.perpc', '/pc')) + '</span>'
+            : '<span class="lc-s__unit">…</span>');
       return '' +
         '<div class="cart-item lc lc--saved" data-idx="' + idx + '">' +
         '  <button type="button" class="lc-s__hit" onclick="spLcOpenLine(' + idx + ')" aria-label="' + escapeAttr(spLcT('quote.lc.edit', 'Edit') + ' ' + (it.name || '')) + '"></button>' +
@@ -7068,6 +7072,10 @@
       var hasArt = spLcHasArt(idx, it);
       var _ol = spOneCartLogo();
       var _pd = it.placement_designs || {};
+      // The order logo covers this item when every print spot carries it;
+      // only then is the per-spot upload list folded behind a link.
+      var _pls = it.placements || [];
+      var coveredByOrder = !!(_ol && _pls.length && _pls.every(function (p) { return _pd[p] && _pd[p].from_order_logo; }));
       var artLine = _ol && Object.keys(_pd).some(function (p) { return _pd[p] && _pd[p].from_order_logo; })
         ? (spLcT('quote.one.logo.using', 'Logo: {f} (your order logo)')).replace('{f}', _ol.filename || 'logo')
         : (hasArt ? spLcT('quote.one.logo.attached', 'Artwork attached') : spLcT('quote.one.logo.none', 'No logo on this item yet'));
@@ -7080,17 +7088,17 @@
         '      <div class="lc-name">' + escapeAttr(it.name || '') + '</div>' +
         '    </div>' +
         '    <div class="lc-head__price">' +
-        '      <div class="lc-big" id="ci-big-' + idx + '">$-</div>' +
-        '      <div class="lc-unit" id="ci-unit-' + idx + '">/unit</div>' +
-        '      <div class="lc-next" id="ci-next-' + idx + '"></div>' +
-        '      <div class="lc-promise" id="ci-promise-' + idx + '"></div>' +
+        '      <div class="lc-big" id="ci-big-' + idx + '">' + (_spLcUnit[idx] != null ? spOneMoney(_spLcUnit[idx]) : '$-') + '</div>' +
+        '      <div class="lc-unit" id="ci-unit-' + idx + '">' + escapeAttr((spLcT('quote.lc.unit', '/unit · {n}-side print')).replace(/\{n\}/g, Math.max(1, (it.placements || []).length))) + '</div>' +
+        '      <div class="lc-next" id="ci-next-' + idx + '">' + escapeAttr(_spLcNextTxt[idx] || '') + '</div>' +
+        '      <div class="lc-promise" id="ci-promise-' + idx + '">' + escapeAttr(_spLcPromiseTxt[it.product_id + '|' + it.color_id] || '') + '</div>' +
         '    </div>' +
         '    <button type="button" class="lc-x" onclick="spLcClose()" aria-label="' + escapeAttr(spLcT('quote.one.close', 'Close')) + '">✕</button>' +
         '  </div>' +
         '  <div class="lc-scroll">' +
         '    <div class="lc-body">' +
         '      <div class="lc-left">' +
-        '        <div class="lc-stage"><img id="ci-img-' + idx + '" src="' + imgUrl(spCartThumbSrc(it)) + '" alt=""/></div>' +
+        '        <div class="lc-stage"><img id="ci-img-' + idx + '" src="' + imgUrl(spLcStageSrc(it)) + '" alt=""/></div>' +
         '        <div class="lc-thumbs" id="ci-thumbs-' + idx + '"></div>' +
         '        <div class="lc-colorname">' + escapeAttr(spLcT('quote.lc.color', 'Color:')) + ' <strong id="ci-color-' + idx + '" class="' + (it.color_id ? '' : 'is-missing') + '">' + escapeAttr(label || spLcT('quote.lc.pickone', 'pick one')) + '</strong></div>' +
         '        <div class="lc-avail" id="ci-avail-' + idx + '"></div>' +
@@ -7100,7 +7108,7 @@
         '          <div class="lc-sec__h"><span>' + escapeAttr(spLcT('quote.lc.allcolors', 'All colors')) + ' (<span id="ci-ccount-' + idx + '">' + (count || '…') + '</span>)</span>' +
         '            <button type="button" class="lc-morecol" onclick="spLcAddColour(' + idx + ')" ' + (it.color_id ? '' : 'disabled') + '><span class="lc-morecol__mark" aria-hidden="true">+</span>' + escapeAttr(spLcT('quote.lc.addcolour', 'Add more colours')) + '</button>' +
         '          </div>' +
-        '          <div class="lc-colors" id="ci-swatches-' + idx + '"><div class="lc-loading">' + escapeAttr(spLcT('quote.lc.loadingcolors', 'Loading colours…')) + '</div></div>' +
+        '          <div class="lc-colors" id="ci-swatches-' + idx + '">' + (_spRowColors[it.product_id] ? spLcColorsHtml(spLcColorList(_spRowColors[it.product_id], it.color_id), it.color_id) : '<div class="lc-loading">' + escapeAttr(spLcT('quote.lc.loadingcolors', 'Loading colours…')) + '</div>') + '</div>' +
         '        </div>' +
         '        <div class="lc-sec lc-where">' +
         '          <div class="lc-sec__h"><span>' + escapeAttr(spLcT('quote.one.where', 'Where to print')) + '</span></div>' +
@@ -7108,12 +7116,14 @@
         '        </div>' +
         '        <div class="lc-sec lc-how">' + parts.method + '</div>' +
         '        <div class="lc-sec lc-art">' +
-        '          <div class="lc-art__line"><span>' + escapeAttr(artLine) + '</span>' +
-        '            <button type="button" class="lc-art__toggle" onclick="spLcToggleArt()" aria-expanded="' + _spLcArtOpen + '">' + escapeAttr(spLcT('quote.one.logo.diff', 'Use a different logo')) + '</button></div>' +
-        '          <div class="lc-art__body"' + (_spLcArtOpen ? '' : ' hidden') + '>' + parts.uploads + '</div>' +
+        (coveredByOrder
+          ? '          <div class="lc-art__line"><span>' + escapeAttr(artLine) + '</span>' +
+            '            <button type="button" class="lc-art__toggle" onclick="spLcToggleArt()" aria-expanded="' + _spLcArtOpen + '">' + escapeAttr(spLcT('quote.one.logo.diff', 'Use a different logo')) + '</button></div>' +
+            '          <div class="lc-art__body"' + (_spLcArtOpen ? '' : ' hidden') + '>' + parts.uploads + '</div>'
+          : '          <div class="lc-sec__h"><span>' + escapeAttr(spLcT('quote.one.logo.item', 'Your logo')) + '</span></div>' + parts.uploads) +
         (hasArt ? '<button type="button" id="spCartCzBtn-' + idx + '" class="lc-czbtn' + (spCartHasMockup(it) ? ' is-ready' : '') + '" onclick="spLaunchCartCustomizer(' + idx + ')">' + (spCartHasMockup(it) ? escapeAttr(spLcT('quote.lc.mockupready', '✓ Mockup ready · edit')) : escapeAttr(spLcT('quote.lc.preview', 'Preview my logo on it'))) + '</button>' : '') +
         '        </div>' +
-        '        <div class="lc-sec lc-specs" id="ci-specs-' + idx + '"></div>' +
+        '        <div class="lc-sec lc-specs" id="ci-specs-' + idx + '">' + spLcSpecsHtml(_spRowProducts[it.product_id]) + '</div>' +
         '      </div>' +
         '    </div>' +
         '  </div>' +
@@ -7122,12 +7132,20 @@
         '    <div class="lc-foot__right">' +
         '      <span class="lc-foot__msg" id="ci-msg-' + idx + '" role="status" aria-live="polite"></span>' +
         '      <div class="cart-item-price lc-sub" id="ci-price-' + idx + '"></div>' +
-        '      <button type="button" class="lc-btn lc-btn--done" onclick="spLcDone(' + idx + ')">' + escapeAttr(spLcT('quote.one.save', 'Save')) + ' · <span id="ci-save-' + idx + '">…</span></button>' +
+        '      <button type="button" class="lc-btn lc-btn--done" onclick="spLcDone(' + idx + ')">' + escapeAttr(spLcT('quote.one.save', 'Save')) + ' · <span id="ci-save-' + idx + '">' + (_spLcUnit[idx] != null ? spOneMoney(_spLcUnit[idx] * spLineQty(it)) : '…') + '</span></button>' +
         '    </div>' +
         '  </div>' +
         '</div>';
     }
 
+    // The photo the window opens on: the mockup if there is one, else the
+    // chosen colour's front (or back, if that was the view last shown).
+    function spLcStageSrc(it) {
+      if (spCartHasMockup(it)) return spCartThumbSrc(it);
+      var c = (_spRowColors[it.product_id] || []).filter(function (x) { return x.color_id === it.color_id; })[0];
+      if (c) return (_spLcBack && c.mockup_back_url) ? c.mockup_back_url : (c.mockup_front_url || spCartThumbSrc(it));
+      return spCartThumbSrc(it);
+    }
     function spLcRenderSheet() {
       var host = document.getElementById('spSheet');
       if (!host) {
@@ -7137,7 +7155,16 @@
         document.body.appendChild(host);
       }
       if (_spLcSheetHtml) {
+        var prev = host.querySelector('.lc--open');
+        var same = !!(prev && prev.getAttribute('data-idx') === String(_spLcOpen));
+        var sc = host.querySelector('.lc-scroll'), cg = host.querySelector('.lc-colors');
+        var keepTop = same && sc ? sc.scrollTop : 0, keepCols = same && cg ? cg.scrollTop : 0;
         host.innerHTML = '<div class="sp-sheet__scrim" onclick="spLcClose()"></div>' + _spLcSheetHtml;
+        if (same) {
+          var sc2 = host.querySelector('.lc-scroll'); if (sc2) sc2.scrollTop = keepTop;
+          var cg2 = host.querySelector('.lc-colors'); if (cg2) cg2.scrollTop = keepCols;
+          var card = host.querySelector('.lc--open'); if (card) card.classList.add('is-redraw');
+        }
         host.hidden = false;
         document.body.classList.add('sp-sheet-open');
       } else {
@@ -7154,13 +7181,9 @@
     }
 
     // Named colour grid for the open window.
-    function spLcPaintColors(idx, colors, selectedColorId) {
-      var host = document.getElementById('ci-swatches-' + idx);
-      if (!host) return;
-      var it = (SinghsCart.read().items || [])[idx];
-      if (!it) return;
+    function spLcColorList(colors, selectedColorId) {
       var seen = {}, list = [];
-      colors.forEach(function (c) {
+      (colors || []).forEach(function (c) {
         var clean = (c.color_name || '').replace(/_\d+$/, '');
         if (!clean) return;
         if (!seen[clean]) {
@@ -7169,8 +7192,10 @@
           list.push(seen[clean]);
         } else if (c.color_id === selectedColorId) { seen[clean].color_id = c.color_id; }
       });
-      var cc = document.getElementById('ci-ccount-' + idx); if (cc) cc.textContent = list.length;
-      host.innerHTML = list.map(function (c) {
+      return list;
+    }
+    function spLcColorsHtml(list, selectedColorId) {
+      return list.map(function (c) {
         var on = c.color_id === selectedColorId;
         var oos = !c.sizes.length;
         return '<button type="button" class="lc-col' + (on ? ' is-on' : '') + (oos ? ' is-oos' : '') + '" data-cid="' + escapeAttr(c.color_id) + '" aria-pressed="' + on + '"' +
@@ -7178,6 +7203,18 @@
           '<span class="lc-col__dot" style="background:' + (c.hex || '#ccc') + '"></span>' +
           '<span class="lc-col__name">' + escapeAttr(c.name) + '</span></button>';
       }).join('');
+    }
+    // Named colour grid for the open window. Drawn in the window's markup
+    // when the list is cached (no flash on redraw); this fills it on the
+    // first fetch and wires the clicks.
+    function spLcPaintColors(idx, colors, selectedColorId) {
+      var host = document.getElementById('ci-swatches-' + idx);
+      if (!host) return;
+      var it = (SinghsCart.read().items || [])[idx];
+      if (!it) return;
+      var list = spLcColorList(colors, selectedColorId);
+      var cc = document.getElementById('ci-ccount-' + idx); if (cc) cc.textContent = list.length;
+      if (!host.querySelector('.lc-col')) host.innerHTML = spLcColorsHtml(list, selectedColorId);
       var byId = {}; list.forEach(function (c) { byId[c.color_id] = c; });
       spLcPaintPhotos(idx, it, byId[selectedColorId] || null);
       spLcPaintPromise(idx, it);
@@ -7258,15 +7295,19 @@
 
     function spLcPaintSpecs(idx, p) {
       var host = document.getElementById('ci-specs-' + idx);
-      if (!host || !p || !p.description) return;
+      if (!host || host.firstChild) return;
+      host.innerHTML = spLcSpecsHtml(p);
+    }
+    function spLcSpecsHtml(p) {
+      if (!p || !p.description) return '';
       var tmp = document.createElement('div');
       tmp.innerHTML = String(p.description);
       var lis = [].slice.call(tmp.querySelectorAll('li')).map(function (li) { return (li.textContent || '').trim(); }).filter(Boolean);
       if (!lis.length) { var t = (tmp.textContent || '').trim(); if (t) lis = [t]; }
-      if (!lis.length) return;
+      if (!lis.length) return '';
       var many = lis.length > 3;
       var moreLbl = (spLcT('cat.detail.showall', 'Show all')) + ' ' + lis.length + ' ' + spLcT('quote.lc.specs.suffix', 'specs');
-      host.innerHTML = '<div class="lc-sec__h"><span>' + escapeAttr(spLcT('quote.lc.specs', 'Tech specs')) + '</span></div>' +
+      return '<div class="lc-sec__h"><span>' + escapeAttr(spLcT('quote.lc.specs', 'Tech specs')) + '</span></div>' +
         '<ul class="lc-specs__list">' + lis.map(function (s, i) { return '<li' + (i >= 3 ? ' class="lc-spec--more" hidden' : '') + '>' + escapeAttr(s) + '</li>'; }).join('') + '</ul>' +
         (many ? '<button type="button" class="lc-specs__more" onclick="spLcToggleSpecs(this)" data-more="' + escapeAttr(moreLbl) + ' ▾" data-less="' + escapeAttr(spLcT('quote.lc.specs.less', 'Show fewer')) + ' ▴">' + escapeAttr(moreLbl) + ' ▾</button>' : '');
     }
@@ -7295,8 +7336,8 @@
       liveUnitPrice(it.product_id, next, it.sides || 1, it.placements || [], function (p) {
         var el = document.getElementById('ci-next-' + idx);
         if (!el) return;
-        if (typeof p !== 'number' || !(p < unitNow - 0.004)) { el.textContent = ''; return; }
-        el.textContent = (spLcT('cat.detail.nextbreak', '${p} each at {n}+')).replace('{p}', p.toFixed(2)).replace('{n}', next);
+        if (typeof p !== 'number' || !(p < unitNow - 0.004)) { el.textContent = _spLcNextTxt[idx] = ''; return; }
+        el.textContent = _spLcNextTxt[idx] = (spLcT('cat.detail.nextbreak', '${p} each at {n}+')).replace('{p}', p.toFixed(2)).replace('{n}', next);
       }, spEngineMethod(it, next), null, !!it.neck_tag, it.color_id || '');
     }
 
@@ -7307,13 +7348,17 @@
       var host = document.getElementById('ci-promise-' + idx);
       if (!host) return;
       if (!it || !it.product_id || !it.color_id) { host.textContent = ''; return; }
+      var known = _spLcPromiseTxt[it.product_id + '|' + it.color_id];
+      if (typeof known === 'string') { host.textContent = known; return; }
       var seq = ++_spLcPromiseSeq;
       fetch('https://singhsprint-crm.vercel.app/api/shop/availability?product_id=' + encodeURIComponent(it.product_id) + '&color_id=' + encodeURIComponent(it.color_id))
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (d) {
           if (seq !== _spLcPromiseSeq) return;
           var el = document.getElementById('ci-promise-' + idx);
-          if (el) el.textContent = (d && d.promise && d.promise.sentence) ? d.promise.sentence : '';
+          var txt = (d && d.promise && d.promise.sentence) ? d.promise.sentence : '';
+          _spLcPromiseTxt[it.product_id + '|' + it.color_id] = txt;
+          if (el) el.textContent = txt;
         })
         .catch(function () { var el = document.getElementById('ci-promise-' + idx); if (el) el.textContent = ''; });
     }
@@ -8544,6 +8589,7 @@
       else if (_spLcOpen > idx) _spLcOpen--;
       if (_spLcCount !== null) _spLcCount = Math.max(0, _spLcCount - 1);
       spLcClosePanel();
+      _spLcUnit = {}; _spLcNextTxt = {};
       SinghsCart.remove(idx);
       spRecalcShippingIfStale();
     }
