@@ -3826,7 +3826,11 @@
         alert('Pick a garment colour before checking out - tap a colour swatch on '
               + (missingColour > 1 ? 'each item.' : 'your item.'));
         try { if (typeof goToStep === 'function') goToStep(1); } catch (e) {}
-        var swEl = document.querySelector('.ci-swatches') || document.querySelector('.color-grid');
+        try {
+          var _mi = SinghsCart.read().items.findIndex(function (it) { return !it.is_jersey && !it.is_byo && (parseInt(it.qty, 10) || 0) > 0 && !it.color_id; });
+          if (_mi >= 0) spLcForceOpen(_mi);
+        } catch (e) {}
+        var swEl = document.querySelector('.lc-colors') || document.querySelector('.ci-swatches') || document.querySelector('.color-grid');
         if (swEl) { try { swEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }
         return;
       }
@@ -3881,9 +3885,10 @@
           : _lbl + ': your sizes add up to ' + sizeIssue.total + ' but the line quantity is '
             + sizeIssue.qty + '. Tap “match qty →”, or edit the sizes so the two agree.');
         try { if (typeof goToStep === 'function') goToStep(1); } catch (e) {}
+        if (sizeIssue.idx >= 0) { try { spOneOpenPay(); } catch (e) {} }
         setTimeout(function () {
           var host = sizeIssue.idx >= 0
-            ? document.querySelector('.cart-item[data-idx="' + sizeIssue.idx + '"] .ci-sizes')
+            ? (document.querySelector('#spPaySheet .sp-pay__row[data-idx="' + sizeIssue.idx + '"] .ci-sizes') || document.querySelector('.cart-item[data-idx="' + sizeIssue.idx + '"] .ci-sizes'))
             : document.getElementById('globalSizeSection');
           if (!host) return;
           try { host.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
@@ -5587,6 +5592,7 @@
     // the item's primary design_path/url when nothing is left attached.
     function cartClearPersistedDesign(idx, p) {
       var it = (SinghsCart.read().items || [])[idx]; if (!it) return;
+      if (it.placement_designs && it.placement_designs[p] && it.placement_designs[p].from_order_logo && typeof spOneSkipLogo === 'function') { spOneSkipLogo(idx, p); renderCartList(); return; }
       var pd = Object.assign({}, it.placement_designs || {});
       delete pd[p];
       var patch = { placement_designs: pd };
@@ -5665,9 +5671,9 @@
       // jerseyCartItemHtml and never reach this function), but new quotes
       // pick DTG. Saved carts carrying 'dtf' are migrated below.
       var allOpts = [
-        { value: 'dtg',        label: 'DTG' },
-        { value: 'embroidery', label: 'Embroidery' },
-        { value: 'not-sure',   label: 'Not sure' },
+        { value: 'dtg',        label: spLcT('quote.one.method.print', 'Print') },
+        { value: 'embroidery', label: spLcT('quote.one.method.emb', 'Embroidery') },
+        { value: 'not-sure',   label: spLcT('quote.one.method.unsure', 'Not sure') },
       ];
       // For embroidery-only garments, the picker collapses to a single
       // chip — no choice for the customer to make, but we still render
@@ -6034,6 +6040,7 @@
     }
     function cartAttachItemFile(idx, presetId, file) {
       if (!file) return;
+      if (typeof spOneSkipLogo === 'function') spOneSkipLogo(idx, presetId);
       cartItemFiles[idx + '_' + presetId] = file;
       renderCartList();
     }
@@ -6696,6 +6703,10 @@
       if (!host) return;
       var items = SinghsCart.read().items;
       if (items.length === 0) {
+        _spLcOpen = -1; _spLcCount = 0; _spLcSheetHtml = ''; _spPayOpen = false;
+        try { document.body.classList.remove('sp-has-lines'); document.body.classList.remove('sp-onepage'); } catch (e) {}
+        spLcRenderSheet(); spOneRenderPay();
+        try { document.body.classList.remove('sp-lc-open'); } catch (e) {}
         host.style.display = 'none';
         host.innerHTML = '';
         if (addMore) addMore.style.display = 'none';
@@ -6739,6 +6750,7 @@
         if (typeof window.spOnCartEmptied === 'function') window.spOnCartEmptied();
         return;
       }
+      try { document.body.classList.add('sp-has-lines'); } catch (e) {}
       // Cart is active — hide single-product UI + empty CTA.
       host.style.display = 'flex';
       if (addMore)    addMore.style.display = 'block';
@@ -6771,7 +6783,10 @@
       var lblRemove = _t('quote.cart.item.remove') || 'Remove';
       // Combined-order volume banner: when two or more 5+ lines pool, say
       // so plainly — it's a real discount and the reason to add more items.
+      spOneDefaultMethod(items);
       var _bulkCtx = spBulkContext(items);
+      spLcSyncOpen(items);
+      spOneApplyLogo(items);
       // One banner per press that is actually pooling (two or more qualified
       // runs on it). A cart that mixes presses gets the press named, so
       // "every item" is never said about items that did not get the rate.
@@ -6789,10 +6804,13 @@
         return '<div class="spComboStrip" data-press="' + pp.press + '" style="flex-basis:100%;display:flex;align-items:center;gap:8px;background:#eefaf1;border:1px solid #bfe8cd;border-radius:10px;padding:9px 12px;font-size:.8rem;color:#155c33;font-weight:600">' +
           '<span aria-hidden="true" style="font-size:.9rem">✓</span><span>' + comboMsg + '</span></div>';
       }).join('');
-      host.innerHTML = comboStrip + items.map(function(it, idx) {
+      var _cg = host.querySelector('.lc--open .lc-colors'), _cgTop = _cg ? _cg.scrollTop : 0;
+      var _cgIdx = _cg ? _cg.closest('.lc--open').getAttribute('data-idx') : null;
+      host.innerHTML = '<h2 class="sp-sec-h">' + escapeAttr(_spT('quote.one.order') || 'Your order') + '</h2>' + comboStrip + items.map(function(it, idx) {
         if (it.is_jersey) return jerseyCartItemHtml(it, idx);
         if (it.is_byo)    return byoCartItemHtml(it, idx);
-        var label = (it.color_name || '').replace(/_\d+$/, '');
+        var _saved = spLcSavedHtml(it, idx);
+        if (_spLcOpen !== idx) return _saved;
         var placementsHtml = renderCartPlacementWidget(idx, it.placements || [], it.garment_type);
         // The inside-neck tag is an ADD-ON, not a print side, so it is
         // deliberately absent from it.placements - that is what stops the
@@ -6814,40 +6832,9 @@
         // "DTG tote + DTF tee + embroidered hat" cleanly.
         var methodHtml     = renderCartItemMethod(idx, it.decoration_type || '', it.garment_type, it.qty || 0);
         var sizesHtml      = renderCartItemSizes(idx, it.sizes || {}, it.qty || 0, it);
-        return '' +
-          // overflow:hidden + max-width:100% + box-sizing prevent the
-          // 9-column tier table inside the row from forcing the cart-item
-          // (and the whole page) to grow horizontally past the mobile
-          // viewport. Customers can still swipe inside the table's
-          // overflow-x:auto container to see the embroidery columns.
-          '<div class="cart-item" data-idx="' + idx + '" style="display:flex;gap:14px;padding:14px;border:1.5px solid #e8e6df;border-radius:14px;background:#fff;align-items:flex-start;flex-wrap:wrap;max-width:100%;box-sizing:border-box;overflow:hidden">' +
-          '  <div style="width:72px;height:72px;flex-shrink:0;border-radius:10px;overflow:hidden;background:#f0eee5">' +
-          '    <img id="ci-img-' + idx + '" src="' + imgUrl(spCartThumbSrc(it)) + '" alt="" style="width:100%;height:100%;' + (spCartHasMockup(it) ? 'object-fit:contain;background:#fff' : 'object-fit:cover') + '"/>' +
-          '  </div>' +
-          '  <div style="flex:1;min-width:200px">' +
-          '    <div style="font-size:.7rem;color:#888;font-weight:600;letter-spacing:.05em;text-transform:uppercase">' + (it.brand||'') + ' · ' + (it.style_number||'') + '</div>' +
-          '    <div style="font-size:.95rem;font-weight:600;line-height:1.3">' + (it.name||'') + '</div>' +
-          '    <div id="ci-color-row-' + idx + '" style="font-size:.78rem;color:#666;margin-top:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
-          '      ' + lblColor + ' <strong id="ci-color-' + idx + '" style="color:' + (it.color_id ? '#1a1a1a' : '#b45309') + '">' + (label || lblPickColor) + '</strong>' +
-          '      <span id="ci-swatches-' + idx + '" class="ci-swatches ci-swatches--collapsed" style="display:inline-flex;gap:4px;flex-wrap:wrap;align-items:center"></span>' +
-          '    </div>' +
-          '    <div class="cart-item-price" id="ci-price-' + idx + '" style="font-size:.82rem;color:#666;margin-top:6px">$- /unit</div>' +
-          '  </div>' +
-          '  <div style="display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap">' +
-          spCartQtyControl(idx, it, lblQty) +
-          '    <button type="button" id="spCartCzBtn-' + idx + '" onclick="spLaunchCartCustomizer(' + idx + ')" style="' + (spCartHasMockup(it) ? 'background:#143a14;color:#9dff9d;' : 'background:#1a1a1a;color:#e8ff3c;') + 'border:none;cursor:pointer;font-size:.78rem;font-weight:700;padding:7px 12px;border-radius:50px">' + (spCartHasMockup(it) ? '✓ Mockup ready · edit' : 'Customize') + '</button>' +
-          '    <button type="button" onclick="removeCartItem(' + idx + ')" style="background:transparent;border:none;color:#a01a1a;cursor:pointer;font-size:.86rem;font-weight:600;padding:6px 8px" aria-label="Remove">' + lblRemove + '</button>' +
-          '  </div>' +
-          placementsHtml +
-          methodHtml +
-          sizesHtml +
-          uploadsHtml +
-          // Live per-item pricing table — populated async by paintCartItemLiveMatrix.
-          // Sits on its own flex line via flex-basis:100% so it spans the full row.
-          // min-width:0 lets the inner overflow-x:auto container actually
-          // clip + scroll on mobile instead of forcing the row wider.
-          '<div id="ci-livematrix-' + idx + '" class="ci-livematrix" style="flex-basis:100%;min-width:0;max-width:100%;width:100%;margin-top:8px;box-sizing:border-box"></div>' +
-          '</div>';
+        // The open line expands in place in the list (owner, 2026-12-09:
+        // no popup). The same renderers as before, inside it.
+        return spLcOpenHtml(it, idx, { placements: placementsHtml, method: methodHtml, uploads: uploadsHtml });
       }).join('') + (spFreeTeeQualifies(items)
         ? '<div id="freeTeeCartRow" style="display:flex;align-items:center;justify-content:space-between;'
           + 'gap:12px;padding:12px 14px;border:1px dashed #1b6a44;border-radius:12px;'
@@ -6857,6 +6844,8 @@
           + '</span><span style="font-weight:700;color:#e8ff3c">$0.00</span></div>'
         : '');
 
+      spLcRenderSheet();
+      if (_cgIdx !== null && String(_spLcOpen) === _cgIdx) { var _cg2 = host.querySelector('.lc--open .lc-colors'); if (_cg2) _cg2.scrollTop = _cgTop; }
       spMixProbe(items);
       spMixPopFix();
       // Inject per-row swatches + fetch live unit prices.
@@ -6899,6 +6888,7 @@
               if (!d || !d.products || !d.products.length) return;
               var p = d.products[0];
               _spRowColors[it.product_id] = p.colors || [];
+              _spRowProducts[it.product_id] = p;
               paintCartItemSwatches(idx, p.colors || [], it.color_id);
             });
         }
@@ -6910,26 +6900,7 @@
         // below, showing $— in the right-panel headline.
         // Priced at the design group's qty (see spLinePricing); the SUBTOTAL
         // is still this line's own pieces times that unit.
-        var _lp = spLinePricing(it, _bulkCtx);
-        liveUnitPrice(it.product_id, _lp.qty, it.sides || 1, it.placements || [], function(price) {
-          var el = document.getElementById('ci-price-' + idx);
-          if (!el) return;
-          if (price != null) {
-            var qty = spLineQty(it);
-            var comboNote = _lp.tier_qty
-              ? ' <span style="color:#155c33;font-weight:600">· ' + ((_t('quote.cart.item.comborate') || '{n}-pc rate').replace(/\{n\}/g, _lp.tier_qty)) + '</span>'
-              : (_lp.group_qty > qty && _lp.group_qty >= 5
-                  ? ' <span style="color:#155c33;font-weight:600">· ' + ((_t('quote.cart.item.grouprate') || '{n}-pc rate').replace(/\{n\}/g, _lp.group_qty)) + '</span>'
-                  : '');
-            var tagNote = it.neck_tag
-              ? ' <span style="color:#666">· ' + ((_t('quote.cart.item.necktag') || 'incl. inside-neck tag')) + '</span>'
-              : '';
-            el.innerHTML = '<strong style="color:#1a1a1a">$' + price.toFixed(2) + '</strong> /unit · subtotal <strong style="color:#1a1a1a">$' + (price*qty).toFixed(2) + '</strong>' + comboNote + tagNote;
-          } else {
-            el.textContent = (typeof SP_LANG !== 'undefined' && SP_LANG.t('quote.cart.item.priceloading')) || 'Price loading…';
-          }
-          updateCartTotal();
-        }, spEngineMethod(it, _lp.print_tier_qty), _lp.tier_qty, !!it.neck_tag, it.color_id || '');
+        spPaintRowLivePrice(idx, it, _bulkCtx);
         spPaintEmbOffer(idx, it, items);
 
         // Live per-item pricing table — qty tiers × sides × decoration method.
@@ -6938,7 +6909,1132 @@
         // and embroidery side-by-side with the cell's implied margin %.
         paintCartItemLiveMatrix(idx, it);
       });
+      spLcAfterRender();
     }
+
+    // One row's live unit price. The saved row in the list and the open
+    // product window both show it; the window asks again when the colour
+    // changes, since the colour picks the variant (and its price).
+    var _spLcUnit = {};          // idx -> last unit price painted
+    var _spLcNextTxt = {};       // idx -> last next-break line
+    var _spLcPromiseTxt = {};    // product|colour -> last delivery sentence
+    function spPaintRowLivePrice(idx, it, _bulkCtx) {
+        var _lp = spLinePricing(it, _bulkCtx);
+        var _t = (typeof SP_LANG !== 'undefined' && SP_LANG.t) ? SP_LANG.t : function(){ return ''; };
+        liveUnitPrice(it.product_id, _lp.qty, it.sides || 1, it.placements || [], function(price) {
+          var row = document.getElementById('ci-sprice-' + idx);
+          var el = document.getElementById('ci-price-' + idx);
+          if (!row && !el) { updateCartTotal(); return; }
+          var qty = spLineQty(it);
+          if (price == null) {
+            var wait = (_t('quote.cart.item.priceloading')) || 'Price loading…';
+            if (row) row.innerHTML = '<span class="lc-s__unit">' + escapeAttr(wait) + '</span>';
+            if (el) el.textContent = wait;
+            updateCartTotal();
+            return;
+          }
+          _spLcUnit[idx] = price;
+          var rate = _lp.tier_qty
+            ? ((_t('quote.cart.item.comborate') || '{n}-pc rate').replace(/\{n\}/g, _lp.tier_qty))
+            : (_lp.group_qty > qty && _lp.group_qty >= 5
+                ? ((_t('quote.cart.item.grouprate') || '{n}-pc rate').replace(/\{n\}/g, _lp.group_qty))
+                : '');
+          var tag = it.neck_tag ? (_t('quote.cart.item.necktag') || 'incl. inside-neck tag') : '';
+          if (row) {
+            row.innerHTML = '<span class="lc-s__sub">' + spOneMoney(price * qty) + '</span>' +
+              '<span class="lc-s__unit">' + spOneMoney(price) + (_t('quote.one.perpc') || '/pc') + '</span>' +
+              (rate ? '<span class="lc-s__rate">' + escapeAttr(rate) + '</span>' : '');
+          }
+          var big = document.getElementById('ci-big-' + idx);
+          if (big) {
+            big.textContent = spOneMoney(price);
+            var unit = document.getElementById('ci-unit-' + idx);
+            var nSides = Math.max(1, (it.placements || []).length);
+            if (unit) unit.textContent = (_t('quote.lc.unit') || '/unit · {n}-side print').replace(/\{n\}/g, nSides);
+            if (el) el.innerHTML = [rate, tag].filter(Boolean).map(function (s) { return '<span>' + escapeAttr(s) + '</span>'; }).join(' · ');
+            var save = document.getElementById('ci-save-' + idx);
+            if (save) save.textContent = spOneMoney(price * qty);
+            spLcPaintNextBreak(idx, it, _lp, price);
+          }
+          updateCartTotal();
+        }, spEngineMethod(it, _lp.print_tier_qty), _lp.tier_qty, !!it.neck_tag, it.color_id || '');
+    }
+    function spOneMoney(n) {
+      return '$' + Number(n || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    }
+
+    // =====================================================================
+    // ONE-PAGE QUOTE (2026-12-09)
+    // ---------------------------------------------------------------------
+    // Once the cart has an item, /quote is one short page:
+    //   1. Your order  - one compact row per item. Tapping it (or Edit) opens
+    //      the product window: full screen on a phone, a centred window on a
+    //      computer. Colour, where to print, print method, artwork, qty.
+    //      "Add another item" opens a search sheet.
+    //   2. Your logo   - one upload, attached to every placement that has no
+    //      artwork yet. A different logo per placement stays possible inside
+    //      the product window.
+    //   3. Your details - the step-3 form, with the optional fields folded
+    //      under "More details".
+    // A sticky bar (phone) / total card (computer) carries the total,
+    // "Get my quote" (submits the form, unchanged) and "Pay now", which asks
+    // for sizes in a sheet and then runs handlePayment() unchanged.
+    // The old row renderers (placements, method, uploads, sizes) are reused
+    // as they are; only where they are shown changed. BYO and jersey rows
+    // keep their own markup. The empty-cart guided flow is untouched.
+    // =====================================================================
+    var _spLcOpen = -1;          // index of the open product window, -1 = none
+    // Item count at the last render. Starts at what the cart held when the
+    // page loaded, so a line added after that (a tier pick from the empty
+    // page included) opens its window, and a reload opens nothing.
+    var _spLcCount = (function () { try { return SinghsCart.read().items.length; } catch (e) { return null; } })();
+    var _spLcSheetHtml = '';     // the open window's markup for this render
+    var _spRowProducts = {};     // product_id -> catalog product (specs, counts)
+    var _spLcBack = false;       // product window shows the back photo
+    var _spLcArtOpen = false;    // "use a different logo" list open
+    var _spPayOpen = false;
+
+    function spLcT(k, fb) { var v = _spT(k); return v || fb; }
+    function spLcIsCatalogRow(it) { return !!it && !it.is_byo && !it.is_jersey; }
+    function spLcValid(it) { return !spLcIsCatalogRow(it) || !!it.color_id; }
+
+    function spLcSyncOpen(items) {
+      var n = items.length;
+      if (_spLcCount !== null && n > _spLcCount && spLcIsCatalogRow(items[n - 1])) {
+        // A line was just added (tier pick, the add sheet, another colour):
+        // it opens so the customer finishes it.
+        _spLcOpen = n - 1; _spLcBack = false; _spLcArtOpen = false;
+        _spLcScrollTo = n - 1;
+      }
+      if (_spLcOpen >= n || (_spLcOpen >= 0 && !spLcIsCatalogRow(items[_spLcOpen]))) _spLcOpen = -1;
+      _spLcCount = n;
+      _spLcSheetHtml = '';
+    }
+
+    function spLcMethodLabel(it) {
+      var t = String(it.decoration_type || '').toLowerCase();
+      if (t === 'embroidery') return spLcT('quote.lc.method.emb', 'Embroidery');
+      if (t === 'mixed')      return spLcT('quote.lc.method.mixed', 'Print + embroidery');
+      if (t === 'dtg' || t === 'dtf') return spLcT('quote.lc.method.print', 'Printed');
+      return spLcT('quote.lc.method.unsure', 'Method: not sure yet');
+    }
+    function spLcHex(it) {
+      var cs = _spRowColors[it.product_id] || [];
+      for (var i = 0; i < cs.length; i++) if (cs[i].color_id === it.color_id) return cs[i].hex_code || '';
+      return '';
+    }
+    function spLcPlacements(it) {
+      var pls = (it.placements || []).slice();
+      if (it.neck_tag && pls.indexOf('neck-tag') < 0) pls.push('neck-tag');
+      return pls;
+    }
+    function spLcHasArt(idx, it) {
+      if (spCartHasMockup(it) || it.design_path) return true;
+      if (it.placement_designs && Object.keys(it.placement_designs).length) return true;
+      return spLcPlacements(it).some(function (p) { return !!cartItemFiles[idx + '_' + p]; });
+    }
+
+    // Which logo an item carries: 'order' (the whole-order logo), 'own'
+    // (art uploaded for this item only) or 'none'.
+    function spLcLogoKind(idx, it) {
+      var pd = it.placement_designs || {};
+      var keys = Object.keys(pd);
+      var own = keys.some(function (k) { return pd[k] && !pd[k].from_order_logo; }) ||
+                spLcPlacements(it).some(function (p) { return !!cartItemFiles[idx + '_' + p]; });
+      if (own) return 'own';
+      if (keys.some(function (k) { return pd[k] && pd[k].from_order_logo; })) return 'order';
+      if (spCartHasMockup(it) || it.design_path) return 'own';
+      return 'none';
+    }
+    function spOneLogoThumb(logo) {
+      var isImg = /^image\/(png|jpe?g|gif|webp|svg)/i.test(logo.mime || '') || /\.(png|jpe?g|gif|webp|svg)$/i.test(logo.filename || '');
+      return (isImg && logo.signed_url) ? '<img src="' + escapeAttr(logo.signed_url) + '" alt=""/>' : '<span>' + escapeAttr(((logo.filename || '').split('.').pop() || '').toUpperCase()) + '</span>';
+    }
+
+    // ---- the row in "Your order" -----------------------------------------
+    function spLcSavedHtml(it, idx) {
+      var label = (it.color_name || '').replace(/_\d+$/, '');
+      var hex = spLcHex(it);
+      var spots = spLcPlacements(it).map(function (p) { return _placementLabel(p); }).join(' + ');
+      var qty = spLineQty(it);
+      var colour = it.color_id
+        ? '<span class="lc-s__colour">' + (hex ? '<span class="lc-dot" style="background:' + hex + '"></span>' : '') + escapeAttr(label) + '</span>'
+        : '<span class="lc-s__needs">' + escapeAttr(spLcT('quote.one.pickcolour', 'Pick a colour')) + '</span>';
+      var price = it.is_sample === true
+        ? '<span class="lc-s__sub">' + escapeAttr(spLcT('quote.cart.item.sample', 'Sample')) + '</span>'
+        : (_spLcUnit[idx] != null
+            ? '<span class="lc-s__sub">' + spOneMoney(_spLcUnit[idx] * qty) + '</span><span class="lc-s__unit">' + spOneMoney(_spLcUnit[idx]) + (spLcT('quote.one.perpc', '/pc')) + '</span>'
+            : '<span class="lc-s__unit">…</span>');
+      return '' +
+        '<div class="cart-item lc lc--saved" data-idx="' + idx + '">' +
+        '  <button type="button" class="lc-s__hit" onclick="spLcOpenLine(' + idx + ')" aria-label="' + escapeAttr(spLcT('quote.lc.edit', 'Edit') + ' ' + (it.name || '')) + '"></button>' +
+        '  <span class="lc-s__thumb">' +
+        '    <img id="ci-simg-' + idx + '" src="' + imgUrl(spCartThumbSrc(it)) + '" alt=""/>' +
+        (spLcHasArt(idx, it) && !spCartHasMockup(it) ? '<span class="lc-s__logo" aria-hidden="true"></span>' : '') +
+        '  </span>' +
+        '  <span class="lc-s__main">' +
+        '    <span class="lc-brand">' + escapeAttr(it.brand || '') + ' · ' + escapeAttr(it.style_number || '') + '</span>' +
+        '    <span class="lc-s__name">' + escapeAttr(it.name || '') + '</span>' +
+        '    <span class="lc-s__facts">' + colour + '<span class="lc-s__sep">·</span>' + qty + ' ' + escapeAttr(spLcT('quote.lc.pcs', 'pcs')) + '</span>' +
+        '    <span class="lc-s__facts lc-s__spots">' + escapeAttr(spots) + ' · ' + escapeAttr(spLcMethodLabel(it)) + '</span>' +
+        (function () {
+          var k = spLcLogoKind(idx, it);
+          return '    <span class="lc-s__tag lc-s__tag--' + k + '">' + escapeAttr(
+            k === 'order' ? spLcT('quote.one.tag.order', 'Order logo')
+            : k === 'own' ? spLcT('quote.one.tag.own', 'Own logo')
+            : spLcT('quote.one.tag.none', 'No logo yet')) + '</span>';
+        })() +
+        '  </span>' +
+        '  <span class="lc-s__side">' +
+        '    <span class="lc-s__price" id="ci-sprice-' + idx + '">' + price + '</span>' +
+        '    <span class="lc-s__acts">' +
+        '      <span class="lc-s__edit">' + escapeAttr(spLcT('quote.lc.edit', 'Edit')) + '</span>' +
+        '      <button type="button" class="lc-s__remove" onclick="removeCartItem(' + idx + ')">' + escapeAttr(spLcT('quote.cart.item.remove', 'Remove')) + '</button>' +
+        '    </span>' +
+        '  </span>' +
+        '</div>';
+    }
+
+    // ---- the product window ----------------------------------------------
+    function spLcOpenHtml(it, idx, parts) {
+      var label = (it.color_name || '').replace(/_\d+$/, '');
+      var prod = _spRowProducts[it.product_id];
+      var count = prod && prod.color_count ? prod.color_count : ((_spRowColors[it.product_id] || []).length || '');
+      var hasArt = spLcHasArt(idx, it);
+      var _ol = spOneCartLogo();
+      var _pd = it.placement_designs || {};
+      // The order logo covers this item when every print spot carries it;
+      // only then is the per-spot upload list folded behind a link.
+      var _pls = it.placements || [];
+      var coveredByOrder = !!(_ol && _pls.length && _pls.every(function (p) { return _pd[p] && _pd[p].from_order_logo; }));
+      var _kind = spLcLogoKind(idx, it);
+      var artLine = _ol && Object.keys(_pd).some(function (p) { return _pd[p] && _pd[p].from_order_logo; })
+        ? (spLcT('quote.one.logo.using', 'Logo: {f} (your order logo)')).replace('{f}', _ol.filename || 'logo')
+        : (hasArt ? spLcT('quote.one.logo.attached', 'Artwork attached') : spLcT('quote.one.logo.none', 'No logo on this item yet'));
+      return '' +
+        '<div class="cart-item lc lc--open" data-idx="' + idx + '" role="group" aria-label="' + escapeAttr(it.name || '') + '">' +
+        '  <div class="lc-grab" aria-hidden="true"></div>' +
+        '  <div class="lc-head">' +
+        '    <div class="lc-head__id">' +
+        '      <div class="lc-brand">' + escapeAttr(it.brand || '') + ' · ' + escapeAttr(it.style_number || '') + '</div>' +
+        '      <div class="lc-name">' + escapeAttr(it.name || '') + '</div>' +
+        '    </div>' +
+        '    <div class="lc-head__price">' +
+        '      <div class="lc-big" id="ci-big-' + idx + '">' + (_spLcUnit[idx] != null ? spOneMoney(_spLcUnit[idx]) : '$-') + '</div>' +
+        '      <div class="lc-unit" id="ci-unit-' + idx + '">' + escapeAttr((spLcT('quote.lc.unit', '/unit · {n}-side print')).replace(/\{n\}/g, Math.max(1, (it.placements || []).length))) + '</div>' +
+        '      <div class="lc-next" id="ci-next-' + idx + '">' + escapeAttr(_spLcNextTxt[idx] || '') + '</div>' +
+        '      <div class="lc-promise" id="ci-promise-' + idx + '">' + escapeAttr(_spLcPromiseTxt[it.product_id + '|' + it.color_id] || '') + '</div>' +
+        '    </div>' +
+        '    <button type="button" class="lc-x" onclick="spLcClose()" aria-label="' + escapeAttr(spLcT('quote.one.minimize', 'Minimize')) + '"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>' +
+        '  </div>' +
+        '  <div class="lc-scroll">' +
+        '    <div class="lc-body">' +
+        '      <div class="lc-left">' +
+        '        <div class="lc-stage"><img id="ci-img-' + idx + '" src="' + imgUrl(spLcStageSrc(it)) + '" alt=""/></div>' +
+        '        <div class="lc-thumbs" id="ci-thumbs-' + idx + '"></div>' +
+        '        <div class="lc-colorname">' + escapeAttr(spLcT('quote.lc.color', 'Color:')) + ' <strong id="ci-color-' + idx + '" class="' + (it.color_id ? '' : 'is-missing') + '">' + escapeAttr(label || spLcT('quote.lc.pickone', 'pick one')) + '</strong></div>' +
+        '        <div class="lc-avail" id="ci-avail-' + idx + '"></div>' +
+        '      </div>' +
+        '      <div class="lc-right">' +
+        '        <div class="lc-sec">' +
+        '          <div class="lc-sec__h"><span>' + escapeAttr(spLcT('quote.lc.allcolors', 'All colors')) + ' (<span id="ci-ccount-' + idx + '">' + (count || '…') + '</span>)</span>' +
+        '            <button type="button" class="lc-morecol" onclick="spLcAddColour(' + idx + ')" ' + (it.color_id ? '' : 'disabled') + '><span class="lc-morecol__mark" aria-hidden="true">+</span>' + escapeAttr(spLcT('quote.lc.addcolour', 'Add more colours')) + '</button>' +
+        '          </div>' +
+        '          <div class="lc-colors" id="ci-swatches-' + idx + '">' + (_spRowColors[it.product_id] ? spLcColorsHtml(spLcColorList(_spRowColors[it.product_id], it.color_id), it.color_id) : '<div class="lc-loading">' + escapeAttr(spLcT('quote.lc.loadingcolors', 'Loading colours…')) + '</div>') + '</div>' +
+        '        </div>' +
+        '      </div>' +
+        '    </div>' +
+        '    <div class="lc-more">' +
+        '        <div class="lc-sec lc-where">' +
+        '          <div class="lc-sec__h"><span>' + escapeAttr(spLcT('quote.one.where', 'Where to print')) + '</span></div>' +
+                   parts.placements +
+        '        </div>' +
+        '        <div class="lc-sec lc-how">' + parts.method + '</div>' +
+        '        <div class="lc-sec lc-art">' +
+        '          <div class="lc-sec__h"><span>' + escapeAttr(spLcT('quote.one.logo.sec', 'Logo')) + '</span></div>' +
+        (_kind === 'own'
+          // Art chosen for this item only: its uploads show, labelled as such.
+          ? '          <p class="lc-art__scope">' + escapeAttr(spLcT('quote.one.logo.ownscope', 'This item only.')) + '</p>' + parts.uploads
+          : (coveredByOrder || _kind === 'order'
+              ? '          <div class="lc-art__status"><span class="sp-ol__thumb">' + spOneLogoThumb(_ol || {}) + '</span>' +
+                '<span class="lc-art__txt"><strong>' + escapeAttr(spLcT('quote.one.logo.usingorder', 'Using your order logo')) + '</strong><span>' + escapeAttr((_ol && _ol.filename) || '') + '</span></span></div>'
+              : '          <div class="lc-art__status lc-art__status--none"><span class="lc-art__txt"><strong>' + escapeAttr(spLcT('quote.one.logo.none', 'No logo yet')) + '</strong></span>' +
+                '<label class="lc-art__main" for="spOrderLogoInput">' + escapeAttr(spLcT('quote.one.logo.addorder', 'Add one logo for the whole order')) + '</label></div>') +
+            '          <button type="button" class="lc-art__toggle" onclick="spLcToggleArt()" aria-expanded="' + _spLcArtOpen + '">' +
+              escapeAttr(_kind === 'order' ? spLcT('quote.one.logo.diff', 'Use a different logo on this item only') : spLcT('quote.one.logo.justthis', 'or upload one for this item only')) + '</button>' +
+            '          <div class="lc-art__body"' + (_spLcArtOpen ? '' : ' hidden') + '>' + parts.uploads + '</div>') +
+        (hasArt ? '<button type="button" id="spCartCzBtn-' + idx + '" class="lc-czbtn' + (spCartHasMockup(it) ? ' is-ready' : '') + '" onclick="spLaunchCartCustomizer(' + idx + ')">' + (spCartHasMockup(it) ? escapeAttr(spLcT('quote.lc.mockupready', '✓ Mockup ready · edit')) : escapeAttr(spLcT('quote.lc.preview', 'Preview my logo on it'))) + '</button>' : '') +
+        '        </div>' +
+        '        <div class="lc-sec lc-specs" id="ci-specs-' + idx + '">' + spLcSpecsHtml(_spRowProducts[it.product_id]) + '</div>' +
+        '    </div>' +
+        '  </div>' +
+        '  <div class="lc-foot">' +
+             spCartQtyControl(idx, it, spLcT('quote.cart.item.qty', 'Qty')) +
+        '    <div class="lc-foot__right">' +
+        '      <span class="lc-foot__msg" id="ci-msg-' + idx + '" role="status" aria-live="polite"></span>' +
+        '      <div class="cart-item-price lc-sub" id="ci-price-' + idx + '"></div>' +
+        '      <button type="button" class="lc-btn lc-btn--done" onclick="spLcDone(' + idx + ')">' + escapeAttr(spLcT('quote.one.save', 'Save')) + ' · <span id="ci-save-' + idx + '">' + (_spLcUnit[idx] != null ? spOneMoney(_spLcUnit[idx] * spLineQty(it)) : '…') + '</span></button>' +
+        '    </div>' +
+        '  </div>' +
+        '</div>';
+    }
+
+    // The photo the window opens on: the mockup if there is one, else the
+    // chosen colour's front (or back, if that was the view last shown).
+    function spLcStageSrc(it) {
+      if (spCartHasMockup(it)) return spCartThumbSrc(it);
+      var c = (_spRowColors[it.product_id] || []).filter(function (x) { return x.color_id === it.color_id; })[0];
+      if (c) return (_spLcBack && c.mockup_back_url) ? c.mockup_back_url : (c.mockup_front_url || spCartThumbSrc(it));
+      return spCartThumbSrc(it);
+    }
+    function spLcRenderSheet() {
+      var host = document.getElementById('spSheet');
+      if (!host) {
+        host = document.createElement('div');
+        host.id = 'spSheet';
+        host.className = 'sp-sheet';
+        document.body.appendChild(host);
+      }
+      if (_spLcSheetHtml) {
+        var prev = host.querySelector('.lc--open');
+        var same = !!(prev && prev.getAttribute('data-idx') === String(_spLcOpen));
+        var sc = host.querySelector('.lc-scroll'), cg = host.querySelector('.lc-colors');
+        var keepTop = same && sc ? sc.scrollTop : 0, keepCols = same && cg ? cg.scrollTop : 0;
+        host.innerHTML = '<div class="sp-sheet__scrim" onclick="spLcClose()"></div>' + _spLcSheetHtml;
+        if (same) {
+          var sc2 = host.querySelector('.lc-scroll'); if (sc2) sc2.scrollTop = keepTop;
+          var cg2 = host.querySelector('.lc-colors'); if (cg2) cg2.scrollTop = keepCols;
+          var card = host.querySelector('.lc--open'); if (card) card.classList.add('is-redraw');
+        }
+        host.hidden = false;
+        document.body.classList.add('sp-sheet-open');
+      } else {
+        host.innerHTML = '';
+        host.hidden = true;
+        document.body.classList.remove('sp-sheet-open');
+      }
+    }
+
+    function spLcGarmentWord(g) {
+      var map = { tshirt: 't-shirt', longsleeve: 'long sleeve', hoodie: 'hoodie', crewneck: 'crewneck', polo: 'polo',
+                  hat: 'hat', cap: 'cap', tote: 'tote', joggers: 'joggers', quarter_zip: 'quarter-zip', hivis: 'hi-vis' };
+      return spLcT('quote.lc.g.' + g, map[g] || (g || '').replace(/_/g, ' '));
+    }
+
+    // Named colour grid for the open window.
+    function spLcColorList(colors, selectedColorId) {
+      var seen = {}, list = [];
+      (colors || []).forEach(function (c) {
+        var clean = (c.color_name || '').replace(/_\d+$/, '');
+        if (!clean) return;
+        if (!seen[clean]) {
+          seen[clean] = { hex: c.hex_code, color_id: c.color_id, name: clean, front: c.mockup_front_url, back: c.mockup_back_url,
+                          sizes: Array.isArray(c.sizes_in_stock) ? c.sizes_in_stock : [] };
+          list.push(seen[clean]);
+        } else if (c.color_id === selectedColorId) { seen[clean].color_id = c.color_id; }
+      });
+      return list;
+    }
+    function spLcColorsHtml(list, selectedColorId) {
+      return list.map(function (c) {
+        var on = c.color_id === selectedColorId;
+        var oos = !c.sizes.length;
+        return '<button type="button" class="lc-col' + (on ? ' is-on' : '') + (oos ? ' is-oos' : '') + '" data-cid="' + escapeAttr(c.color_id) + '" aria-pressed="' + on + '"' +
+          ' title="' + escapeAttr(c.name + (oos ? ' (out of stock)' : '')) + '">' +
+          '<span class="lc-col__dot" style="background:' + (c.hex || '#ccc') + '"></span>' +
+          '<span class="lc-col__name">' + escapeAttr(c.name) + '</span></button>';
+      }).join('');
+    }
+    // Named colour grid for the open window. Drawn in the window's markup
+    // when the list is cached (no flash on redraw); this fills it on the
+    // first fetch and wires the clicks.
+    function spLcPaintColors(idx, colors, selectedColorId) {
+      var host = document.getElementById('ci-swatches-' + idx);
+      if (!host) return;
+      var it = (SinghsCart.read().items || [])[idx];
+      if (!it) return;
+      var list = spLcColorList(colors, selectedColorId);
+      var cc = document.getElementById('ci-ccount-' + idx); if (cc) cc.textContent = list.length;
+      if (!host.querySelector('.lc-col')) host.innerHTML = spLcColorsHtml(list, selectedColorId);
+      var byId = {}; list.forEach(function (c) { byId[c.color_id] = c; });
+      spLcPaintPhotos(idx, it, byId[selectedColorId] || null);
+      spLcPaintPromise(idx, it);
+      host.querySelectorAll('button.lc-col').forEach(function (btn) {
+        btn.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          var c = byId[btn.getAttribute('data-cid')];
+          if (!c) return;
+          SinghsCart.updateSilent(idx, { color_id: c.color_id, color_name: c.name, hero_url: c.front || '' });
+          var fresh = SinghsCart.read().items[idx];
+          host.querySelectorAll('button.lc-col').forEach(function (b) { b.classList.remove('is-on'); b.setAttribute('aria-pressed', 'false'); });
+          btn.classList.add('is-on'); btn.setAttribute('aria-pressed', 'true');
+          var nameEl = document.getElementById('ci-color-' + idx);
+          if (nameEl) { nameEl.textContent = c.name; nameEl.classList.remove('is-missing'); }
+          var mc = document.querySelector('#cartList .lc-morecol'); if (mc) mc.disabled = false;
+          spLcMsg(idx, '');
+          spLcPaintPhotos(idx, fresh, c);
+          spRecolorMockups(idx, c.color_id);
+          spLcPaintPromise(idx, fresh);
+          spPaintRowLivePrice(idx, fresh, spBulkContext(SinghsCart.read().items));
+          spLcRefreshRow(idx);
+          if (typeof spRefreshQuoteGate === 'function') spRefreshQuoteGate();
+        });
+      });
+    }
+    // Redraw one row of "Your order" in place (colour picked in the window).
+    function spLcRefreshRow(idx) {
+      var it = (SinghsCart.read().items || [])[idx];
+      var old = document.querySelector('#cartList .lc--saved[data-idx="' + idx + '"]');
+      if (!it || !old) return;
+      var priceHtml = (document.getElementById('ci-sprice-' + idx) || {}).innerHTML || '';
+      var tmp = document.createElement('div');
+      tmp.innerHTML = spLcSavedHtml(it, idx);
+      var fresh = tmp.firstChild;
+      old.parentNode.replaceChild(fresh, old);
+      var p = document.getElementById('ci-sprice-' + idx); if (p && priceHtml) p.innerHTML = priceHtml;
+    }
+
+    function spLcPaintPhotos(idx, it, c) {
+      var img = document.getElementById('ci-img-' + idx);
+      var thumbs = document.getElementById('ci-thumbs-' + idx);
+      var avail = document.getElementById('ci-avail-' + idx);
+      if (avail) {
+        avail.innerHTML = (c && c.sizes.length)
+          ? '<span class="lc-avail__l">' + escapeAttr(spLcT('quote.lc.sizes', 'Sizes:')) + '</span>' + spLcSortSizes(c.sizes).map(function (s) { return '<span>' + escapeAttr(s) + '</span>'; }).join('')
+          : '';
+      }
+      if (!img || !thumbs) return;
+      var views = [];
+      if (spCartHasMockup(it)) {
+        it.mockups.forEach(function (m) { if (m && m.url) views.push(m.url); });
+      } else if (c) {
+        if (c.front) views.push(c.front);
+        if (c.back) views.push(c.back);
+      } else if (it.hero_url) { views.push(it.hero_url); }
+      var at = (_spLcBack && views.length > 1) ? 1 : 0;
+      if (views[at]) img.src = imgUrl(views[at]);
+      thumbs.innerHTML = (views.length > 1 ? views.map(function (u, i) {
+        return '<button type="button" class="lc-thumb' + (i === at ? ' is-on' : '') + '" data-i="' + i + '" data-src="' + escapeAttr(u) + '" aria-label="' + (i === 0 ? 'Front' : 'Back') + '"><img src="' + imgUrl(u) + '" alt=""/></button>';
+      }).join('') : '') +
+        '';
+      thumbs.querySelectorAll('.lc-thumb').forEach(function (b) {
+        b.addEventListener('click', function () {
+          img.src = imgUrl(b.getAttribute('data-src'));
+          _spLcBack = b.getAttribute('data-i') === '1';
+          thumbs.querySelectorAll('.lc-thumb').forEach(function (x) { x.classList.remove('is-on'); });
+          b.classList.add('is-on');
+        });
+      });
+    }
+    function spLcSortSizes(arr) {
+      var order = ['XXS','XS','S','M','L','XL','2XL','3XL','4XL','5XL','6XL','OSFA'];
+      return arr.slice().sort(function (a, b) {
+        var ia = order.indexOf(String(a).toUpperCase()), ib = order.indexOf(String(b).toUpperCase());
+        return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+      });
+    }
+
+    function spLcPaintSpecs(idx, p) {
+      var host = document.getElementById('ci-specs-' + idx);
+      if (!host || host.firstChild) return;
+      host.innerHTML = spLcSpecsHtml(p);
+    }
+    function spLcSpecsHtml(p) {
+      if (!p || !p.description) return '';
+      var tmp = document.createElement('div');
+      tmp.innerHTML = String(p.description);
+      var lis = [].slice.call(tmp.querySelectorAll('li')).map(function (li) { return (li.textContent || '').trim(); }).filter(Boolean);
+      if (!lis.length) { var t = (tmp.textContent || '').trim(); if (t) lis = [t]; }
+      if (!lis.length) return '';
+      var many = lis.length > 3;
+      var moreLbl = (spLcT('cat.detail.showall', 'Show all')) + ' ' + lis.length + ' ' + spLcT('quote.lc.specs.suffix', 'specs');
+      return '<div class="lc-sec__h"><span>' + escapeAttr(spLcT('quote.lc.specs', 'Tech specs')) + '</span></div>' +
+        '<ul class="lc-specs__list">' + lis.map(function (s, i) { return '<li' + (i >= 3 ? ' class="lc-spec--more" hidden' : '') + '>' + escapeAttr(s) + '</li>'; }).join('') + '</ul>' +
+        (many ? '<button type="button" class="lc-specs__more" onclick="spLcToggleSpecs(this)" data-more="' + escapeAttr(moreLbl) + ' ▾" data-less="' + escapeAttr(spLcT('quote.lc.specs.less', 'Show fewer')) + ' ▴">' + escapeAttr(moreLbl) + ' ▾</button>' : '');
+    }
+    function spLcToggleSpecs(btn) {
+      var list = btn.previousElementSibling; if (!list) return;
+      var more = list.querySelectorAll('.lc-spec--more');
+      var opening = more.length && more[0].hidden;
+      for (var i = 0; i < more.length; i++) more[i].hidden = !opening;
+      btn.textContent = btn.getAttribute(opening ? 'data-less' : 'data-more');
+    }
+    function spLcToggleArt() {
+      _spLcArtOpen = !_spLcArtOpen;
+      var b = document.querySelector('#cartList .lc-art__body'); if (b) b.hidden = !_spLcArtOpen;
+      var t = document.querySelector('#cartList .lc-art__toggle'); if (t) t.setAttribute('aria-expanded', String(_spLcArtOpen));
+    }
+
+    // "$11.95 each at 100+" - next break of the same ladder as catalog.js
+    // DMCZ_BREAKS (keep in step).
+    var SP_LC_BREAKS = [6, 12, 24, 50, 100, 150, 200];
+    function spLcPaintNextBreak(idx, it, lp, unitNow) {
+      var host = document.getElementById('ci-next-' + idx);
+      if (!host) return;
+      var base = (lp && lp.qty) || spLineQty(it), next = null;
+      for (var i = 0; i < SP_LC_BREAKS.length; i++) if (SP_LC_BREAKS[i] > base) { next = SP_LC_BREAKS[i]; break; }
+      if (!next) { host.textContent = ''; return; }
+      liveUnitPrice(it.product_id, next, it.sides || 1, it.placements || [], function (p) {
+        var el = document.getElementById('ci-next-' + idx);
+        if (!el) return;
+        if (typeof p !== 'number' || !(p < unitNow - 0.004)) { el.textContent = _spLcNextTxt[idx] = ''; return; }
+        el.textContent = _spLcNextTxt[idx] = (spLcT('cat.detail.nextbreak', '${p} each at {n}+')).replace('{p}', p.toFixed(2)).replace('{n}', next);
+      }, spEngineMethod(it, next), null, !!it.neck_tag, it.color_id || '');
+    }
+
+    // The server's own delivery sentence (same endpoint the catalogue uses).
+    // A failed call shows nothing: this page never writes a promise itself.
+    var _spLcPromiseSeq = 0;
+    function spLcPaintPromise(idx, it) {
+      var host = document.getElementById('ci-promise-' + idx);
+      if (!host) return;
+      if (!it || !it.product_id || !it.color_id) { host.textContent = ''; return; }
+      var known = _spLcPromiseTxt[it.product_id + '|' + it.color_id];
+      if (typeof known === 'string') { host.textContent = known; return; }
+      var seq = ++_spLcPromiseSeq;
+      fetch('https://singhsprint-crm.vercel.app/api/shop/availability?product_id=' + encodeURIComponent(it.product_id) + '&color_id=' + encodeURIComponent(it.color_id))
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (seq !== _spLcPromiseSeq) return;
+          var el = document.getElementById('ci-promise-' + idx);
+          var txt = (d && d.promise && d.promise.sentence) ? d.promise.sentence : '';
+          _spLcPromiseTxt[it.product_id + '|' + it.color_id] = txt;
+          if (el) el.textContent = txt;
+        })
+        .catch(function () { var el = document.getElementById('ci-promise-' + idx); if (el) el.textContent = ''; });
+    }
+
+    function spLcMsg(idx, text) {
+      var el = document.getElementById('ci-msg-' + idx);
+      if (el) el.textContent = text || '';
+    }
+
+    // ---- open / save / close ---------------------------------------------
+    function spLcOpenLine(idx) {
+      var items = SinghsCart.read().items;
+      if (!spLcIsCatalogRow(items[idx])) return;
+      if (_spLcOpen !== idx) { _spLcBack = false; _spLcArtOpen = false; }
+      // Phone: an item that already has placements opens with the long
+      // placement list folded to its chips ("+ Add placement" reopens it).
+      try {
+        if (_spLcOpen !== idx && window.innerWidth <= 760 && (items[idx].placements || []).length) _cartPickerClosedIdx.add(idx);
+      } catch (e) {}
+      _spLcOpen = idx;
+      _spLcScrollTo = idx;
+      spLcClosePanel();
+      renderCartList();
+    }
+    // Phone: once the open item's header scrolls away, a slim bar keeps its
+    // name and the close button on screen. Fixed, so nothing in the page moves.
+    function spLcStickSync() {
+      var bar = document.getElementById('spLcStick');
+      var card = document.querySelector('#cartList .cart-item.lc--open');
+      var on = false;
+      if (card && window.innerWidth <= 760) {
+        var head = card.querySelector('.lc-head');
+        var hr = head ? head.getBoundingClientRect() : null;
+        var cr = card.getBoundingClientRect();
+        on = !!hr && hr.bottom < 0 && cr.bottom > 160;
+      }
+      if (!on) { if (bar) bar.hidden = true; return; }
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.id = 'spLcStick'; bar.className = 'lc-stick';
+        bar.innerHTML = '<span class="lc-stick__name"></span><button type="button" class="lc-x" onclick="spLcClose()" aria-label="' + escapeAttr(spLcT('quote.one.minimize', 'Minimize')) + '"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>';
+        document.body.appendChild(bar);
+      }
+      var nm = card.querySelector('.lc-name');
+      bar.firstChild.textContent = nm ? nm.textContent : '';
+      bar.hidden = false;
+    }
+    (function () {
+      var t = false;
+      var f = function () { if (t) return; t = true; requestAnimationFrame(function () { t = false; spLcStickSync(); }); };
+      window.addEventListener('scroll', f, { passive: true });
+      window.addEventListener('resize', f);
+    })();
+    function spLcDone(idx) {
+      var it = SinghsCart.read().items[idx];
+      if (!it) return;
+      if (!spLcValid(it)) {
+        spLcMsg(idx, spLcT('quote.lc.needcolour', 'Pick a colour to save this item'));
+        var g = document.querySelector('#cartList .lc-colors');
+        if (g) { try { g.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }
+        var card = document.querySelector('#cartList .lc--open');
+        if (card) { card.classList.remove('lc-shake'); void card.offsetWidth; card.classList.add('lc-shake'); }
+        return;
+      }
+      _spLcOpen = -1;
+      _spLcScrollTo = idx;
+      if (window.spTrack) window.spTrack('quote_line_saved', { idx: idx, product_id: it.product_id });
+      renderCartList();
+    }
+    // ✕, the scrim, Escape: close without the colour check. The row says
+    // "Pick a colour" until it has one, and checkout opens it again.
+    function spLcClose() {
+      if (_spLcOpen < 0) return;
+      _spLcScrollTo = _spLcOpen;
+      _spLcOpen = -1;
+      renderCartList();
+    }
+    function spLcForceOpen(idx) {
+      var items = SinghsCart.read().items;
+      if (!spLcIsCatalogRow(items[idx])) return;
+      spOnePayClose();
+      _spLcOpen = idx;
+      _spLcScrollTo = idx;
+      renderCartList();
+    }
+    function spLcAddColour(idx) {
+      var cart = SinghsCart.read();
+      var it = cart.items[idx];
+      if (!it) return;
+      if (!it.color_id) { spLcDone(idx); return; }
+      var copy = JSON.parse(JSON.stringify(it));
+      copy.color_id = null; copy.color_name = ''; copy.sizes = {}; copy.mockups = [];
+      copy.is_sample = false;
+      cart.items.push(copy);
+      SinghsCart.write(cart);   // the copy opens (spLcSyncOpen)
+    }
+    var _spLcScrollTo = -1;
+    function spLcAfterRender() {
+      try { spLcStickSync(); } catch (e) {}
+      document.body.classList.toggle('sp-line-open', _spLcOpen >= 0);
+      if (_spLcScrollTo >= 0) {
+        var target = _spLcScrollTo; _spLcScrollTo = -1;
+        setTimeout(function () {
+          var el = document.querySelector('#cartList .cart-item[data-idx="' + target + '"]');
+          if (!el) return;
+          var r = el.getBoundingClientRect();
+          if (r.top < 60 || r.top > window.innerHeight * 0.5) {
+            try { window.scrollTo({ top: window.pageYOffset + r.top - 80, behavior: 'smooth' }); } catch (e) {}
+          }
+        }, 30);
+      }
+      document.body.classList.toggle('sp-onepage', SinghsCart.read().items.length > 0);
+      if (SinghsCart.read().items.length > 0) spOneSetup();
+      spOneRenderLogo();
+      if (_spPayOpen) spOneRenderPay();
+      spOneSync();
+      document.documentElement.classList.remove('sp-one-boot');
+    }
+
+    // ---- "+ Add another item" sheet --------------------------------------
+    var _spLcSearchSeq = 0, _spLcSearchT = null;
+    function spLcToggleAdd() {
+      var panel = document.getElementById('spLcAddPanel');
+      if (!panel) return;
+      if (panel.hidden) {
+        if (_spLcOpen >= 0) { _spLcOpen = -1; renderCartList(); }
+        panel.hidden = false;
+        // Opens in place inside "Your order" (no overlay, no scroll lock).
+        var wrap = document.getElementById('cartAddMore'); if (wrap) wrap.classList.add('is-adding');
+        var b = document.getElementById('spLcAddBtn'); if (b) b.setAttribute('aria-expanded', 'true');
+        try { panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+        spLcRenderPicker();
+        var q = document.getElementById('spLcSearch'); if (q && window.innerWidth > 760) { try { q.focus({ preventScroll: true }); } catch (e) { q.focus(); } }
+      } else {
+        spLcClosePanel();
+      }
+    }
+    function spLcClosePanel() {
+      var panel = document.getElementById('spLcAddPanel');
+      if (!panel || panel.hidden) return;
+      panel.hidden = true;
+      var wrap = document.getElementById('cartAddMore'); if (wrap) wrap.classList.remove('is-adding');
+      if (!_spPayOpen) document.body.classList.remove('sp-sheet-open');
+      var b = document.getElementById('spLcAddBtn'); if (b) b.setAttribute('aria-expanded', 'false');
+    }
+    var _spLcGarment = null;
+    function spLcRenderPicker() {
+      var chipsHost = document.getElementById('spLcGarments');
+      if (!chipsHost) return;
+      spFetchTierBlanks().then(function (map) {
+        map = map || {};
+        var keys = ['tshirt', 'hoodie', 'crewneck', 'longsleeve', 'polo', 'hat', 'tote', 'joggers', 'hivis'].filter(function (k) { return map[k] && map[k].length; });
+        if (!_spLcGarment || keys.indexOf(_spLcGarment) < 0) {
+          var last = SinghsCart.read().items.slice(-1)[0];
+          _spLcGarment = (last && keys.indexOf(last.garment_type) >= 0) ? last.garment_type : keys[0];
+        }
+        chipsHost.innerHTML = keys.map(function (k) {
+          return '<button type="button" class="lc-gchip' + (k === _spLcGarment ? ' is-on' : '') + '" data-g="' + k + '">' + escapeAttr(spLcGarmentPlural(k)) + '</button>';
+        }).join('');
+        chipsHost.querySelectorAll('.lc-gchip').forEach(function (b) {
+          b.addEventListener('click', function () {
+            _spLcGarment = b.getAttribute('data-g');
+            var q = document.getElementById('spLcSearch'); if (q) q.value = '';
+            spLcRenderPicker();
+          });
+        });
+        var q = document.getElementById('spLcSearch');
+        if (!q || !q.value.trim()) spLcPaintResults((map[_spLcGarment] || []).map(function (t) {
+          return { product_id: t.product_id, brand: t.brand, style_number: t.style_number, name: t.name, hero_image_url: t.hero_image_url,
+                   price_from: t.price_from, tier: t.tier, garment_type: _spLcGarment };
+        }), true);
+      });
+    }
+    function spLcGarmentPlural(k) {
+      var m = { tshirt: 'T-shirts', hoodie: 'Hoodies', crewneck: 'Crewnecks', longsleeve: 'Long sleeves', polo: 'Polos',
+                hat: 'Hats', tote: 'Totes', joggers: 'Joggers', hivis: 'Hi-vis' };
+      return spLcT('quote.lc.gp.' + k, m[k] || k);
+    }
+    function spLcSearchInput(v) {
+      clearTimeout(_spLcSearchT);
+      var q = String(v || '').trim();
+      if (!q) { spLcRenderPicker(); return; }
+      _spLcSearchT = setTimeout(function () {
+        var seq = ++_spLcSearchSeq;
+        var res = document.getElementById('spLcResults');
+        if (res) res.innerHTML = '<div class="lc-loading">' + escapeAttr(spLcT('quote.lc.searching', 'Searching…')) + '</div>';
+        fetch(CATALOG_API_FOR_QUOTE + '?q=' + encodeURIComponent(q) + '&limit=9')
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            if (seq !== _spLcSearchSeq) return;
+            spLcPaintResults(((d && d.products) || []).filter(function (p) { return p.in_stock !== false; }), false);
+          })
+          .catch(function () { if (seq === _spLcSearchSeq) spLcPaintResults([], false); });
+      }, 250);
+    }
+    function spLcPaintResults(list, isTiers) {
+      var host = document.getElementById('spLcResults');
+      if (!host) return;
+      if (!list.length) {
+        host.innerHTML = '<div class="lc-empty">' + escapeAttr(spLcT('quote.lc.noresults', 'Nothing found. Try a brand or style number, or browse the catalog.')) + '</div>';
+        return;
+      }
+      var tierNames = { standard: spLcT('quote.tiers.standard', 'Standard'), plus: spLcT('quote.tiers.plus', 'Plus'), premium: spLcT('quote.tiers.premium', 'Premium') };
+      host.innerHTML = list.map(function (p) {
+        var price = typeof p.price_from === 'number' ? spLcT('quote.lc.from', 'From') + ' $' + p.price_from.toFixed(2) : '';
+        return '<button type="button" class="lc-pick" data-pid="' + escapeAttr(p.product_id) + '" data-g="' + escapeAttr(p.garment_type || '') + '">' +
+          '<span class="lc-pick__img">' + (p.hero_image_url ? '<img src="' + imgUrl(p.hero_image_url) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' : '') + '</span>' +
+          (isTiers && p.tier ? '<span class="lc-pick__tier">' + escapeAttr(tierNames[p.tier] || p.tier) + '</span>' : '') +
+          '<span class="lc-pick__style">' + escapeAttr((p.brand || '') + ' ' + (p.style_number || '')) + '</span>' +
+          '<span class="lc-pick__name">' + escapeAttr(p.name || '') + '</span>' +
+          (price ? '<span class="lc-pick__price">' + escapeAttr(price) + '</span>' : '') +
+          '</button>';
+      }).join('');
+      host.querySelectorAll('.lc-pick').forEach(function (b) {
+        b.addEventListener('click', function () { spLcAddProduct(b.getAttribute('data-pid'), b.getAttribute('data-g'), b); });
+      });
+    }
+    function spLcAddProduct(productId, garmentKey, btn) {
+      if (!productId) return;
+      if (btn) btn.classList.add('is-busy');
+      fetch(CATALOG_API_FOR_QUOTE + '?product_id=' + encodeURIComponent(productId))
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (btn) btn.classList.remove('is-busy');
+          if (!d || !d.products || !d.products.length) return;
+          var p = d.products[0];
+          _spRowColors[p.product_id] = p.colors || [];
+          _spRowProducts[p.product_id] = p;
+          var cart = SinghsCart.read();
+          var prev = cart.items.slice(-1)[0];
+          var min = (typeof spOrderMinimum === 'function') ? spOrderMinimum() : 5;
+          // Same shape as spApplyTierPick's row. No colour: the window asks.
+          cart.items.push({
+            product_id:      p.product_id,
+            color_id:        null,
+            color_name:      '',
+            brand:           p.brand || '',
+            style_number:    p.style_number || '',
+            name:            p.name || '',
+            garment_type:    p.garment_type || garmentKey || null,
+            hero_url:        p.hero_image_url || ((p.colors || [])[0] || {}).mockup_front_url || '',
+            qty:             Math.max(min, (prev && !prev.is_sample && Number(prev.qty)) || 25),
+            sides:           1,
+            sizes:           {},
+            decoration_type: EMBROIDERY_ONLY_GARMENTS[p.garment_type || garmentKey] ? 'embroidery' : 'dtg',
+          });
+          spLcClosePanel();
+          var q = document.getElementById('spLcSearch'); if (q) q.value = '';
+          SinghsCart.write(cart);
+          if (window.spTrack) window.spTrack('quote_line_added', { product_id: p.product_id, via: 'add_sheet' });
+        })
+        .catch(function () { if (btn) btn.classList.remove('is-busy'); });
+    }
+
+    // ---- "Your logo" -----------------------------------------------------
+    // One logo for the order. It is uploaded the moment it is picked (the
+    // same uploader the per-placement uploads use at submit) and kept on the
+    // cart as `order_logo` {path, signed_url, filename, mime, bytes}, so a
+    // reload keeps it. It is written into each item's placement_designs -
+    // the same field a catalogue upload fills, which /api/inbound and
+    // /api/shop/checkout already carry - for every placement that has no
+    // artwork of its own. Entries it wrote carry from_order_logo: true, so a
+    // change or removal touches only those. A placement the customer gives
+    // its own file, or clears by hand, is listed in item.order_logo_skip and
+    // left alone after that.
+    var _spLogoBusy = false;     // upload in flight
+    var _spLogoErr = '';
+    function spOneCartLogo() {
+      try { return SinghsCart.read().order_logo || null; } catch (e) { return null; }
+    }
+    // Fill the gaps. Called from renderCartList with the items it is about to
+    // draw, so this render already shows the logo on new items/placements.
+    // Lines with no method yet (older carts) start on Print, the same as a
+    // new line, so the embroider option shows without a click first.
+    function spOneDefaultMethod(items) {
+      var c = SinghsCart.read(), changed = false;
+      (c.items || []).forEach(function (it, idx) {
+        if (!spLcIsCatalogRow(it) || it.decoration_type) return;
+        it.decoration_type = EMBROIDERY_ONLY_GARMENTS[it.garment_type] ? 'embroidery' : 'dtg';
+        if (items && items[idx]) items[idx].decoration_type = it.decoration_type;
+        changed = true;
+      });
+      if (changed) SinghsCart.writeSilent(c);
+    }
+    function spOneApplyLogo(items) {
+      var c = SinghsCart.read();
+      var logo = c.order_logo;
+      if (!logo || !logo.path) return;
+      var changed = false;
+      (c.items || []).forEach(function (it, idx) {
+        if (!spLcIsCatalogRow(it)) return;
+        var skip = it.order_logo_skip || [];
+        var pd = it.placement_designs || {};
+        var mine = false;
+        (it.placements || []).forEach(function (p) {
+          if (pd[p] || skip.indexOf(p) >= 0 || cartItemFiles[idx + '_' + p]) return;
+          pd[p] = { path: logo.path, signed_url: logo.signed_url || '', filename: logo.filename || 'logo', from_order_logo: true };
+          mine = true;
+        });
+        if (mine) {
+          changed = true;
+          it.placement_designs = pd;
+          if (!it.design_path) { var k = Object.keys(pd)[0]; it.design_path = pd[k].path; it.design_url = pd[k].signed_url || ''; }
+          if (items && items[idx]) { items[idx].placement_designs = it.placement_designs; items[idx].design_path = it.design_path; items[idx].design_url = it.design_url; }
+        }
+      });
+      if (changed) SinghsCart.writeSilent(c);
+    }
+    // Take the logo's entries off every item (on change or removal).
+    function spOneStripLogo(c, path) {
+      (c.items || []).forEach(function (it) {
+        var pd = it.placement_designs;
+        if (!pd) return;
+        Object.keys(pd).forEach(function (p) { if (pd[p] && pd[p].from_order_logo && (!path || pd[p].path === path)) delete pd[p]; });
+        if (it.design_path && path && it.design_path === path) {
+          var k = Object.keys(pd)[0];
+          it.design_path = k ? pd[k].path : '';
+          it.design_url = k ? (pd[k].signed_url || '') : '';
+        }
+      });
+    }
+    function spOneUpload(file) {
+      if (window.SP_UPLOADS && typeof window.SP_UPLOADS.upload === 'function') {
+        return window.SP_UPLOADS.upload(file, { page: 'quote' }).catch(function () {
+          if (typeof uploadDesignFile === 'function') return uploadDesignFile(file);
+          throw new Error('upload');
+        });
+      }
+      if (typeof uploadDesignFile === 'function') return uploadDesignFile(file);
+      return Promise.reject(new Error('no uploader'));
+    }
+    function spOneSetLogo(file) {
+      if (!file) return;
+      _spLogoBusy = true; _spLogoErr = '';
+      spOneRenderLogo();
+      spOneUpload(file).then(function (r) {
+        if (!r || !r.path) throw new Error('no path');
+        var c = SinghsCart.read();
+        var old = c.order_logo;
+        if (old && old.path) spOneStripLogo(c, old.path);
+        (c.items || []).forEach(function (it) { delete it.order_logo_skip; });
+        c.order_logo = { path: r.path, signed_url: r.signed_url || '', filename: file.name || 'logo', mime: r.mime || file.type || '', bytes: r.bytes || file.size || 0 };
+        SinghsCart.writeSilent(c);
+        _spLogoBusy = false;
+        if (window.spTrack) window.spTrack('quote_order_logo', { size: file.size });
+        renderCartList();
+      }).catch(function () {
+        _spLogoBusy = false;
+        _spLogoErr = spLcT('quote.one.logo.err', "That didn't upload. Try again, or email it to sales@singhsprint.com.");
+        var inp = document.getElementById('spOrderLogoInput'); if (inp) inp.value = '';
+        spOneRenderLogo();
+      });
+    }
+    function spOneClearLogo() {
+      var c = SinghsCart.read();
+      if (!c.order_logo) return;
+      spOneStripLogo(c, c.order_logo.path);
+      (c.items || []).forEach(function (it) { delete it.order_logo_skip; });
+      delete c.order_logo;
+      SinghsCart.writeSilent(c);
+      var inp = document.getElementById('spOrderLogoInput'); if (inp) inp.value = '';
+      renderCartList();
+    }
+    // A placement that gets its own file, or is cleared by hand, stops
+    // taking the order logo.
+    function spOneSkipLogo(idx, p) {
+      var c = SinghsCart.read();
+      var it = (c.items || [])[idx];
+      if (!it || !c.order_logo) return;
+      var skip = it.order_logo_skip || [];
+      if (skip.indexOf(p) < 0) skip.push(p);
+      it.order_logo_skip = skip;
+      var pd = it.placement_designs || {};
+      if (pd[p] && pd[p].from_order_logo) delete pd[p];
+      SinghsCart.writeSilent(c);
+    }
+    function spOneRenderLogo() {
+      var host = document.getElementById('spOrderLogo');
+      if (!host) return;
+      var all = SinghsCart.read().items || [];
+      var items = all.filter(spLcIsCatalogRow);
+      host.hidden = !items.length;
+      if (!items.length) return;
+      var body = host.querySelector('.sp-ol__body');
+      var logo = spOneCartLogo();
+      var err = _spLogoErr ? '<p class="sp-ol__err" role="alert">' + escapeAttr(_spLogoErr) + '</p>' : '';
+      if (_spLogoBusy) {
+        body.innerHTML = '<div class="sp-ol__file"><span class="sp-ol__thumb"><span class="sp-ol__spin" aria-hidden="true"></span></span><span class="sp-ol__name"><strong>' + escapeAttr(spLcT('quote.one.logo.uploading', 'Uploading your logo…')) + '</strong></span></div>';
+        return;
+      }
+      if (logo && logo.path) {
+        var thumb = spOneLogoThumb(logo);
+        var nOrder = items.filter(function (it) { return spLcLogoKind(all.indexOf(it), it) === 'order'; }).length;
+        var nOwn = items.length - nOrder;
+        var onTxt = nOwn
+          ? spLcT('quote.one.logo.onsome', 'on {a} of {n} items · {o} with its own logo').replace('{a}', nOrder).replace('{n}', items.length).replace('{o}', nOwn)
+          : (items.length === 1 ? spLcT('quote.one.logo.onone', 'on your item') : spLcT('quote.one.logo.onalln', 'on all {n} items').replace('{n}', items.length));
+        body.innerHTML = '<div class="sp-ol__file">' +
+          '<span class="sp-ol__thumb">' + thumb + '</span>' +
+          '<span class="sp-ol__name"><strong>' + escapeAttr(logo.filename || 'logo') + '</strong><span>✓ ' + escapeAttr(onTxt) + '</span></span>' +
+          '<label class="sp-ol__change" for="spOrderLogoInput">' + escapeAttr(spLcT('quote.one.logo.change', 'Change')) + '</label>' +
+          '<button type="button" class="sp-ol__remove" onclick="spOneClearLogo()">' + escapeAttr(spLcT('quote.cart.item.remove', 'Remove')) + '</button>' +
+          '</div>' + err;
+        return;
+      }
+      var hasArt = function (it) { return spLcHasArt(all.indexOf(it), it); };
+      var allHave = items.every(hasArt);
+      var someHave = !allHave && items.some(hasArt);
+      body.innerHTML = (allHave ? '<p class="sp-ol__note">✓ ' + escapeAttr(spLcT('quote.one.logo.allset', 'Your items already have artwork.')) + '</p>' : '') +
+        '<label class="sp-ol__drop" for="spOrderLogoInput"><strong>' + escapeAttr(allHave ? spLcT('quote.one.logo.replace', 'Upload one logo for everything') : spLcT('quote.one.logo.upload', 'Upload your logo')) + '</strong>' +
+        '<span>PNG, JPG, PDF, AI, PSD, SVG</span></label>' + err +
+        (someHave ? '<p class="sp-ol__hint">' + escapeAttr(spLcT('quote.one.logo.some', 'It goes on the items that have no artwork yet.')) + '</p>' : '') +
+        '';
+    }
+
+    // ---- page setup (once the cart has an item) --------------------------
+    var _spOneReady = false;
+    function spOneSetup() {
+      if (_spOneReady) return;
+      _spOneReady = true;
+      var lang = function (k, fb) { return spLcT(k, fb); };
+      // Title
+      var h1 = document.querySelector('.page-header h1');
+      if (h1) { h1.setAttribute('data-i18n', 'quote.one.title'); h1.textContent = lang('quote.one.title', 'Your quote'); }
+      var sub = document.querySelector('.page-header p');
+      if (sub) { sub.setAttribute('data-i18n', 'quote.one.sub'); sub.textContent = lang('quote.one.sub', 'Free quote in minutes. No account needed.'); }
+      // Order card: the list and the add button share one card.
+      var list = document.getElementById('cartList');
+      var add = document.getElementById('cartAddMore');
+      if (list && add && !document.getElementById('spOrderCard')) {
+        var card = document.createElement('section');
+        card.id = 'spOrderCard';
+        card.className = 'sp-card sp-order';
+        list.parentNode.insertBefore(card, list);
+        card.appendChild(list);
+        card.appendChild(add);
+        // Your logo, right under it.
+        var logo = document.createElement('section');
+        logo.id = 'spOrderLogo';
+        logo.className = 'sp-card sp-ol';
+        logo.innerHTML = '<h2 class="sp-sec-h" data-i18n="quote.one.logo.h">' + escapeAttr(lang('quote.one.logo.h', 'One logo for your whole order')) + '</h2>' +
+          '<p class="sp-sec-sub" data-i18n="quote.one.logo.sub">' + escapeAttr(lang('quote.one.logo.sub', 'Goes on every item.')) + '</p>' +
+          '<div class="sp-ol__body"></div>' +
+          '<input type="file" id="spOrderLogoInput" accept=".png,.jpg,.jpeg,.pdf,.ai,.psd,.svg" style="display:none" onchange="spOneSetLogo(this.files && this.files[0])"/>';
+        card.parentNode.insertBefore(logo, card.nextSibling);
+      }
+      // Details: step 3 shows on the same page; the optional fields fold away.
+      var s3 = document.querySelector('.form-section[data-step="3"]');
+      if (s3 && !s3.classList.contains('sp-one-details')) {
+        s3.classList.add('sp-one-details');
+        var h2 = s3.querySelector('h2');
+        if (h2) { h2.setAttribute('data-i18n', 'quote.one.details'); h2.textContent = lang('quote.one.details', 'Your details'); h2.className = 'sp-sec-h'; }
+        // Optional fields: only company and need-by stay (owner, 2026-12-09).
+        // The rest is hidden by CSS but left in the form, so the submit code
+        // that reads them sees empty values as before.
+      }
+      // Sticky bar (phone) and total card (computer).
+      if (!document.getElementById('spOneBar')) {
+        var bar = document.createElement('div');
+        bar.id = 'spOneBar';
+        bar.className = 'sp-onebar';
+        bar.innerHTML = '<div class="sp-onebar__sum"><strong class="sp-one-total">$-</strong><span class="sp-one-pcs"></span></div>' +
+          '<div class="sp-onebar__acts">' +
+          '<button type="button" class="sp-one-pay" onclick="spOnePay()" data-i18n="quote.one.pay">' + escapeAttr(lang('quote.one.pay', 'Pay now')) + '</button>' +
+          '<button type="button" class="sp-one-quote" onclick="spOneQuote()" data-i18n="quote.one.quote">' + escapeAttr(lang('quote.one.quote', 'Get my quote')) + '</button>' +
+          '</div>';
+        document.body.appendChild(bar);
+      }
+      var panel = document.querySelector('.mockup-panel');
+      if (panel && !document.getElementById('spOneTotal')) {
+        var tc = document.createElement('div');
+        tc.id = 'spOneTotal';
+        tc.className = 'sp-onetotal';
+        tc.innerHTML = '<div class="sp-onetotal__tag" data-i18n="quote.one.yourtotal">' + escapeAttr(lang('quote.one.yourtotal', 'Your total')) + '</div>' +
+          '<div class="sp-onetotal__lines"></div>' +
+          '<div class="sp-onetotal__sum"><span class="sp-one-pcs"></span><strong class="sp-one-total">$-</strong></div>' +
+          '<button type="button" class="sp-one-quote" onclick="spOneQuote()" data-i18n="quote.one.quote">' + escapeAttr(lang('quote.one.quote', 'Get my quote')) + '</button>' +
+          '<button type="button" class="sp-one-pay" onclick="spOnePay()" data-i18n="quote.one.pay">' + escapeAttr(lang('quote.one.pay', 'Pay now')) + '</button>' +
+          '<p class="sp-onetotal__note" data-i18n="quote.one.note">' + escapeAttr(lang('quote.one.note', 'No payment needed for a quote.')) + '</p>';
+        panel.insertBefore(tc, panel.firstChild);
+      }
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        if (_spPayOpen) { spOnePayClose(); return; }
+        var p = document.getElementById('spLcAddPanel');
+        if (p && !p.hidden) { spLcClosePanel(); return; }
+        if (_spLcOpen >= 0) spLcClose();
+      });
+    }
+
+    // ---- total, buttons --------------------------------------------------
+    function spOneSync() {
+      var items = SinghsCart.read().items || [];
+      var pcs = 0;
+      items.forEach(function (it) { pcs += spLineQty(it) || 0; });
+      var totalEl = document.getElementById('livePriceTotal');
+      var wrap = document.getElementById('livePriceTotalWrap');
+      var total = (wrap && wrap.style.display !== 'none' && totalEl) ? (totalEl.textContent || '').trim() : '';
+      if (/\d/.test(total)) { var _n = parseFloat(total.replace(/[^0-9.]/g, '')); if (isFinite(_n)) total = spOneMoney(_n); }
+      else {
+        var sum = 0, all = true;
+        items.forEach(function (it, i) { if (_spLcUnit[i] != null) sum += _spLcUnit[i] * spLineQty(it); else if (spLcIsCatalogRow(it)) all = false; });
+        total = (sum && all) ? spOneMoney(sum) : '$-';
+      }
+      var pcsTxt = pcs + ' ' + spLcT('quote.lc.pcs', 'pcs') + ' · ' + spLcT('quote.one.beforetax', 'before tax');
+      document.querySelectorAll('.sp-one-total').forEach(function (e) { e.textContent = total; });
+      document.querySelectorAll('.sp-one-pcs').forEach(function (e) { e.textContent = pcsTxt; });
+      // The quote gate (micro-runs, samples) hides or shows the form's own
+      // buttons; ours follow them.
+      var q = document.getElementById('quoteInsteadBtn');
+      var p = document.getElementById('orderPayBtn');
+      var qHidden = !!(q && q.style.display === 'none');
+      var pHidden = !!(p && p.style.display === 'none');
+      document.querySelectorAll('.sp-one-quote').forEach(function (e) { e.style.display = qHidden ? 'none' : ''; });
+      document.querySelectorAll('.sp-one-pay').forEach(function (e) { e.style.display = pHidden ? 'none' : ''; });
+      document.body.classList.toggle('sp-one-payfirst', qHidden);
+      var lines = document.querySelector('#spOneTotal .sp-onetotal__lines');
+      if (lines) {
+        var html = items.map(function (it, i) {
+          if (!spLcIsCatalogRow(it)) return '';
+          var u = _spLcUnit[i];
+          return '<div><span>' + escapeAttr([it.brand, it.style_number].filter(Boolean).join(' ') + ((it.color_name || '') ? ' · ' + String(it.color_name).replace(/_\d+$/, '') : '')) + ' × ' + spLineQty(it) + '</span><span>' + (u != null ? spOneMoney(u * spLineQty(it)) : '…') + '</span></div>';
+        }).join('');
+        if (typeof spFreeTeeQualifies === 'function' && spFreeTeeQualifies(items)) {
+          html += '<div class="is-free"><span>' + escapeAttr(spLcT('quote.one.freetee', 'Free tee')) + '</span><span>$0.00</span></div>';
+        }
+        lines.innerHTML = html;
+      }
+    }
+
+    function spOneQuote() {
+      var form = document.getElementById('quoteForm');
+      var btn = document.getElementById('quoteInsteadBtn');
+      if (!form || !btn) return;
+      if (_spLcOpen >= 0) { _spLcOpen = -1; renderCartList(); }
+      if (typeof form.requestSubmit === 'function') form.requestSubmit(btn); else btn.click();
+    }
+
+    // Pay now: contact first (the browser's own field messages), then the
+    // sizes sheet, then handlePayment() exactly as before.
+    function spOneContactOk() {
+      var ids = ['name', 'email', 'phone'];
+      for (var i = 0; i < ids.length; i++) {
+        var el = document.getElementById(ids[i]);
+        if (el && !el.checkValidity()) {
+          try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+          el.reportValidity();
+          return false;
+        }
+      }
+      return true;
+    }
+    function spOnePay() {
+      var items = SinghsCart.read().items || [];
+      var miss = items.findIndex(function (it) { return spLcIsCatalogRow(it) && (parseInt(it.qty, 10) || 0) > 0 && !it.color_id; });
+      if (miss >= 0) { spLcForceOpen(miss); setTimeout(function () { spLcMsg(miss, spLcT('quote.lc.needcolour', 'Pick a colour to save this item')); }, 60); return; }
+      if (!spOneContactOk()) return;
+      var needs = items.some(function (it) { return spLcIsCatalogRow(it) && typeof spSizesApplyTo === 'function' && spSizesApplyTo(it); });
+      if (!needs) { handlePayment(); return; }
+      _spPayOpen = true;
+      spOneRenderPay();
+    }
+    function spOneRenderPay() {
+      var host = document.getElementById('spPaySheet');
+      if (!host) {
+        host = document.createElement('div');
+        host.id = 'spPaySheet';
+        host.className = 'sp-sheet sp-paysheet';
+        document.body.appendChild(host);
+      }
+      if (!_spPayOpen) { host.hidden = true; host.innerHTML = ''; document.body.classList.remove('sp-sheet-open'); return; }
+      var items = SinghsCart.read().items || [];
+      var rows = items.map(function (it, idx) {
+        if (!spLcIsCatalogRow(it) || !(typeof spSizesApplyTo === 'function' && spSizesApplyTo(it))) return '';
+        return '<div class="sp-pay__row" data-idx="' + idx + '"><div class="sp-pay__label"><strong>' + escapeAttr(it.name || '') + '</strong><span>' + escapeAttr((it.color_name || '').replace(/_\d+$/, '')) + '</span></div>' +
+          renderCartItemSizes(idx, it.sizes || {}, it.qty || 0, it) + '</div>';
+      }).join('');
+      var focusId = document.activeElement && host.contains(document.activeElement) ? document.activeElement.id : '';
+      host.innerHTML = '<div class="sp-sheet__scrim" onclick="spOnePayClose()"></div>' +
+        '<div class="sp-pay" role="dialog" aria-modal="true" aria-labelledby="spPayH">' +
+        '<div class="lc-grab" aria-hidden="true"></div>' +
+        '<div class="sp-pay__head"><h2 id="spPayH">' + escapeAttr(spLcT('quote.one.sizes.h', 'One last thing: sizes')) + '</h2>' +
+        '<button type="button" class="lc-x" onclick="spOnePayClose()" aria-label="' + escapeAttr(spLcT('quote.one.close', 'Close')) + '">✕</button></div>' +
+        '<p class="sp-pay__sub">' + escapeAttr(spLcT('quote.one.sizes.sub', 'We pull blanks by size, so we need these before we charge you.')) + '</p>' +
+        '<div class="sp-pay__rows">' + rows + '</div>' +
+        '<button type="button" class="sp-pay__go" onclick="spOnePayGo()">' + escapeAttr(spLcT('quote.one.sizes.go', 'Continue to secure payment')) + ' · <span class="sp-one-total"></span></button>' +
+        '<p class="sp-pay__fine">' + escapeAttr(spLcT('quote.one.sizes.fine', 'Card or Affirm. Taxes and delivery shown at checkout.')) + '</p>' +
+        '</div>';
+      host.hidden = false;
+      document.body.classList.add('sp-sheet-open');
+      if (focusId) { var f = document.getElementById(focusId); if (f) f.focus(); }
+      spOneSync();
+    }
+    function spOnePayClose() {
+      if (!_spPayOpen) return;
+      _spPayOpen = false;
+      spOneRenderPay();
+    }
+    function spOnePayGo() {
+      _spPayOpen = false;
+      spOneRenderPay();
+      handlePayment();   // its own checks (sizes, minimums, rush) still run
+    }
+
+    window.spLcOpenLine = spLcOpenLine;
+    window.spLcDone = spLcDone;
+    window.spLcClose = spLcClose;
+    window.spLcAddColour = spLcAddColour;
+    window.spLcToggleAdd = spLcToggleAdd;
+    window.spLcSearchInput = spLcSearchInput;
+    window.spLcForceOpen = spLcForceOpen;
+    window.spLcToggleSpecs = spLcToggleSpecs;
+    window.spLcToggleArt = spLcToggleArt;
+    window.spOneSetLogo = spOneSetLogo;
+    window.spOneClearLogo = spOneClearLogo;
+    window.spOneQuote = spOneQuote;
+    window.spOnePay = spOnePay;
+    window.spOnePayClose = spOnePayClose;
+    window.spOnePayGo = spOnePayGo;
+    window.spOneOpenPay = function () { _spPayOpen = true; spOneRenderPay(); };
+
+    // The totals follow the estimate strip, whatever updates it.
+    (function () {
+      function hook() {
+        var strip = document.getElementById('livePriceStrip');
+        if (!strip || typeof MutationObserver === 'undefined') return;
+        var t = null;
+        new MutationObserver(function () { clearTimeout(t); t = setTimeout(spOneSync, 30); })
+          .observe(strip, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['style', 'class'] });
+        var q = document.getElementById('quoteInsteadBtn'), p = document.getElementById('orderPayBtn');
+        [q, p].forEach(function (b) { if (b) new MutationObserver(function () { spOneSync(); }).observe(b, { attributes: true, attributeFilter: ['style'] }); });
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook); else hook();
+    })();
+
 
     // Per-item /api/pricing/live-matrix renderer. Cached per product_id since
     // the matrix only changes when the CRM pricing config does (≤ once an
@@ -7200,7 +8296,22 @@
     var _spRowColors = {};
     function paintCartItemSwatches(idx, colors, selectedColorId) {
       var host = document.getElementById('ci-swatches-' + idx);
-      if (!host) return;
+      if (!host) {
+        // A saved line has no swatches, just its colour name: give it the dot.
+        var _row = document.querySelector('.lc--saved[data-idx="' + idx + '"] .lc-s__colour');
+        if (_row && !_row.querySelector('.lc-dot')) {
+          for (var _i = 0; _i < colors.length; _i++) if (colors[_i].color_id === selectedColorId && colors[_i].hex_code) {
+            _row.insertAdjacentHTML('afterbegin', '<span class="lc-dot" style="background:' + colors[_i].hex_code + '"></span>'); break;
+          }
+        }
+        return;
+      }
+      if (host.classList.contains('lc-colors')) {
+        spLcPaintColors(idx, colors, selectedColorId);
+        var _lcIt = (SinghsCart.read().items || [])[idx];
+        if (_lcIt) spLcPaintSpecs(idx, _spRowProducts[_lcIt.product_id]);
+        return;
+      }
       var seen = {}, deduped = [];
       colors.forEach(function(c) {
         var clean = (c.color_name || '').replace(/_\d+$/, '');
@@ -7525,12 +8636,12 @@
       }).map(_placementLabel);
       var price = delta > 0
         ? '+$' + (delta % 1 === 0 ? delta.toFixed(0) : delta.toFixed(2)) + spMixT('quote.cart.emb.perpc', '/pc') : '';
-      var sub = spMixT('quote.cart.emb.sub', 'Stitched in thread instead of printed.');
+      var sub = '';
       if (others.length === 1) {
-        sub += ' ' + spMixT('quote.cart.emb.stays1', 'The {p} stays printed.').replace('{p}', others[0]);
+        sub += spMixT('quote.cart.emb.stays1', 'The {p} stays printed.').replace('{p}', others[0]);
       } else if (others.length > 1) {
         var last = others.pop();
-        sub += ' ' + spMixT('quote.cart.emb.staysn', '{p} stay printed.')
+        sub += spMixT('quote.cart.emb.staysn', '{p} stay printed.')
           .replace('{p}', others.join(', ') + ' ' + spMixT('quote.cart.emb.and', 'and') + ' ' + last);
       }
       return '<button type="button" class="ci-offer' + (on ? ' is-on' : '') + '" role="checkbox" aria-checked="' + (on ? 'true' : 'false') +
@@ -7539,7 +8650,7 @@
         '<span class="ci-offer__body"><span class="ci-offer__title">' +
           escapeAttr(spMixT('quote.cart.emb.title', 'Embroider the {p} logo').replace('{p}', _placementLabel(spot))) +
           (price ? ' <span class="ci-offer__price">' + escapeAttr(price) + '</span>' : '') +
-        '</span><span class="ci-offer__sub">' + escapeAttr(sub) + '</span></span></button>';
+        '</span>' + (sub ? '<span class="ci-offer__sub">' + escapeAttr(sub) + '</span>' : '') + '</span></button>';
     }
     // Price the row both ways (that spot stitched, that spot printed) at the
     // qty and pool each would really land in, and show the difference.
@@ -7586,6 +8697,12 @@
       spRecalcShippingIfStale();
     }
     function removeCartItem(idx) {
+      // Keep the open line pointing at the same item once the rows renumber.
+      if (_spLcOpen === idx) _spLcOpen = -1;
+      else if (_spLcOpen > idx) _spLcOpen--;
+      if (_spLcCount !== null) _spLcCount = Math.max(0, _spLcCount - 1);
+      spLcClosePanel();
+      _spLcUnit = {}; _spLcNextTxt = {};
       SinghsCart.remove(idx);
       spRecalcShippingIfStale();
     }
@@ -8461,8 +9578,7 @@
       }
       if (!priced) priced = std;
       var html = '<label style="display:block">' + spTierT('quote.qty.h', 'How many do you need?') + '</label>' +
-        '<p style="font-size:.82rem;color:#888;margin:2px 0 10px">' +
-        spTierT('quote.qty.sub', 'A rough count is fine - you’ll fine-tune exact sizes later. Quantity drives your per-unit price.') + '</p>' +
+        '<div style="height:8px"></div>' +
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin-bottom:10px">';
       SP_QTY_BANDS.forEach(function (b) {
         var on = spQtyBand && spQtyBand.id === b.id;
@@ -8663,8 +9779,7 @@
           premium:  spTierT('quote.tiers.premium', 'Premium'),
         };
         var html = '<label style="display:block">' + spTierT('quote.tiers.h', 'Blank quality') + '</label>' +
-          '<p style="font-size:.82rem;color:#888;margin:2px 0 10px">' +
-          spTierT('quote.tiers.sub', 'Pick a quality tier - we handle the blank. Price updates live; you can order right away.') + '</p>';
+          '<div style="height:8px"></div>';
         html += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">';
         tiers.forEach(function(t) {
           var from = (typeof t.price_from === 'number') ? ('$' + t.price_from.toFixed(2)) : '';
@@ -8804,7 +9919,7 @@
             qty:             (spQtyBand && spQtyBand.qty) || 50,
             sides:           1,
             sizes:           {},
-            decoration_type: '',
+            decoration_type: EMBROIDERY_ONLY_GARMENTS[p.garment_type || garmentKey] ? 'embroidery' : 'dtg',
           };
           var cart = SinghsCart.read();
           var dup = null;
@@ -10014,6 +11129,39 @@
         resizeTimer = setTimeout(relocateForViewport, 150);
       });
     });
+
+    // ---------------------------------------------------------------------
+    // One pickup-or-delivery question (2026-12-09).
+    // Step 2 asked it three times: delivery.js's Pickup / Delivery choice
+    // (which carries the address and the fee into checkout), the old
+    // "Delivery preference" dropdown, and the old Shipping estimator card.
+    // Only delivery.js's choice is shown now. The dropdown stays in the form,
+    // hidden, because the quote request still posts `delivery`: it is set
+    // from the choice. The estimator card was display-only (nothing in it
+    // reaches checkout or the request) and is hidden by CSS.
+    // ---------------------------------------------------------------------
+    (function spOneFulfilmentQuestion() {
+      function mirror() {
+        var sel = document.getElementById('delivery');
+        if (!sel) return;
+        var d = document.getElementById('sp-fm-delivery');
+        if (!d) return;   // delivery.js has not drawn its choice yet
+        if (!d.checked) { sel.selectedIndex = 1; return; }              // Local pickup (West Island)
+        var c = document.getElementById('sp-ship-country');
+        var pc = document.getElementById('sp-ship-postal');
+        var postal = String(pc && pc.value || '').trim().toUpperCase();
+        var local = (!c || c.value === 'CA') && /^H/.test(postal);      // Montreal-area postal codes start with H
+        sel.selectedIndex = local || !postal ? 2 : 3;                   // Montreal delivery : Shipping (Canada-wide)
+      }
+      document.addEventListener('change', function (e) {
+        var id = e.target && e.target.id;
+        if (id === 'sp-fm-pickup' || id === 'sp-fm-delivery' || id === 'sp-ship-country' || id === 'sp-ship-postal') mirror();
+      });
+      document.addEventListener('focusout', function (e) { if (e.target && e.target.id === 'sp-ship-postal') mirror(); });
+      document.addEventListener('submit', mirror, true);
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(mirror, 500); });
+      else setTimeout(mirror, 500);
+    })();
 
     // =========================================================================
     // UX LAYER (2026-07-04) — conversion sprint.

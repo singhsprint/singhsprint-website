@@ -34,7 +34,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/quote.css">
+  <link rel="stylesheet" href="/quote.css?v=20261209h">
   <link rel="canonical" href="https://www.singhsprint.com/quote">
   <link rel="alternate" hreflang="en" href="https://www.singhsprint.com/quote">
   <link rel="alternate" hreflang="fr" href="https://www.singhsprint.com/fr/quote">
@@ -58,18 +58,23 @@
   <script type="application/ld+json" id="sp-schema-quote-en">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://www.singhsprint.com/quote#webpage","url":"https://www.singhsprint.com/quote","name":"Get a Free Quote - Singhs Print","isPartOf":{"@id":"https://www.singhsprint.com/#website"},"about":{"@id":"https://www.singhsprint.com/#business"},"inLanguage":"en-CA","description":"Build your custom apparel order in minutes. Choose from 4,600 blanks, pick your decoration method, get live pricing. Free tee on orders of 15+. No account needed."},{"@type":"LocalBusiness","@id":"https://www.singhsprint.com/#business","name":"Singhs Print","legalName":"9555-8110 Québec Inc.","alternateName":["Imprimerie Singhs Print"],"url":"https://www.singhsprint.com/","logo":"https://www.singhsprint.com/images/logo.png","image":["https://www.singhsprint.com/images/hero-duo.jpg","https://www.singhsprint.com/images/hero-poster.jpg"],"telephone":"+14385443800","email":"sales@singhsprint.com","priceRange":"$$","currenciesAccepted":"CAD","paymentAccepted":["Cash","Credit Card","E-Transfer","Stripe"],"address":{"@type":"PostalAddress","streetAddress":"83 rue Sainte-Anne","addressLocality":"Sainte-Anne-de-Bellevue","addressRegion":"QC","postalCode":"H9X 1L9","addressCountry":"CA"},"geo":{"@type":"GeoCoordinates","latitude":45.4034586,"longitude":-73.9535957},"areaServed":[{"@type":"AdministrativeArea","name":"West Island, Montreal"},{"@type":"City","name":"Montreal"},{"@type":"City","name":"Sainte-Anne-de-Bellevue"},{"@type":"City","name":"Pointe-Claire"},{"@type":"City","name":"Dorval"},{"@type":"City","name":"Kirkland"},{"@type":"City","name":"Beaconsfield"},{"@type":"City","name":"Pierrefonds"},{"@type":"City","name":"Laval"},{"@type":"AdministrativeArea","name":"Quebec"}],"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"10:00","closes":"16:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Saturday","Sunday"],"opens":"12:00","closes":"16:00"}],"sameAs":["https://maps.app.goo.gl/FX8o2QEvQzngxeiv7"],"identifier":[{"@type":"PropertyValue","propertyID":"NEQ","value":"1181573313"}],"knowsAbout":["DTG printing","Direct-to-Garment printing","DTF transfers","Direct-to-Film printing","Embroidery","Custom t-shirts","Custom hoodies","Custom polos","Custom caps","Corporate uniforms","Team apparel","Brand merch"]},{"@type":"Service","@id":"https://www.singhsprint.com/quote#quote-service","name":"Custom Apparel Quote - Singhs Print","serviceType":"Custom apparel quote and design consultation","provider":{"@id":"https://www.singhsprint.com/#business"},"areaServed":{"@type":"AdministrativeArea","name":"West Island, Montreal"},"offers":{"@type":"Offer","name":"Free tee on orders of 15+","url":"https://www.singhsprint.com/quote?promo=free-tee-15-units","priceCurrency":"CAD","eligibleCustomerType":"https://schema.org/NewCondition","availability":"https://schema.org/InStock"},"description":"Get a live per-unit and total price for custom t-shirts, hoodies, polos, caps, totes, and embroidery. Standard 5-10 business day turnaround, with a 3-day rush for 25% extra. Real human reply within an hour during business hours."}]}</script>
 </head>
 <body>
+  <script>
+    /* A cart with items draws the one-page quote. Hold the page body back
+       until quote.js has drawn it, so the step-by-step page never flashes. */
+    try{var _c=JSON.parse(sessionStorage.getItem('singhsCart_v1')||'{}');if(_c&&_c.items&&_c.items.length){document.documentElement.classList.add('sp-one-boot');setTimeout(function(){document.documentElement.classList.remove('sp-one-boot')},3000);}}catch(e){}
+  </script>
 
   <div id="nav-placeholder"></div>
   <script src="/components.js" defer></script>
-  <script src="/lang.js" defer></script>
-  <script src="/offer-popup.js" defer></script>
+  <script src="/lang.js?v=20261209h" defer></script>
+  <script src="/offer-popup.js?v=20261209h" defer></script>
   <!-- fabric.js (~300KB) is injected lazily from the window-load handler
        instead of render-blocking here; initFabricCanvas() self-polls until
        `fabric` arrives, so late loading is safe. -->
 
 
   <div class="page-header">
-    <h1 data-i18n="quote.h1">Design &amp; get a free quote</h1>
+    <h1 data-i18n="quote.h1">Build your custom order</h1>
     <p data-i18n="quote.sub">Customize your product, preview your mockup live, and submit. We'll send pricing within hours.</p>
     <!-- 2026-07-26 - phones only. The long subhead above restates what the
          step-1 description already says and cost ~65px of a 664px screen.
@@ -153,10 +158,21 @@
                  doing multi-method orders (DTG tote + DTF tee + embroidered
                  hat) consistently failed to find the original. -->
             <div id="cartAddMore" class="cart-add-more" style="display:none">
-              <a href="/catalog" class="cart-add-more__btn" data-i18n="quote.cart.addmore">
+              <!-- 2026-12-09 - opens an inline picker under the lines instead of
+                   leaving for /catalog. Picking a garment adds a line, open. -->
+              <button type="button" id="spLcAddBtn" class="cart-add-more__btn" onclick="spLcToggleAdd()" aria-expanded="false" aria-controls="spLcAddPanel">
                 <span class="cart-add-more__icon" aria-hidden="true">+</span>
-                <span class="cart-add-more__label">Add another item from catalog</span>
-              </a>
+                <span class="cart-add-more__label" data-i18n="quote.lc.addanother">Add another item</span>
+              </button>
+              <div id="spLcAddPanel" class="lc-add" hidden>
+                <div class="lc-add__top">
+                  <input type="search" id="spLcSearch" class="lc-add__search" autocomplete="off" oninput="spLcSearchInput(this.value)" placeholder="Search a brand, style or product (e.g. Gildan 5000)" data-i18n-placeholder="quote.lc.search.ph" />
+                  <button type="button" class="lc-add__close" onclick="spLcToggleAdd()" aria-label="Close">✕</button>
+                </div>
+                <div class="lc-add__garments" id="spLcGarments"></div>
+                <div class="lc-add__results" id="spLcResults"></div>
+                <a href="/catalog" class="lc-add__browse" data-i18n="quote.lc.browse">Or browse the full catalog →</a>
+              </div>
               <p class="cart-add-more__hint" data-i18n="quote.cart.addmore.hint">
                 Each item can have its own print method and sizes - mix DTG and embroidery freely.
               </p>
@@ -1180,20 +1196,12 @@
         </div>
       </div>
 
-      <div class="sidebar-card">
-        <h4 data-i18n="quote.sidebar.next.h">What happens next?</h4>
-        <div class="info-row"><span class="info-icon">&#9993;</span><p data-i18n="quote.sidebar.next.p1">We review your request and send a detailed quote - usually within an hour during business hours (9am&ndash;6pm).</p></div>
-        <div class="info-row"><span class="info-icon">&#128230;</span><p data-i18n="quote.sidebar.next.p2">You approve a photoreal mockup before your full order.</p></div>
-      </div>
-      <div class="sidebar-card">
-        <h4 data-i18n="quote.sidebar.talk.h">Prefer to talk?</h4>
-        <p><strong><a href="tel:4385443800" style="color:#1a1a1a">438-544-3800</a></strong></p>
-        <p style="margin-top:6px"><a href="mailto:sales@singhsprint.com" style="color:#1a1a1a">sales@singhsprint.com</a></p>
-        <p style="margin-top:6px;font-size:.8rem;color:#aaa" data-i18n="quote.sidebar.talk.hours">Open Mon-Fri 10am-4pm, Sat-Sun 12-4pm. Call before visiting.</p>
-      </div>
-      <div class="sidebar-card" style="background:#1a1a1a;color:#fff;border-color:#333">
-        <h4 style="color:#e8ff3c" data-i18n="quote.sidebar.promo.h" data-promo="sidebar-h">Free tee on orders of 15+</h4>
-        <p style="color:#aaa" data-i18n="quote.sidebar.promo.p" data-promo="sidebar-p">Added automatically once your order reaches 15 units. Same design, no code needed.</p>
+      <!-- 2026-12-09: "What happens next?", "Prefer to talk?" and the free-tee
+           card folded into one line each. The free tee already shows in the
+           cart and the top banner; the quote steps are said under the button. -->
+      <div class="sidebar-card sp-help">
+        <p><span data-i18n="quote.help.q">Questions? Call or text</span> <strong><a href="tel:4385443800" style="color:#1a1a1a">(438) 544-3800</a></strong></p>
+        <p class="sp-help__sub" data-i18n="quote.help.sub">We reply within the hour, 9am-6pm, with a mockup you approve before we print.</p>
       </div>
     </div>
   </div>
@@ -1225,7 +1233,7 @@
   })();
   </script>
 
-  <script src="/quote.js" defer></script>
+  <script src="/quote.js?v=20261209h" defer></script>
   <script src="/delivery.js" defer></script>
 </body>
 </html>
