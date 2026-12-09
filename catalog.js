@@ -441,7 +441,7 @@
     // machinery. dmczPricingPlacements() strips it before anything reaches
     // /api/pricing, or the engine would bill it as a print side and look up an
     // embroidery multiplier it has no business having.
-    'neck-tag':     { loc: 'neck',         size: 'small',       cx: 0.50, cy: 0.30, label: 'Inside Neck Tag',   desc: 'Inside the collar, DTG', sil:'shirt-back',  rect:{x:16,y:6, w:10,h:5}, addon: 'neck_tag' },
+    'neck-tag':     { loc: 'neck',         size: 'small',       cx: 0.50, cy: 0.30, label: 'Inside Neck Tag',   desc: 'Printed inside the collar, not stitched', sil:'shirt-back',  rect:{x:16,y:6, w:10,h:5}, addon: 'neck_tag' },
     'cap-front':       { loc: 'front', size: 'medium',      cx: 0.50, cy: 0.45, label: 'Cap Front',        desc: 'Front panel, ~3"',     sil:'cap', rect:{x:16,y:18,w:10,h:7} },
     'cap-left-side':   { loc: 'front', size: 'left-chest',  cx: 0.20, cy: 0.45, label: 'Left Side Panel',  desc: 'Side hit, ~2"',        sil:'cap', rect:{x:6, y:22,w:6, h:5} },
     'cap-right-side':  { loc: 'front', size: 'right-chest', cx: 0.80, cy: 0.45, label: 'Right Side Panel', desc: 'Side hit, ~2"',        sil:'cap', rect:{x:30,y:22,w:6, h:5} },
@@ -464,19 +464,19 @@
       { label: 'Front',   ids: ['left-chest', 'center-chest', 'full-front', 'oversized'] },
       { label: 'Back',    ids: ['back-top', 'back-across', 'back-full'] },
       { label: 'Sleeves', ids: ['left-sleeve', 'right-sleeve'] },
-      { label: 'Inside neck', ids: ['neck-tag'] }
+      { label: 'Add-ons', ids: ['neck-tag'] }
     ],
     longsleeve: [
       { label: 'Front',   ids: ['left-chest', 'center-chest', 'full-front', 'oversized'] },
       { label: 'Back',    ids: ['back-top', 'back-across', 'back-full'] },
       { label: 'Sleeves', ids: ['left-sleeve', 'right-sleeve'] },
-      { label: 'Inside neck', ids: ['neck-tag'] }
+      { label: 'Add-ons', ids: ['neck-tag'] }
     ],
     polo: [
       { label: 'Front',   ids: ['left-chest', 'center-chest', 'full-front'] },
       { label: 'Back',    ids: ['back-top', 'back-across', 'back-full'] },
       { label: 'Sleeves', ids: ['left-sleeve', 'right-sleeve'] },
-      { label: 'Inside neck', ids: ['neck-tag'] }
+      { label: 'Add-ons', ids: ['neck-tag'] }
     ],
     performance_shirt: [
       { label: 'Front',   ids: ['left-chest', 'center-chest', 'full-front'] },
@@ -491,20 +491,20 @@
     hivis: [
       { label: 'Front',   ids: ['left-chest', 'center-chest'] },
       { label: 'Back',    ids: ['back-across', 'back-full'] },
-      { label: 'Inside neck', ids: ['neck-tag'] }
+      { label: 'Add-ons', ids: ['neck-tag'] }
     ],
     hoodie: [
       { label: 'Front',   ids: ['left-chest', 'center-chest', 'full-front'] },
       { label: 'Hood',    ids: ['hood'] },
       { label: 'Back',    ids: ['back-top', 'back-across', 'back-full'] },
       { label: 'Sleeves', ids: ['left-sleeve', 'right-sleeve'] },
-      { label: 'Inside neck', ids: ['neck-tag'] }
+      { label: 'Add-ons', ids: ['neck-tag'] }
     ],
     crewneck: [
       { label: 'Front',   ids: ['left-chest', 'center-chest', 'full-front', 'oversized'] },
       { label: 'Back',    ids: ['back-top', 'back-across', 'back-full'] },
       { label: 'Sleeves', ids: ['left-sleeve', 'right-sleeve'] },
-      { label: 'Inside neck', ids: ['neck-tag'] }
+      { label: 'Add-ons', ids: ['neck-tag'] }
     ],
     sweater: [
       { label: 'Front',   ids: ['left-chest', 'center-chest', 'full-front'] },
@@ -1034,174 +1034,83 @@
     dmczLoadDeltas();  // embroidery vs dtf can carry different placement deltas
   }
 
-  // Per-placement price hint shown on each chip so the customer sees what
-  // their choice costs BEFORE clicking — the header total stays the exact
-  // source of truth (it's API-driven), these labels are guidance.
+  // Placement chip prices, from the pricing engine (owner, 2026-12-08).
   //
-  // The numbers come LIVE from the CRM via /api/pricing/placement-summary, so
-  // editing the placement surcharges or the per-side ladder in the CRM flows
-  // straight through to these chips (no hardcoded mirror to keep in sync).
-  // _dmczDeltas holds the last-fetched summary; a $2 side-add default covers
-  // the moment before the first fetch lands (header is authoritative anyway).
-  var _dmczDeltas = { qty: 0, side_add: 2, deltas: {}, key: '' };
-  // dmczCurrentQty() was declared a second time here, with a `|| state.qty ||
-  // 25` fallback. Both were plain function declarations in one scope, so THIS
-  // one silently won for every call site — including renderDmczMethods, whose
-  // sibling definition carries a comment explicitly warning that falling back
-  // to state.qty reintroduces the catalogue-quantity-for-line-quantity bug.
-  // The guard that comment describes was dead code. Removed; the definition
-  // above (fallback 1) is now the only one, which is also the safe direction:
-  // if the input is ever missing, a low qty BLOCKS embroidery rather than
-  // silently unblocking it.
-  // Fetch placement deltas for the current garment/qty/method from the CRM,
-  // then re-render the chips so their $ hints reflect live pricing. Cached by
-  // (garment|qty|method) key so we don't refetch when nothing relevant moved.
-  function dmczLoadDeltas() {
-    var p = _detailProduct; if (!p) return;
-    var gt = p.garment_type || 'tshirt';
-    var qty = dmczCurrentQty();
-    var method = dmczMethodApi(_dmczState.method);
-    var key = gt + '|' + qty + '|' + method;
-    if (_dmczDeltas.key === key) return;              // already have it
-    var url = 'https://singhsprint-crm.vercel.app/api/pricing/placement-summary?garment_type=' +
-              encodeURIComponent(gt) + '&qty=' + encodeURIComponent(qty) +
-              '&decoration_method=' + encodeURIComponent(method);
-    fetch(url, { cache: 'no-store' })
-      .then(function(r){ return r.ok ? r.json() : null; })
-      .then(function(d){
-        if (!d || !_detailProduct || (_detailProduct.garment_type || 'tshirt') !== gt) return;
-        _dmczDeltas = { qty: d.qty, side_add: (typeof d.side_add === 'number' ? d.side_add : 2), deltas: d.deltas || {}, key: key };
-        renderDmczPlacements();                       // repaint chips with live hints
-      })
-      .catch(function(){ /* keep last hints; header stays authoritative */ });
-  }
-  function dmczDecoDelta(pid) {
-    var d = _dmczDeltas.deltas || {};
-    return typeof d[pid] === 'number' ? d[pid] : 0;
-  }
-  // Embroidery only: the size multiplier behind a placement, recovered from
-  // the server's delta (which is multiplier x the extra-location rate).
-  // Unknown placements fall back to a 1x small location, matching the engine.
-  function dmczEmbMult(pid) {
-    var rate = _dmczDeltas.side_add || 0;
-    if (!rate) return 1;
-    var d = dmczDecoDelta(pid);
-    return d > 0 ? d / rate : 1;
-  }
-  // Marginal cost of ADDING this placement from the current selection.
-  // Front-family presets (loc 'front') are the primary print — their hint is
-  // the size premium only. Any other location (back, sleeves) adds a print
-  // side, so its hint includes the +$2 side cost (this is why sleeves are
-  // never "free"). Currently-selected chips show no add badge.
-  // Cost of having this placement in the selection, in dollars, ignoring what
-  // else is picked. Absolute — the relative maths lives in dmczChipHint.
-  function dmczChipCostAbs(pid) {
-    if (dmczIsAddon(pid)) {
-      return (typeof _dmczNeckTagPerUnit === 'number' && _dmczNeckTagPerUnit > 0)
-        ? _dmczNeckTagPerUnit : 0;
-    }
-    var pre = DMCZ_placementPresets[pid] || {};
-    var delta = dmczDecoDelta(pid);
-    if (_dmczState.method === 'Embroidery') {
-      var rate = _dmczDeltas.side_add || 0;
-      return rate ? dmczEmbMult(pid) * rate : 0;
-    }
-    // Front placements are the primary print side, already in the base price,
-    // so they cost only their size premium. Anything else adds a side too.
-    return (pre.loc === 'front') ? delta : (_dmczDeltas.side_add + delta);
-  }
+  // The chips used to be worked out here from fixed per-placement deltas and
+  // a per-side rate, and on an embroidered ATCF6700 at 24 they read Left Chest
+  // -$5 / Left Sleeve +$10 while the cart charged $37.95 and $43.95. Every
+  // chip now comes from /api/pricing/placement-deltas, which prices each
+  // selection the chip would make through the same engine checkout uses, all
+  // chips in one request:
+  //   first front pick       "Included"
+  //   swap in the same spot  difference against now ("+$5/ea", may be "−$2/ea")
+  //   extra placement        what it adds ("+$6/ea"); never negative once picked
+  //   inside neck tag        what the engine charges for it, as an add-on
+  // Nothing about placement prices is kept on this page.
+  var _dmczChips = { key: '', chips: {}, unit: null };
+  var _dmczChipsTimer = null;
+  var _dmczChipsWant = '';
 
-  function dmczFmtDelta(v) {
-    v = Math.round(v * 100) / 100;
-    if (Math.abs(v) < 0.005) return 'included';
-    var body = '$' + Math.abs(v).toFixed(Math.abs(v) % 1 ? 2 : 0);
-    return (v > 0 ? '+' : '\u2212') + body;   // proper minus sign, not a hyphen
-  }
-
-  /**
-   * Price badge for a chip.
-   *
-   * Only ONE placement per `loc` can be selected — dmczTogglePlacement swaps
-   * same-loc presets — so a front group behaves as a radio, not a checklist.
-   * Showing every option's ABSOLUTE premium against that made no sense: with
-   * Oversized Front (+$3) picked, Left Chest still read "included" when
-   * choosing it actually SAVES $3. Within the group that already has a
-   * selection, quote the difference, which can be negative. Groups with
-   * nothing selected are genuinely additive, so those stay absolute.
-   *
-   * The selected chip keeps its own price rather than going blank — you
-   * should be able to see what you're paying for without deselecting it.
-   */
-  /**
-   * Cost of the cheapest OTHER preset sharing this preset's location group,
-   * or null when it has no alternatives. Used to put the selected chip's
-   * badge on the same relative footing as its neighbours'.
-   */
-  function dmczCheapestSibling(pid) {
-    var pre = DMCZ_placementPresets[pid] || {};
-    if (!pre.loc) return null;
-    // Scope to the presets actually OFFERED for this garment, and actually
-    // rendered under the current method. Scanning every preset in the file
-    // would let a t-shirt's Left Chest count as an alternative to a cap's
-    // front panel — different garment, never on screen together.
-    var gt  = (_detailProduct && _detailProduct.garment_type) || 'tshirt';
+  // The chips on screen for this garment and method, and their spot (loc).
+  function dmczChipIds() {
+    var gt = (_detailProduct && _detailProduct.garment_type) || 'tshirt';
     var emb = (_dmczState.method === 'Embroidery');
-    var groups = dmczPlacementGroupsFor(gt);
-    var best = null;
-    for (var g = 0; g < groups.length; g++) {
-      var ids = groups[g].ids;
-      for (var i = 0; i < ids.length; i++) {
-        var k = ids[i];
-        if (k === pid) continue;
-        if (emb && EMB_DISALLOWED[k]) continue;
-        var p2 = DMCZ_placementPresets[k];
-        if (!p2 || p2.loc !== pre.loc) continue;
-        if (dmczIsAddon(k) !== dmczIsAddon(pid)) continue;  // add-ons are not swaps
-        var c = dmczChipCostAbs(k);
-        if (best === null || c < best) best = c;
-      }
-    }
-    return best;
+    var out = [];
+    dmczPlacementGroupsFor(gt).forEach(function (g) {
+      g.ids.forEach(function (pid) { if (!(emb && EMB_DISALLOWED[pid]) && out.indexOf(pid) < 0) out.push(pid); });
+    });
+    return out;
   }
 
-  function dmczChipHint(pid, selected) {
-    var mine = dmczChipCostAbs(pid);
-    if (selected) {
-      // The selected chip has to be on the SAME basis as the ones around it,
-      // or the row contradicts itself. On an embroidered cap every location
-      // costs the same, so "Cap Front +$2" sat next to "Left Side Panel
-      // included" and implied a $2 saving that switching would not give you.
-      // Compare against the cheapest alternative in this location group: if
-      // moving off it saves nothing, it is included. With no alternative
-      // (the inside-neck tag is its own group) fall back to its own cost.
-      var alt = dmczCheapestSibling(pid);
-      return dmczFmtDelta(alt === null ? mine : mine - alt);
-    }
+  function dmczChipsRequest() {
+    var p = _detailProduct; if (!p || !p.product_id) return null;
+    var ids = dmczChipIds(); if (!ids.length) return null;
+    var groups = {};
+    ids.forEach(function (pid) {
+      var pre = DMCZ_placementPresets[pid] || {};
+      if (pre.loc && !dmczIsAddon(pid)) groups[pid] = pre.loc;
+    });
+    var v = dmczVariant(dmczEmbSpot());
+    var color = dmczCurrentColor();
+    return {
+      product_id: p.product_id,
+      color_id: color.color_id || null,
+      qty: dmczCurrentQty(),
+      decoration_method: v.method,
+      placement_methods: v.map,
+      selected: _dmczState.placements.slice(),
+      candidates: ids,
+      groups: groups
+    };
+  }
 
-    var pre = DMCZ_placementPresets[pid] || {};
-    var sibling = null;
-    for (var i = 0; i < _dmczState.placements.length; i++) {
-      var sel = _dmczState.placements[i];
-      var sp = DMCZ_placementPresets[sel] || {};
-      if (sel !== pid && sp.loc && sp.loc === pre.loc) { sibling = sel; break; }
-    }
+  // Debounced: one request per pause, keyed by everything a chip depends on.
+  function dmczLoadDeltas() {
+    var body = dmczChipsRequest(); if (!body) return;
+    var key = JSON.stringify(body);
+    if (_dmczChips.key === key || _dmczChipsWant === key) return;
+    _dmczChipsWant = key;
+    clearTimeout(_dmczChipsTimer);
+    _dmczChipsTimer = setTimeout(function () {
+      fetch('https://singhsprint-crm.vercel.app/api/pricing/placement-deltas', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: key
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (_dmczChipsWant !== key) return;              // something changed since
+          _dmczChips = { key: key, chips: (d && d.ok && d.chips) || {}, unit: d && d.ok ? d.unit_price : null };
+          renderDmczPlacements();
+        })
+        .catch(function () { if (_dmczChipsWant === key) { _dmczChips = { key: key, chips: {}, unit: null }; renderDmczPlacements(); } });
+    }, 250);
+  }
 
-    if (_dmczState.method === 'Embroidery') {
-      // Embroidery prices the SUM of the multipliers with the first 1.0 unit
-      // inside the base, so a swap has to be evaluated as remove-then-add
-      // rather than as a difference of two absolutes.
-      var rate = _dmczDeltas.side_add || 0;
-      if (!rate) return '';
-      var total = 0;
-      for (var j = 0; j < _dmczState.placements.length; j++) {
-        total += dmczEmbMult(_dmczState.placements[j]);
-      }
-      var base = sibling ? total - dmczEmbMult(sibling) : total;
-      var after = base + dmczEmbMult(pid);
-      return dmczFmtDelta((Math.max(1, after) - Math.max(1, total)) * rate);
-    }
-
-    return dmczFmtDelta(sibling ? mine - dmczChipCostAbs(sibling) : mine);
+  // The chip's label for the CURRENT selection, or '' while it is being priced.
+  function dmczChipHint(pid) {
+    var body = dmczChipsRequest();
+    if (!body || _dmczChips.key !== JSON.stringify(body)) return '';
+    var c = _dmczChips.chips[pid];
+    return c && c.label ? c.label : '';
   }
 
   // Render the placement groups for the current garment, with disallowed
@@ -1222,13 +1131,13 @@
         var pre = DMCZ_placementPresets[pid] || { label: pid, desc: '' };
         var desc = (emb && EMB_PLACEMENT_DESC[pid]) || pre.desc || '';
         var on = _dmczState.placements.indexOf(pid) >= 0;
-        var hint = dmczChipHint(pid, on);
+        var hint = dmczChipHint(pid);
         var stitchedSpot = on && pid === embSpotNow;
         var hintHtml = stitchedSpot
           ? '<span class="dmcz__chip-price dmcz__chip-emb">' + (tE('quote.cart.emb.tag') || 'embroidered') + '</span>'
           : hint
           ? '<span class="dmcz__chip-price' +
-              (hint === 'included' ? ' dmcz__chip-price--free' : '') +
+              (hint === 'Included' ? ' dmcz__chip-price--free' : '') +
               (hint.charAt(0) === '\u2212' ? ' dmcz__chip-price--down' : '') +
             '">' + hint + '</span>'
           : '';
@@ -1243,6 +1152,7 @@
              '</div>';
     }).join('');
     host.innerHTML = html;
+    dmczLoadDeltas();             // re-prices the chips when anything they depend on moved
     dmczPaintOffer();
     // "Where to print" reads wrong on a stitched job.
     var head = document.querySelector('.dmcz__sub[data-i18n="cat.detail.whereprint"]');
