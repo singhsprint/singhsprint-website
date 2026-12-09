@@ -110,7 +110,19 @@
             <div id="cartList" style="display:none;flex-direction:column;gap:12px;margin-bottom:18px"></div>
             
             <div id="cartAddMore" class="cart-add-more" style="display:none">
-              <a href="/fr/catalog" class="cart-add-more__btn" data-i18n="quote.cart.addmore">+ Ajouter un autre article du catalogue</a>
+              <button type="button" id="spLcAddBtn" class="cart-add-more__btn" onclick="spLcToggleAdd()" aria-expanded="false" aria-controls="spLcAddPanel">
+                <span class="cart-add-more__icon" aria-hidden="true">+</span>
+                <span class="cart-add-more__label" data-i18n="quote.lc.addanother">Ajouter un autre article</span>
+              </button>
+              <div id="spLcAddPanel" class="lc-add" hidden>
+                <div class="lc-add__top">
+                  <input type="search" id="spLcSearch" class="lc-add__search" autocomplete="off" oninput="spLcSearchInput(this.value)" placeholder="Cherchez une marque, un style ou un produit (ex. Gildan 5000)" data-i18n-placeholder="quote.lc.search.ph" />
+                  <button type="button" class="lc-add__close" onclick="spLcToggleAdd()" aria-label="Fermer">✕</button>
+                </div>
+                <div class="lc-add__garments" id="spLcGarments"></div>
+                <div class="lc-add__results" id="spLcResults"></div>
+                <a href="/fr/catalog" class="lc-add__browse" data-i18n="quote.lc.browse">Ou parcourez tout le catalogue →</a>
+              </div>
               <p class="cart-add-more__hint"  data-i18n="quote.cart.addmore.hint">Chaque article peut avoir sa propre méthode d'impression et ses tailles - combinez DTG et broderie librement.</p>
             </div>
 
@@ -934,20 +946,12 @@
         </div>
       </div>
 
-      <div class="sidebar-card">
-        <h4  data-i18n="quote.sidebar.next.h">Et la suite ?</h4>
-        <div class="info-row"><span class="info-icon">&#9993;</span><p  data-i18n="quote.sidebar.next.p1">On examine votre demande et on envoie une soumission détaillée - habituellement en moins d'une heure pendant les heures d'ouverture (9 h à 18 h).</p></div>
-        <div class="info-row"><span class="info-icon">&#128230;</span><p  data-i18n="quote.sidebar.next.p2">Vous approuvez une maquette avant l'impression.</p></div>
-      </div>
-      <div class="sidebar-card">
-        <h4  data-i18n="quote.sidebar.talk.h">Préférez-vous parler ?</h4>
-        <p><strong><a href="tel:4385443800" style="color:#1a1a1a">438-544-3800</a></strong></p>
-        <p style="margin-top:6px"><a href="mailto:sales@singhsprint.com" style="color:#1a1a1a">sales@singhsprint.com</a></p>
-        <p style="margin-top:6px;font-size:.8rem;color:#aaa"  data-i18n="quote.sidebar.talk.hours">Ouvert du lundi au vendredi de 10 h à 16 h, samedi et dimanche de 12 h à 16 h. Appelez avant de passer.</p>
-      </div>
-      <div class="sidebar-card" style="background:#1a1a1a;color:#fff;border-color:#333">
-        <h4 style="color:#e8ff3c"  data-i18n="quote.sidebar.promo.h" data-promo="sidebar-h">T-shirt gratuit dès 15 articles</h4>
-        <p style="color:#aaa"  data-i18n="quote.sidebar.promo.p" data-promo="sidebar-p">Ajouté automatiquement dès que votre commande atteint 15 unités. Même design, aucun code requis.</p>
+      <!-- 2026-12-09: "What happens next?", "Prefer to talk?" and the free-tee
+           card folded into one line each. The free tee already shows in the
+           cart and the top banner; the quote steps are said under the button. -->
+      <div class="sidebar-card sp-help">
+        <p><span data-i18n="quote.help.q">Questions? Call or text</span> <strong><a href="tel:4385443800" style="color:#1a1a1a">(438) 544-3800</a></strong></p>
+        <p class="sp-help__sub" data-i18n="quote.help.sub">We reply within the hour, 9am-6pm, with a mockup you approve before we print.</p>
       </div>
     </div>
   </div>
