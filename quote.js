@@ -2409,6 +2409,8 @@
           // so stopImmediatePropagation can't reach it.)
           if (typeof spIsMicroRun === 'function' && spIsMicroRun()) return;
           setTimeout(function() {
+            // The customer account area is paused (owner, 2026-12-09): no sign-in link goes out.
+            if (window.SP_ACCOUNT_PAUSED !== false) return;
             var optin = document.getElementById('sp-quote-signup-optin');
             if (!optin || !optin.checked) return;
             var emailEl = document.getElementById('email');
