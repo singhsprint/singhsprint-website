@@ -1605,3 +1605,5 @@ html.sp-one-boot .page-header,html.sp-one-boot .customizer-layout{visibility:hid
 
 /* Trimmed helper text (2026-12-09) */
 [data-i18n="quote.cart.empty.sub"],[data-i18n="quote.reassure.copy"],.sp-help__sub,[data-i18n="quote.step1.desc"],.cart-add-more__hint{display:none !important}
+
+.lc-x{display:inline-flex;align-items:center;justify-content:center}

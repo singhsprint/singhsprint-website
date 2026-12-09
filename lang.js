@@ -1275,6 +1275,7 @@ var SP_LANG = (function() {
     'quote.one.logo.item': { en: 'Logo for this item', fr: 'Logo pour cet article' },
     'quote.one.where': { en: 'Where to print', fr: 'Où imprimer' },
     'quote.one.save': { en: 'Save', fr: 'Enregistrer' },
+    'quote.one.minimize': { en: 'Minimize', fr: 'Réduire' },
     'quote.one.close': { en: 'Close', fr: 'Fermer' },
     'quote.one.pickcolour': { en: 'Pick a colour', fr: 'Choisissez une couleur' },
     'quote.one.perpc': { en: '/pc', fr: '/mcx' },

@@ -7123,7 +7123,7 @@
         '      <div class="lc-next" id="ci-next-' + idx + '">' + escapeAttr(_spLcNextTxt[idx] || '') + '</div>' +
         '      <div class="lc-promise" id="ci-promise-' + idx + '">' + escapeAttr(_spLcPromiseTxt[it.product_id + '|' + it.color_id] || '') + '</div>' +
         '    </div>' +
-        '    <button type="button" class="lc-x" onclick="spLcClose()" aria-label="' + escapeAttr(spLcT('quote.one.close', 'Close')) + '">✕</button>' +
+        '    <button type="button" class="lc-x" onclick="spLcClose()" aria-label="' + escapeAttr(spLcT('quote.one.minimize', 'Minimize')) + '"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>' +
         '  </div>' +
         '  <div class="lc-scroll">' +
         '    <div class="lc-body">' +
@@ -7438,7 +7438,7 @@
       if (!bar) {
         bar = document.createElement('div');
         bar.id = 'spLcStick'; bar.className = 'lc-stick';
-        bar.innerHTML = '<span class="lc-stick__name"></span><button type="button" class="lc-x" onclick="spLcClose()" aria-label="' + escapeAttr(spLcT('quote.one.close', 'Close')) + '">✕</button>';
+        bar.innerHTML = '<span class="lc-stick__name"></span><button type="button" class="lc-x" onclick="spLcClose()" aria-label="' + escapeAttr(spLcT('quote.one.minimize', 'Minimize')) + '"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>';
         document.body.appendChild(bar);
       }
       var nm = card.querySelector('.lc-name');
