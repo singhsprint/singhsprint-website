@@ -1572,3 +1572,17 @@
   #cartList .ci-chip--add{min-height:44px}
   #cartList .lc-foot input{min-height:44px}
 }
+
+/* Small laptops (order column is narrow beside the total card): stack the open item like the phone (2026-12-09) */
+@media(min-width:901px) and (max-width:1150px){
+  #cartList .lc-head{flex-wrap:wrap;row-gap:6px}
+  #cartList .lc-head__id{flex:1 1 calc(100% - 56px)}
+  #cartList .lc-x{order:2}
+  #cartList .lc-head__price{order:3;flex-basis:100%;text-align:left;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+  #cartList .lc-body{grid-template-columns:1fr !important;gap:14px}
+  #cartList .lc-stage{max-width:280px}
+  #cartList .lc-colors{max-height:none;overflow:visible}
+}
+@media(min-width:1151px){
+  #cartList .lc-colors{max-height:330px}
+}
