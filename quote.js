@@ -5669,9 +5669,9 @@
       // jerseyCartItemHtml and never reach this function), but new quotes
       // pick DTG. Saved carts carrying 'dtf' are migrated below.
       var allOpts = [
-        { value: 'dtg',        label: 'DTG' },
-        { value: 'embroidery', label: 'Embroidery' },
-        { value: 'not-sure',   label: 'Not sure' },
+        { value: 'dtg',        label: spLcT('quote.one.method.print', 'Print') },
+        { value: 'embroidery', label: spLcT('quote.one.method.emb', 'Embroidery') },
+        { value: 'not-sure',   label: spLcT('quote.one.method.unsure', 'Not sure') },
       ];
       // For embroidery-only garments, the picker collapses to a single
       // chip — no choice for the customer to make, but we still render
@@ -7012,7 +7012,7 @@
       var t = String(it.decoration_type || '').toLowerCase();
       if (t === 'embroidery') return spLcT('quote.lc.method.emb', 'Embroidery');
       if (t === 'mixed')      return spLcT('quote.lc.method.mixed', 'Print + embroidery');
-      if (t === 'dtg' || t === 'dtf') return spLcT('quote.lc.method.print', 'Printed (DTG)');
+      if (t === 'dtg' || t === 'dtf') return spLcT('quote.lc.method.print', 'Printed');
       return spLcT('quote.lc.method.unsure', 'Method: not sure yet');
     }
     function spLcHex(it) {
@@ -7456,8 +7456,10 @@
       if (panel.hidden) {
         if (_spLcOpen >= 0) { _spLcOpen = -1; renderCartList(); }
         panel.hidden = false;
-        document.body.classList.add('sp-sheet-open');
+        // Opens in place inside "Your order" (no overlay, no scroll lock).
+        var wrap = document.getElementById('cartAddMore'); if (wrap) wrap.classList.add('is-adding');
         var b = document.getElementById('spLcAddBtn'); if (b) b.setAttribute('aria-expanded', 'true');
+        try { panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
         spLcRenderPicker();
         var q = document.getElementById('spLcSearch'); if (q && window.innerWidth > 760) { try { q.focus({ preventScroll: true }); } catch (e) { q.focus(); } }
       } else {
@@ -7468,6 +7470,7 @@
       var panel = document.getElementById('spLcAddPanel');
       if (!panel || panel.hidden) return;
       panel.hidden = true;
+      var wrap = document.getElementById('cartAddMore'); if (wrap) wrap.classList.remove('is-adding');
       if (!_spPayOpen) document.body.classList.remove('sp-sheet-open');
       var b = document.getElementById('spLcAddBtn'); if (b) b.setAttribute('aria-expanded', 'false');
     }
@@ -7570,7 +7573,7 @@
             qty:             Math.max(min, (prev && !prev.is_sample && Number(prev.qty)) || 25),
             sides:           1,
             sizes:           {},
-            decoration_type: '',
+            decoration_type: EMBROIDERY_ONLY_GARMENTS[p.garment_type || garmentKey] ? 'embroidery' : 'dtg',
           });
           spLcClosePanel();
           var q = document.getElementById('spLcSearch'); if (q) q.value = '';
@@ -7722,7 +7725,7 @@
         '<label class="sp-ol__drop" for="spOrderLogoInput"><strong>' + escapeAttr(allHave ? spLcT('quote.one.logo.replace', 'Upload one logo for everything') : spLcT('quote.one.logo.upload', 'Upload your logo')) + '</strong>' +
         '<span>PNG, JPG, PDF, AI, PSD, SVG</span></label>' + err +
         (someHave ? '<p class="sp-ol__hint">' + escapeAttr(spLcT('quote.one.logo.some', 'It goes on the items that have no artwork yet.')) + '</p>' : '') +
-        (allHave ? '' : '<p class="sp-ol__hint">' + escapeAttr(spLcT('quote.one.logo.skip', "No logo yet? Skip it - we'll help.")) + '</p>');
+        '';
     }
 
     // ---- page setup (once the cart has an item) --------------------------
@@ -9831,7 +9834,7 @@
             qty:             (spQtyBand && spQtyBand.qty) || 50,
             sides:           1,
             sizes:           {},
-            decoration_type: '',
+            decoration_type: EMBROIDERY_ONLY_GARMENTS[p.garment_type || garmentKey] ? 'embroidery' : 'dtg',
           };
           var cart = SinghsCart.read();
           var dup = null;

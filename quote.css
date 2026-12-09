@@ -1550,3 +1550,10 @@
       .lc-more{padding:12px 14px 16px;gap:18px}
       #cartList .lc-foot{padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px))}
     }
+
+/* Add another item: opens in place inside Your order, not as a modal (2026-12-09) */
+#cartAddMore .lc-add{position:static;transform:none;left:auto;top:auto;bottom:auto;right:auto;width:auto;max-height:none;overflow:visible;box-shadow:none;border:2px solid #1a1a1a;border-radius:18px;padding:14px;margin:4px 0 8px;z-index:auto}
+#cartAddMore.is-adding .cart-add-more__btn,#cartAddMore.is-adding .cart-add-more__hint{display:none}
+@media(max-width:760px){
+  #cartAddMore .lc-add{padding:12px;border-radius:16px}
+}
