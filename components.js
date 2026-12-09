@@ -1428,10 +1428,7 @@ function loadNav() {
     + '    </div>'
     + '    <a href="' + BASE + '/quote#cart" class="sp-cart" aria-label="' + t('Cart', 'Panier') + '">' + ICON.bag
     +        '<span class="sp-cart-count" id="sp-cart-count">0</span></a>'
-    + '    <a href="/account/" class="sp-account" id="sp-account-chip" aria-label="' + t('My account', 'Mon compte') + '" title="' + t('My account', 'Mon compte') + '">'
-    + '      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>'
-    + '      <span class="sp-account-label" id="sp-account-label">' + t('Business', 'Entreprise') + '</span>'
-    + '    </a>'
+    // The account chip is gone while the customer account area is paused (owner, 2026-12-09).
     + '    <a href="tel:4385443800" class="sp-phone" aria-label="Call us at 438-544-3800">' + ICON.phone + '<span>438-544-3800</span></a>'
     + '    <a href="mailto:sales@singhsprint.com" class="sp-email" aria-label="Email sales@singhsprint.com">' + ICON.mail + '<span>sales@singhsprint.com</span></a>'
     + '    <button id="langToggle" onclick="SP_LANG && SP_LANG.toggleLang && SP_LANG.toggleLang()">' + (IS_FR ? 'EN' : 'FR') + '</button>'

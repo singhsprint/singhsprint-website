@@ -115,8 +115,8 @@
         'RFP': 'Appel d\'offres', 'Pricing PDF': 'PDF de prix',
         'Inkwear partnership': 'Partenariat Inkwear',
         'Want this again?': 'Vous en voulez d\'autres ?',
-        'Your artwork stays on file - reorder this in one click from your account. Reorders take about 5 business days.': 'Votre visuel reste en dossier - recommandez en un clic depuis votre compte. Les réimpressions prennent environ 5 jours ouvrables.',
-        'Reorder this →': 'Recommander →'
+        'Your artwork stays on file - reply to your receipt email or text us and we\'ll set up the reorder.': 'Votre visuel reste en dossier - répondez au courriel de votre reçu ou textez-nous et on prépare la recommande.',
+        'Text us: (438) 544-3800': 'Textez-nous : (438) 544-3800'
       };
       return dict[en] || en;
     }
@@ -277,8 +277,9 @@
     if (data.status === 'shipped' || data.status === 'completed') {
       html += '<div class="card" style="background:#0f3a25;border-color:#1b6a44;color:#d4f5e3">';
       html +=   '<div class="label" style="color:#9fd9bb">' + esc(tFR('Want this again?')) + '</div>';
-      html +=   '<p style="margin:6px 0 12px;font-size:.9rem;line-height:1.5">' + esc(tFR('Your artwork stays on file - reorder this in one click from your account. Reorders take about 5 business days.')) + '</p>';
-      html +=   '<a href="/fr/account/orders" data-sp-track="reorder_cta_tracker" style="display:inline-block;background:#e8ff3c;color:#0f3a25;font-weight:700;padding:10px 18px;border-radius:9px;text-decoration:none;font-size:.9rem">' + esc(tFR('Reorder this →')) + '</a>';
+      // No account link while the customer account area is paused (owner, 2026-12-09).
+      html +=   '<p style="margin:6px 0 12px;font-size:.9rem;line-height:1.5">' + esc(tFR('Your artwork stays on file - reply to your receipt email or text us and we\'ll set up the reorder.')) + '</p>';
+      html +=   '<a href="sms:+14385443800" data-sp-track="reorder_cta_tracker" style="display:inline-block;background:#e8ff3c;color:#0f3a25;font-weight:700;padding:10px 18px;border-radius:9px;text-decoration:none;font-size:.9rem">' + esc(tFR('Text us: (438) 544-3800')) + '</a>';
       html += '</div>';
     }
 
