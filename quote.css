@@ -1607,3 +1607,19 @@ html.sp-one-boot .page-header,html.sp-one-boot .customizer-layout{visibility:hid
 [data-i18n="quote.cart.empty.sub"],[data-i18n="quote.reassure.copy"],.sp-help__sub,[data-i18n="quote.step1.desc"],.cart-add-more__hint{display:none !important}
 
 .lc-x{display:inline-flex;align-items:center;justify-content:center}
+
+/* ---- 2026-12-11: one main button, the logo tag as the upload, either/or contact ---- */
+/* An order that is complete and priced leads with Pay now (quote.js spOneSync
+   sets body.sp-one-ready); Get my quote steps back to the outline style. */
+body.sp-one-ready .sp-onetotal .sp-one-pay{background:#e8ff3c;color:#1a1a1a;border:0;height:52px;font-size:1rem;font-weight:800}
+body.sp-one-ready .sp-onetotal .sp-one-quote{order:1;height:46px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-size:.9rem;font-weight:700}
+body.sp-one-ready .sp-onetotal .sp-onetotal__note{order:2}
+body.sp-one-ready .sp-onebar .sp-one-pay{order:2;height:48px;padding:0 18px;background:#e8ff3c;border:0;font-size:.92rem;font-weight:800}
+body.sp-one-ready .sp-onebar .sp-one-quote{height:46px;padding:0 14px;border:1.5px solid #d8d5cb;background:#fff;font-size:.84rem;font-weight:700}
+/* "+ Add your logo" on an item row opens the order-logo file picker. It sits
+   above the row's full-size tap target (.lc-s__hit, z-index 1). */
+label.lc-s__tag--add{position:relative;z-index:2;cursor:pointer;padding:5px 12px;font-size:.76rem;border:1px dashed #c98a1b}
+label.lc-s__tag--add:hover{background:#ffe9c2}
+/* Email or phone: one is enough. */
+.sp-contact-either{grid-column:1/-1;flex-basis:100%;margin:-10px 0 14px;font-size:.8rem;color:#666}
+.sp-contact-either.is-bad{color:#b42318;font-weight:600}

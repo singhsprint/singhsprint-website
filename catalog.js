@@ -198,6 +198,10 @@
     totalUnits() { return this.read().items.reduce((s, i) => s + (i && i.is_sample === true ? 0 : (Number(i.qty) || 0)), 0); },
     samples() { return this.read().items.filter((i) => i && i.is_sample === true).length; },
   };
+  // The header's cart count (components.js refreshCartCount) reads window.SinghsCart. A top-level `const`
+  // is not a property of window, so on the catalogue the count stayed hidden however much was in the cart
+  // (it only ever showed on /quote, where the cart is a `var`). 2026-12-11.
+  try { window.SinghsCart = SinghsCart; } catch (e) {}
 
   function renderCartBar() {
     const bar = document.getElementById('cartBar');
@@ -326,6 +330,84 @@
   }
 
   function goToQuote() { window.location.href = '/quote'; }
+
+  // ===== SP_ADDED_CARD_START
+  // "Added to your quote" (2026-12-11). The only sign of an add used to be a
+  // 1.8 second toast and a thin bar at the foot of the page, and the product
+  // window closing: customers read that as nothing having happened. Now the
+  // add is confirmed in a card over the page: what went in (the mockup when
+  // there is one), and two ways on: finish the quote, or keep shopping.
+  // Several adds in one go (one colour each) are shown as one card.
+  var _spAdded = { lines: [], timer: null };
+  function spAddedEsc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]; }); }
+  function spAddedLine(payload, qty) {
+    var m = (payload && Array.isArray(payload.mockups) && payload.mockups[0] && payload.mockups[0].url) || '';
+    return {
+      title: [payload && payload.brand, payload && payload.style_number].filter(Boolean).join(' ') || (payload && payload.name) || '',
+      colour: String((payload && payload.color_name) || '').replace(/_\d+$/, ''),
+      qty: qty,
+      img: m || (payload && payload.hero_url) || '',
+      mockup: !!m
+    };
+  }
+  function spShowAdded(payload, qty) {
+    _spAdded.lines.push(spAddedLine(payload || {}, qty));
+    clearTimeout(_spAdded.timer);
+    _spAdded.timer = setTimeout(spRenderAdded, 0);
+  }
+  function spCloseAdded() {
+    var el = document.getElementById('spAdded');
+    if (el) el.classList.remove('open');
+    _spAdded.lines = [];
+    document.removeEventListener('keydown', spAddedKey);
+  }
+  function spAddedKey(ev) { if (ev.key === 'Escape') spCloseAdded(); }
+  function spRenderAdded() {
+    var lines = _spAdded.lines.slice();
+    if (!lines.length) return;
+    var _t = (typeof SP_LANG !== 'undefined' && SP_LANG.t) ? SP_LANG.t : function(){ return ''; };
+    var fr = location.pathname.indexOf('/fr/') === 0 || location.pathname === '/fr';
+    var el = document.getElementById('spAdded');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'spAdded';
+      el.className = 'sp-added';
+      el.setAttribute('role', 'dialog');
+      el.setAttribute('aria-modal', 'true');
+      el.setAttribute('aria-labelledby', 'spAddedH');
+      el.addEventListener('click', function (ev) { if (ev.target === el) spCloseAdded(); });
+      document.body.appendChild(el);
+    }
+    var pcs = _t('cat.added.pcs') || 'pcs';
+    var rows = lines.map(function (l) {
+      return '<div class="sp-added__row">' +
+        (l.img ? '<img class="sp-added__img" src="' + spAddedEsc(l.img) + '" alt="" loading="eager">' : '<span class="sp-added__img"></span>') +
+        '<div class="sp-added__txt"><strong>' + spAddedEsc(l.title) + '</strong>' +
+        '<span>' + spAddedEsc([l.colour, l.qty + ' ' + pcs].filter(Boolean).join(' · ')) + '</span>' +
+        (l.mockup ? '<span class="sp-added__ok">' + spAddedEsc(_t('cat.added.mockup') || 'Your mockup is saved with it') + '</span>' : '') +
+        '</div></div>';
+    }).join('');
+    var nCart = 0;
+    try { nCart = SinghsCart.count(); } catch (e) {}
+    var inCart = nCart > lines.length
+      ? '<p class="sp-added__more">' + spAddedEsc((_t('cat.added.incart') || '{n} items in your quote now').replace(/\{n\}/g, nCart)) + '</p>'
+      : '';
+    el.innerHTML = '<div class="sp-added__card">' +
+      '<button type="button" class="sp-added__x" aria-label="' + spAddedEsc(_t('cat.added.keep') || 'Keep shopping') + '" data-added-close>&times;</button>' +
+      '<h2 id="spAddedH" class="sp-added__h"><span aria-hidden="true">&#10003;</span> ' + spAddedEsc(_t('cat.added.h') || 'Added to your quote') + '</h2>' +
+      rows + inCart +
+      '<a class="sp-added__go" href="' + (fr ? '/fr/quote' : '/quote') + '" data-sp-track="catalog_added_finish">' + spAddedEsc(_t('cat.added.finish') || 'Finish my quote') + ' &rarr;</a>' +
+      '<button type="button" class="sp-added__keep" data-added-close>' + spAddedEsc(_t('cat.added.keep') || 'Keep shopping') + '</button>' +
+      '<p class="sp-added__fine">' + spAddedEsc(_t('cat.added.fine') || 'No payment needed to get your quote.') + '</p>' +
+      '</div>';
+    Array.prototype.forEach.call(el.querySelectorAll('[data-added-close]'), function (b) { b.addEventListener('click', spCloseAdded); });
+    el.classList.add('open');
+    document.addEventListener('keydown', spAddedKey);
+    var go = el.querySelector('.sp-added__go');
+    if (go) { try { go.focus({ preventScroll: true }); } catch (e) {} }
+    if (window.spTrack) { try { window.spTrack('catalog_added_shown', { lines: lines.length }); } catch (e) {} }
+  }
+  // ===== SP_ADDED_CARD_END
 
   // 2026-05-24 — Cart-bar touch fallback + tap-feedback animation.
   //
@@ -1372,7 +1454,74 @@
         renderDmczPreview();
       });
     });
+    dmczRenderContactAsk();
   }
+
+  // ===== SP_UPLOAD_CONTACT_START
+  // "Where should we send your mockup?" under the artwork, once a logo is in
+  // (2026-12-11). 31 of 33 unfinished uploads in the last 30 days had nobody
+  // to contact: the question was only ever asked on the quote page, and most
+  // logos are uploaded here. Optional, never in the way of "Add to quote".
+  // The answer goes through SP_UPLOADS.setContact (components.js), which
+  // stores it on this browser's uploads in the OS, and into the same session
+  // keys the quote form prefills from, so it is not asked twice.
+  var _dmczContactSaved = false;
+  function dmczContactKnown() {
+    try { if (window.SP_UPLOADS && typeof window.SP_UPLOADS.contact === 'function' && window.SP_UPLOADS.contact()) return true; } catch (e) {}
+    try { if (sessionStorage.getItem('sp_lead_email') || sessionStorage.getItem('sp_lead_phone')) return true; } catch (e) {}
+    return false;
+  }
+  function dmczRenderContactAsk() {
+    var host = document.getElementById('dmczUploads');
+    if (!host || !host.parentNode) return;
+    var box = document.getElementById('dmczContactAsk');
+    var hasArt = Object.keys(_dmczState.uploads || {}).some(function (k) { return _dmczState.uploads[k] && _dmczState.uploads[k].path; });
+    var canSave = !!(window.SP_UPLOADS && typeof window.SP_UPLOADS.setContact === 'function');
+    var show = hasArt && canSave && !_dmczSharedLock && (_dmczContactSaved || !dmczContactKnown());
+    if (!show) { if (box) box.hidden = true; return; }
+    if (!box) {
+      box = document.createElement('form');
+      box.id = 'dmczContactAsk';
+      box.className = 'dmcz-contact';
+      box.setAttribute('novalidate', '');
+      host.parentNode.insertBefore(box, host.nextSibling);
+      box.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var inp = box.querySelector('input');
+        var err = box.querySelector('[data-err]');
+        var v = String((inp && inp.value) || '').trim();
+        var isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+        var isPhone = !isEmail && v.replace(/\D/g, '').length >= 10;
+        if (!isEmail && !isPhone) {
+          if (err) err.textContent = dmczT('cat.contact.bad') || 'Enter a valid email or phone number.';
+          if (inp) inp.focus();
+          return;
+        }
+        var saved = null;
+        try { saved = window.SP_UPLOADS.setContact(isEmail ? { email: v } : { phone: v }); } catch (e) {}
+        if (!saved) { if (err) err.textContent = dmczT('cat.contact.bad') || 'Enter a valid email or phone number.'; return; }
+        try { sessionStorage.setItem(isEmail ? 'sp_lead_email' : 'sp_lead_phone', v); } catch (e) {}
+        _dmczContactSaved = true;
+        if (window.spTrack) { try { window.spTrack('catalog_upload_contact', { kind: isEmail ? 'email' : 'phone' }); } catch (e) {} }
+        dmczRenderContactAsk();
+      });
+    }
+    box.hidden = false;
+    if (_dmczContactSaved) {
+      box.innerHTML = '<p class="dmcz-contact__ok">&#10003; ' + esc(dmczT('cat.contact.saved') || 'Got it. Your mockup is safe with us.') + '</p>';
+      return;
+    }
+    if (box.querySelector('input')) return;   // already showing; keep what they typed
+    box.innerHTML =
+      '<label class="dmcz-contact__h" for="dmczContactInput">' + esc(dmczT('cat.contact.h') || 'Where should we send your mockup?') + '</label>' +
+      '<p class="dmcz-contact__sub">' + esc(dmczT('cat.contact.sub') || 'Optional. Your email or number, so we can get it to you if the page closes.') + '</p>' +
+      '<div class="dmcz-contact__row">' +
+        '<input id="dmczContactInput" type="text" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="200" placeholder="' + esc(dmczT('cat.contact.ph') || 'Email or phone number') + '">' +
+        '<button type="submit">' + esc(dmczT('cat.contact.go') || 'Save') + '</button>' +
+      '</div>' +
+      '<div class="dmcz-contact__err" data-err role="alert"></div>';
+  }
+  // ===== SP_UPLOAD_CONTACT_END
 
   /**
    * Put one artwork file into the designs bucket and resolve {path, signed_url}.
@@ -3769,7 +3918,8 @@
           _addOne(c, n, true, false);
         }
         closeProductDetail();
-        showCartToast({ brand: p.brand, style_number: p.style_number });
+        // The add is confirmed by the "Added to your quote" card (spShowAdded,
+        // called from addToCart for each line).
       });
     });
     document.addEventListener('keydown', (ev) => {
@@ -3845,7 +3995,7 @@
       color_name: payload.color_name || '',
       qty: qty
     });
-    showCartToast(payload);
+    spShowAdded(payload, qty);
     // Visual confirmation on the card itself
     const btn = document.querySelector('button[data-add-id="' + productId + '"]');
     if (btn) {

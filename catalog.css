@@ -713,3 +713,42 @@ button.dm-multi-row__name{border:0;background:none;padding:0;font-family:inherit
 button.dm-multi-row__name:hover span:nth-child(2){text-decoration:underline;text-underline-offset:2px}
 .dm-multi-row.is-shown .dm-multi-row__dot{box-shadow:0 0 0 2px #fff,0 0 0 3.5px #1a1a1a;border-color:transparent}
 .dm-multi-row__eye{font-size:.66rem;font-weight:600;color:#888;letter-spacing:.04em;text-transform:uppercase;margin-left:2px}
+
+/* "Added to your quote" card (catalog.js spShowAdded, 2026-12-11). Above the
+   product window's layer, below the image lightbox. */
+.sp-added{position:fixed;inset:0;z-index:2147483645;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(20,20,20,.55);font-family:inherit}
+.sp-added.open{display:flex}
+.sp-added__card{position:relative;width:100%;max-width:420px;max-height:calc(100vh - 40px);overflow:auto;background:#fff;color:#1a1a1a;border-radius:20px;padding:26px 22px 20px;box-shadow:0 24px 60px rgba(0,0,0,.3);animation:spAddedIn .18s ease-out}
+@keyframes spAddedIn{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+.sp-added__x{position:absolute;top:10px;right:12px;width:36px;height:36px;border:0;background:none;font-size:1.5rem;line-height:1;color:#999;cursor:pointer}
+.sp-added__h{margin:0 0 16px;font-size:1.2rem;font-weight:800;display:flex;align-items:center;gap:10px}
+.sp-added__h span{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#e8ff3c;font-size:.95rem;flex:none}
+.sp-added__row{display:flex;align-items:center;gap:14px;padding:10px 0;border-top:1px solid #eee}
+.sp-added__img{width:72px;height:72px;flex:none;border-radius:12px;background:#f4f3ee;object-fit:contain}
+.sp-added__txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sp-added__txt strong{font-size:.98rem}
+.sp-added__txt span{font-size:.86rem;color:#666}
+.sp-added__txt .sp-added__ok{color:#1a7f37;font-weight:600;font-size:.8rem}
+.sp-added__more{margin:8px 0 0;font-size:.84rem;color:#666}
+.sp-added__go{display:flex;align-items:center;justify-content:center;margin-top:16px;min-height:54px;border-radius:50px;background:#e8ff3c;color:#1a1a1a;font-weight:800;font-size:1.05rem;text-decoration:none}
+.sp-added__go:hover{filter:brightness(.96)}
+.sp-added__keep{display:block;width:100%;margin-top:8px;min-height:46px;border:1.5px solid #d8d5cb;border-radius:50px;background:#fff;color:#1a1a1a;font-family:inherit;font-weight:700;font-size:.92rem;cursor:pointer}
+.sp-added__fine{margin:10px 0 0;text-align:center;font-size:.76rem;color:#888}
+@media(max-width:560px){
+  .sp-added{align-items:flex-end;padding:0}
+  .sp-added__card{max-width:none;border-radius:20px 20px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+}
+@media(prefers-reduced-motion:reduce){.sp-added__card{animation:none}}
+
+/* "Where should we send your mockup?" under the artwork (catalog.js). */
+.dmcz-contact{margin-top:12px;padding:12px 14px;border:1px solid #e6e3d8;border-radius:12px;background:#fafaf6}
+.dmcz-contact[hidden]{display:none}
+.dmcz-contact__h{display:block;font-size:.88rem;font-weight:700;color:#1a1a1a}
+.dmcz-contact__sub{margin:2px 0 8px;font-size:.76rem;color:#777;line-height:1.4}
+.dmcz-contact__row{display:flex;gap:8px}
+.dmcz-contact__row input{flex:1;min-width:0;height:42px;border:1px solid #ccc;border-radius:10px;padding:0 12px;font-family:inherit;font-size:16px;background:#fff}
+.dmcz-contact__row input:focus{outline:none;border-color:#1a1a1a}
+.dmcz-contact__row button{height:42px;padding:0 16px;border:0;border-radius:50px;background:#1a1a1a;color:#fff;font-family:inherit;font-weight:700;font-size:.86rem;cursor:pointer}
+.dmcz-contact__err{min-height:1em;margin-top:4px;font-size:.76rem;color:#b42318}
+.dmcz-contact__err:empty{display:none}
+.dmcz-contact__ok{margin:0;font-size:.86rem;font-weight:600;color:#1a7f37}
