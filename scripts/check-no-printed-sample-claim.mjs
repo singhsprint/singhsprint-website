@@ -40,7 +40,10 @@ const BANNED = [
 // The mockup promise is TRUE and must survive — a checker that passes because
 // someone deleted the whole section is not a passing checker.
 const MUST_KEEP = [
-  { file: 'index.html',     re: /photoreal mockup/i },
+  // 2026-12-12: the homepage lost "How it works" and the "Can I see a sample
+  // first?" FAQ, which carried the words "photoreal mockup". The promise is
+  // still on the page in the proof bar and the comparison.
+  { file: 'index.html',     re: /Mockup before we print/ },
   { file: 'quote.html',     re: /approve a mockup|photoreal mockup/i },
   { file: 'why-us.html',    re: /mockup/i },
   { file: 'lang.js',        re: /maquette/i },

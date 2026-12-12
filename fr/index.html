@@ -306,12 +306,6 @@
     .color-dot{width:14px;height:14px;border-radius:50%;border:1px solid #ddd}
 
     /* ===== SERVICES ===== */
-    .services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:48px}
-    .service-card{border:1px solid #eee;border-radius:20px;padding:36px 28px;transition:all .3s;position:relative;overflow:hidden;background:#fff}
-    .service-card:hover{border-color:#ddd;transform:translateY(-4px);box-shadow:0 20px 40px rgba(0,0,0,.08)}
-    .service-icon{width:52px;height:52px;border-radius:14px;background:#f8f7f4;display:flex;align-items:center;justify-content:center;margin-bottom:18px;font-size:1.4rem}
-    .service-card p{color:#666;font-size:.95rem;line-height:1.7;margin-bottom:14px}
-    .service-card p:last-child{margin-bottom:0}
 
     /* ===== REVIEWS ===== */
     .reviews-section{background:#1a1a1a;color:#fff}
@@ -364,13 +358,6 @@
     }
 
     /* ===== PROCESS ===== */
-    .process-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:48px}
-    .process-step{text-align:center;position:relative}
-    .process-step::after{content:'';position:absolute;top:32px;right:-14px;width:28px;height:2px;background:#ddd}
-    .process-step:last-child::after{display:none}
-    .step-num{width:64px;height:64px;border-radius:50%;background:#1a1a1a;color:#e8ff3c;display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:800;margin:0 auto 18px;font-family:'Playfair Display',serif}
-    .process-step h3{font-size:1.05rem;margin-bottom:6px}
-    .process-step p{font-size:.88rem;color:#999;line-height:1.5}
 
     /* ===== WHY US ===== */
     .why-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:48px}
@@ -401,9 +388,27 @@
     .faq-a p{padding-bottom:18px;color:#666;font-size:.95rem;line-height:1.7}
 
     /* ===== CTA ===== */
-    .cta-section{padding:100px 0;background:#1a1a1a;text-align:center;color:#fff;position:relative;overflow:hidden}
-    .cta-section h2{color:#fff;margin-bottom:12px}
-    .cta-section .subhead{color:#aaa;margin:0 auto 28px}
+    /* Recent work */
+    .recent-work__head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}
+    .recent-work__head h3{font-size:1.6rem}
+    .work-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+    .work-tile{margin:0;min-width:0}
+    .work-tile__img{aspect-ratio:4/5;border-radius:14px;overflow:hidden;background:#f4f3ee}
+    .work-tile__img img{width:100%;height:100%;object-fit:cover;display:block}
+    .work-tile figcaption{margin-top:10px;font-size:.9rem;font-weight:600;color:#1a1a1a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .work-tile figcaption span{font-weight:400;color:#777}
+    @media(max-width:1024px){.work-grid{grid-template-columns:repeat(2,1fr);gap:18px}}
+    @media(max-width:640px){.work-grid{grid-template-columns:1fr}.recent-work__head h3{font-size:1.3rem}.recent-work__head{margin-bottom:18px}}
+    /* Visit / contact: the closing section, in the dark and yellow of the CTA it replaced */
+    .cta-section{padding:88px 0;background:#1a1a1a;color:#fff;position:relative;overflow:hidden}
+    .cta-section h2{color:#fff;margin-bottom:14px}
+    .visit{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:48px;align-items:center}
+    .visit__photo{border-radius:18px;overflow:hidden;aspect-ratio:4/3;background:#2a2a2a}
+    .visit__photo img{width:100%;height:100%;object-fit:cover;display:block}
+    .visit__addr{font-size:1.05rem;font-weight:600;color:#fff;margin-bottom:8px}
+    .visit__note{color:#aaa;line-height:1.6;margin-bottom:26px;max-width:460px}
+    .visit .cta-buttons{justify-content:flex-start}
+    @media(max-width:860px){.visit{grid-template-columns:1fr;gap:24px}}
     .cta-buttons{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 
     /* ===== FOOTER ===== */
@@ -433,13 +438,13 @@
     .fade-up:not(.fade-done):nth-child(4n+2){transition-delay:.06s}
     .fade-up:not(.fade-done):nth-child(4n+3){transition-delay:.12s}
     .fade-up:not(.fade-done):nth-child(4n+4){transition-delay:.18s}
-    /* Hover on the product and service cards. ".fade-up.visible" above has
+    /* Hover on the product cards. ".fade-up.visible" above has
        the same weight as ".product-card:hover" and comes later, so its
        "transform:none" used to cancel the hover lift, and .fade-up's
        transition replaced the cards' own "all .3s". Both are given back
        once the card has come in. */
-    .product-card.fade-up.fade-done,.service-card.fade-up.fade-done{transition:all .3s}
-    .product-card.fade-up.visible:hover,.service-card.fade-up.visible:hover{transform:translateY(-4px)}
+    .product-card.fade-up.fade-done{transition:all .3s}
+    .product-card.fade-up.visible:hover{transform:translateY(-4px)}
     @media (prefers-reduced-motion:reduce){.fade-up{opacity:1;transform:none;transition:none}}
 
     /* ===== MOBILE ===== */
@@ -480,10 +485,7 @@
       .hero-stats{gap:20px}
       .proof-stats{gap:24px}
       .products-grid{grid-template-columns:repeat(2,1fr)}
-      .services-grid{grid-template-columns:1fr}
       .reviews-grid{grid-template-columns:1fr}
-      .process-grid{grid-template-columns:repeat(2,1fr);gap:20px}
-      .process-step::after{display:none}
       .why-grid{grid-template-columns:1fr}
       .footer-grid{grid-template-columns:1fr 1fr;gap:32px}
       .footer-bottom{flex-direction:column;gap:12px;text-align:center}
@@ -511,7 +513,6 @@
       /* Make the video shorter on mobile so it doesn't dominate after the CTA */
       .hero-photo{max-width:340px;margin:0 auto}
       .products-grid{grid-template-columns:1fr 1fr;gap:12px}
-      .process-grid{grid-template-columns:1fr}
       .footer-grid{grid-template-columns:1fr}
       h1{font-size:clamp(1.9rem,7vw,2.6rem) !important;line-height:1.15}
       /* 2×2 grid on phones - flex row was wrapping "2-4" and "Days" to
@@ -529,13 +530,11 @@
       .proof-stat{text-align:center;min-width:0;max-width:160px}
       .proof-stat strong{font-size:1.15rem;line-height:1.1;display:block;word-break:break-word}
       .proof-stat span{font-size:.66rem;letter-spacing:.06em;line-height:1.3;display:block;margin-top:4px}
-      .service-card{padding:24px 18px}
       .review-card p{font-size:.88rem}
       .section{padding:36px 0}
       .hero{padding:24px 0 36px}
       /* Mobile feedback: "feels overwhelming". Two surgical hides cut
          vertical scroll by ~25% without losing core info. */
-      .recent-strip{display:none}                 /* dup of products + portfolio CTA */
       .hero-buttons{margin-bottom:16px}
       .hero .subhead{margin-bottom:18px;font-size:.95rem}
       /* Compact the products grid further - 2 cols still, but tighter */
@@ -587,7 +586,6 @@
          coming straight off the FAQ. Trimmed + tighter typography. */
       .cta-section{padding:42px 0 38px !important}
       .cta-section h2{font-size:clamp(1.5rem,5.5vw,2rem) !important;margin-bottom:10px !important;line-height:1.2}
-      .cta-section .subhead{font-size:.92rem !important;margin-bottom:18px !important;line-height:1.5}
       .cta-section .cta-buttons{flex-direction:column;align-items:stretch;gap:10px}
       .cta-section .cta-buttons .btn{width:100%;justify-content:center}
       /* The "See all questions" button is gone (owner, 2026-10-06), and the
@@ -812,7 +810,7 @@
   </style>
 
   
-  <script type="application/ld+json" id="sp-schema-home-en">{"@context":"https://schema.org","@graph":[{"@type":"LocalBusiness","@id":"https://www.singhsprint.com/#business","name":"Singhs Print","legalName":"9555-8110 Québec Inc.","alternateName":["Imprimerie Singhs Print"],"url":"https://www.singhsprint.com/","logo":"https://www.singhsprint.com/images/logo.png","image":["https://www.singhsprint.com/images/hero-duo.jpg","https://www.singhsprint.com/images/hero-poster.jpg"],"telephone":"+14385443800","email":"sales@singhsprint.com","priceRange":"$$","currenciesAccepted":"CAD","paymentAccepted":["Cash","Credit Card","E-Transfer","Stripe"],"address":{"@type":"PostalAddress","streetAddress":"83 rue Sainte-Anne","addressLocality":"Sainte-Anne-de-Bellevue","addressRegion":"QC","postalCode":"H9X 1L9","addressCountry":"CA"},"geo":{"@type":"GeoCoordinates","latitude":45.4034586,"longitude":-73.9535957},"areaServed":[{"@type":"AdministrativeArea","name":"Ouest-de-l'Île, Montréal"},{"@type":"City","name":"Montréal"},{"@type":"City","name":"Sainte-Anne-de-Bellevue"},{"@type":"City","name":"Pointe-Claire"},{"@type":"City","name":"Dorval"},{"@type":"City","name":"Kirkland"},{"@type":"City","name":"Beaconsfield"},{"@type":"City","name":"Pierrefonds"},{"@type":"City","name":"Laval"},{"@type":"AdministrativeArea","name":"Québec"}],"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"10:00","closes":"16:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Saturday","Sunday"],"opens":"12:00","closes":"16:00"}],"sameAs":["https://maps.app.goo.gl/FX8o2QEvQzngxeiv7","https://www.instagram.com/singhsprint"],"identifier":[{"@type":"PropertyValue","propertyID":"NEQ","value":"1181573313"}],"knowsAbout":["DTG printing","Direct-to-Garment printing","DTF transfers","Direct-to-Film printing","Embroidery","Custom t-shirts","Custom hoodies","Custom polos","Custom caps","Corporate uniforms","Team apparel","Brand merch"]},{"@type":"Service","@id":"https://www.singhsprint.com/#service-dtg","name":"Impression DTG (Direct-to-Garment)","serviceType":"Impression directe sur vêtement","provider":{"@id":"https://www.singhsprint.com/#business"},"areaServed":{"@type":"AdministrativeArea","name":"Ouest-de-l'Île, Montréal"},"description":"Impressions pleine couleur de qualité photo appliquées directement sur les vêtements en coton et en mélange. Toucher doux, couleurs illimitées, idéal pour les visuels détaillés et les dégradés."},{"@type":"Service","@id":"https://www.singhsprint.com/#service-dtf","name":"Transferts DTF (Direct-to-Film)","serviceType":"Impression par transfert à chaud DTF","provider":{"@id":"https://www.singhsprint.com/#business"},"areaServed":{"@type":"AdministrativeArea","name":"Ouest-de-l'Île, Montréal"},"description":"Impressions vives sur tout tissu - polyester, nylon, coton, mélanges. Durables, extensibles et efficaces sur les vêtements foncés comme pâles."},{"@type":"Service","@id":"https://www.singhsprint.com/#service-embroidery","name":"Broderie personnalisée","serviceType":"Broderie à la machine","provider":{"@id":"https://www.singhsprint.com/#business"},"areaServed":{"@type":"AdministrativeArea","name":"Ouest-de-l'Île, Montréal"},"description":"Logos et textes brodés pour un fini haut de gamme et tactile. Idéal pour les vêtements corporatifs, les uniformes, les casquettes, les polos et les programmes de produits de marque continus."},{"@type":"FAQPage","@id":"https://www.singhsprint.com/#faq","mainEntity":[{"@type":"Question","name":"Quels services d'impression offrez-vous ?","acceptedAnswer":{"@type":"Answer","text":"Nous nous spécialisons en DTG (impression directe sur vêtement), DTF (transfert direct sur film) et broderie. T-shirts, hoodies, chandails à col rond, uniformes, casquettes personnalisés et plus encore - tous décorés selon les mêmes normes dans notre studio de Sainte-Anne-de-Bellevue, dans l'Ouest-de-l'Île de Montréal."}},{"@type":"Question","name":"Y a-t-il une commande minimum ?","acceptedAnswer":{"@type":"Answer","text":"6 pièces imprimées d'un article (12 brodées), toutes couleurs confondues. La plupart des ateliers commencent à 24. On imprime 5 articles comme 1 000+, pour les petites marques, les créateurs, les écoles, les gyms, les cafés et les entreprises de toute taille."}},{"@type":"Question","name":"En combien de temps pouvez-vous compléter une commande ?","acceptedAnswer":{"@type":"Answer","text":"Le délai standard est de 5 à 10 jours ouvrables à partir de l'approbation du visuel, et une commande urgente en 3 jours est offerte moyennant 25 % de plus. Vous obtiendrez un échéancier exact à l'étape de la soumission."}},{"@type":"Question","name":"Pouvez-vous fournir les vêtements vierges ?","acceptedAnswer":{"@type":"Answer","text":"Oui - nous offrons Gildan, Bella+Canvas, Comfort Colors, Champion, Next Level, Independent, American Apparel, Hanes et des dizaines d'autres marques. Vous pouvez aussi apporter vos propres vêtements et on les décore au même tarif par pièce."}},{"@type":"Question","name":"Quels formats de fichier acceptez-vous ?","acceptedAnswer":{"@type":"Answer","text":"PNG, JPG, PDF, AI, PSD, SVG. PNG transparent ou fichier vectoriel recommandé. Aide au design gratuite incluse si votre visuel n'est pas prêt pour l'impression."}},{"@type":"Question","name":"Puis-je voir un échantillon d'abord ?","acceptedAnswer":{"@type":"Answer","text":"Vous approuvez une maquette photoréaliste avant qu'on imprime quoi que ce soit - couleurs, placement, taille."}},{"@type":"Question","name":"Offrez-vous une garantie contre les erreurs d'impression ?","acceptedAnswer":{"@type":"Answer","text":"Oui. En cas de problème de qualité d'impression ou de défaut du vêtement, on réimprime ou on remplace l'article sans frais pour vous."}},{"@type":"Question","name":"Des promotions en ce moment?","acceptedAnswer":{"@type":"Answer","text":"Un t-shirt gratuit sur les commandes de 15 articles et plus, même design. Il est ajouté automatiquement quand vous demandez votre soumission."}},{"@type":"Question","name":"Quels secteurs desservez-vous ?","acceptedAnswer":{"@type":"Answer","text":"Nous décorons à Sainte-Anne-de-Bellevue et livrons partout dans l'Ouest-de-l'Île de Montréal (Pointe-Claire, Dorval, Kirkland, Beaconsfield, Pierrefonds, Baie-d'Urfé, L'Île-Bizard), dans le Grand Montréal, à Laval et sur la Rive-Sud. Expédition partout au Canada offerte pour les commandes plus importantes."}}]},{"@type":"WebSite","@id":"https://www.singhsprint.com/#website","url":"https://www.singhsprint.com/","name":"Singhs Print","inLanguage":["en-CA","fr-CA"],"publisher":{"@id":"https://www.singhsprint.com/#business"},"potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://www.singhsprint.com/catalog?q={search_term_string}"},"query-input":"required name=search_term_string"}}]}</script>
+  <script type="application/ld+json" id="sp-schema-home-en">{"@context":"https://schema.org","@graph":[{"@type":"LocalBusiness","@id":"https://www.singhsprint.com/#business","name":"Singhs Print","legalName":"9555-8110 Québec Inc.","alternateName":["Imprimerie Singhs Print"],"url":"https://www.singhsprint.com/","logo":"https://www.singhsprint.com/images/logo.png","image":["https://www.singhsprint.com/images/hero-duo.jpg","https://www.singhsprint.com/images/hero-poster.jpg"],"telephone":"+14385443800","email":"sales@singhsprint.com","priceRange":"$$","currenciesAccepted":"CAD","paymentAccepted":["Cash","Credit Card","E-Transfer","Stripe"],"address":{"@type":"PostalAddress","streetAddress":"83 rue Sainte-Anne","addressLocality":"Sainte-Anne-de-Bellevue","addressRegion":"QC","postalCode":"H9X 1L9","addressCountry":"CA"},"geo":{"@type":"GeoCoordinates","latitude":45.4034586,"longitude":-73.9535957},"areaServed":[{"@type":"AdministrativeArea","name":"Ouest-de-l'Île, Montréal"},{"@type":"City","name":"Montréal"},{"@type":"City","name":"Sainte-Anne-de-Bellevue"},{"@type":"City","name":"Pointe-Claire"},{"@type":"City","name":"Dorval"},{"@type":"City","name":"Kirkland"},{"@type":"City","name":"Beaconsfield"},{"@type":"City","name":"Pierrefonds"},{"@type":"City","name":"Laval"},{"@type":"AdministrativeArea","name":"Québec"}],"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"10:00","closes":"16:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Saturday","Sunday"],"opens":"12:00","closes":"16:00"}],"sameAs":["https://maps.app.goo.gl/FX8o2QEvQzngxeiv7","https://www.instagram.com/singhsprint"],"identifier":[{"@type":"PropertyValue","propertyID":"NEQ","value":"1181573313"}],"knowsAbout":["DTG printing","Direct-to-Garment printing","DTF transfers","Direct-to-Film printing","Embroidery","Custom t-shirts","Custom hoodies","Custom polos","Custom caps","Corporate uniforms","Team apparel","Brand merch"]},{"@type":"Service","@id":"https://www.singhsprint.com/#service-dtg","name":"Impression DTG (Direct-to-Garment)","serviceType":"Impression directe sur vêtement","provider":{"@id":"https://www.singhsprint.com/#business"},"areaServed":{"@type":"AdministrativeArea","name":"Ouest-de-l'Île, Montréal"},"description":"Impressions pleine couleur de qualité photo appliquées directement sur les vêtements en coton et en mélange. Toucher doux, couleurs illimitées, idéal pour les visuels détaillés et les dégradés."},{"@type":"Service","@id":"https://www.singhsprint.com/#service-dtf","name":"Transferts DTF (Direct-to-Film)","serviceType":"Impression par transfert à chaud DTF","provider":{"@id":"https://www.singhsprint.com/#business"},"areaServed":{"@type":"AdministrativeArea","name":"Ouest-de-l'Île, Montréal"},"description":"Impressions vives sur tout tissu - polyester, nylon, coton, mélanges. Durables, extensibles et efficaces sur les vêtements foncés comme pâles."},{"@type":"Service","@id":"https://www.singhsprint.com/#service-embroidery","name":"Broderie personnalisée","serviceType":"Broderie à la machine","provider":{"@id":"https://www.singhsprint.com/#business"},"areaServed":{"@type":"AdministrativeArea","name":"Ouest-de-l'Île, Montréal"},"description":"Logos et textes brodés pour un fini haut de gamme et tactile. Idéal pour les vêtements corporatifs, les uniformes, les casquettes, les polos et les programmes de produits de marque continus."},{"@type":"FAQPage","@id":"https://www.singhsprint.com/#faq","mainEntity":[{"@type":"Question","name":"Quels services d'impression offrez-vous ?","acceptedAnswer":{"@type":"Answer","text":"On se spécialise en DTG (impression directe sur vêtement), DTF (transfert sur film) et broderie. T-shirts, hoodies, crewnecks, uniformes, casquettes et plus - tout décoré selon la même norme à Montréal."}},{"@type":"Question","name":"Y a-t-il une commande minimum ?","acceptedAnswer":{"@type":"Answer","text":"6 pièces imprimées d'un article (12 brodées), toutes couleurs confondues. La plupart des ateliers commencent à 24."}},{"@type":"Question","name":"En combien de temps pouvez-vous compléter une commande ?","acceptedAnswer":{"@type":"Answer","text":"Le délai standard est de 5 à 10 jours ouvrables à partir de l'approbation du visuel, et une commande urgente en 3 jours est offerte moyennant 25 % de plus. Vous obtiendrez un échéancier exact à l'étape de la soumission."}},{"@type":"Question","name":"Pouvez-vous fournir les vêtements vierges ?","acceptedAnswer":{"@type":"Answer","text":"Oui. On offre Gildan, Bella+Canvas, Comfort Colors, Champion, Next Level, Independent, American Apparel, Hanes et des dizaines d'autres. Ou apportez vos propres vêtements et on imprime sur n'importe quoi."}},{"@type":"Question","name":"Quels formats de fichier acceptez-vous ?","acceptedAnswer":{"@type":"Answer","text":"PNG, JPG, PDF, AI, PSD, SVG. PNG transparent ou vectoriel recommandé. Pas de visuel prêt pour l'impression ? Notre studio de design vous aide gratuitement."}},{"@type":"Question","name":"Quels secteurs desservez-vous ?","acceptedAnswer":{"@type":"Answer","text":"Nous décorons à Sainte-Anne-de-Bellevue et livrons partout dans l'Ouest-de-l'Île de Montréal (Pointe-Claire, Dorval, Kirkland, Beaconsfield, Pierrefonds, Baie-d'Urfé, L'Île-Bizard), dans le Grand Montréal, à Laval et sur la Rive-Sud. Expédition partout au Canada offerte pour les commandes plus importantes."}}]},{"@type":"WebSite","@id":"https://www.singhsprint.com/#website","url":"https://www.singhsprint.com/","name":"Singhs Print","inLanguage":["en-CA","fr-CA"],"publisher":{"@id":"https://www.singhsprint.com/#business"},"potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://www.singhsprint.com/catalog?q={search_term_string}"},"query-input":"required name=search_term_string"}}]}</script>
   <noscript><style>.fade-up{opacity:1;transform:none}</style></noscript>
 </head>
 <body>
@@ -1043,7 +1041,7 @@
       <div class="text-center">
         <span class="label">Estimation en direct</span>
         <h2>Combien coûtera votre commande ?</h2>
-        <p class="subhead" style="margin:0 auto;max-width:620px">Choisissez un produit, glissez le curseur - voyez votre prix unitaire et votre total. L'impression sur plusieurs faces, la broderie et les vêtements vierges entièrement canadiens sont chiffrés dans votre soumission officielle.</p>
+        <p class="subhead" style="margin:0 auto;max-width:620px">Choisissez un produit et faites glisser le curseur pour voir votre prix par unité et le total.</p>
       </div>
       <div class="sp-calc" data-sp-track="pricing_calculator_visible">
         <div class="sp-calc__row sp-calc__row--products">
@@ -1065,14 +1063,14 @@
         </div>
         <div class="sp-calc__result">
           <div class="sp-calc__result-cell">
-            <span class="sp-calc__label">Par unité</span> <strong id="sp-calc-perunit">$14.95</strong> <span class="sp-calc__hint" id="sp-calc-perhint">1 face imprimée</span>
+            <span class="sp-calc__label">Par unité</span> <strong id="sp-calc-perunit">$13.95</strong> <span class="sp-calc__hint" id="sp-calc-perhint">1 face imprimée</span>
           </div>
           <div class="sp-calc__result-cell">
-            <span class="sp-calc__label">Total estimé</span> <strong id="sp-calc-total">747,50 $</strong> <span class="sp-calc__hint">avant taxes</span>
+            <span class="sp-calc__label">Total estimé</span> <strong id="sp-calc-total">$697.50</strong> <span class="sp-calc__hint">avant taxes</span>
           </div>
-          <a id="sp-calc-cta" href="quote.html" class="btn btn-primary" data-sp-track="calc_cta_quote"><span>Obtenir une soumission exacte</span></a>
+          <a id="sp-calc-cta" href="quote.html?garment=tshirt&amp;qty=50" class="btn btn-primary" data-sp-track="calc_cta_quote"><span>Obtenir une soumission exacte</span></a>
         </div>
-        <p class="sp-calc__footnote">Les estimations supposent des vêtements vierges fournis par nous, 1 emplacement d'impression et des tailles mixtes de XS à XL. Les tailles 2XL et plus ajoutent 3 $/pc, selon la norme de l'industrie. La broderie, l'impression sur plusieurs faces et les options entièrement canadiennes sont chiffrées dans votre soumission officielle.</p>
+        <p class="sp-calc__footnote">Les estimations supposent des vêtements vierges fournis par nous, 1 emplacement d'impression et des tailles mixtes de XS à XL. 2XL et plus : 3 $ de plus par pièce. La broderie, l'impression sur plusieurs faces et les options entièrement canadiennes sont chiffrées dans votre soumission officielle.</p>
       </div>
     </div>
     <style>
@@ -1099,7 +1097,9 @@
          so each tick lines up under the thumb-CENTER when slider hits that
          value - the actual aligning trick that fixes the visual bug. */
       .sp-calc__row--ticks{display:flex;justify-content:space-between;font-size:.7rem;color:#999;font-weight:600;margin-top:6px;padding:0 10px}
-      .sp-calc__result{display:grid;grid-template-columns:1fr 1fr auto;gap:14px;align-items:end;padding:20px 18px;background:#fafaf6;border:1.5px solid #1a1a1a;border-radius:14px;margin-top:8px}
+      /* No box inside the box (2026-12-12): the figures sit directly in the
+         card, under a single rule. */
+      .sp-calc__result{display:grid;grid-template-columns:1fr 1fr auto;gap:14px;align-items:end;padding:20px 0 0;border-top:1px solid #e8e6df;margin-top:18px}
       .sp-calc__result-cell{display:flex;flex-direction:column;gap:2px}
       .sp-calc__label{font-size:.72rem;font-weight:600;color:#888;letter-spacing:.04em;text-transform:uppercase}
       .sp-calc__result-cell strong{font-family:'Playfair Display',Georgia,serif;font-size:1.7rem;color:#1a1a1a;line-height:1;font-weight:800}
@@ -1110,7 +1110,7 @@
         .sp-calc-section{padding-top:28px !important;padding-bottom:28px !important}
         .sp-calc{padding:20px 18px;margin-top:24px}
         .sp-calc__row--products{grid-template-columns:repeat(2,1fr)}
-        .sp-calc__result{grid-template-columns:1fr 1fr;padding:14px}
+        .sp-calc__result{grid-template-columns:1fr 1fr;padding:16px 0 0}
         .sp-calc__result #sp-calc-cta{grid-column:1/-1;width:100%;margin-top:6px}
         .sp-calc__result-cell strong{font-size:1.45rem}
         .sp-calc__row--ticks{display:none}
@@ -1118,6 +1118,11 @@
     </style>
     <script>
       (function() {
+        // THE STATIC NUMBERS IN THE MARKUP ABOVE ($13.95 / $697.50) are what
+        // this script renders for the default state, 50 t-shirts: the
+        // [50,99,...] row of TIERS.tshirt below. When that price changes,
+        // change #sp-calc-perunit and #sp-calc-total in the HTML too (and
+        // run scripts/generate-fr-mirror.mjs).
         // Initial values are a FALLBACK only - the live engine on the
         // CRM is the source of truth. On page load we fetch
         // https://singhsprint-crm.vercel.app/api/pricing/homepage-tiers
@@ -1340,51 +1345,24 @@
   </section>
 
   
-
-  
-  <section class="section" id="services" style="background:#f8f7f4">
+  <section class="section recent-work" id="recent-work">
     <div class="container">
-      <div class="text-center">
-        <h2  data-i18n="home.services.h2">On choisit la méthode qui convient au vêtement</h2>
-        <p class="subhead" style="margin:0 auto"  data-i18n="home.services.sub">Toutes les méthodes à notre disposition, on choisit la meilleure pour votre projet.</p>
-      </div>
-      <div class="services-grid">
-        <div class="service-card fade-up">
-          <div class="service-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="17" height="4.5" rx="1.5"/><path d="M8 8.5v1.5M12 8.5v2.3M16 8.5v1.5"/><circle cx="8" cy="12.4" r=".85" fill="currentColor" stroke="none"/><circle cx="12" cy="13.4" r=".85" fill="currentColor" stroke="none"/><circle cx="16" cy="12.4" r=".85" fill="currentColor" stroke="none"/><path d="M3.5 18.6c2.6-1.7 5.4-1.7 8 0s5.4 1.7 8 0"/></svg></div>
-          <h3  data-i18n="home.svc.dtg.h">Impression DTG</h3>
-          <p  data-i18n="home.svc.dtg.p">Impressions photo, pleine couleur, directement sur les vêtements. Parfait pour les visuels détaillés, les dégradés et les couleurs illimitées sur coton et mélanges.</p>
-        </div>
-        <div class="service-card fade-up">
-          <div class="service-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6.5 3.5c0 1.5-1.6 2-1.6 3.6s1.6 2.1 1.6 3.6"/><path d="M12 3.5c0 1.5-1.6 2-1.6 3.6s1.6 2.1 1.6 3.6"/><path d="M17.5 3.5c0 1.5-1.6 2-1.6 3.6s1.6 2.1 1.6 3.6"/><rect x="3.5" y="13.4" width="17" height="7.1" rx="2"/><path d="M8.5 17h7"/></svg></div>
-          <h3  data-i18n="home.svc.dtf.h">Transferts DTF</h3>
-          <p  data-i18n="home.svc.dtf.p">Impressions vives sur tout tissu : polyester, nylon, coton et plus. Durable, extensible, et fonctionne sur vêtements foncés ou clairs.</p>
-        </div>
-        <div class="service-card fade-up">
-          <div class="service-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 4 11.6 12.4"/><circle cx="20.5" cy="3.5" r="1.15"/><path d="M11.6 12.4 9 15"/><path d="M3.5 19.2h17" stroke-dasharray="3 2.6"/></svg></div>
-          <h3  data-i18n="home.svc.emb.h">Broderie</h3>
-          <p  data-i18n="home.svc.emb.p">Logos et textes brodés de qualité pour un fini professionnel et tactile. Idéal pour les vêtements corporatifs, uniformes, casquettes et marchandise de marque.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  
-  <section class="recent-strip" style="padding:48px 0;border-top:1px solid #eee;border-bottom:1px solid #eee;overflow:hidden">
-    <div class="container">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
-        <div><h3 style="font-size:1.3rem"  data-i18n="home.recent.h">Tout juste sortis de presse</h3></div>
+      <div class="recent-work__head">
+        <h3  data-i18n="home.recent.h">Tout juste sortis de presse</h3>
         <a href="portfolio" class="btn btn-outline btn-sm" data-i18n="home.recent.viewall">Voir tout</a>
       </div>
-      <div id="recent-grid" style="display:grid;grid-template-columns:repeat(6,1fr);gap:12px">
-        <div style="border-radius:12px;overflow:hidden;aspect-ratio:1"><img src="/images/product-tshirt-white.jpg" alt="T-shirt DTG personnalisé" style="width:100%;height:100%;object-fit:cover" loading="lazy"></div>
-        <div style="border-radius:12px;overflow:hidden;aspect-ratio:1"><img src="/images/product-hat-artwood.jpg" alt="Casquette brodée" style="width:100%;height:100%;object-fit:cover" loading="lazy"></div>
-        <div style="border-radius:12px;overflow:hidden;aspect-ratio:1"><img src="/images/product-tshirt-concordia.jpg" alt="T-shirt DTG" style="width:100%;height:100%;object-fit:cover" loading="lazy"></div>
-        <div style="border-radius:12px;overflow:hidden;aspect-ratio:1"><img src="/images/product-tote-oldsoul.jpg" alt="Sac fourre-tout DTF" style="width:100%;height:100%;object-fit:cover" loading="lazy"></div>
-        <div style="border-radius:12px;overflow:hidden;aspect-ratio:1"><img src="/images/product-tshirt-mcgill-boxing.jpg" alt="T-shirt de club personnalisé" style="width:100%;height:100%;object-fit:cover" loading="lazy"></div>
-        <div style="border-radius:12px;overflow:hidden;aspect-ratio:1"><img src="/images/product-tshirt-modavie.jpg" alt="T-shirt de marque" style="width:100%;height:100%;object-fit:cover" loading="lazy"></div>
+      <div id="recent-grid" class="work-grid">
+        <figure class="work-tile fade-up"><div class="work-tile__img"><img src="/images/product-tshirt-white.jpg" alt="T-shirt DTG personnalisé" loading="lazy"></div><figcaption>T-shirt DTG personnalisé</figcaption></figure>
+        <figure class="work-tile fade-up"><div class="work-tile__img"><img src="/images/product-hat-artwood.jpg" alt="Casquette brodée" loading="lazy"></div><figcaption>Casquette brodée</figcaption></figure>
+        <figure class="work-tile fade-up"><div class="work-tile__img"><img src="/images/product-tshirt-concordia.jpg" alt="T-shirt DTG" loading="lazy"></div><figcaption>T-shirt DTG</figcaption></figure>
+        <figure class="work-tile fade-up"><div class="work-tile__img"><img src="/images/product-tote-oldsoul.jpg" alt="Sac fourre-tout DTF" loading="lazy"></div><figcaption>Sac fourre-tout DTF</figcaption></figure>
+        <figure class="work-tile fade-up"><div class="work-tile__img"><img src="/images/product-tshirt-mcgill-boxing.jpg" alt="T-shirt de club personnalisé" loading="lazy"></div><figcaption>T-shirt de club personnalisé</figcaption></figure>
+        <figure class="work-tile fade-up"><div class="work-tile__img"><img src="/images/product-tshirt-modavie.jpg" alt="T-shirt de marque" loading="lazy"></div><figcaption>T-shirt de marque</figcaption></figure>
       </div>
     </div>
   </section>
+
+  
 
   
   <section class="section reviews-section">
@@ -1412,22 +1390,6 @@
           <p>"I love my shirt they supported my vision!!! Best spot in MTL!"</p>
           <div class="review-author"><strong>Ori Peer</strong><span data-i18n="home.reviews.author.label">Avis Google</span></div>
         </div>
-      </div>
-    </div>
-  </section>
-
-  
-  <section class="section" id="how-it-works" style="background:#f8f7f4">
-    <div class="container">
-      <div class="text-center">
-        <h2  data-i18n="home.hiw.h2">De l'idée au produit fini</h2>
-        <p class="subhead" style="margin:0 auto">Vous approuvez une maquette avant qu'on imprime une seule pièce.</p>
-      </div>
-      <div class="process-grid">
-        <div class="process-step fade-up"><div class="step-num">1</div><h3  data-i18n="home.hiw.step1.h">Dites-nous ce qu'il vous faut</h3><p  data-i18n="home.hiw.step1.p">Remplissez un formulaire rapide ou envoyez-nous un message. Incluez votre design, vos préférences et la quantité.</p></div>
-        <div class="process-step fade-up"><div class="step-num">2</div><h3  data-i18n="home.hiw.step2.h">Recevez votre soumission</h3><p  data-i18n="home.hiw.step2.p">On confirme les détails, l'échéancier et le prix. Pas de surprises, pas de frais cachés.</p></div>
-        <div class="process-step fade-up"><div class="step-num">3</div><h3  data-i18n="home.hiw.step3.h">Approuvez votre maquette</h3><p  data-i18n="home.hiw.step3.p">Vous approuvez une maquette photoréaliste avant qu'on imprime.</p></div>
-        <div class="process-step fade-up"><div class="step-num">4</div><h3  data-i18n="home.hiw.step4.h">Ramassage ou expédition</h3><p  data-i18n="home.hiw.step4.p">Ramassage local dans l'Ouest-de-l'Île ou expédition partout au Canada. La plupart des commandes en 5 à 10 jours ouvrables.</p></div>
       </div>
     </div>
   </section>
@@ -1463,29 +1425,31 @@
     <div class="container">
       <div class="text-center"><h2  data-i18n="home.faq.h2">Questions fréquentes</h2></div>
       <div class="faq-list">
-        <div class="faq-item"><button class="faq-q"  data-i18n="home.faq.q1">Quels services d'impression offrez-vous ?</button><div class="faq-a"><p  data-i18n="home.faq.a1">On se spécialise en DTG (impression directe sur vêtement), DTF (transfert sur film) et broderie. T-shirts, hoodies, crewnecks, uniformes, casquettes et plus - tout décoré selon la même norme à Montréal.</p></div></div>
+        <div class="faq-item"><button class="faq-q"  data-i18n="home.faq.q1">Quels services d'impression offrez-vous ?</button><div class="faq-a"><p  data-i18n="home.faq.a1">On se spécialise en <a href="/fr/dtg-printing-montreal">DTG (impression directe sur vêtement)</a>, <a href="/fr/dtf-printing-montreal">DTF (transfert sur film)</a> et <a href="/fr/embroidery-montreal">broderie</a>. T-shirts, hoodies, crewnecks, uniformes, casquettes et plus - tout décoré selon la même norme à Montréal.</p></div></div>
         <div class="faq-item"><button class="faq-q"  data-i18n="home.faq.q2">Y a-t-il une commande minimum ?</button><div class="faq-a"><p  data-i18n="home.faq.a2">6 pièces imprimées d'un article (12 brodées), toutes couleurs confondues. La plupart des ateliers commencent à 24. Vous voulez en voir un d'abord? Demandez un échantillon.</p></div></div>
         <div class="faq-item"><button class="faq-q"  data-i18n="home.faq.q3">En combien de temps pouvez-vous compléter une commande ?</button><div class="faq-a"><p  data-i18n="home.faq.a3">Le délai standard est de 5 à 10 jours ouvrables après l'approbation du visuel, avec un service accéléré en 3 jours pour 25 % de plus. On vous donne un échéancier précis à l'étape de la soumission.</p></div></div>
-        <div class="faq-item"><button class="faq-q"  data-i18n="home.faq.q4">Pouvez-vous fournir les vêtements vierges ?</button><div class="faq-a"><p  data-i18n="home.faq.a4">Oui ! On offre Gildan, Bella+Canvas, Comfort Colors, Champion, Next Level, Independent, American Apparel, Hanes et des dizaines d'autres. Ou apportez vos propres vêtements et on imprime sur n'importe quoi.</p></div></div>
+        <div class="faq-item"><button class="faq-q"  data-i18n="home.faq.q4">Pouvez-vous fournir les vêtements vierges ?</button><div class="faq-a"><p  data-i18n="home.faq.a4">Oui. On offre Gildan, Bella+Canvas, Comfort Colors, Champion, Next Level, Independent, American Apparel, Hanes et des dizaines d'autres. Ou apportez vos propres vêtements et on imprime sur n'importe quoi.</p></div></div>
         <div class="faq-item"><button class="faq-q"  data-i18n="home.faq.q5">Quels formats de fichier acceptez-vous ?</button><div class="faq-a"><p  data-i18n="home.faq.a5">PNG, JPG, PDF, AI, PSD, SVG. PNG transparent ou vectoriel recommandé. Pas de visuel prêt pour l'impression ? Notre studio de design vous aide gratuitement.</p></div></div>
-        <div class="faq-item"><button class="faq-q"  data-i18n="home.faq.q6">Puis-je voir un échantillon d'abord ?</button><div class="faq-a"><p  data-i18n="home.faq.a6">Vous approuvez une maquette photoréaliste avant qu'on imprime quoi que ce soit - couleurs, placement, taille.</p></div></div>
-        <div class="faq-item"><button class="faq-q"  data-i18n="home.faq.q7">Offrez-vous une garantie contre les erreurs d'impression ?</button><div class="faq-a"><p  data-i18n="home.faq.a7">Oui. S'il y a un problème de qualité d'impression ou un défaut de vêtement, on réimprime ou on remplace l'article sans frais.</p></div></div>
-        <div class="faq-item"><button class="faq-q"  data-i18n="home.faq.q8">Des promotions en ce moment?</button><div class="faq-a"><p  data-i18n="home.faq.a8">Un t-shirt gratuit sur les commandes de 15 articles et plus, même design. Il est ajouté automatiquement quand vous demandez votre soumission.</p></div></div>
         <div class="faq-item"><button class="faq-q"  data-i18n="home.faq.q9">Quels secteurs desservez-vous ?</button><div class="faq-a"><p  data-i18n="home.faq.a9">On décore à Sainte-Anne-de-Bellevue et livre dans tout l'Ouest-de-l'Île de Montréal (Pointe-Claire, Dorval, Kirkland, Beaconsfield, Pierrefonds, Baie-d'Urfé, L'Île-Bizard), le grand Montréal, Laval et la Rive-Sud. Expédition partout au Canada pour les commandes plus importantes.</p></div></div>
       </div>
     </div>
   </section>
 
   
-  <section class="cta-section">
-    <div class="container">
-      <h2  data-i18n="home.cta.h2">Prêt à commencer ?</h2>
-      <p class="subhead"  data-i18n="home.cta.p">Obtenez une soumission en heures, pas en jours. T-shirt gratuit dès 15 articles.</p>
-      <div class="cta-buttons">
-        <a href="quote" class="btn btn-accent" data-i18n="home.cta.btn">Soumission gratuite</a> <a href="tel:4385443800" class="btn btn-white" data-i18n="home.cta.call">Appelez le 438-544-3800</a>
+  <section class="cta-section" id="visit">
+    <div class="container visit">
+      <div class="visit__photo"><img src="/images/hero-poster.jpg" alt="Pressage à chaud d'un vêtement à l'atelier Singhs Print de Sainte-Anne-de-Bellevue" loading="lazy" width="1080" height="1440"></div>
+      <div class="visit__body">
+        <h2  data-i18n="home.visit.h2">Venez nous voir à Sainte-Anne-de-Bellevue</h2>
+        <p class="visit__addr"  data-i18n="home.visit.addr">83 rue Sainte-Anne, Sainte-Anne-de-Bellevue, QC H9X 1L9</p>
+        <p class="visit__note"  data-i18n="home.visit.note">Appelez environ 30 minutes avant de passer. On est souvent à l'arrière en train d'imprimer.</p>
+        <div class="cta-buttons">
+          <a href="tel:4385443800" class="btn btn-white" data-i18n="home.visit.call">Appelez le (438) 544-3800</a> <a href="quote" class="btn btn-accent" data-i18n="home.visit.quote">Obtenir une soumission</a>
+        </div>
       </div>
     </div>
   </section>
+
 
   <div id="footer-placeholder"></div>
 
@@ -1520,6 +1484,8 @@
       });
     },{threshold:.1});
     document.querySelectorAll('.fade-up').forEach(function(el){obs.observe(el)});
+    // The recent-work tiles are rebuilt from the OS after load (script below): it observes the new ones through this.
+    window.spObserveFade=function(el){obs.observe(el)};
 
   </script>
 
@@ -1568,11 +1534,33 @@
         if (!items.length) return; // keep hardcoded fallback
         var grid = document.getElementById('recent-grid');
         if (!grid) return;
-        grid.innerHTML = items.slice(0, 6).map(function (it) {
-          return '<div style="border-radius:12px;overflow:hidden;aspect-ratio:1">'
-            + '<img src="' + esc(it.image_url) + '" alt="' + esc(it.title || '') + '" '
-            + 'style="width:100%;height:100%;object-fit:cover" loading="lazy"></div>';
-        }).join('');
+        // If the fallback tiles have already come into view, the new ones
+        // simply take their place; otherwise they reveal like any other card.
+        var shown = !!grid.querySelector('.fade-up.visible');
+        // Built with DOM calls, not an HTML string: titles come from the OS,
+        // and the French-mirror generator reads this file as HTML.
+        grid.textContent = '';
+        items.slice(0, 6).forEach(function (it) {
+          // Caption: the item's own title, plus its method when the title
+          // does not already name one. No title, no caption.
+          var title = String(it.title || '').trim();
+          var cat = String(it.category || '').trim();
+          var says = /embroider|brod|dtg|dtf|screen|print/i.test(title);
+          var fig = document.createElement('figure');
+          fig.className = 'work-tile fade-up' + (shown ? ' visible fade-done' : '');
+          var box = document.createElement('div'); box.className = 'work-tile__img';
+          var img = document.createElement('img');
+          img.src = it.image_url; img.alt = title; img.loading = 'lazy';
+          box.appendChild(img); fig.appendChild(box);
+          if (title) {
+            var cap = document.createElement('figcaption');
+            cap.appendChild(document.createTextNode(title));
+            if (cat && !says) { var m = document.createElement('span'); m.textContent = ' - ' + cat; cap.appendChild(m); }
+            fig.appendChild(cap);
+          }
+          grid.appendChild(fig);
+          if (!shown) { if (window.spObserveFade) window.spObserveFade(fig); else fig.classList.add('visible'); }
+        });
       })
       .catch(function () { /* keep hardcoded fallback */ });
   })();
