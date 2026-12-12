@@ -1543,6 +1543,13 @@
         var leadName  = sessionStorage.getItem('sp_lead_name');
         var leadEmail = sessionStorage.getItem('sp_lead_email');
         var leadPhone = sessionStorage.getItem('sp_lead_phone');
+        // The email or number given with a logo upload (catalogue, or an
+        // earlier visit) is kept by SP_UPLOADS for this browser: use it when
+        // this tab has nothing of its own, so it is not asked for twice.
+        try {
+          var _uc = JSON.parse(localStorage.getItem('sp_upload_contact_v1') || 'null');
+          if (_uc) { leadEmail = leadEmail || _uc.email || null; leadPhone = leadPhone || _uc.phone || null; leadName = leadName || _uc.name || null; }
+        } catch (_) {}
         var nameInp   = document.querySelector('input[name="name"]');
         var emailInp  = document.querySelector('input[name="email"]');
         var phoneInp  = document.querySelector('input[name="phone"]');
@@ -2714,21 +2721,56 @@
       spShowMinQtyWarn();
     });
 
-    // 2026-09-20 — phone is required on a quote request. The `required`
-    // attribute on #phone stops an EMPTY field natively (with the browser's
-    // own localised bubble); this catches a filled-in non-number, which the
-    // attribute cannot. Registered ahead of the FORM SUBMIT listener below so
-    // stopImmediatePropagation() keeps an unreachable lead out of the CRM.
+    // 2026-12-11 - a name and ONE way to reach them is enough for a quote:
+    // an email or a phone number (owner). Before this, email and phone were
+    // both required (phone since 2026-09-20). The `required` attributes come
+    // off both fields here, so the browser no longer stops an empty one, and
+    // this listener holds the line instead: a request with neither a usable
+    // email nor a usable phone never reaches the CRM. Registered ahead of the
+    // FORM SUBMIT listener below so stopImmediatePropagation() works.
+    // Checkout (handlePayment) still asks for both: the receipt goes by email.
+    function spEmailOk(v) { return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(v || '').trim()); }
+    function spContactHint(bad) {
+      var h = document.getElementById('spContactEither');
+      if (!h) {
+        var ph = document.getElementById('phone');
+        var row = ph && ph.closest ? ph.closest('.form-row') : null;
+        if (!row || !row.parentNode) return;
+        h = document.createElement('p');
+        h.id = 'spContactEither';
+        h.className = 'sp-contact-either';
+        h.setAttribute('data-i18n', 'quote.contact.either');
+        h.textContent = spByoT('quote.contact.either', 'Email or phone - one is enough.');
+        row.appendChild(h);   // inside the row, so nothing can come between it and the two fields
+      }
+      h.classList.toggle('is-bad', !!bad);
+      if (bad) h.setAttribute('role', 'alert'); else h.removeAttribute('role');
+      h.textContent = bad
+        ? spByoT('quote.contact.either.bad', 'Add an email or a phone number so we can send your quote.')
+        : spByoT('quote.contact.either', 'Email or phone - one is enough.');
+    }
+    (function spContactEitherSetup() {
+      var em = document.getElementById('email'), ph = document.getElementById('phone');
+      if (!em || !ph) return;
+      em.required = false; em.removeAttribute('required');
+      ph.required = false; ph.removeAttribute('required');
+      spContactHint(false);
+      [em, ph].forEach(function (el) { el.addEventListener('input', function () {
+        if (spEmailOk(em.value) || spPhoneOk(ph.value)) spContactHint(false);
+      }); });
+    })();
     document.getElementById('quoteForm').addEventListener('submit', function (e) {
       if (this.dataset.spUploadCleared === '1') return; // native fallback pass
       var phEl = document.getElementById('phone');
-      if (!phEl || spPhoneOk(phEl.value)) return;
+      var emEl = document.getElementById('email');
+      if (!phEl || !emEl) return;
+      if (spEmailOk(emEl.value) || spPhoneOk(phEl.value)) { spContactHint(false); return; }
       e.preventDefault();
       e.stopImmediatePropagation();
-      alert(spByoT('quote.contact.phone.invalid',
-        'Please add a phone number we can reach you on - it’s the fastest way to confirm sizes and artwork.'));
-      try { if (typeof goToStep === 'function') goToStep(3); } catch (e2) {}
-      try { phEl.focus(); phEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e2) {}
+      spContactHint(true);
+      try { if (typeof goToStep === 'function' && !document.body.classList.contains('sp-onepage')) goToStep(3); } catch (e2) {}
+      var first = String(emEl.value || '').trim() && !String(phEl.value || '').trim() ? emEl : phEl;
+      try { first.focus(); first.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e2) {}
     });
 
     // ===== FORM SUBMIT =====
@@ -2812,6 +2854,19 @@
       document.getElementById('quoteForm').style.display = 'none';
       document.querySelector('.steps-bar').style.display = 'none';
       document.getElementById('formSuccess').style.display = 'block';
+      // No email given (phone only, allowed since 2026-12-11): the quote
+      // cannot be promised "by email".
+      try {
+        var _emS = (document.getElementById('email') || {}).value;
+        var _pS = document.querySelector('#formSuccess p');
+        if (_pS && !spEmailOk(_emS)) {
+          _pS.setAttribute('data-i18n', 'quote.success.p.phone');
+          _pS.textContent = spByoT('quote.success.p.phone', "We'll text or call you with your quote within an hour during business hours (9am-6pm).");
+        }
+      } catch (e) {}
+      // This cart has reached the shop: it must not come back in a new tab
+      // (components.js SP_CART_KEEP).
+      try { if (typeof window.spCartSent === 'function') window.spCartSent(); } catch (e) {}
 
       // Fire conversion pixels ONLY on confirmed success (CRM 2xx).
       // Moved here from the submit-attempt listener (slice 78, May 2026)
@@ -4042,6 +4097,7 @@
               });
             }
           } catch (e) { /* tracking must never block the redirect to payment */ }
+          try { if (typeof window.spCartSent === 'function') window.spCartSent(); } catch (e) {}
           window.location.href = res.body.payment_url;
         } else {
           throw new Error((res.body && res.body.error) || 'Checkout is temporarily unavailable.');
@@ -7079,6 +7135,11 @@
         '    <span class="lc-s__facts lc-s__spots">' + escapeAttr(spots) + ' · ' + escapeAttr(spLcMethodLabel(it)) + '</span>' +
         (function () {
           var k = spLcLogoKind(idx, it);
+          // No logo yet: the tag IS the upload (2026-12-11). It used to only
+          // say so, with the upload box further down the page.
+          if (k !== 'order' && k !== 'own' && document.getElementById('spOrderLogoInput')) {
+            return '    <label class="lc-s__tag lc-s__tag--none lc-s__tag--add" for="spOrderLogoInput">' + escapeAttr(spLcT('quote.one.tag.add', '+ Add your logo')) + '</label>';
+          }
           return '    <span class="lc-s__tag lc-s__tag--' + k + '">' + escapeAttr(
             k === 'order' ? spLcT('quote.one.tag.order', 'Order logo')
             : k === 'own' ? spLcT('quote.one.tag.own', 'Own logo')
@@ -7916,6 +7977,18 @@
       document.querySelectorAll('.sp-one-quote').forEach(function (e) { e.style.display = qHidden ? 'none' : ''; });
       document.querySelectorAll('.sp-one-pay').forEach(function (e) { e.style.display = pHidden ? 'none' : ''; });
       document.body.classList.toggle('sp-one-payfirst', qHidden);
+      // One main button (2026-12-11). An order that is complete and priced
+      // (every item a catalogue item with its colour and its logo, minimums
+      // met, a total on screen, not a rush) leads with Pay now; anything else
+      // leads with Get my quote, as before. Both stay on the page either way.
+      var ready = false;
+      try {
+        ready = !qHidden && !pHidden && items.length > 0 && /\d/.test(total) &&
+          items.every(function (it, i) { return spLcIsCatalogRow(it) && it.is_sample !== true && !!it.color_id && (parseInt(it.qty, 10) || 0) > 0 && spLcHasArt(i, it); }) &&
+          !(typeof window.spMinimumProblems === 'function' && window.spMinimumProblems(items).length) &&
+          !(typeof spRushOn === 'function' && spRushOn());
+      } catch (e) { ready = false; }
+      document.body.classList.toggle('sp-one-ready', ready);
       var lines = document.querySelector('#spOneTotal .sp-onetotal__lines');
       if (lines) {
         var html = items.map(function (it, i) {
@@ -7944,11 +8017,18 @@
       var ids = ['name', 'email', 'phone'];
       for (var i = 0; i < ids.length; i++) {
         var el = document.getElementById(ids[i]);
-        if (el && !el.checkValidity()) {
+        if (!el) continue;
+        // Email and phone are optional on a quote (one is enough) but
+        // checkout needs both, so an empty one is treated as required here.
+        var empty = !String(el.value || '').trim();
+        if (empty) el.required = true;
+        var ok = el.checkValidity();
+        if (!ok) {
           try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
           el.reportValidity();
-          return false;
         }
+        if (empty && ids[i] !== 'name') el.required = false;
+        if (!ok) return false;
       }
       return true;
     }

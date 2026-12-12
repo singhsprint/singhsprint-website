@@ -804,6 +804,77 @@ function loadPromoLoader() {
 // refreshes on 'singhsCartChange' (dispatched from catalog cart writers).
 // Search overlay typeaheads against /api/catalog?q=&limit=8.
 // ---------------------------------------------------------------------
+// ---------------------------------------------------------------------
+// SP_CART_KEEP: the cart outlives the tab (2026-12-11)
+//
+// The cart is sessionStorage['singhsCart_v1'], which belongs to one tab:
+// closing it, or opening the quote page in a new tab, gave an empty cart and
+// the customer started over. Every page's cart code reads that key directly
+// (catalog.js, quote.js, jerseys.js, offer-popup.js), so the key stays where
+// it is and this keeps a copy beside it:
+//   restore  a tab with NO cart key takes the kept copy, if it is under 7
+//            days old. Runs when this file is evaluated, which is before the
+//            deferred page scripts read the cart. A tab whose cart was
+//            emptied by hand has the key (with no items) and takes nothing.
+//   keep     whenever the tab's cart changes, the copy follows it, an empty
+//            cart included.
+//   sent     a cart that went to the shop (quote sent, or handed to checkout)
+//            is marked by window.spCartSent(); the copy is dropped and that
+//            same cart is not kept again, so it cannot come back in a new tab
+//            a day after it was ordered. Change the cart and it is kept again.
+// ---------------------------------------------------------------------
+var SP_CART_KEEP = (function () {
+  var CART = 'singhsCart_v1', KEEP = 'singhsCartKeep_v1', SENT = 'singhsCartSent_v1';
+  var MAX_AGE_MS = 7 * 24 * 3600 * 1000;
+  var last = null;
+  // What the cart holds, not how it is written: the quote page re-saves a
+  // cart with default fields filled in, and that is still the same cart.
+  function sig(raw) {
+    try {
+      return (JSON.parse(raw).items || []).map(function (it) {
+        return [it.product_id || '', it.color_id || '', it.qty || 0, it.design_path || '', (it.placements || []).join('+')].join(':');
+      }).join('|');
+    } catch (e) { return ''; }
+  }
+  function restore() {
+    try {
+      if (sessionStorage.getItem(CART) !== null) return false;
+      var k = JSON.parse(localStorage.getItem(KEEP) || 'null');
+      if (!k || typeof k.cart !== 'string' || !(Date.now() - (k.at || 0) < MAX_AGE_MS)) return false;
+      var c = JSON.parse(k.cart);
+      if (!c || !Array.isArray(c.items) || !c.items.length) return false;
+      sessionStorage.setItem(CART, k.cart);
+      return true;
+    } catch (e) { return false; }
+  }
+  function keep() {
+    try {
+      var raw = sessionStorage.getItem(CART);
+      if (raw === null || raw === last) return;
+      last = raw;
+      if (sessionStorage.getItem(SENT) !== null && sig(raw) === sessionStorage.getItem(SENT)) { localStorage.removeItem(KEEP); return; }
+      localStorage.setItem(KEEP, JSON.stringify({ at: Date.now(), cart: raw }));
+    } catch (e) {}
+  }
+  function sent() {
+    try {
+      var raw = sessionStorage.getItem(CART);
+      if (raw !== null) sessionStorage.setItem(SENT, sig(raw));
+      localStorage.removeItem(KEEP);
+      last = raw;
+    } catch (e) {}
+  }
+  var restored = restore();
+  try { last = sessionStorage.getItem(CART); } catch (e) {}
+  try {
+    window.addEventListener('singhsCartChange', keep);
+    window.addEventListener('pagehide', keep);
+    setInterval(keep, 1000);
+    window.spCartSent = sent;
+  } catch (e) {}
+  return { restored: restored, keep: keep, sent: sent };
+})();
+
 function loadNav() {
   var el = document.getElementById('nav-placeholder');
   if (!el) return;
@@ -1476,10 +1547,10 @@ function loadNav() {
     var c = document.getElementById('sp-cart-count');
     if (!c || !window.SinghsCart) return;
     var n = 0;
+    // Items, the way every cart counts: one line of 50 shirts is "1", not
+    // "50" (2026-12-11). The pieces are on the cart bar and the quote page.
     try {
-      n = (window.SinghsCart.read().items || []).reduce(function (s, it) {
-        return s + (parseInt(it.qty, 10) || 0);
-      }, 0);
+      n = (window.SinghsCart.read().items || []).length;
     } catch (e) { n = 0; }
     if (n > 0) { c.classList.add('is-on'); c.textContent = n > 99 ? '99+' : String(n); }
     else       { c.classList.remove('is-on'); }

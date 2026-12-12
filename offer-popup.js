@@ -26,7 +26,12 @@
 
   var PROMO_SLUG   = 'free-tee-15-units';
   var INBOUND_API  = 'https://singhsprint-crm.vercel.app/api/inbound';
-  var DWELL_MS     = 7000;    // was 15s — longer than a lot of visits lasted
+  // 30s since 2026-12-11 (was 7s, and 15s before that). At 7s it asked for a
+  // mobile number before the visitor had looked at one product. The scroll
+  // trigger waits for SCROLL_AFTER_MS as well, for the same reason; exit
+  // intent is unchanged and still fires at any time.
+  var DWELL_MS     = 30000;
+  var SCROLL_AFTER_MS = 12000;
   var SCROLL_PCT   = 0.5;
   var DISMISS_DAYS = 7;
 
@@ -272,7 +277,9 @@
     }
 
     var timer = null;
+    var armedAt = Date.now();
     function onScroll() {
+      if (Date.now() - armedAt < SCROLL_AFTER_MS) return;
       var h = document.documentElement.scrollHeight - window.innerHeight;
       if (h > 0 && (window.scrollY / h) >= SCROLL_PCT) fire();
     }

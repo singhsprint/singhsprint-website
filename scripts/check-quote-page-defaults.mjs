@@ -330,22 +330,29 @@ ok('11g every derived band carries a numeric qty',
 ok('11h a legacy ns draft restores as unanswered, not as a wrong quantity',
    /String\(bandId \|\| ''\) === 'ns'\) return;/.test(js))
 
-// ── 12. phone number is required ───────────────────────────────────────
-console.log('12. phone is a required field')
+// ── 12. a name and one way to reach them ───────────────────────────────
+// Since 2026-12-11 a quote needs a name and EITHER an email or a phone
+// number (owner). Before that both were required (phone since 2026-09-20).
+// Neither input carries `required` any more; the submit guard below is what
+// keeps a request with no usable contact out of the CRM.
+console.log('12. email or phone: one is enough')
 for (const page of ['quote.html', 'fr/quote.html']) {
   const html = read(page)
   const inp = html.match(/<input type="tel" id="phone"[^>]*>/)
-  ok(`12a ${page}: the phone input exists`, !!inp)
-  if (!inp) continue
-  ok(`12b ${page}: it carries the required attribute`, / required>/.test(inp[0]))
-  // The * is how this form already marks name and email. A required field
-  // with no marker reads as optional until the browser blocks the submit.
+  const em = html.match(/<input type="email" id="email"[^>]*>/)
+  ok(`12a ${page}: the phone and email inputs exist`, !!inp && !!em)
+  if (!inp || !em) continue
+  ok(`12b ${page}: neither carries the required attribute`, !/ required/.test(inp[0]) && !/ required/.test(em[0]))
   const lbl = html.match(/<label for="phone"[^>]*>([^<]*)<\/label>/)
-  ok(`12c ${page}: the label is marked with *`, !!lbl && lbl[1].trim().endsWith('*'),
+  ok(`12c ${page}: the phone label is not marked required`, !!lbl && !lbl[1].includes('*'),
      lbl ? lbl[1] : 'no label')
+  ok(`12c2 ${page}: the name is still required`, /<input type="text" id="name"[^>]* required>/.test(html))
 }
-ok('12d both languages mark the label', / \*'/.test(
-   read('lang.js').match(/'quote\.contact\.phonelabel':[^\n]*/)?.[0] || ''))
+ok('12d the "one is enough" line and its error are translated',
+   /'quote\.contact\.either': \{ en: .*fr: /.test(read('lang.js')) &&
+   /'quote\.contact\.either\.bad': \{ en: .*fr: /.test(read('lang.js')))
+ok('12d2 the guard passes on a usable email OR a usable phone',
+   /if \(spEmailOk\(emEl\.value\) \|\| spPhoneOk\(phEl\.value\)\) \{ spContactHint\(false\); return; \}/.test(js))
 // The attribute stops an EMPTY field. These stop a filled-in non-number.
 ok('12e a digit-count helper exists', /function spPhoneDigits\(v\) \{/.test(js))
 ok('12f it counts digits rather than matching one format',

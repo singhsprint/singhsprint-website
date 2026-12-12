@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/quote.css?v=20261209i">
+  <link rel="stylesheet" href="/quote.css?v=20261211a">
   <link rel="canonical" href="https://www.singhsprint.com/fr/quote">
   <link rel="alternate" hreflang="en" href="https://www.singhsprint.com/quote">
   <link rel="alternate" hreflang="fr" href="https://www.singhsprint.com/fr/quote">
@@ -59,13 +59,14 @@
   <script>
     /* A cart with items draws the one-page quote. Hold the page body back
        until quote.js has drawn it, so the step-by-step page never flashes. */
+    try{if(sessionStorage.getItem('singhsCart_v1')===null){var _k=JSON.parse(localStorage.getItem('singhsCartKeep_v1')||'null');if(_k&&typeof _k.cart==='string'&&Date.now()-(_k.at||0)<6048e5&&JSON.parse(_k.cart).items.length)sessionStorage.setItem('singhsCart_v1',_k.cart);}}catch(e){}
     try{var _c=JSON.parse(sessionStorage.getItem('singhsCart_v1')||'{}');if(_c&&_c.items&&_c.items.length){document.documentElement.classList.add('sp-one-boot');setTimeout(function(){document.documentElement.classList.remove('sp-one-boot')},3000);}}catch(e){}
   </script>
 
   <div id="nav-placeholder"></div>
   <script src="/components.js" defer></script>
-  <script src="/lang.js?v=20261209i" defer></script>
-  <script src="/offer-popup.js?v=20261209i" defer></script>
+  <script src="/lang.js?v=20261211a" defer></script>
+  <script src="/offer-popup.js?v=20261211a" defer></script>
   
 
 
@@ -501,8 +502,8 @@
               <div class="form-group"><label for="company"  data-i18n="quote.contact.companylabel">Entreprise / marque</label><input type="text" id="company" name="company" autocomplete="organization" placeholder="Facultatif" data-i18n-placeholder="quote.contact.company.ph"></div>
             </div>
             <div class="form-row">
-              <div class="form-group"><label for="email"  data-i18n="quote.contact.emaillabel">Courriel *</label><input type="email" id="email" name="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="vous@exemple.com" data-i18n-placeholder="quote.contact.email.ph" required></div>
-              <div class="form-group"><label for="phone"  data-i18n="quote.contact.phonelabel">Téléphone *</label><input type="tel" id="phone" name="phone" autocomplete="tel" inputmode="tel" placeholder="514-xxx-xxxx" data-i18n-placeholder="quote.contact.phone.ph" required></div>
+              <div class="form-group"><label for="email"  data-i18n="quote.contact.emaillabel">Courriel</label><input type="email" id="email" name="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="vous@exemple.com" data-i18n-placeholder="quote.contact.email.ph"></div>
+              <div class="form-group"><label for="phone"  data-i18n="quote.contact.phonelabel">Téléphone</label><input type="tel" id="phone" name="phone" autocomplete="tel" inputmode="tel" placeholder="514-xxx-xxxx" data-i18n-placeholder="quote.contact.phone.ph"></div>
             </div>
             <div class="form-group sp-optins" style="display:flex;flex-direction:column;gap:8px;margin-top:-4px">
               <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:.88rem;line-height:1.45;cursor:pointer"><input type="checkbox" id="email_optin" name="email_optin" style="width:18px;height:18px;margin:2px 0 0;flex:none"><span data-i18n="mail.optin.email">Oui, envoyez-moi les promos et nouveautés de Singhs Print par courriel. Désabonnement en tout temps.</span></label>
@@ -980,7 +981,7 @@
   })();
   </script>
 
-  <script src="/quote.js?v=20261209i" defer></script>
+  <script src="/quote.js?v=20261211a" defer></script>
   <script src="/delivery.js" defer></script>
 </body>
 </html>
