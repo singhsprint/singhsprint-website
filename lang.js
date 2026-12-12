@@ -174,39 +174,12 @@ var SP_LANG = (function() {
       en: 'Premium blanks, printed or embroidered exactly how you want them.',
       fr: 'Des vêtements de qualité, imprimés ou brodés exactement comme vous le souhaitez.'
     },
-    'home.services.h2': { en: 'We pick the method that suits the garment', fr: 'On choisit la méthode qui convient au vêtement' },
-    'home.services.sub': {
-      en: 'Every method on the table means we pick the right one for your project.',
-      fr: 'Toutes les méthodes à notre disposition, on choisit la meilleure pour votre projet.'
-    },
-    'home.hiw.h2': { en: 'From idea to finished product', fr: 'De l\'idée au produit fini' },
-    'home.hiw.step1.h': { en: 'Tell us what you need', fr: 'Dites-nous ce qu\'il vous faut' },
-    'home.hiw.step1.p': {
-      en: 'Fill out a quick form or send us a message. Include your design, garment preferences, and quantity.',
-      fr: 'Remplissez un formulaire rapide ou envoyez-nous un message. Incluez votre design, vos préférences et la quantité.'
-    },
-    'home.hiw.step2.h': { en: 'Get your quote', fr: 'Recevez votre soumission' },
-    'home.hiw.step2.p': {
-      en: 'We confirm specs, timeline, and pricing. No surprises, no hidden fees.',
-      fr: 'On confirme les détails, l\'échéancier et le prix. Pas de surprises, pas de frais cachés.'
-    },
-    'home.hiw.step3.h': { en: 'Approve your mockup', fr: 'Approuvez votre maquette' },
-    'home.hiw.step3.p': {
-      en: 'You sign off on a photoreal mockup before we print.',
-      fr: 'Vous approuvez une maquette photoréaliste avant qu\'on imprime.'
-    },
-    'home.hiw.step4.h': { en: 'Pick up or get it shipped', fr: 'Ramassage ou expédition' },
-    'home.hiw.step4.p': {
-      en: 'Local West Island pickup or Canada-wide shipping. Most orders in 5-10 business days.',
-      fr: 'Ramassage local dans l\'Ouest-de-l\'Île ou expédition partout au Canada. La plupart des commandes en 5 à 10 jours ouvrables.'
-    },
-    'home.cta.h2': { en: 'Ready to get started?', fr: 'Prêt à commencer ?' },
-    'home.cta.p': {
-      en: 'Get a quote in hours, not days. Free tee on orders of 15+.',
-      fr: 'Obtenez une soumission en heures, pas en jours. T-shirt gratuit dès 15 articles.'
-    },
-    'home.cta.btn': { en: 'Get a Free Quote', fr: 'Soumission gratuite' },
-    'home.cta.call': { en: 'Call 438-544-3800', fr: 'Appelez le 438-544-3800' },
+    // Visit / contact section (replaced the closing "Ready to get started?" CTA, 2026-12-12)
+    'home.visit.h2':    { en: 'Come see us in Sainte-Anne-de-Bellevue', fr: 'Venez nous voir à Sainte-Anne-de-Bellevue' },
+    'home.visit.addr':  { en: '83 rue Sainte-Anne, Sainte-Anne-de-Bellevue, QC H9X 1L9', fr: '83 rue Sainte-Anne, Sainte-Anne-de-Bellevue, QC H9X 1L9' },
+    'home.visit.note':  { en: 'Call about 30 minutes before you come by. We\'re usually printing in the back.', fr: 'Appelez environ 30 minutes avant de passer. On est souvent à l\'arrière en train d\'imprimer.' },
+    'home.visit.call':  { en: 'Call (438) 544-3800', fr: 'Appelez le (438) 544-3800' },
+    'home.visit.quote': { en: 'Get a quote', fr: 'Obtenir une soumission' },
     'home.stats.orderqty': { en: 'Order any qty', fr: 'Toute quantité' },
     // Proof bar
     'home.proof.oneshop':     { en: 'Every method, one shop', fr: 'Toutes les méthodes, un seul atelier' },
@@ -237,21 +210,15 @@ var SP_LANG = (function() {
     // FAQ
     'home.faq.h2':    { en: 'Common questions', fr: 'Questions fréquentes' },
     'home.faq.q1': { en: 'What printing services do you offer?', fr: 'Quels services d\'impression offrez-vous ?' },
-    'home.faq.a1': { en: 'We specialize in DTG (Direct-to-Garment), DTF (Direct-to-Film), and embroidery. Custom t-shirts, hoodies, crewnecks, uniforms, hats, and more, all decorated to the same standard in Montreal.', fr: 'On se spécialise en DTG (impression directe sur vêtement), DTF (transfert sur film) et broderie. T-shirts, hoodies, crewnecks, uniformes, casquettes et plus - tout décoré selon la même norme à Montréal.' },
+    'home.faq.a1': { en: 'We specialize in <a href="/dtg-printing-montreal">DTG (Direct-to-Garment)</a>, <a href="/dtf-printing-montreal">DTF (Direct-to-Film)</a>, and <a href="/embroidery-montreal">embroidery</a>. Custom t-shirts, hoodies, crewnecks, uniforms, hats, and more, all decorated to the same standard in Montreal.', fr: 'On se spécialise en <a href="/fr/dtg-printing-montreal">DTG (impression directe sur vêtement)</a>, <a href="/fr/dtf-printing-montreal">DTF (transfert sur film)</a> et <a href="/fr/embroidery-montreal">broderie</a>. T-shirts, hoodies, crewnecks, uniformes, casquettes et plus - tout décoré selon la même norme à Montréal.' },
     'home.faq.q2': { en: 'Is there a minimum order?', fr: 'Y a-t-il une commande minimum ?' },
     'home.faq.a2': { en: '6 printed pieces of an item (12 embroidered), any mix of colours. Most shops start at 24. Want to see one first? Ask for a sample.', fr: '6 pièces imprimées d\'un article (12 brodées), toutes couleurs confondues. La plupart des ateliers commencent à 24. Vous voulez en voir un d\'abord? Demandez un échantillon.' },
     'home.faq.q3': { en: 'How fast can you complete an order?', fr: 'En combien de temps pouvez-vous compléter une commande ?' },
     'home.faq.a3': { en: "Standard turnaround is 5-10 business days from approved artwork, and rush in 3 days is available for 25% extra. You'll get an exact timeline at the quote stage.", fr: "Le délai standard est de 5 à 10 jours ouvrables après l'approbation du visuel, avec un service accéléré en 3 jours pour 25 % de plus. On vous donne un échéancier précis à l'étape de la soumission." },
     'home.faq.q4': { en: 'Can you supply the blank apparel?', fr: 'Pouvez-vous fournir les vêtements vierges ?' },
-    'home.faq.a4': { en: "Yes! We carry Gildan, Bella+Canvas, Comfort Colors, Champion, Next Level, Independent, American Apparel, Hanes, and dozens more. Or bring your own garments and we'll print on anything.", fr: 'Oui ! On offre Gildan, Bella+Canvas, Comfort Colors, Champion, Next Level, Independent, American Apparel, Hanes et des dizaines d\'autres. Ou apportez vos propres vêtements et on imprime sur n\'importe quoi.' },
+    'home.faq.a4': { en: "Yes. We carry Gildan, Bella+Canvas, Comfort Colors, Champion, Next Level, Independent, American Apparel, Hanes, and dozens more. Or bring your own garments and we'll print on anything.", fr: 'Oui. On offre Gildan, Bella+Canvas, Comfort Colors, Champion, Next Level, Independent, American Apparel, Hanes et des dizaines d\'autres. Ou apportez vos propres vêtements et on imprime sur n\'importe quoi.' },
     'home.faq.q5': { en: 'What file types do you accept?', fr: 'Quels formats de fichier acceptez-vous ?' },
     'home.faq.a5': { en: "PNG, JPG, PDF, AI, PSD, SVG. Transparent PNG or vector recommended. Don't have print-ready art? We offer free design help.", fr: 'PNG, JPG, PDF, AI, PSD, SVG. PNG transparent ou vectoriel recommandé. Pas de visuel prêt pour l\'impression ? Notre studio de design vous aide gratuitement.' },
-    'home.faq.q6': { en: 'Can I see a sample first?', fr: 'Puis-je voir un échantillon d\'abord ?' },
-    'home.faq.a6': { en: 'You approve a photoreal mockup before we print anything - colors, placement, sizing.', fr: 'Vous approuvez une maquette photoréaliste avant qu\'on imprime quoi que ce soit - couleurs, placement, taille.' },
-    'home.faq.q7': { en: 'Do you guarantee against misprints?', fr: 'Offrez-vous une garantie contre les erreurs d\'impression ?' },
-    'home.faq.a7': { en: 'Yes. If there is a print quality issue or garment defect, we will reprint or replace the item at no cost to you.', fr: 'Oui. S\'il y a un problème de qualité d\'impression ou un défaut de vêtement, on réimprime ou on remplace l\'article sans frais.' },
-    'home.faq.q8': { en: 'Any deals right now?', fr: 'Des promotions en ce moment?' },
-    'home.faq.a8': { en: "Free tee on orders of 15+, same design. It's added automatically when you request your quote.", fr: "Un t-shirt gratuit sur les commandes de 15 articles et plus, même design. Il est ajouté automatiquement quand vous demandez votre soumission." },
     'home.faq.q9': { en: 'What areas do you serve?', fr: 'Quels secteurs desservez-vous ?' },
     'home.faq.a9': { en: "We decorate in Sainte-Anne-de-Bellevue and deliver across Montreal's West Island (Pointe-Claire, Dorval, Kirkland, Beaconsfield, Pierrefonds, Baie-d'Urfé, L'Île-Bizard), greater Montreal, Laval, and the South Shore. Canada-wide shipping available for larger orders.", fr: "On décore à Sainte-Anne-de-Bellevue et livre dans tout l'Ouest-de-l'Île de Montréal (Pointe-Claire, Dorval, Kirkland, Beaconsfield, Pierrefonds, Baie-d'Urfé, L'Île-Bizard), le grand Montréal, Laval et la Rive-Sud. Expédition partout au Canada pour les commandes plus importantes." },
     'home.popup.h3':     { en: 'Get a free tee on orders of 15+', fr: 'Obtenez un t-shirt gratuit dès 15 articles' },
@@ -298,12 +265,6 @@ var SP_LANG = (function() {
     // Brand strip
     'home.brands.label': { en: 'The blanks we print on', fr: 'Les vêtements sur lesquels on imprime' },
     // Services
-    'home.svc.dtg.h': { en: 'DTG Printing',   fr: 'Impression DTG' },
-    'home.svc.dtg.p': { en: 'Photo-quality, full-color prints directly on garments. Perfect for detailed artwork, gradients, and unlimited colors on cotton and blends.', fr: 'Impressions photo, pleine couleur, directement sur les vêtements. Parfait pour les visuels détaillés, les dégradés et les couleurs illimitées sur coton et mélanges.' },
-    'home.svc.dtf.h': { en: 'DTF Transfers',  fr: 'Transferts DTF' },
-    'home.svc.dtf.p': { en: 'Vibrant prints on any fabric: polyester, nylon, cotton, and more. Durable, stretchy, and works on dark or light garments.', fr: 'Impressions vives sur tout tissu : polyester, nylon, coton et plus. Durable, extensible, et fonctionne sur vêtements foncés ou clairs.' },
-    'home.svc.emb.h': { en: 'Embroidery',     fr: 'Broderie' },
-    'home.svc.emb.p': { en: 'Premium stitched logos and text for a professional, tactile finish. Ideal for corporate wear, uniforms, hats, and brand merch.', fr: 'Logos et textes brodés de qualité pour un fini professionnel et tactile. Idéal pour les vêtements corporatifs, uniformes, casquettes et marchandise de marque.' },
     // Service tags
     // Recent work
     'home.recent.h':       { en: 'Fresh off the press', fr: 'Tout juste sortis de presse' },

@@ -11945,13 +11945,25 @@
         // ?product= (a catalog deep link) and a live cart both out-rank this.
         if (bypass()) return false;
 
+        // The homepage calculator's button sends its own vocabulary:
+        // garment=tshirt|hoodie|longsleeve|hat, qty as a plain number, and
+        // method=embroidery. None of that matched the card values or band
+        // ids below, so the link opened an empty form (2026-12-12). Map the
+        // short names onto the card values, and a number onto 'b<N>', which
+        // spSetQtyBandById lands in the band that covers that quantity.
+        var ALIAS = { tshirt: 'T-Shirt', hoodie: 'Hoodie', crewneck: 'Crewneck', polo: 'Polo', hat: 'Hat/Cap', cap: 'Hat/Cap',
+                      joggers: 'Joggers/Sweatpants', tote: 'Tote Bag', longsleeve: 'Long Sleeve' };
+        if (garment && ALIAS[String(garment).toLowerCase()]) garment = ALIAS[String(garment).toLowerCase()];
+        if (qty && /^\d{1,5}$/.test(qty)) qty = 'b' + parseInt(qty, 10);
+
         var cards = [].slice.call(document.querySelectorAll('[onclick="selectProduct(this)"]'));
         var product = cards.filter(function (el) { return el.dataset.value === garment; })[0]
           ? garment : '';
-        var band = (qty && URL_BANDS.indexOf(qty) >= 0) ? qty : null;
+        var band = (qty && (URL_BANDS.indexOf(qty) >= 0 || /^b\d{1,5}$/.test(qty))) ? qty : null;
         var svcCards = [].slice.call(document.querySelectorAll('[onclick="selectService(this)"]'));
-        var service = svcCards.filter(function (el) {
-          return (el.dataset.value || '') === method; })[0] ? method : '';
+        var svcHit = svcCards.filter(function (el) {
+          return (el.dataset.value || '').toLowerCase() === String(method || '').toLowerCase(); })[0];
+        var service = svcHit ? svcHit.dataset.value : '';
 
         if (!product && !band && !service) return false;
         restoreDraft({ product: product, qtyBand: band, service: service,
