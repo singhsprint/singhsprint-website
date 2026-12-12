@@ -37,6 +37,9 @@ for (const page of ['quote.html', 'fr/quote.html']) {
   ok(`D6 ${page} restores before it decides which page to draw`, read(page).indexOf("singhsCartKeep_v1") > 0 && read(page).indexOf("singhsCartKeep_v1") < read(page).indexOf("sp-one-boot"))
 }
 
+ok('D7 the first keep() copies a cart the tab already had', !/try \{ last = sessionStorage\.getItem\(CART\); \} catch/.test(comp))
+ok('D8 the restore in quote.html wants a real list of items', read('quote.html').includes("Array.isArray(JSON.parse(_k.cart).items)") && read('fr/quote.html').includes("Array.isArray(JSON.parse(_k.cart).items)"))
+ok('A3 pages without cart code still show the count', /if \(!window\.SinghsCart\) \{\s*\n\s*try \{ var _it = JSON\.parse\(sessionStorage\.getItem\('singhsCart_v1'\)/.test(comp))
 const dwell = Number((pop.match(/var DWELL_MS\s*=\s*(\d+)/) || [])[1])
 ok('E1 the popup dwell is at least 20 seconds', dwell >= 20000, String(dwell))
 ok('E2 the scroll trigger waits too', /if \(Date\.now\(\) - armedAt < SCROLL_AFTER_MS\) return;/.test(pop))

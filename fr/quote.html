@@ -59,7 +59,7 @@
   <script>
     /* A cart with items draws the one-page quote. Hold the page body back
        until quote.js has drawn it, so the step-by-step page never flashes. */
-    try{if(sessionStorage.getItem('singhsCart_v1')===null){var _k=JSON.parse(localStorage.getItem('singhsCartKeep_v1')||'null');if(_k&&typeof _k.cart==='string'&&Date.now()-(_k.at||0)<6048e5&&JSON.parse(_k.cart).items.length)sessionStorage.setItem('singhsCart_v1',_k.cart);}}catch(e){}
+    try{if(sessionStorage.getItem('singhsCart_v1')===null){var _k=JSON.parse(localStorage.getItem('singhsCartKeep_v1')||'null');if(_k&&typeof _k.cart==='string'&&Date.now()-(_k.at||0)<6048e5&&Array.isArray(JSON.parse(_k.cart).items)&&JSON.parse(_k.cart).items.length)sessionStorage.setItem('singhsCart_v1',_k.cart);}}catch(e){}
     try{var _c=JSON.parse(sessionStorage.getItem('singhsCart_v1')||'{}');if(_c&&_c.items&&_c.items.length){document.documentElement.classList.add('sp-one-boot');setTimeout(function(){document.documentElement.classList.remove('sp-one-boot')},3000);}}catch(e){}
   </script>
 

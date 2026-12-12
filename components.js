@@ -865,7 +865,9 @@ var SP_CART_KEEP = (function () {
     } catch (e) {}
   }
   var restored = restore();
-  try { last = sessionStorage.getItem(CART); } catch (e) {}
+  // `last` stays null here on purpose: the first keep() copies whatever cart
+  // this tab already has (one from before this code shipped, or from a
+  // recovery link), not only carts that change after the page loads.
   try {
     window.addEventListener('singhsCartChange', keep);
     window.addEventListener('pagehide', keep);
@@ -1545,8 +1547,16 @@ function loadNav() {
   // ----- Cart count binding -----
   function refreshCartCount() {
     var c = document.getElementById('sp-cart-count');
-    if (!c || !window.SinghsCart) return;
+    if (!c) return;
     var n = 0;
+    // Pages with no cart code of their own (home, landing pages) still show
+    // the count: read the cart where every page keeps it.
+    if (!window.SinghsCart) {
+      try { var _it = JSON.parse(sessionStorage.getItem('singhsCart_v1') || '{"items":[]}').items; n = Array.isArray(_it) ? _it.length : 0; } catch (e) { n = 0; }
+      if (n > 0) { c.classList.add('is-on'); c.textContent = n > 99 ? '99+' : String(n); }
+      else       { c.classList.remove('is-on'); }
+      return;
+    }
     // Items, the way every cart counts: one line of 50 shirts is "1", not
     // "50" (2026-12-11). The pieces are on the cart bar and the quote page.
     try {
