@@ -393,7 +393,7 @@ console.log('7. the proof bar states standards -- no counts, no claims about whe
   const stats = [...bar.matchAll(/<div class="proof-stat">([\s\S]*?)<\/div>/g)].map((m) => m[1]);
   ok('7f three stats, no more and no fewer', stats.length === 3, `${stats.length} stats`);
   for (const [id, key, head, subKey, sub] of [
-    ['7g', 'home.proof.oneshop', 'Every method, one shop',  'home.proof.methods',     'DTG &middot; DTF &middot; Embroidery'],
+    ['7g', 'home.proof.oneshop', 'Every method, one shop',  'home.proof.methods',     'DTG, DTF and embroidery'],
     ['7h', 'home.proof.mockup',  'Mockup before we print',  'home.proof.mockup.sub',  'Every single order'],
     ['7i', 'home.proof.artwork', 'Free artwork cleanup',    'home.proof.artwork.sub', 'Print-ready, not your problem'],
   ]) {
@@ -478,7 +478,7 @@ console.log('7. the proof bar states standards -- no counts, no claims about whe
 
   for (const [id, k, en, fr] of [
     ['7q', 'home.proof.oneshop',     'Every method, one shop',       'Toutes les méthodes, un seul atelier'],
-    ['7r', 'home.proof.methods',     'DTG &middot; DTF &middot; Embroidery', 'DTG &middot; DTF &middot; Broderie'],
+    ['7r', 'home.proof.methods',     'DTG, DTF and embroidery', 'DTG, DTF et broderie'],
     ['7s', 'home.proof.mockup',      'Mockup before we print',       "Maquette avant l'impression"],
     ['7t', 'home.proof.mockup.sub',  'Every single order',           'Pour chaque commande'],
     ['7u', 'home.proof.artwork',     'Free artwork cleanup',         'Retouche de visuel gratuite'],

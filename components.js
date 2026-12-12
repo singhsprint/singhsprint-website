@@ -3420,17 +3420,19 @@ document.addEventListener('DOMContentLoaded', function() {
     embroidery: { label: 'Embroidery', days: '7\u201311 days',         rush: '' }
   };
   var CSS = [
-    '.sp-turnaround{position:fixed;left:50%;bottom:28px;z-index:9999;display:flex;align-items:center;gap:10px;',
+    // At the top of the screen since 2026-12-12: at the bottom it sat on the
+    // price and the Add / Save button of the product window (owner).
+    '.sp-turnaround{position:fixed;left:50%;top:calc(18px + env(safe-area-inset-top,0px));z-index:2147483646;display:flex;align-items:center;gap:10px;',
     'max-width:calc(100vw - 32px);white-space:nowrap;padding:12px 18px;border-radius:50px;background:#1a1a1a;',
     'color:#fff;font-size:.82rem;font-weight:600;line-height:1.3;box-shadow:0 8px 28px rgba(0,0,0,.22);opacity:0;',
-    'pointer-events:none;transform:translateX(-50%) translateY(12px);',
+    'pointer-events:none;transform:translateX(-50%) translateY(-12px);',
     'transition:opacity .22s ease,transform .22s cubic-bezier(.2,.8,.3,1)}',
     '.sp-turnaround.is-in{opacity:1;transform:translateX(-50%) translateY(0)}',
     '.sp-turnaround__dot{width:8px;height:8px;border-radius:50%;background:#e8ff3c;flex:none;',
     'animation:sp-turn-pulse 1.4s ease-in-out infinite}',
     '.sp-turnaround__method{color:#e8ff3c}.sp-turnaround__rush{opacity:.72;font-weight:500}',
     '@keyframes sp-turn-pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.55);opacity:.45}}',
-    '@media (max-width:520px){.sp-turnaround{bottom:84px;font-size:.76rem;padding:10px 14px;white-space:normal}}',
+    '@media (max-width:520px){.sp-turnaround{top:calc(12px + env(safe-area-inset-top,0px));font-size:.76rem;padding:10px 14px;white-space:normal}}',
     '@media (prefers-reduced-motion:reduce){.sp-turnaround{transition:opacity .01s linear}',
     '.sp-turnaround__dot{animation:none}}'
   ].join('');

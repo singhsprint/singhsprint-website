@@ -100,7 +100,7 @@
       +     '<div class="sp-op-err" role="alert"></div>'
       +     '<label class="sp-op-optin"><input type="checkbox" name="deals_optin"><span data-i18n="home.popup.optin">Yes, send me deals from Singhs Print.</span></label>'
       +     '<p class="sp-op-fine" data-i18n="home.popup.fine">A few messages a month. Reply STOP or unsubscribe anytime.</p>'
-      +     '<button type="submit" class="sp-op-cta" data-i18n="home.popup.cta" data-sp-track="popup_submit_lead">Claim my free tee &rarr;</button>'
+      +     '<button type="submit" class="sp-op-cta" data-i18n="home.popup.cta" data-sp-track="popup_submit_lead">Claim my free tee</button>'
       +   '</form>'
       +   '<button class="sp-op-skip" type="button" data-i18n="home.popup.skip">Maybe later</button>'
       + '</div>';

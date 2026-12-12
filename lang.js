@@ -121,7 +121,7 @@ var SP_LANG = (function() {
     // ===== THE FOLD =====
     // Added when the new hero shipped. Without these the French home page
     // rendered the entire fold in English -- check-home-client-proof caught it.
-    'fold.addr':        { en: '83 rue Sainte-Anne &middot; West Island, Montreal', fr: '83 rue Sainte-Anne &middot; West Island, Montr\u00e9al' },
+    'fold.addr':        { en: '83 rue Sainte-Anne, West Island, Montreal', fr: '83 rue Sainte-Anne, West Island, Montr\u00e9al' },
     'fold.h1a':         { en: 'Custom T&#8209;Shirt &amp; Hoodie', fr: 'Impression de t&#8209;shirts' },
     'fold.h1b':         { en: 'Printing + Embroidery',             fr: 'et hoodies + broderie' },
     'fold.h1c':         { en: 'in <em>Montreal</em>',              fr: '\u00e0 <em>Montr\u00e9al</em>' },
@@ -133,8 +133,8 @@ var SP_LANG = (function() {
     'fold.pieces':      { en: 'Pieces',     fr: 'Quantit\u00e9' },
     'fold.decoration':  { en: 'Decoration', fr: 'D\u00e9coration' },
     'fold.cta':         { en: 'Start my quote', fr: 'Demander ma soumission' },
-    'fold.subcta':      { en: 'No payment, no account. A real person replies within the hour, 9am&ndash;6pm.',
-                          fr: 'Aucun paiement, aucun compte. Une vraie personne r\u00e9pond en moins d\u2019une heure, 9h&ndash;18h.' },
+    'fold.subcta':      { en: 'No payment, no account. We reply within the hour, 9am&ndash;6pm.',
+                          fr: 'Aucun paiement, aucun compte. On vous r\u00e9pond en moins d\u2019une heure, 9h&ndash;18h.' },
     'fold.opt.tshirt':    { en: 'T&#8209;shirts',        fr: 'T&#8209;shirts' },
     'fold.opt.hoodie':    { en: 'Hoodies',               fr: 'Hoodies' },
     'fold.opt.crewneck':  { en: 'Crewnecks',             fr: 'Cols ronds' },
@@ -169,19 +169,16 @@ var SP_LANG = (function() {
       en: 'Trusted by brands & businesses across the West Island & Montreal',
       fr: 'La confiance des marques et entreprises de l\'Ouest-de-l\'Île et Montréal'
     },
-    'home.products.label': { en: 'Products', fr: 'Produits' },
     'home.products.h2': { en: 'What we print on', fr: 'Sur quoi on imprime' },
     'home.products.sub': {
       en: 'Premium blanks, printed or embroidered exactly how you want them.',
       fr: 'Des vêtements de qualité, imprimés ou brodés exactement comme vous le souhaitez.'
     },
-    'home.services.label': { en: 'Services', fr: 'Services' },
     'home.services.h2': { en: 'We pick the method that suits the garment', fr: 'On choisit la méthode qui convient au vêtement' },
     'home.services.sub': {
       en: 'Every method on the table means we pick the right one for your project.',
       fr: 'Toutes les méthodes à notre disposition, on choisit la meilleure pour votre projet.'
     },
-    'home.hiw.label': { en: 'How It Works', fr: 'Comment ça marche' },
     'home.hiw.h2': { en: 'From idea to finished product', fr: 'De l\'idée au produit fini' },
     'home.hiw.step1.h': { en: 'Tell us what you need', fr: 'Dites-nous ce qu\'il vous faut' },
     'home.hiw.step1.p': {
@@ -213,7 +210,7 @@ var SP_LANG = (function() {
     'home.stats.orderqty': { en: 'Order any qty', fr: 'Toute quantité' },
     // Proof bar
     'home.proof.oneshop':     { en: 'Every method, one shop', fr: 'Toutes les méthodes, un seul atelier' },
-    'home.proof.methods':     { en: 'DTG &middot; DTF &middot; Embroidery', fr: 'DTG &middot; DTF &middot; Broderie' },
+    'home.proof.methods':     { en: 'DTG, DTF and embroidery', fr: 'DTG, DTF et broderie' },
     'home.proof.mockup':      { en: 'Mockup before we print', fr: 'Maquette avant l\'impression' },
     'home.proof.mockup.sub':  { en: 'Every single order',  fr: 'Pour chaque commande' },
     'home.proof.artwork':     { en: 'Free artwork cleanup', fr: 'Retouche de visuel gratuite' },
@@ -225,7 +222,7 @@ var SP_LANG = (function() {
     'home.diff.r1.them': { en: '&ldquo;Call for pricing&rdquo;', fr: '« Appelez pour les prix »' },
     'home.diff.r1.us': { en: 'Live prices on 4,600 products, before you talk to anyone', fr: 'Prix en direct sur 4 600 produits, avant même de parler à quelqu\'un' },
     'home.diff.r2.them': { en: '24-piece minimums', fr: 'Minimums de 24 pièces' },
-    'home.diff.r2.us': { en: '{ordermin}-piece minimum. Not 24.', fr: 'Minimum de {ordermin} pi\u00e8ces. Pas 24.' },
+    'home.diff.r2.us': { en: '{ordermin}-piece minimum, not 24', fr: 'Minimum de {ordermin} pi\u00e8ces, pas 24' },
     'home.diff.r3.them': { en: 'First look at pickup, fingers crossed', fr: 'Premier aperçu au ramassage, on croise les doigts' },
     'home.diff.r3.us': { en: 'Mockup in ~1 hour you approve before the run', fr: 'Maquette en ~1 heure que vous approuvez avant la production' },
     'home.diff.r4.them': { en: 'Setup fees discovered on the invoice', fr: 'Frais de montage découverts sur la facture' },
@@ -233,12 +230,11 @@ var SP_LANG = (function() {
     'home.diff.r5.them': { en: 'Outsourced to who-knows-where', fr: 'Sous-traité on ne sait où' },
     'home.diff.r5.us': { en: 'Every single order is processed by us. If a machine breaks, it\'s our problem, not yours.', fr: 'Chaque commande est traitée par nous. Si une machine brise, c\'est notre problème, pas le vôtre.' },
     'home.diff.r6.them': { en: '&ldquo;That\'s how the file came out&rdquo;', fr: '« C\'est le fichier qui était comme ça »' },
-    'home.diff.r6.us': { en: 'Wrong print? Reprinted or replaced. Period.', fr: 'Impression ratée ? Réimprimée ou remplacée. Point.' },
-    'home.diff.kicker': { en: 'Worst case: you get a free mockup and a real number, and walk away knowing what this should cost. The risk is on our side of the table. On purpose.', fr: 'Au pire : vous repartez avec une maquette gratuite et un vrai prix, en sachant exactement combien ça devrait coûter. Le risque est de notre côté de la table. C\'est voulu.' },
-    'home.diff.cta': { en: 'Get a Free Quote &rarr;', fr: 'Soumission gratuite &rarr;' },
+    'home.diff.r6.us': { en: 'Wrong print? We reprint or replace it.', fr: 'Impression ratée ? On la réimprime ou on la remplace.' },
+    'home.diff.kicker': { en: 'Worst case: you get a free mockup and a firm number, and walk away knowing what this should cost. We put the risk on our side of the table on purpose.', fr: 'Au pire : vous repartez avec une maquette gratuite et un prix ferme, en sachant exactement combien ça devrait coûter. On a mis le risque de notre côté de la table, et c\'est voulu.' },
+    'home.diff.cta': { en: 'Get a Free Quote', fr: 'Soumission gratuite' },
     'home.diff.more': { en: 'See the full comparison &rarr;', fr: 'Voir la comparaison complète &rarr;' },
     // FAQ
-    'home.faq.label': { en: 'FAQ', fr: 'FAQ' },
     'home.faq.h2':    { en: 'Common questions', fr: 'Questions fréquentes' },
     'home.faq.q1': { en: 'What printing services do you offer?', fr: 'Quels services d\'impression offrez-vous ?' },
     'home.faq.a1': { en: 'We specialize in DTG (Direct-to-Garment), DTF (Direct-to-Film), and embroidery. Custom t-shirts, hoodies, crewnecks, uniforms, hats, and more, all decorated to the same standard in Montreal.', fr: 'On se spécialise en DTG (impression directe sur vêtement), DTF (transfert sur film) et broderie. T-shirts, hoodies, crewnecks, uniformes, casquettes et plus - tout décoré selon la même norme à Montréal.' },
@@ -264,16 +260,16 @@ var SP_LANG = (function() {
     'home.popup.emailopt': { en: 'Email (optional)', fr: 'Courriel (facultatif)' },
     'home.popup.optin':    { en: 'Yes, send me deals from Singhs Print.', fr: 'Oui, envoyez-moi les promos de Singhs Print.' },
     'home.popup.fine':     { en: 'A few messages a month. Reply STOP or unsubscribe anytime.', fr: 'Quelques messages par mois. Répondez STOP ou désabonnez-vous en tout temps.' },
-    'home.popup.cta':    { en: 'Claim my free tee →', fr: 'Réclamer mon t-shirt gratuit →' },
+    'home.popup.cta':    { en: 'Claim my free tee', fr: 'Réclamer mon t-shirt gratuit' },
     'home.popup.skip':   { en: 'Maybe later', fr: 'Plus tard' },
     // Unused after slice "popup → quote builder", kept so older cached pages
     // don't blank out the placeholder text if they reference these keys.
     'home.popup.name':   { en: 'Your name', fr: 'Votre nom' },
     'home.popup.email':  { en: 'Your email', fr: 'Votre courriel' },
-    'home.popup.submit': { en: 'Claim my free tee →', fr: 'Réclamer mon t-shirt gratuit →' },
+    'home.popup.submit': { en: 'Claim my free tee', fr: 'Réclamer mon t-shirt gratuit' },
     // Sticky mobile CTA
     'home.sticky.label': { en: 'Free tee on orders of 15+', fr: 'T-shirt gratuit dès 15 articles' },
-    'home.sticky.cta':   { en: 'Get Quote →', fr: 'Soumission →' },
+    'home.sticky.cta':   { en: 'Get Quote', fr: 'Soumission' },
     // Sitewide sticky CTA (injected by components.js on every page except /quote and /order)
     'sticky.label': { en: 'Ready when you are', fr: 'On est prêts' },
     'sticky.sub':   { en: 'From {ordermin} pieces \u00b7 5-10 day turnaround', fr: '\u00c0 partir de {ordermin} pi\u00e8ces \u00b7 d\u00e9lai de 5 \u00e0 10 jours' },
@@ -309,27 +305,13 @@ var SP_LANG = (function() {
     'home.svc.emb.h': { en: 'Embroidery',     fr: 'Broderie' },
     'home.svc.emb.p': { en: 'Premium stitched logos and text for a professional, tactile finish. Ideal for corporate wear, uniforms, hats, and brand merch.', fr: 'Logos et textes brodés de qualité pour un fini professionnel et tactile. Idéal pour les vêtements corporatifs, uniformes, casquettes et marchandise de marque.' },
     // Service tags
-    'home.svc.tag.tshirts':      { en: 'T-shirts',      fr: 'T-shirts' },
-    'home.svc.tag.hoodies':      { en: 'Hoodies',       fr: 'Hoodies' },
-    'home.svc.tag.crewnecks':    { en: 'Crewnecks',     fr: 'Crewnecks' },
-    'home.svc.tag.smallbatches': { en: 'Small batches', fr: 'Petites séries' },
-    'home.svc.tag.allfabrics':   { en: 'All fabrics',   fr: 'Tous tissus' },
-    'home.svc.tag.sportswear':   { en: 'Sportswear',    fr: 'Vêtements de sport' },
-    'home.svc.tag.bags':         { en: 'Bags',          fr: 'Sacs' },
-    'home.svc.tag.bulkorders':   { en: 'Bulk orders',   fr: 'Grosses commandes' },
-    'home.svc.tag.uniforms':     { en: 'Uniforms',      fr: 'Uniformes' },
-    'home.svc.tag.hats':         { en: 'Hats',          fr: 'Casquettes' },
-    'home.svc.tag.polos':        { en: 'Polos',         fr: 'Polos' },
-    'home.svc.tag.corporate':    { en: 'Corporate',     fr: 'Corporatif' },
     // Recent work
-    'home.recent.label':   { en: 'Recent Work',         fr: 'Travaux récents' },
     'home.recent.h':       { en: 'Fresh off the press', fr: 'Tout juste sortis de presse' },
-    'home.recent.viewall': { en: 'View all →',          fr: 'Voir tout →' },
+    'home.recent.viewall': { en: 'View all',            fr: 'Voir tout' },
     // Reviews
-    'home.reviews.label':        { en: 'What Our Clients Say',          fr: 'Ce que disent nos clients' },
-    'home.reviews.h':            { en: 'Real reviews from real customers', fr: 'De vrais avis de vrais clients' },
+    'home.reviews.h':            { en: 'What customers say on Google', fr: 'Ce que nos clients disent sur Google' },
     'home.reviews.avg':          { en: '4.7/5 (37 reviews) average',    fr: '4,7/5 (37 avis) en moyenne' },
-    'home.reviews.readall':      { en: 'Read all reviews →',            fr: 'Lire tous les avis →' },
+    'home.reviews.readall':      { en: 'Read all reviews',              fr: 'Lire tous les avis' },
     'home.reviews.author.label': { en: 'Google Review',                  fr: 'Avis Google' },
 
     // ===== ABOUT =====
