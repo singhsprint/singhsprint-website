@@ -718,14 +718,14 @@ button.dm-multi-row__name:hover span:nth-child(2){text-decoration:underline;text
    product window's layer, below the image lightbox. */
 .sp-added{position:fixed;inset:0;z-index:2147483645;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(20,20,20,.55);font-family:inherit}
 .sp-added.open{display:flex}
-.sp-added__card{position:relative;width:100%;max-width:420px;max-height:calc(100vh - 40px);overflow:auto;background:#fff;color:#1a1a1a;border-radius:20px;padding:26px 22px 20px;box-shadow:0 24px 60px rgba(0,0,0,.3);animation:spAddedIn .18s ease-out}
+.sp-added__card{position:relative;width:100%;max-width:420px;max-height:calc(100vh - 40px);overflow:hidden auto;box-sizing:border-box;background:#fff;color:#1a1a1a;border-radius:20px;padding:26px 22px 20px;box-shadow:0 24px 60px rgba(0,0,0,.3);animation:spAddedIn .18s ease-out}
 @keyframes spAddedIn{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
 .sp-added__x{position:absolute;top:10px;right:12px;width:36px;height:36px;border:0;background:none;font-size:1.5rem;line-height:1;color:#999;cursor:pointer}
 .sp-added__h{margin:0 0 16px;font-size:1.2rem;font-weight:800;display:flex;align-items:center;gap:10px}
 .sp-added__h span{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#e8ff3c;font-size:.95rem;flex:none}
 .sp-added__row{display:flex;align-items:center;gap:14px;padding:10px 0;border-top:1px solid #eee}
 .sp-added__img{width:72px;height:72px;flex:none;border-radius:12px;background:#f4f3ee;object-fit:contain}
-.sp-added__txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sp-added__txt{display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:anywhere}
 .sp-added__txt strong{font-size:.98rem}
 .sp-added__txt span{font-size:.86rem;color:#666}
 .sp-added__txt .sp-added__ok{color:#1a7f37;font-weight:600;font-size:.8rem}
