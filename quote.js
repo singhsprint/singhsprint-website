@@ -2749,6 +2749,9 @@
         h.textContent = spByoT('quote.contact.either', 'Email or phone - one is enough.');
         row.appendChild(h);   // inside the row, so nothing can come between it and the two fields
       }
+      // Owner, 2026-12-13: no idle hint under the fields. The line only
+      // appears when neither was given, as the error.
+      h.hidden = !bad;
       h.classList.toggle('is-bad', !!bad);
       if (bad) h.setAttribute('role', 'alert'); else h.removeAttribute('role');
       h.textContent = bad
@@ -5655,8 +5658,12 @@
       }).join('');
       // Filled in by spPaintEmbOffer once both prices are known, so the line
       // never shows without its real per-piece figure.
-      var offerSlot = (mixOK && spEmbOfferState(it))
-        ? '<div class="ci-offer-slot" id="ci-offer-' + idx + '"></div>' : '';
+      // The slot is redrawn with what it last showed for this spot, so the
+      // rows under it do not jump up and back while the two prices load.
+      var _offKey = mixOK && spEmbOfferState(it) ? (it.product_id + '|' + spEmbOfferSpot(it) + '|' + spEmbOfferState(it)) : '';
+      var _offKept = (_offKey && _spOfferKept[idx] && _spOfferKept[idx].key === _offKey) ? _spOfferKept[idx].html : '';
+      var offerSlot = _offKey
+        ? '<div class="ci-offer-slot" id="ci-offer-' + idx + '">' + _offKept + '</div>' : '';
       var addLabel = picked.length === 0 ? '+ Pick a placement' : '+ Add placement';
       // Only offered while the picker is CLOSED. cartTogglePicker toggles, so
       // with the picker open by default this button would read "+ Add
@@ -5848,7 +5855,6 @@
     // the item's primary design_path/url when nothing is left attached.
     function cartClearPersistedDesign(idx, p) {
       var it = (SinghsCart.read().items || [])[idx]; if (!it) return;
-      if (it.placement_designs && it.placement_designs[p] && it.placement_designs[p].from_order_logo && typeof spOneSkipLogo === 'function') { spOneSkipLogo(idx, p); renderCartList(); return; }
       var pd = Object.assign({}, it.placement_designs || {});
       delete pd[p];
       var patch = { placement_designs: pd };
@@ -6296,9 +6302,9 @@
     }
     function cartAttachItemFile(idx, presetId, file) {
       if (!file) return;
-      if (typeof spOneSkipLogo === 'function') spOneSkipLogo(idx, presetId);
       cartItemFiles[idx + '_' + presetId] = file;
       renderCartList();
+      if (typeof spLogoPersist === 'function') spLogoPersist(file);
     }
     function cartClearItemFile(idx, presetId) {
       delete cartItemFiles[idx + '_' + presetId];
@@ -7290,21 +7296,43 @@
       return spLcPlacements(it).some(function (p) { return !!cartItemFiles[idx + '_' + p]; });
     }
 
-    // Which logo an item carries: 'order' (the whole-order logo), 'own'
-    // (art uploaded for this item only) or 'none'.
+    // Whether an item carries a logo: 'own' or 'none'. (There is no
+    // whole-order logo since 2026-12-13.)
     function spLcLogoKind(idx, it) {
-      var pd = it.placement_designs || {};
-      var keys = Object.keys(pd);
-      var own = keys.some(function (k) { return pd[k] && !pd[k].from_order_logo; }) ||
-                spLcPlacements(it).some(function (p) { return !!cartItemFiles[idx + '_' + p]; });
-      if (own) return 'own';
-      if (keys.some(function (k) { return pd[k] && pd[k].from_order_logo; })) return 'order';
-      if (spCartHasMockup(it) || it.design_path) return 'own';
-      return 'none';
+      return spLcHasArt(idx, it) ? 'own' : 'none';
     }
     function spOneLogoThumb(logo) {
       var isImg = /^image\/(png|jpe?g|gif|webp|svg)/i.test(logo.mime || '') || /\.(png|jpe?g|gif|webp|svg)$/i.test(logo.filename || '');
+      // A file picked in this visit has no address yet: show it from memory.
+      if (isImg && !logo.signed_url && logo.file) {
+        try { if (!logo.file._spUrl) logo.file._spUrl = URL.createObjectURL(logo.file); logo = { signed_url: logo.file._spUrl, filename: logo.filename, mime: logo.mime }; } catch (e) {}
+      }
       return (isImg && logo.signed_url) ? '<img src="' + escapeAttr(logo.signed_url) + '" alt=""/>' : '<span>' + escapeAttr(((logo.filename || '').split('.').pop() || '').toUpperCase()) + '</span>';
+    }
+
+    // The customer's own logo on the row's little garment photo, at about
+    // the spot they chose. It used to be a yellow dot. Only front spots, and
+    // only a file a browser can draw (a PDF or AI file shows nothing here).
+    var SP_THUMB_SPOT = {
+      'left-chest': [61, 31, 15], 'right-chest': [39, 31, 15], 'center-chest': [50, 33, 26],
+      'full-front': [50, 42, 38], 'oversized': [50, 44, 44], 'front': [50, 33, 26]
+    };
+    function spLcThumbLogo(idx, it) {
+      var pd = it.placement_designs || {};
+      var spots = spLcPlacements(it);
+      for (var i = 0; i < spots.length; i++) {
+        var at = SP_THUMB_SPOT[spots[i]];
+        if (!at) continue;
+        var f = cartItemFiles[idx + '_' + spots[i]], d = pd[spots[i]], src = '';
+        var name = (f && f.name) || (d && d.filename) || '';
+        var isImg = /^image\/(png|jpe?g|gif|webp|svg)/i.test((f && f.type) || (d && d.mime) || '') || /\.(png|jpe?g|gif|webp|svg)$/i.test(name);
+        if (!isImg) continue;
+        if (f instanceof File) { try { if (!f._spUrl) f._spUrl = URL.createObjectURL(f); src = f._spUrl; } catch (e) {} }
+        else if (d && d.signed_url) src = d.signed_url;
+        if (!src) continue;
+        return '<img class="lc-s__logo" alt="" aria-hidden="true" src="' + escapeAttr(src) + '" style="left:' + at[0] + '%;top:' + at[1] + '%;width:' + at[2] + '%" onerror="this.remove()"/>';
+      }
+      return '';
     }
 
     // ---- the row in "Your order" -----------------------------------------
@@ -7326,7 +7354,7 @@
         '  <button type="button" class="lc-s__hit" onclick="spLcOpenLine(' + idx + ')" aria-label="' + escapeAttr(spLcT('quote.lc.edit', 'Edit') + ' ' + (it.name || '')) + '"></button>' +
         '  <span class="lc-s__thumb">' +
         '    <img id="ci-simg-' + idx + '" src="' + imgUrl(spCartThumbSrc(it)) + '" alt=""/>' +
-        (spLcHasArt(idx, it) && !spCartHasMockup(it) ? '<span class="lc-s__logo" aria-hidden="true"></span>' : '') +
+        (spCartHasMockup(it) ? '' : spLcThumbLogo(idx, it)) +
         '  </span>' +
         '  <span class="lc-s__main">' +
         '    <span class="lc-brand">' + escapeAttr(it.brand || '') + ' · ' + escapeAttr(it.style_number || '') + '</span>' +
@@ -7337,12 +7365,18 @@
           var k = spLcLogoKind(idx, it);
           // No logo yet: the tag IS the upload (2026-12-11). It used to only
           // say so, with the upload box further down the page.
-          if (k !== 'order' && k !== 'own' && document.getElementById('spOrderLogoInput')) {
-            return '    <label class="lc-s__tag lc-s__tag--none lc-s__tag--add" for="spOrderLogoInput">' + escapeAttr(spLcT('quote.one.tag.add', '+ Add your logo')) + '</label>';
+          if (k !== 'order' && k !== 'own') {
+            // One logo already on the order: a tap puts the same one here.
+            // More than one (or none): the tag opens this item's logo box.
+            var known = spLogoList();
+            if (known.length === 1) {
+              return '    <button type="button" class="lc-s__tag lc-s__tag--none lc-s__tag--add" onclick="event.stopPropagation();spLogoUse(' + idx + ',0)">' + escapeAttr(spLcT('quote.one.logo.same', 'Use same logo')) + '</button>';
+            }
+            return '    <button type="button" class="lc-s__tag lc-s__tag--none lc-s__tag--add" onclick="event.stopPropagation();spLcOpenArt(' + idx + ')">' + escapeAttr(spLcT('quote.one.tag.add', '+ Add your logo')) + '</button>';
           }
           return '    <span class="lc-s__tag lc-s__tag--' + k + '">' + escapeAttr(
             k === 'order' ? spLcT('quote.one.tag.order', 'Order logo')
-            : k === 'own' ? spLcT('quote.one.tag.own', 'Own logo')
+            : k === 'own' ? spLcT('quote.one.tag.own', 'Logo added')
             : spLcT('quote.one.tag.none', 'No logo yet')) + '</span>';
         })() +
         '  </span>' +
@@ -7362,16 +7396,7 @@
       var prod = _spRowProducts[it.product_id];
       var count = prod && prod.color_count ? prod.color_count : ((_spRowColors[it.product_id] || []).length || '');
       var hasArt = spLcHasArt(idx, it);
-      var _ol = spOneCartLogo();
-      var _pd = it.placement_designs || {};
-      // The order logo covers this item when every print spot carries it;
-      // only then is the per-spot upload list folded behind a link.
-      var _pls = it.placements || [];
-      var coveredByOrder = !!(_ol && _pls.length && _pls.every(function (p) { return _pd[p] && _pd[p].from_order_logo; }));
-      var _kind = spLcLogoKind(idx, it);
-      var artLine = _ol && Object.keys(_pd).some(function (p) { return _pd[p] && _pd[p].from_order_logo; })
-        ? (spLcT('quote.one.logo.using', 'Logo: {f} (your order logo)')).replace('{f}', _ol.filename || 'logo')
-        : (hasArt ? spLcT('quote.one.logo.attached', 'Artwork attached') : spLcT('quote.one.logo.none', 'No logo on this item yet'));
+      var _same = spLogoSameHtml(idx, it);
       return '' +
         '<div class="cart-item lc lc--open" data-idx="' + idx + '" role="group" aria-label="' + escapeAttr(it.name || '') + '">' +
         '  <div class="lc-grab" aria-hidden="true"></div>' +
@@ -7413,17 +7438,7 @@
         '        <div class="lc-sec lc-how">' + parts.method + '</div>' +
         '        <div class="lc-sec lc-art">' +
         '          <div class="lc-sec__h"><span>' + escapeAttr(spLcT('quote.one.logo.sec', 'Logo')) + '</span></div>' +
-        (_kind === 'own'
-          // Art chosen for this item only: its uploads show, labelled as such.
-          ? '          <p class="lc-art__scope">' + escapeAttr(spLcT('quote.one.logo.ownscope', 'This item only.')) + '</p>' + parts.uploads
-          : (coveredByOrder || _kind === 'order'
-              ? '          <div class="lc-art__status"><span class="sp-ol__thumb">' + spOneLogoThumb(_ol || {}) + '</span>' +
-                '<span class="lc-art__txt"><strong>' + escapeAttr(spLcT('quote.one.logo.usingorder', 'Using your order logo')) + '</strong><span>' + escapeAttr((_ol && _ol.filename) || '') + '</span></span></div>'
-              : '          <div class="lc-art__status lc-art__status--none"><span class="lc-art__txt"><strong>' + escapeAttr(spLcT('quote.one.logo.none', 'No logo yet')) + '</strong></span>' +
-                '<label class="lc-art__main" for="spOrderLogoInput">' + escapeAttr(spLcT('quote.one.logo.addorder', 'Add one logo for the whole order')) + '</label></div>') +
-            '          <button type="button" class="lc-art__toggle" onclick="spLcToggleArt()" aria-expanded="' + _spLcArtOpen + '">' +
-              escapeAttr(_kind === 'order' ? spLcT('quote.one.logo.diff', 'Use a different logo on this item only') : spLcT('quote.one.logo.justthis', 'or upload one for this item only')) + '</button>' +
-            '          <div class="lc-art__body"' + (_spLcArtOpen ? '' : ' hidden') + '>' + parts.uploads + '</div>') +
+        _same + parts.uploads +
         (hasArt ? '<button type="button" id="spCartCzBtn-' + idx + '" class="lc-czbtn' + (spCartHasMockup(it) ? ' is-ready' : '') + '" onclick="spLaunchCartCustomizer(' + idx + ')">' + (spCartHasMockup(it) ? escapeAttr(spLcT('quote.lc.mockupready', '✓ Mockup ready · edit')) : escapeAttr(spLcT('quote.lc.preview', 'Preview my logo on it'))) + '</button>' : '') +
         '        </div>' +
         '        <div class="lc-sec lc-specs" id="ci-specs-' + idx + '">' + spLcSpecsHtml(_spRowProducts[it.product_id]) + '</div>' +
@@ -7573,19 +7588,30 @@
         if (c.back) views.push(c.back);
       } else if (it.hero_url) { views.push(it.hero_url); }
       var at = (_spLcBack && views.length > 1) ? 1 : 0;
-      if (views[at]) img.src = imgUrl(views[at]);
+      if (views[at]) spLcSwapImg(img, imgUrl(views[at]));
       thumbs.innerHTML = (views.length > 1 ? views.map(function (u, i) {
         return '<button type="button" class="lc-thumb' + (i === at ? ' is-on' : '') + '" data-i="' + i + '" data-src="' + escapeAttr(u) + '" aria-label="' + (i === 0 ? 'Front' : 'Back') + '"><img src="' + imgUrl(u) + '" alt=""/></button>';
       }).join('') : '') +
         '';
       thumbs.querySelectorAll('.lc-thumb').forEach(function (b) {
         b.addEventListener('click', function () {
-          img.src = imgUrl(b.getAttribute('data-src'));
+          spLcSwapImg(img, imgUrl(b.getAttribute('data-src')));
           _spLcBack = b.getAttribute('data-i') === '1';
           thumbs.querySelectorAll('.lc-thumb').forEach(function (x) { x.classList.remove('is-on'); });
           b.classList.add('is-on');
         });
       });
+    }
+    // Show the next photo only once it is loaded: setting src directly blanks
+    // the frame for a beat on every colour tap.
+    function spLcSwapImg(img, src) {
+      if (!img || !src) return;
+      if (img.getAttribute('src') === src || img.dataset.want === src) return;
+      if (!img.getAttribute('src')) { img.src = src; return; }
+      img.dataset.want = src;
+      var pre = new Image();
+      pre.onload = pre.onerror = function () { if (img.dataset.want === src) { img.src = src; delete img.dataset.want; } };
+      pre.src = src;
     }
     function spLcSortSizes(arr) {
       var order = ['XXS','XS','S','M','L','XL','2XL','3XL','4XL','5XL','6XL','OSFA'];
@@ -7754,6 +7780,14 @@
       var copy = JSON.parse(JSON.stringify(it));
       copy.color_id = null; copy.color_name = ''; copy.sizes = {}; copy.mockups = [];
       copy.is_sample = false;
+      // The new colour starts with the same logo on the same spots: what is
+      // saved on the item came across in the copy, and a file picked in this
+      // visit (still in memory) is pointed at from the new row too.
+      var ni = cart.items.length;
+      Object.keys(cartItemFiles).forEach(function (k) {
+        var s = k.indexOf('_');
+        if (parseInt(k.slice(0, s), 10) === idx && cartItemFiles[k]) cartItemFiles[ni + k.slice(s)] = cartItemFiles[k];
+      });
       cart.items.push(copy);
       SinghsCart.write(cart);   // the copy opens (spLcSyncOpen)
     }
@@ -7915,22 +7949,7 @@
         .catch(function () { if (btn) btn.classList.remove('is-busy'); });
     }
 
-    // ---- "Your logo" -----------------------------------------------------
-    // One logo for the order. It is uploaded the moment it is picked (the
-    // same uploader the per-placement uploads use at submit) and kept on the
-    // cart as `order_logo` {path, signed_url, filename, mime, bytes}, so a
-    // reload keeps it. It is written into each item's placement_designs -
-    // the same field a catalogue upload fills, which /api/inbound and
-    // /api/shop/checkout already carry - for every placement that has no
-    // artwork of its own. Entries it wrote carry from_order_logo: true, so a
-    // change or removal touches only those. A placement the customer gives
-    // its own file, or clears by hand, is listed in item.order_logo_skip and
-    // left alone after that.
-    var _spLogoBusy = false;     // upload in flight
-    var _spLogoErr = '';
-    function spOneCartLogo() {
-      try { return SinghsCart.read().order_logo || null; } catch (e) { return null; }
-    }
+    // (The whole-order logo lived here until 2026-12-13. See "logos" below.)
     // Fill the gaps. Called from renderCartList with the items it is about to
     // draw, so this render already shows the logo on new items/placements.
     // Lines with no method yet (older carts) start on Print, the same as a
@@ -7945,42 +7964,41 @@
       });
       if (changed) SinghsCart.writeSilent(c);
     }
+    // ---- logos (2026-12-13) ------------------------------------------------
+    // There is no "one logo for the whole order" any more: an order is not
+    // assumed to carry a single logo. Each item has its own upload per print
+    // spot, and any logo already on the order can be put on another item in
+    // one tap ("Use same logo"). "Add more colours" carries the logo across.
+    //
+    // A cart saved before this still has `order_logo`: it is put on the items
+    // it was covering one last time, as ordinary artwork, and then dropped.
     function spOneApplyLogo(items) {
       var c = SinghsCart.read();
       var logo = c.order_logo;
-      if (!logo || !logo.path) return;
       var changed = false;
       (c.items || []).forEach(function (it, idx) {
         if (!spLcIsCatalogRow(it)) return;
-        var skip = it.order_logo_skip || [];
         var pd = it.placement_designs || {};
-        var mine = false;
-        (it.placements || []).forEach(function (p) {
-          if (pd[p] || skip.indexOf(p) >= 0 || cartItemFiles[idx + '_' + p]) return;
-          pd[p] = { path: logo.path, signed_url: logo.signed_url || '', filename: logo.filename || 'logo', from_order_logo: true };
-          mine = true;
-        });
-        if (mine) {
-          changed = true;
-          it.placement_designs = pd;
-          if (!it.design_path) { var k = Object.keys(pd)[0]; it.design_path = pd[k].path; it.design_url = pd[k].signed_url || ''; }
-          if (items && items[idx]) { items[idx].placement_designs = it.placement_designs; items[idx].design_path = it.design_path; items[idx].design_url = it.design_url; }
+        var touched = false;
+        if (logo && logo.path) {
+          var skip = it.order_logo_skip || [];
+          (it.placements || []).forEach(function (p) {
+            if (pd[p] || skip.indexOf(p) >= 0 || cartItemFiles[idx + '_' + p]) return;
+            pd[p] = { path: logo.path, signed_url: logo.signed_url || '', filename: logo.filename || 'logo', mime: logo.mime || '' };
+            touched = true;
+          });
         }
+        Object.keys(pd).forEach(function (p) { if (pd[p] && pd[p].from_order_logo) { delete pd[p].from_order_logo; touched = true; } });
+        if (it.order_logo_skip) { delete it.order_logo_skip; touched = true; }
+        if (!touched) return;
+        changed = true;
+        it.placement_designs = pd;
+        var k = Object.keys(pd)[0];
+        if (!it.design_path && k) { it.design_path = pd[k].path; it.design_url = pd[k].signed_url || ''; }
+        if (items && items[idx]) { items[idx].placement_designs = it.placement_designs; items[idx].design_path = it.design_path; items[idx].design_url = it.design_url; delete items[idx].order_logo_skip; }
       });
+      if (c.order_logo) { delete c.order_logo; changed = true; }
       if (changed) SinghsCart.writeSilent(c);
-    }
-    // Take the logo's entries off every item (on change or removal).
-    function spOneStripLogo(c, path) {
-      (c.items || []).forEach(function (it) {
-        var pd = it.placement_designs;
-        if (!pd) return;
-        Object.keys(pd).forEach(function (p) { if (pd[p] && pd[p].from_order_logo && (!path || pd[p].path === path)) delete pd[p]; });
-        if (it.design_path && path && it.design_path === path) {
-          var k = Object.keys(pd)[0];
-          it.design_path = k ? pd[k].path : '';
-          it.design_url = k ? (pd[k].signed_url || '') : '';
-        }
-      });
     }
     function spOneUpload(file) {
       if (window.SP_UPLOADS && typeof window.SP_UPLOADS.upload === 'function') {
@@ -7992,89 +8010,111 @@
       if (typeof uploadDesignFile === 'function') return uploadDesignFile(file);
       return Promise.reject(new Error('no uploader'));
     }
-    function spOneSetLogo(file) {
-      if (!file) return;
-      _spLogoBusy = true; _spLogoErr = '';
-      spOneRenderLogo();
-      spOneUpload(file).then(function (r) {
-        if (!r || !r.path) throw new Error('no path');
-        var c = SinghsCart.read();
-        var old = c.order_logo;
-        if (old && old.path) spOneStripLogo(c, old.path);
-        (c.items || []).forEach(function (it) { delete it.order_logo_skip; });
-        c.order_logo = { path: r.path, signed_url: r.signed_url || '', filename: file.name || 'logo', mime: r.mime || file.type || '', bytes: r.bytes || file.size || 0 };
-        SinghsCart.writeSilent(c);
-        _spLogoBusy = false;
-        if (window.spTrack) window.spTrack('quote_order_logo', { size: file.size });
-        renderCartList();
-      }).catch(function () {
-        _spLogoBusy = false;
-        _spLogoErr = spLcT('quote.one.logo.err', "That didn't upload. Try again, or email it to sales@singhsprint.com.");
-        var inp = document.getElementById('spOrderLogoInput'); if (inp) inp.value = '';
-        spOneRenderLogo();
+    // Every different logo on the order: files picked in this visit and
+    // artwork already saved on an item.
+    function spLogoList() {
+      var out = [], seen = {};
+      var items = [];
+      try { items = SinghsCart.read().items || []; } catch (e) {}
+      items.forEach(function (it, idx) {
+        if (!spLcIsCatalogRow(it)) return;
+        var pd = it.placement_designs || {};
+        var spots = (it.placements || []).slice();
+        Object.keys(pd).forEach(function (p) { if (spots.indexOf(p) < 0) spots.push(p); });
+        spots.forEach(function (p) {
+          var f = cartItemFiles[idx + '_' + p];
+          if (f instanceof File) {
+            var k = 'f:' + f.name + ':' + f.size;
+            if (!seen[k]) { seen[k] = 1; out.push({ key: k, filename: f.name || 'logo', mime: f.type || '', file: f }); }
+            return;
+          }
+          var d = pd[p];
+          if (d && d.path && !seen['p:' + d.path]) { seen['p:' + d.path] = 1; out.push({ key: 'p:' + d.path, filename: d.filename || 'logo', mime: d.mime || '', path: d.path, signed_url: d.signed_url || '' }); }
+        });
+        if (it.design_path && !seen['p:' + it.design_path]) {
+          seen['p:' + it.design_path] = 1;
+          out.push({ key: 'p:' + it.design_path, filename: (it.design_path.split('/').pop() || 'logo'), mime: '', path: it.design_path, signed_url: it.design_url || '' });
+        }
       });
+      return out;
     }
-    function spOneClearLogo() {
-      var c = SinghsCart.read();
-      if (!c.order_logo) return;
-      spOneStripLogo(c, c.order_logo.path);
-      (c.items || []).forEach(function (it) { delete it.order_logo_skip; });
-      delete c.order_logo;
-      SinghsCart.writeSilent(c);
-      var inp = document.getElementById('spOrderLogoInput'); if (inp) inp.value = '';
-      renderCartList();
+    // The print spots on an item that have no artwork yet.
+    function spLogoMissing(idx, it) {
+      var pd = it.placement_designs || {};
+      return (it.placements || []).filter(function (p) { return !pd[p] && !cartItemFiles[idx + '_' + p]; });
     }
-    // A placement that gets its own file, or is cleared by hand, stops
-    // taking the order logo.
-    function spOneSkipLogo(idx, p) {
+    // The "Use same logo" control for an item's logo box ('' when there is
+    // nothing to reuse, or every spot already has artwork).
+    function spLogoSameHtml(idx, it) {
+      if (!spLogoMissing(idx, it).length) return '';
+      var list = spLogoList();
+      if (!list.length) return '';
+      var btn = function (l, n, title) {
+        return '<button type="button" class="lc-same__btn" onclick="spLogoUse(' + idx + ',' + n + ')">' +
+          '<span class="sp-ol__thumb">' + spOneLogoThumb(l) + '</span>' +
+          '<span class="lc-same__txt"><strong>' + escapeAttr(title) + '</strong>' + (title === l.filename ? '' : '<span>' + escapeAttr(l.filename) + '</span>') + '</span></button>';
+      };
+      if (list.length === 1) return '<div class="lc-same">' + btn(list[0], 0, spLcT('quote.one.logo.same', 'Use same logo')) + '</div>';
+      return '<div class="lc-same"><p class="lc-same__h">' + escapeAttr(spLcT('quote.one.logo.pick', 'Use a logo you already uploaded')) + '</p>' +
+        list.map(function (l, n) { return btn(l, n, l.filename); }).join('') + '</div>';
+    }
+    // Put logo n of spLogoList() on every spot of this item that has none.
+    function spLogoUse(idx, n) {
+      var logo = spLogoList()[n];
       var c = SinghsCart.read();
       var it = (c.items || [])[idx];
-      if (!it || !c.order_logo) return;
-      var skip = it.order_logo_skip || [];
-      if (skip.indexOf(p) < 0) skip.push(p);
-      it.order_logo_skip = skip;
+      if (!logo || !it) return;
+      var miss = spLogoMissing(idx, it);
+      if (!miss.length) return;
       var pd = it.placement_designs || {};
-      if (pd[p] && pd[p].from_order_logo) delete pd[p];
-      SinghsCart.writeSilent(c);
-    }
-    function spOneRenderLogo() {
-      var host = document.getElementById('spOrderLogo');
-      if (!host) return;
-      var all = SinghsCart.read().items || [];
-      var items = all.filter(spLcIsCatalogRow);
-      host.hidden = !items.length;
-      if (!items.length) return;
-      var body = host.querySelector('.sp-ol__body');
-      var logo = spOneCartLogo();
-      var err = _spLogoErr ? '<p class="sp-ol__err" role="alert">' + escapeAttr(_spLogoErr) + '</p>' : '';
-      if (_spLogoBusy) {
-        body.innerHTML = '<div class="sp-ol__file"><span class="sp-ol__thumb"><span class="sp-ol__spin" aria-hidden="true"></span></span><span class="sp-ol__name"><strong>' + escapeAttr(spLcT('quote.one.logo.uploading', 'Uploading your logo…')) + '</strong></span></div>';
-        return;
+      miss.forEach(function (p) {
+        if (logo.file) cartItemFiles[idx + '_' + p] = logo.file;
+        else pd[p] = { path: logo.path, signed_url: logo.signed_url || '', filename: logo.filename || 'logo', mime: logo.mime || '' };
+      });
+      if (!logo.file) {
+        it.placement_designs = pd;
+        if (!it.design_path) { it.design_path = logo.path; it.design_url = logo.signed_url || ''; }
+        SinghsCart.writeSilent(c);
       }
-      if (logo && logo.path) {
-        var thumb = spOneLogoThumb(logo);
-        var nOrder = items.filter(function (it) { return spLcLogoKind(all.indexOf(it), it) === 'order'; }).length;
-        var nOwn = items.length - nOrder;
-        var onTxt = nOwn
-          ? spLcT('quote.one.logo.onsome', 'on {a} of {n} items · {o} with its own logo').replace('{a}', nOrder).replace('{n}', items.length).replace('{o}', nOwn)
-          : (items.length === 1 ? spLcT('quote.one.logo.onone', 'on your item') : spLcT('quote.one.logo.onalln', 'on all {n} items').replace('{n}', items.length));
-        body.innerHTML = '<div class="sp-ol__file">' +
-          '<span class="sp-ol__thumb">' + thumb + '</span>' +
-          '<span class="sp-ol__name"><strong>' + escapeAttr(logo.filename || 'logo') + '</strong><span>✓ ' + escapeAttr(onTxt) + '</span></span>' +
-          '<label class="sp-ol__change" for="spOrderLogoInput">' + escapeAttr(spLcT('quote.one.logo.change', 'Change')) + '</label>' +
-          '<button type="button" class="sp-ol__remove" onclick="spOneClearLogo()">' + escapeAttr(spLcT('quote.cart.item.remove', 'Remove')) + '</button>' +
-          '</div>' + err;
-        return;
-      }
-      var hasArt = function (it) { return spLcHasArt(all.indexOf(it), it); };
-      var allHave = items.every(hasArt);
-      var someHave = !allHave && items.some(hasArt);
-      body.innerHTML = (allHave ? '<p class="sp-ol__note">✓ ' + escapeAttr(spLcT('quote.one.logo.allset', 'Your items already have artwork.')) + '</p>' : '') +
-        '<label class="sp-ol__drop" for="spOrderLogoInput"><strong>' + escapeAttr(allHave ? spLcT('quote.one.logo.replace', 'Upload one logo for everything') : spLcT('quote.one.logo.upload', 'Upload your logo')) + '</strong>' +
-        '<span>PNG, JPG, PDF, AI, PSD, SVG</span></label>' + err +
-        (someHave ? '<p class="sp-ol__hint">' + escapeAttr(spLcT('quote.one.logo.some', 'It goes on the items that have no artwork yet.')) + '</p>' : '') +
-        '';
+      if (window.spTrack) window.spTrack('quote_logo_reused', { idx: idx });
+      renderCartList();
     }
+    // A file picked on an item is saved straight away (it used to wait for
+    // Send), so it survives a reload, can be reused on another item, and the
+    // shop sees the upload even if the form is never sent. Wherever that
+    // file sits by the time the upload lands, the saved copy takes its place.
+    function spLogoPersist(file) {
+      if (!file || file._spUp) return;
+      file._spUp = true;
+      spOneUpload(file).then(function (r) {
+        if (!r || !r.path) { file._spUp = false; return; }
+        var c = SinghsCart.read(), touched = false;
+        Object.keys(cartItemFiles).forEach(function (k) {
+          if (cartItemFiles[k] !== file) return;
+          var s = k.indexOf('_'), i = parseInt(k.slice(0, s), 10), p = k.slice(s + 1);
+          var it = (c.items || [])[i];
+          if (!it) return;
+          var pd = it.placement_designs || {};
+          pd[p] = { path: r.path, signed_url: r.signed_url || '', filename: file.name || 'logo', mime: r.mime || file.type || '' };
+          it.placement_designs = pd;
+          if (!it.design_path) { it.design_path = r.path; it.design_url = r.signed_url || ''; }
+          // The saved copy takes over, so Send does not upload it a second
+          // time. The mockup editor reads a saved path as well as a file.
+          delete cartItemFiles[k];
+          touched = true;
+        });
+        if (touched) { SinghsCart.writeSilent(c); renderCartList(); }
+      }).catch(function () { file._spUp = false; });
+    }
+    // Open an item with its logo box in view.
+    function spLcOpenArt(idx) {
+      spLcOpenLine(idx);
+      setTimeout(function () {
+        var el = document.querySelector('#cartList .lc--open .lc-art');
+        if (el && el.scrollIntoView) { try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { el.scrollIntoView(); } }
+      }, 120);
+    }
+    function spOneRenderLogo() {}
 
     // ---- page setup (once the cart has an item) --------------------------
     var _spOneReady = false;
@@ -8097,15 +8137,6 @@
         list.parentNode.insertBefore(card, list);
         card.appendChild(list);
         card.appendChild(add);
-        // Your logo, right under it.
-        var logo = document.createElement('section');
-        logo.id = 'spOrderLogo';
-        logo.className = 'sp-card sp-ol';
-        logo.innerHTML = '<h2 class="sp-sec-h" data-i18n="quote.one.logo.h">' + escapeAttr(lang('quote.one.logo.h', 'One logo for your whole order')) + '</h2>' +
-          '<p class="sp-sec-sub" data-i18n="quote.one.logo.sub">' + escapeAttr(lang('quote.one.logo.sub', 'Goes on every item.')) + '</p>' +
-          '<div class="sp-ol__body"></div>' +
-          '<input type="file" id="spOrderLogoInput" accept=".png,.jpg,.jpeg,.pdf,.ai,.psd,.svg" style="display:none" onchange="spOneSetLogo(this.files && this.files[0])"/>';
-        card.parentNode.insertBefore(logo, card.nextSibling);
       }
       // Details: step 3 shows on the same page; the optional fields fold away.
       var s3 = document.querySelector('.form-section[data-step="3"]');
@@ -8304,8 +8335,8 @@
     window.spLcForceOpen = spLcForceOpen;
     window.spLcToggleSpecs = spLcToggleSpecs;
     window.spLcToggleArt = spLcToggleArt;
-    window.spOneSetLogo = spOneSetLogo;
-    window.spOneClearLogo = spOneClearLogo;
+    window.spLogoUse = spLogoUse;
+    window.spLcOpenArt = spLcOpenArt;
     window.spOneQuote = spOneQuote;
     window.spOnePay = spOnePay;
     window.spOnePayClose = spOnePayClose;
@@ -8763,7 +8794,7 @@
     // spot. None of it renders until /api/pricing has answered a mixed
     // request as mixed (spMixProbe), so a server that does not price mixes
     // never has one sold against it.
-    var _spMixOK = null, _spMixProbing = false, _spMixPop = null, _spOfferSeq = {};
+    var _spMixOK = null, _spMixProbing = false, _spMixPop = null, _spOfferSeq = {}, _spOfferKept = {};
     try { if (sessionStorage.getItem('spMixOK_v1') === '1') _spMixOK = true; } catch (e) {}
     function spMixT(key, fb) {
       var t = (typeof SP_LANG !== 'undefined' && SP_LANG.t) ? SP_LANG.t(key) : '';
@@ -8967,8 +8998,11 @@
         if (_spOfferSeq[idx] !== seq) return;
         var el = document.getElementById('ci-offer-' + idx); if (!el) return;
         var delta = (a != null && b != null) ? Math.round((a - b) * 100) / 100 : null;
-        if (st === 'off' && !(delta > 0)) return;
-        el.innerHTML = spEmbOfferHtml(idx, spot, st === 'on', delta, A);
+        var _k = it.product_id + '|' + spot + '|' + st;
+        if (st === 'off' && !(delta > 0)) { el.innerHTML = ''; delete _spOfferKept[idx]; return; }
+        var _h = spEmbOfferHtml(idx, spot, st === 'on', delta, A);
+        _spOfferKept[idx] = { key: _k, html: _h };
+        if (el.innerHTML !== _h) el.innerHTML = _h;
       }); });
     }
     function onCartItemChange(idx, patch) {
@@ -8993,7 +9027,7 @@
       else if (_spLcOpen > idx) _spLcOpen--;
       if (_spLcCount !== null) _spLcCount = Math.max(0, _spLcCount - 1);
       spLcClosePanel();
-      _spLcUnit = {}; _spLcNextTxt = {};
+      _spLcUnit = {}; _spLcNextTxt = {}; _spOfferKept = {};
       SinghsCart.remove(idx);
       spRecalcShippingIfStale();
     }
