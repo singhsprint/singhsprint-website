@@ -160,11 +160,9 @@
     };
   }
 
-  // The free-tee line on the thank-you: 15 or more, same design.
+  // The offer line on the thank-you. The free tee ended 2026-12-13; the
+  // free tote is claimed with a code on the quote page, so nothing is said here.
   function freeTeeLine(band) {
-    if (!band) return '';
-    if (band.min >= 15) return 'Your order qualifies for a free tee (15+, same design). We add it to your quote.';
-    if (band.max && band.max >= 15) return 'Order 15 or more and you get a free tee (same design). We add it to your quote.';
     return '';
   }
 

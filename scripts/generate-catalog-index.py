@@ -66,7 +66,7 @@ def render_page(products, lang):
     sub = (
         "All 4,600 blanks we carry, organized alphabetically by brand. Click any "
         "product to see live pricing, color options, and request a quote. Every item "
-        "ships with Free tee on orders of 15+."
+        "ships with Free tote with your first order."
         if lang == 'en' else
         "Les 4 600 modèles que nous décorons, classés par marque. Cliquez sur un "
         "produit pour voir les prix, les couleurs et demander une soumission. 20 $ de "
@@ -84,16 +84,16 @@ def render_page(products, lang):
     meta = (
         "Browse our complete catalog of 4,600 apparel blanks for custom printing and "
         "embroidery. T-shirts, hoodies, polos, caps, totes from Gildan, Bella+Canvas, "
-        "Champion, Comfort Colors and more. Free tee on orders of 15+."
+        "Champion, Comfort Colors and more. Free tote with your first order."
         if lang == 'en' else
         "Parcourez notre catalogue de 4 600 vêtements à personnaliser. T-shirts, "
         "hoodies, polos, casquettes, sacs fourre-tout - Gildan, Bella+Canvas, Champion, "
-        "Comfort Colors et plus. T-shirt gratuit dès 15 articles."
+        "Comfort Colors et plus. Sac gratuit avec votre première commande."
     )
     home_link = "/" if lang == 'en' else "/fr/"
     catalog_link = "/catalog" if lang == 'en' else "/fr/catalog"
-    quote_link = ("/quote?promo=free-tee-15-units" if lang == 'en'
-                  else "/fr/quote?promo=free-tee-15-units")
+    quote_link = ("/quote" if lang == 'en'
+                  else "/fr/quote")
     nav_quote = "Get a Free Quote" if lang == 'en' else "Soumission gratuite"
     p_prefix = "/p/" if lang == 'en' else "/fr/p/"
 

@@ -1081,13 +1081,13 @@ function loadNav() {
         + '</div>';
     } else {
       promoHTML = '<div class="promo-bar">'
-        + '<span data-i18n="promo" data-promo="short">FREE TEE on orders of 15+. Same design, no code needed.</span> '
+        + '<span data-i18n="promo" data-promo="short">FREE TOTE with your first order. Get your code on the quote page.</span> '
         + '<a href="' + BASE + '/quote" data-i18n="promo.link">Get your quote</a>'
         + '</div>';
     }
   } catch (err) {
     promoHTML = '<div class="promo-bar">'
-      + '<span data-i18n="promo" data-promo="short">FREE TEE on orders of 15+. Same design, no code needed.</span> '
+      + '<span data-i18n="promo" data-promo="short">FREE TOTE with your first order. Get your code on the quote page.</span> '
       + '<a href="' + BASE + '/quote" data-i18n="promo.link">Get your quote</a>'
       + '</div>';
   }
