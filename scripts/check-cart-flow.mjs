@@ -32,7 +32,7 @@ ok('D1 a tab with no cart key restores the kept copy', /if \(sessionStorage\.get
 ok('D2 the copy expires after 7 days', /MAX_AGE_MS = 7 \* 24 \* 3600 \* 1000/.test(comp))
 ok('D3 a sent cart is dropped and not kept again', /sig\(raw\) === sessionStorage\.getItem\(SENT\)\) \{ localStorage\.removeItem\(KEEP\); return; \}/.test(comp))
 ok('D4 the quote success marks the cart sent', /formSuccess'\)\.style\.display = 'block';[\s\S]{0,1200}window\.spCartSent\(\)/.test(quote))
-ok('D5 so does the hand-off to checkout', /window\.spCartSent\(\); \} catch \(e\) \{\}\n\s*window\.location\.href = res\.body\.payment_url;/.test(quote))
+ok('D5 so does the hand-off to checkout', /window\.spCartSent\(\); \} catch \(e\) \{\}[\s\S]{0,400}?window\.location\.href = res\.body\.payment_url;/.test(quote))
 for (const page of ['quote.html', 'fr/quote.html']) {
   ok(`D6 ${page} restores before it decides which page to draw`, read(page).indexOf("singhsCartKeep_v1") > 0 && read(page).indexOf("singhsCartKeep_v1") < read(page).indexOf("sp-one-boot"))
 }

@@ -2860,6 +2860,9 @@
     });
 
     function showSuccess() {
+      // The tote went with this request: its code is used, so a later order
+      // does not pick it up again (and get refused as a repeat customer).
+      try { localStorage.removeItem('sp_tote_claim'); } catch (e) {}
       document.getElementById('quoteForm').style.display = 'none';
       document.querySelector('.steps-bar').style.display = 'none';
       document.getElementById('formSuccess').style.display = 'block';
@@ -4390,7 +4393,20 @@
             }
           } catch (e) { /* tracking must never block the redirect to payment */ }
           try { if (typeof window.spCartSent === 'function') window.spCartSent(); } catch (e) {}
+          // The tote's code is on this order now. The cart keeps it in case
+          // they come back from payment; the saved claim is let go so a later
+          // order does not pick it up again.
+          try { localStorage.removeItem('sp_tote_claim'); } catch (e) {}
           window.location.href = res.body.payment_url;
+        } else if (res.body && res.body.reason === 'promo_invalid') {
+          // The OS refused the free tote (offer ended, code not for this
+          // email, or they have ordered before). Take it off and let them pay;
+          // never leave them stuck behind a tote.
+          restoreBtn();
+          try { spToteRemove(); } catch (e) {}
+          alert((res.body.error || 'The free tote could not be added.') + '\n\n' +
+                spLcT('quote.tote.offagain', 'We took the free tote off this order. Tap Pay now again to continue.'));
+          return;
         } else {
           throw new Error((res.body && res.body.error) || 'Checkout is temporarily unavailable.');
         }
@@ -8308,6 +8324,22 @@
     // "Adjust on the tote" is still there to move or resize it. A logo the
     // customer took off the tote on purpose is not put back.
     var _spToteBaking = false, _spToteBakeTried = {};
+    // The key-out a logo has where it sits on the order ('off' when none).
+    function spToteBgFor(path) {
+      var out = 'off';
+      try {
+        (SinghsCart.read().items || []).some(function (it) {
+          if (!spLcIsCatalogRow(it)) return false;
+          var pd = it.placement_designs || {};
+          var hit = Object.keys(pd).filter(function (p) { return pd[p] && pd[p].path === path; })[0];
+          if (!hit && it.design_path === path) hit = (it.placements || [])[0];
+          if (!hit) return false;
+          out = bgKeyFor(it, hit);
+          return true;
+        });
+      } catch (e) {}
+      return out;
+    }
     function spToteAuto() {
       var t = spToteState();
       if (!t || _spToteBusy || _spToteBaking) return;
@@ -8323,10 +8355,13 @@
       if (!d || (t.mockups && t.mockups.length) || _spToteBakeTried[d.path]) return;
       _spToteBaking = true;
       var box = spDefaultBox(SP_TOTE.spot);
+      // Same background removal as that logo has on the order, so a logo on
+      // a white square does not land on the canvas as a white box.
+      var bg = spToteBgFor(d.path);
       fetch(SHOP_COMPOSE_API, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ color_id: SP_TOTE.color_id, placement: SP_TOTE.spot, design_path: d.path, design_url: d.signed_url || null,
-                               box: box, remove_bg: false, remove_bg_color: null,
+                               box: box, remove_bg: bg !== 'off', remove_bg_color: bg !== 'off' ? bg : null,
                                session_id: (typeof SINGHS_CART_ID !== 'undefined') ? SINGHS_CART_ID : null })
       }).then(function (r) { return r.json(); }).then(function (j) {
         _spToteBaking = false;
@@ -8335,7 +8370,7 @@
         if (!j || !j.mockup_url) _spToteBakeTried[d.path] = 1;   // a failed bake is not retried in a loop
         if (j && j.mockup_url && now && now.path === d.path && !((spToteState() || {}).mockups || []).length) {
           var b = {}; b[SP_TOTE.spot] = box;
-          spToteSave({ mockups: [{ placement: SP_TOTE.spot, url: j.mockup_url }], design_boxes: b });
+          spToteSave({ mockups: [{ placement: SP_TOTE.spot, url: j.mockup_url }], design_boxes: b, bg_key: bg !== 'off' ? bg : null });
         }
         spToteRender();
       }).catch(function () { _spToteBaking = false; _spToteBakeTried[d.path] = 1; spToteRender(); });
@@ -8353,15 +8388,17 @@
       host.hidden = false;
       var err = _spToteErr ? '<p class="sp-tote__err" role="alert">' + escapeAttr(_spToteErr) + '</p>' : '';
       if (!t) {
-        var pre = '';
-        try { pre = (document.getElementById('email') || {}).value || ''; } catch (e) {}
-        host.innerHTML = '<h2 class="sp-sec-h">' + escapeAttr(spToteT('quote.tote.h', 'Free tote with your first order')) + '</h2>' +
-          '<p class="sp-sec-sub">' + escapeAttr(spToteT('quote.tote.sub', 'Enter your email and we add a printed tote to this order, on us.')) + '</p>' +
-          '<div class="sp-tote__form">' +
-            '<input type="email" id="spToteEmail" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@example.com" value="' + escapeAttr(pre) + '" ' + (_spToteBusy ? 'disabled' : '') + ' onkeydown="if(event.key===\'Enter\'){event.preventDefault();spToteClaim();}"/>' +
-            '<button type="button" class="sp-tote__go" onclick="spToteClaim()" ' + (_spToteBusy ? 'disabled' : '') + '>' + escapeAttr(_spToteBusy ? spToteT('quote.tote.busy', 'One moment...') : spToteT('quote.tote.go', 'Get my free tote')) + '</button>' +
-          '</div>' + err +
-          '<p class="sp-tote__fine">' + escapeAttr(spToteT('quote.tote.consent', 'We will also email you deals from Singhs Print now and then. Unsubscribe anytime.')) + '</p>';
+        // No code yet (owner, 2026-12-13): the code comes from the pop-up,
+        // not from a form here. This is only a promo-code field, folded away
+        // behind one line, and a link that opens the pop-up.
+        host.classList.add('sp-tote--min');
+        host.innerHTML = _spToteCodeOpen
+          ? '<div class="sp-tote__form">' +
+              '<input type="text" id="spToteCode" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="14" placeholder="TOTE-XXXXXX" aria-label="' + escapeAttr(spToteT('quote.tote.codelabel', 'Promo code')) + '" ' + (_spToteBusy ? 'disabled' : '') + ' onkeydown="if(event.key===\'Enter\'){event.preventDefault();spToteApplyCode();}"/>' +
+              '<button type="button" class="sp-tote__go" onclick="spToteApplyCode()" ' + (_spToteBusy ? 'disabled' : '') + '>' + escapeAttr(_spToteBusy ? spToteT('quote.tote.busy', 'One moment...') : spToteT('quote.tote.apply', 'Apply')) + '</button>' +
+            '</div>' + err +
+            '<p class="sp-tote__fine">' + escapeAttr(spToteT('quote.tote.nocode', 'No code?')) + ' <button type="button" class="sp-tote__link" onclick="spToteGetCode()">' + escapeAttr(spToteT('quote.tote.getone', 'Get a free tote code')) + '</button></p>'
+          : '<button type="button" class="sp-tote__link sp-tote__have" onclick="spToteOpenCode()">' + escapeAttr(spToteT('quote.tote.have', 'Have a promo code?')) + '</button>';
         return;
       }
       var d = spToteDesign(t);
@@ -8392,6 +8429,7 @@
           '<label class="sp-tote__up" for="spToteFile">' + escapeAttr(list.length ? spToteT('quote.tote.upother', 'or upload a different logo') : spToteT('quote.tote.up', 'Upload a logo for your tote')) + '</label>' +
           '<input type="file" id="spToteFile" accept=".png,.jpg,.jpeg,.pdf,.ai,.psd,.svg" style="display:none" onchange="spToteUpload(this.files && this.files[0])"/>';
       }
+      host.classList.remove('sp-tote--min');
       host.innerHTML = '<h2 class="sp-sec-h">' + escapeAttr(spToteT('quote.tote.h2', 'Your free tote')) + '</h2>' +
         '<div class="sp-tote__row">' +
           '<span class="sp-tote__pic">' + pic + '</span>' +
@@ -8404,6 +8442,43 @@
         '</div>' +
         '<div class="sp-tote__body">' + logoHtml + err + '</div>' +
         '<button type="button" class="sp-tote__link sp-tote__remove" onclick="spToteRemove()">' + escapeAttr(spToteT('quote.tote.remove', 'Remove the tote')) + '</button>';
+    }
+    var _spToteCodeOpen = false;
+    function spToteOpenCode() { _spToteCodeOpen = true; _spToteErr = ''; spToteRender(); try { document.getElementById('spToteCode').focus(); } catch (e) {} }
+    // The pop-up is where a code is given out.
+    function spToteGetCode() {
+      try { if (window.SP_TOTE_POPUP && SP_TOTE_POPUP.open) { SP_TOTE_POPUP.open(); return; } } catch (e) {}
+    }
+    // A code typed in. It belongs to the email it was made for: when the
+    // order email is filled in, the OS checks the pair now; when it is not,
+    // the OS checks it against the order email at checkout or on the request.
+    function spToteApplyCode() {
+      if (_spToteBusy) return;
+      var el = document.getElementById('spToteCode');
+      var raw = String((el && el.value) || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      var body = raw.indexOf('TOTE') === 0 ? raw.slice(4) : raw;
+      if (body.length !== 6) { _spToteErr = spToteT('quote.tote.badcode', 'That code does not look right. It looks like TOTE-ABC234.'); spToteRender(); return; }
+      var code = 'TOTE-' + body;
+      var email = String((document.getElementById('email') || {}).value || '').trim().toLowerCase();
+      var keep = function () {
+        spToteSave({ code: code, email: email });
+        try { localStorage.setItem('sp_tote_claim', JSON.stringify({ code: code, email: email, at: Date.now() })); } catch (e) {}
+        _spToteErr = ''; _spToteCodeOpen = false;
+        if (window.spTrack) window.spTrack('quote_tote_code_typed', {});
+        spToteRender();
+      };
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { email = ''; keep(); return; }
+      _spToteBusy = true; _spToteErr = ''; spToteRender();
+      var lang = (typeof spRushLang === 'function') ? spRushLang() : 'en';
+      fetch(SP_TOTE.api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email, code: code, lang: lang }) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          _spToteBusy = false;
+          if (j && j.ok) { keep(); return; }
+          _spToteErr = (j && j.error) || spToteT('quote.tote.fail', 'That did not work. Try again in a moment.');
+          spToteRender();
+        })
+        .catch(function () { _spToteBusy = false; _spToteErr = spToteT('quote.tote.fail', 'That did not work. Try again in a moment.'); spToteRender(); });
     }
     // Email in, code out. The same email always gets the same code.
     function spToteClaim() {
@@ -8492,7 +8567,7 @@
                 mockups: Array.isArray(t.mockups) ? t.mockups : [] }
       };
     }
-    window.spToteClaim = spToteClaim; window.spToteUse = spToteUse; window.spToteUpload = spToteUpload;
+    window.spToteClaim = spToteClaim; window.spToteApplyCode = spToteApplyCode; window.spToteOpenCode = spToteOpenCode; window.spToteGetCode = spToteGetCode; window.spToteUse = spToteUse; window.spToteUpload = spToteUpload;
     window.spToteClearLogo = spToteClearLogo; window.spToteRemove = spToteRemove; window.spToteCustomize = spToteCustomize;
     window.spTotePayload = spTotePayload;
 

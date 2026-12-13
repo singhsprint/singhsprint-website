@@ -47,7 +47,7 @@
   var isFr      = path.indexOf('/fr/') === 0 || path === '/fr';
   var quoteHref = (isFr ? '/fr/quote' : '/quote');
 
-  if (document.body && document.body.hasAttribute('data-no-offer-popup')) return;
+  var optedOut = !!(document.body && document.body.hasAttribute('data-no-offer-popup'));
 
   // ---- dismissal -----------------------------------------------------
   function dismissed() {
@@ -62,7 +62,21 @@
     try { return !!(sessionStorage.getItem('sp_lead_email') || sessionStorage.getItem('sp_lead_phone')); } catch (_) { return false; }
   }
 
-  if (dismissed() || alreadyCaptured()) return;
+  // Opened on demand (the quote page's "Get a free tote code"), even when it
+  // would not open by itself: dismissed before, already captured, or on a
+  // page that opts out of the automatic pop-up.
+  var autoOk = !(dismissed() || alreadyCaptured());
+  window.SP_TOTE_POPUP = {
+    open: function () {
+      if (!overlay) build();
+      var f = overlay.querySelector('.sp-op-form'), d = overlay.querySelector('.sp-op-done'), sk = overlay.querySelector('.sp-op-skip');
+      if (f && d && !d.hidden && !f.hidden) d.hidden = true;
+      overlay.classList.add('show');
+      var i = overlay.querySelector('input[name="email"]');
+      if (i && f && !f.hidden) { try { i.focus(); } catch (_) {} }
+      if (typeof window.spTrack === 'function') window.spTrack('popup_shown', { promo_slug: PROMO_SLUG, path: path, on_demand: true });
+    }
+  };
 
   // ---- styles --------------------------------------------------------
   var CSS = ''
@@ -92,6 +106,7 @@
   // ---- markup --------------------------------------------------------
   var overlay;
   function build() {
+    if (overlay) return;   // opened on demand before the timers armed
     var st = document.createElement('style');
     st.textContent = CSS;
     document.head.appendChild(st);
@@ -243,6 +258,8 @@
           var go = done.querySelector('.sp-op-go');
           if (isQuote) {
             go.textContent = isFr ? 'Continuer' : 'Continue';
+            var cp = done.querySelector('[data-i18n="home.popup.codep"]');
+            if (cp) { cp.removeAttribute('data-i18n'); cp.textContent = isFr ? 'Le sac est ajouté à votre commande, avec votre logo.' : 'The tote is on your order now, with your logo on it.'; }
             go.removeAttribute('data-i18n');
             go.addEventListener('click', function (ev) { ev.preventDefault(); close(); });
             try { document.dispatchEvent(new CustomEvent('sp-tote-claim')); } catch (_) {}
@@ -317,7 +334,7 @@
       fetch(PROMO_API, { credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
         var slug = String((j && j.promo && j.promo.slug) || '').toLowerCase();
         toteRunning = slug.indexOf('free-tote') === 0;
-        if (toteRunning) arm();
+        if (toteRunning && autoOk && !optedOut) arm();
       }).catch(function () {});
     } catch (_) {}
   }
