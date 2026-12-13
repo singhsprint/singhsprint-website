@@ -1669,6 +1669,9 @@ body.sp-one-ready .sp-onebar .sp-one-quote{height:46px;padding:0 14px;border:1.5
 .sp-tote__remove{display:block;margin-top:12px;color:#a01a1a}
 .sp-tote__up{display:inline-block;padding:8px 0;font-size:.86rem;font-weight:600;color:#1a1a1a;text-decoration:underline;cursor:pointer}
 body.sp-sent .sp-tote{display:none}
+.sp-tote.sp-tote--min{padding-top:14px;padding-bottom:14px}
+.sp-tote__have{padding:2px 0;font-weight:600;color:#1a1a1a}
+.sp-tote__form input#spToteCode{text-transform:uppercase;letter-spacing:.06em}
 /* "Use same logo" in an item's logo box (2026-12-13) */
 .lc-same{display:flex;flex-direction:column;gap:8px;margin:0 0 10px}
 .lc-same__h{margin:0;font-size:.78rem;font-weight:600;color:#555}

@@ -85,7 +85,7 @@ module.exports = async function handler(req, res) {
   // Lead is a real quote request and nothing else (2026-11-15). The popup's
   // free-tee claim and a price-sheet download have their own names so Meta
   // does not optimise ads toward them.
-  const ALLOWED_EVENTS = ['PageView', 'ViewContent', 'Lead', 'Contact', 'InitiateCheckout', 'Purchase', 'FreeTeeClaim', 'PriceSheetDownload'];
+  const ALLOWED_EVENTS = ['PageView', 'ViewContent', 'Lead', 'Contact', 'InitiateCheckout', 'Purchase', 'FreeTeeClaim', 'FreeToteClaim', 'PriceSheetDownload'];
   if (!ALLOWED_EVENTS.includes(incoming.event_name)) {
     return res.status(400).json({ error: 'event_not_allowed' });
   }
