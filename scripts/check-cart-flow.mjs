@@ -49,5 +49,14 @@ ok('F2 "ready" needs colour, logo, minimums and no rush', /!!it\.color_id && \(p
 ok('F3 the no-logo tag is a label for the order logo input', /<label class="lc-s__tag lc-s__tag--none lc-s__tag--add" for="spOrderLogoInput">/.test(quote))
 ok('F4 the label sits above the row tap target', /label\.lc-s__tag--add\{position:relative;z-index:2/.test(qcss))
 
+// G. The guided form always has a way to send (2026-12-12): the quote gate
+// re-runs once the quantity is real, and Rush never leaves the request
+// button hidden.
+ok('G1 leaving the quantity step re-runs the quote gate',
+   /spClearQtyBandWarn\(\);[\s\S]{0,700}spRefreshQuoteGate\(\); \} catch \(e\) \{\}\n\s*return true;/.test(quote))
+ok('G2 so does picking a quantity band',
+   /window\.spOnQtyBandPicked\(band\);\n\s*try \{ if \(typeof spRefreshQuoteGate === 'function'\) spRefreshQuoteGate\(\);/.test(quote))
+ok('G3 Rush shows the request button', /if \(on\) reqBtn\.style\.display = '';/.test(quote))
+
 console.log(`${pass} passed, ${fails.length} failed`)
 if (fails.length) { fails.forEach((f) => console.log('  ✗ ' + f)); process.exit(1) }

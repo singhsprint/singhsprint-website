@@ -2535,6 +2535,12 @@
       }
       if (spIsMicroRun()) { spShowQtyBandWarn(); return false; }
       spClearQtyBandWarn();
+      // The quantity just became real (a band writes its number above, as the
+      // step is left). The quote gate ran last when it was still zero and hid
+      // "Get my free quote"; nothing re-ran it, so the guided form reached its
+      // last step with only "Order & Pay Now", and with Rush ticked, which
+      // hides that one, with no button at all (2026-12-12, a customer DM).
+      try { if (typeof spRefreshQuoteGate === 'function') spRefreshQuoteGate(); } catch (e) {}
       return true;
     }
     // Inline, under the chips — the step-3 warning box sits beside a button
@@ -3764,6 +3770,14 @@
         if (on) { if (el.dataset._spDisp == null) el.dataset._spDisp = el.style.display || ''; el.style.display = 'none'; }
         else if (el.dataset._spDisp != null) { el.style.display = el.dataset._spDisp; delete el.dataset._spDisp; }
       });
+      // Rush hides the pay button, so the request button is the only way out
+      // of the form: it is never left hidden while Rush is on. (Under the
+      // minimum, sending still stops with the "add N more" message.)
+      var reqBtn = document.getElementById('quoteInsteadBtn');
+      if (reqBtn) {
+        if (on) reqBtn.style.display = '';
+        else { try { if (typeof spRefreshQuoteGate === 'function') spRefreshQuoteGate(); } catch (e) {} }
+      }
       var btnSpan = document.querySelector('#quoteInsteadBtn span');
       var note    = document.getElementById('quoteLeadNote');
       if (btnSpan) {
@@ -9823,6 +9837,7 @@
         if (!sizesSoFar && typeof fetchAndRenderTopTierEstimate === 'function') fetchAndRenderTopTierEstimate();
       } catch (e) { /* the strip is decoration; never block the pick */ }
       if (typeof window.spOnQtyBandPicked === 'function') window.spOnQtyBandPicked(band);
+      try { if (typeof spRefreshQuoteGate === 'function') spRefreshQuoteGate(); } catch (e) {}
     }
 
     // Render the tier cards for a garment key (or hide the section when the
