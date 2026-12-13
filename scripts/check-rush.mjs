@@ -18,7 +18,7 @@ const js = read('quote.js'), lang = read('lang.js')
 console.log('A the quote page')
 for (const f of ['quote.html', 'fr/quote.html']) {
   const h = read(f)
-  ok(`${f}: the rush box, its choices, the tier field and the call-me toggle`, ['id="spRushBox"', 'id="spRushOpts"', 'id="rushTier"', 'id="spRushCall"', 'id="rushFlag"', 'id="spRushMsg"', 'id="spRushSum"'].every((s) => h.includes(s)))
+  ok(`${f}: the rush box, its choices, the tier field and the call-me toggle`, ['id="spRushBox"', 'id="spRushOpts"', 'id="rushTier"', 'id="spRushCall"', 'id="rushFlag"', 'id="spRushMsg"'].every((s) => h.includes(s)))
   ok(`${f}: nothing says 2-4 business days`, !/2\s*(–|-|à)\s*4\s*(business days|jours ouvrables)/.test(h))
 }
 ok('the offer comes from the OS price-cart', /SP_PRICE_CART_API = 'https:\/\/singhsprint-crm\.vercel\.app\/api\/v1\/price-cart'/.test(js) && /_spRush\.offer = \(j && j\.ok && j\.rush/.test(js))

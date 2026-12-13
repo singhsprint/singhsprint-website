@@ -2863,6 +2863,14 @@
       document.getElementById('quoteForm').style.display = 'none';
       document.querySelector('.steps-bar').style.display = 'none';
       document.getElementById('formSuccess').style.display = 'block';
+      // The page is done: the total card stops offering Pay now / Get my
+      // quote, the fixed bar on phones goes, and the page title says so.
+      try {
+        document.body.classList.add('sp-sent');
+        var _h1 = document.querySelector('.page-header h1'); if (_h1) _h1.style.display = 'none';
+        var _hp = document.querySelector('.page-header p'); if (_hp) _hp.style.display = 'none';
+        window.scrollTo(0, 0);
+      } catch (e) {}
       // No email given (phone only, allowed since 2026-12-11): the quote
       // cannot be promised "by email".
       try {
@@ -3825,6 +3833,31 @@
       } catch (e) {}
       return null;
     }
+    // ---- the need-by date and the speed (2026-12-13) ----------------------
+    // Business days from today up to and including the date asked for.
+    function spNeedBy() {
+      var el = document.getElementById('needByDate');
+      var v = el ? String(el.value || '') : '';
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return null;
+      var p = v.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]);
+      if (isNaN(d.getTime())) return null;
+      var t = new Date(); t.setHours(0, 0, 0, 0);
+      var n = 0, c = new Date(t.getTime());
+      while (c < d && n < 400) { c.setDate(c.getDate() + 1); var w = c.getDay(); if (w !== 0 && w !== 6) n++; }
+      var label = v;
+      try { label = d.toLocaleDateString(spRushLang() === 'fr' ? 'fr-CA' : 'en-CA', { weekday: 'short', month: 'short', day: 'numeric' }); } catch (e) {}
+      return { key: v, days: d < t ? -1 : n, label: label };
+    }
+    // Standard is promised at "5 to 10 business days", so a date is only
+    // safe on Standard when it is ten or more business days out.
+    var SP_STANDARD_DAYS = 10;
+    // The slowest speed that still makes the date; the fastest when none does.
+    function spRushForDate(o, need) {
+      if (need.days >= SP_STANDARD_DAYS) return { tier: '', fits: true };
+      var opts = o.options.slice().sort(function (a, b) { return b.days - a.days; });
+      for (var i = 0; i < opts.length; i++) if (opts[i].days <= need.days) return { tier: opts[i].tier, fits: true, opt: opts[i] };
+      return { tier: opts[opts.length - 1].tier, fits: false, opt: opts[opts.length - 1] };
+    }
     function spRushRender() {
       var box = document.getElementById('spRushOpts');
       var call = document.getElementById('spRushCall');
@@ -3834,47 +3867,72 @@
       if (!box || !tierEl) return;
       var o = _spRush.offer;
       var can = !!(o && o.available && Array.isArray(o.options) && o.options.length);
+      var need = spNeedBy();
+      var PHONE = '(438) 544-3800';
+      if (msg) msg.classList.remove('is-warn');
       if (can) {
         // A tier this cart can no longer have is let go, not kept quietly.
         if (tierEl.value && !spRushChosen()) tierEl.value = '';
         if (flag && flag.checked) { flag.checked = false; }
+        // A date just picked (or the offer just arrived for it) chooses the
+        // speed once. A speed the customer then taps is left alone.
+        var want = need ? spRushForDate(o, need) : null;
+        var stamp = need ? need.key + '|' + o.options.map(function (x) { return x.tier; }).join(',') : '';
+        if (want && _spRush.autoFor !== stamp) { tierEl.value = want.tier; _spRush.autoFor = stamp; _spRush.autoMoved = true; }
+        if (!need) _spRush.autoFor = '';
         var base = spRushBase();
         var cur = tierEl.value;
-        var row = function (val, label, extra) {
-          return '<label class="sp-rush__opt' + (cur === val ? ' is-on' : '') + '">' +
+        var late = function (days) { return !!need && need.days < days; };
+        var row = function (val, label, extra, isLate) {
+          return '<label class="sp-rush__opt' + (cur === val ? ' is-on' : '') + (isLate ? ' is-late' : '') + '">' +
             '<input type="radio" name="sp_rush_pick" value="' + val + '"' + (cur === val ? ' checked' : '') + ' onchange="spRushPick(this.value)">' +
-            '<span class="sp-rush__txt">' + escapeAttr(label) + '</span>' +
+            '<span class="sp-rush__txt">' + escapeAttr(label) +
+              (isLate ? '<span class="sp-rush__late">' + escapeAttr(spByoT('quote.rush.late', 'Too slow for {date}').replace('{date}', need.label)) + '</span>' : '') + '</span>' +
             (extra ? '<span class="sp-rush__amt">' + escapeAttr(extra) + '</span>' : '') + '</label>';
         };
-        var html = row('', spByoT('quote.rush.standard', 'Standard - 5 to 10 business days'), '');
+        var html = row('', spByoT('quote.rush.standard', 'Standard - 5 to 10 business days'), '', late(SP_STANDARD_DAYS));
         o.options.forEach(function (op) {
           var amt = base ? '+' + spRushMoney(Math.round(base * op.pct) / 100) : '';
-          html += row(op.tier, spRushOptLabel(op), amt);
+          html += row(op.tier, spRushOptLabel(op), amt, late(op.days));
         });
         // Redrawn only when it changed, so a radio being tapped is not replaced under the finger.
         if (box.dataset.html !== html) { box.innerHTML = html; box.dataset.html = html; }
         box.hidden = false;
         if (call) call.style.display = 'none';
-        if (msg) msg.textContent = spByoT('quote.rush.fine', 'Business days count from the day you approve your mockup. Rush is only offered when every item is in stock.');
+        if (msg) {
+          var fine = spByoT('quote.rush.fine', 'Business days count from the day you approve your mockup. Rush is only offered when every item is in stock.');
+          if (need && want && !want.fits) {
+            msg.textContent = spByoT('quote.rush.toosoon', '{date} is sooner than our fastest rush. Call us at {phone} and we will see what we can do.').replace('{date}', need.label).replace('{phone}', PHONE);
+            msg.classList.add('is-warn');
+          } else if (need && want && want.opt) {
+            msg.textContent = spByoT('quote.rush.needs', 'To have them by {date} you need the {days}-day rush.').replace('{date}', need.label).replace('{days}', want.opt.days) + ' ' + fine;
+          } else {
+            msg.textContent = fine;
+          }
+        }
       } else {
         if (tierEl.value) tierEl.value = '';
         box.hidden = true;
         box.innerHTML = ''; box.dataset.html = '';
         if (call) call.style.display = '';
         var why = (o && o.message && (o.message[spRushLang()] || o.message.en)) || '';
-        if (msg) msg.textContent = why || spByoT('quote.rush.callhint', 'Rush is 3 to 5 business days when the blanks are in stock. Tick this and we call you to confirm the date and the price.');
-      }
-      var sum = document.getElementById('spRushSum');
-      if (sum) {
-        var ch = spRushChosen(), b = spRushBase();
-        if (ch && b) {
-          var amt2 = spRushAmount(b);
-          sum.textContent = spByoT('quote.rush.sum', 'Rush adds {amt}. New total {total} before tax.')
-            .replace('{amt}', spRushMoney(amt2)).replace('{total}', spRushMoney(b + amt2));
-          sum.hidden = false;
-        } else { sum.hidden = true; sum.textContent = ''; }
+        var hint = why || spByoT('quote.rush.callhint', 'Rush is 3 to 5 business days when the blanks are in stock. Tick this and we call you to confirm the date and the price.');
+        if (need && need.days < SP_STANDARD_DAYS) {
+          hint = spByoT('quote.rush.sooner', '{date} is sooner than our standard 5 to 10 business days.').replace('{date}', need.label) + ' ' + hint;
+          if (msg) msg.classList.add('is-warn');
+        }
+        if (msg) msg.textContent = hint;
       }
     }
+    // The date changed: let it choose the speed again, then bring the total
+    // and the buttons along.
+    function spNeedByChanged() {
+      _spRush.autoFor = '';
+      spRushRender();
+      spApplyRushMode();
+      try { if (typeof spOneSync === 'function' && document.body.classList.contains('sp-onepage')) spOneSync(); } catch (e) {}
+    }
+    window.spNeedByChanged = spNeedByChanged;
     function spRushPick(tier) {
       var el = document.getElementById('rushTier');
       if (el) el.value = tier || '';
@@ -3969,6 +4027,8 @@
       if (rush) rush.addEventListener('change', function () { spApplyRushMode(); try { if (document.body.classList.contains('sp-onepage')) spOneSync(); } catch (e) {} });
       spRushRender();
       spApplyRushMode();
+      var nb = document.getElementById('needByDate');
+      if (nb) { nb.addEventListener('change', spNeedByChanged); nb.addEventListener('input', spNeedByChanged); }
       setTimeout(spRushRefresh, 600);
       // The guided form has no single "cart changed" moment, so the offer is
       // re-asked on the things that change a cart; the same cart is asked once.
@@ -4993,6 +5053,9 @@
 
     // Render baked mockups inline on the page (in the right panel) so the
     // customer sees their design on the garment without re-opening the modal.
+    // Which cart row the "Your mockup" card is showing (-1: none / the
+    // single-product flow), so a colour change can redraw it.
+    var _spInlineIdx = -1;
     function spShowInlineMockups(mockups, onEdit) {
       var host = document.getElementById('spInlinePreview');
       if (!host) return;
@@ -5000,7 +5063,7 @@
       function lbl(p) { return (placementPresets[p] && placementPresets[p].label) || p; }
       var imgs = mockups.map(function(m) {
         return '<figure style="margin:0;flex:1;min-width:120px;max-width:200px">' +
-          '<img src="' + m.url + '" alt="' + lbl(m.placement) + ' mockup" style="width:100%;border-radius:10px;border:1px solid #eee;background:#fff;display:block"/>' +
+          '<img src="' + m.url + '" alt="' + lbl(m.placement) + ' mockup" class="sp-zoomable" onclick="spZoom(this.src)" style="width:100%;border-radius:10px;border:1px solid #eee;background:#fff;display:block"/>' +
           '<figcaption style="font-size:.7rem;color:#888;text-align:center;margin-top:5px;font-weight:600">' + lbl(m.placement) + '</figcaption>' +
         '</figure>';
       }).join('');
@@ -5172,6 +5235,7 @@
                 if (thumb && front) { thumb.src = front.url; thumb.style.objectFit = 'contain'; thumb.style.background = '#fff'; }
               }
               // Show the inline preview panel + reflect on the primary button.
+              _spInlineIdx = idx;
               spShowInlineMockups(res.mockups, function() { spLaunchCartCustomizer(idx); });
               spMarkCustomized(res.mockups);
             }
@@ -5691,11 +5755,8 @@
     // is Embroidery. Keeps customers from expecting a 12"-wide logo on a
     // 5×5" hoop. Mirrors the same hint in the GLOBAL placement picker via
     // the .preset-emb-hint span / .is-embroidery body class.
-    var EMB_PLACEMENT_HINT = {
-      'left-chest':   '5×5″ hoop',
-      'center-chest': '5×5″ hoop',
-      'full-front':   'larger jumbo hoop',
-    };
+    // Owner, 2026-12-13: no hoop sizes on the buttons.
+    var EMB_PLACEMENT_HINT = {};
     // Placement prices on cart rows, from the pricing engine (owner, 2026-12-08).
     // These were a hand-kept mirror of the size matrix (Full Front +$3,
     // Back +$4 ...) and drifted from what the cart charged. Each row now asks
@@ -6063,8 +6124,22 @@
       return t;
     }
 
+    // The sizes this blank really comes in, in this colour (owner,
+    // 2026-12-13). Until the catalogue has answered, the usual seven.
+    function spRowSizes(item) {
+      try {
+        var cs = (typeof _spRowColors !== 'undefined' && item && _spRowColors[item.product_id]) || [];
+        for (var i = 0; i < cs.length; i++) {
+          if (cs[i].color_id !== item.color_id) continue;
+          var list = cs[i].sizes || cs[i].sizes_in_stock;
+          if (Array.isArray(list) && list.length) return { known: true, list: spLcSortSizes(list.map(String)) };
+        }
+      } catch (e) {}
+      return { known: false, list: CART_SIZES };
+    }
     function renderCartItemSizes(idx, sizes, qty, item) {
       if (!spSizesApplyTo(item)) return '';
+      var _rs = spRowSizes(item), ROW_SIZES = _rs.list;
       var total = spSizesTotal(sizes);
       var mismatch = qty > 0 && total !== qty;
       var matchHint = '';
@@ -6074,7 +6149,7 @@
                     'title="Spread the remaining qty evenly across the sizes you\'ve started filling in">' +
                     'match qty →</button>';
       }
-      var cells = CART_SIZES.map(function(s) {
+      var cells = ROW_SIZES.map(function(s) {
         var v = Number((sizes && sizes[s]) || 0);
         var vAttr = v > 0 ? v : '';
         return '<label class="ci-sizes__cell">' +
@@ -6084,7 +6159,7 @@
                '</label>';
       }).join('');
       var custom = Object.keys(sizes || {})
-        .filter(function(k){ return CART_SIZES.indexOf(k) < 0 && Number(sizes[k]) > 0; });
+        .filter(function(k){ return ROW_SIZES.indexOf(k) < 0 && Number(sizes[k]) > 0; });
       var customRow = '';
       if (custom.length) {
         customRow = '<div class="ci-sizes__custom-row">' +
@@ -6119,7 +6194,7 @@
         '</div>' +
         '<div class="ci-sizes__grid">' + cells + '</div>' +
         customRow +
-        '<details class="ci-sizes__more">' +
+        '<details class="ci-sizes__more"' + (_rs.known ? ' hidden' : '') + '>' +
         '  <summary>+ add a custom size (4XL, OSFA, youth, …)</summary>' +
         '  <div class="ci-sizes__custom-form">' +
         '    <input type="text" placeholder="e.g. 4XL" maxlength="10" data-ci-custom-key/>' +
@@ -7097,14 +7172,8 @@
         // The open line expands in place in the list (owner, 2026-12-09:
         // no popup). The same renderers as before, inside it.
         return spLcOpenHtml(it, idx, { placements: placementsHtml, method: methodHtml, uploads: uploadsHtml });
-      }).join('') + (spFreeTeeQualifies(items)
-        ? '<div id="freeTeeCartRow" style="display:flex;align-items:center;justify-content:space-between;'
-          + 'gap:12px;padding:12px 14px;border:1px dashed #1b6a44;border-radius:12px;'
-          + 'background:#0f3a25;color:#d4f5e3">'
-          + '<span style="font-size:.9rem"><span style="color:#e8ff3c;font-weight:700">&#10003; </span>'
-          + spFtEsc(spFtT('quote.freetee.cartline', 'Free tee - same design, on us'))
-          + '</span><span style="font-weight:700;color:#e8ff3c">$0.00</span></div>'
-        : '');
+      }).join('');
+      // (The "Free tee - same design, on us $0.00" strip was here. Owner, 2026-12-13: removed.)
 
       spLcRenderSheet();
       if (_cgIdx !== null && String(_spLcOpen) === _cgIdx) { var _cg2 = host.querySelector('.lc--open .lc-colors'); if (_cg2) _cg2.scrollTop = _cgTop; }
@@ -7416,7 +7485,7 @@
         '  <div class="lc-scroll">' +
         '    <div class="lc-body">' +
         '      <div class="lc-left">' +
-        '        <div class="lc-stage"><img id="ci-img-' + idx + '" src="' + imgUrl(spLcStageSrc(it)) + '" alt=""/></div>' +
+        '        <div class="lc-stage"><img id="ci-img-' + idx + '" class="sp-zoomable" onclick="spZoom(this.currentSrc || this.src)" src="' + imgUrl(spLcStageSrc(it)) + '" alt=""/></div>' +
         '        <div class="lc-thumbs" id="ci-thumbs-' + idx + '"></div>' +
         '        <div class="lc-colorname">' + escapeAttr(spLcT('quote.lc.color', 'Color:')) + ' <strong id="ci-color-' + idx + '" class="' + (it.color_id ? '' : 'is-missing') + '">' + escapeAttr(label || spLcT('quote.lc.pickone', 'pick one')) + '</strong></div>' +
         '        <div class="lc-avail" id="ci-avail-' + idx + '"></div>' +
@@ -7602,6 +7671,24 @@
         });
       });
     }
+    // Tap a garment photo or a mockup to see it large. One overlay for the
+    // page; a tap anywhere or Escape closes it.
+    function spZoom(src) {
+      if (!src) return;
+      var z = document.getElementById('spZoom');
+      if (!z) {
+        z = document.createElement('div');
+        z.id = 'spZoom'; z.className = 'sp-zoom'; z.setAttribute('role', 'dialog'); z.setAttribute('aria-modal', 'true');
+        z.innerHTML = '<button type="button" class="sp-zoom__x" aria-label="Close">\u2715</button><img alt=""/>';
+        z.addEventListener('click', function () { z.hidden = true; document.body.classList.remove('sp-zoom-open'); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !z.hidden) z.click(); });
+        document.body.appendChild(z);
+      }
+      z.querySelector('img').src = src;
+      z.hidden = false;
+      document.body.classList.add('sp-zoom-open');
+    }
+    window.spZoom = spZoom;
     // Show the next photo only once it is loaded: setting src directly blanks
     // the frame for a beat on every colour tap.
     function spLcSwapImg(img, src) {
@@ -7780,6 +7867,8 @@
       var copy = JSON.parse(JSON.stringify(it));
       copy.color_id = null; copy.color_name = ''; copy.sizes = {}; copy.mockups = [];
       copy.is_sample = false;
+      // Owner, 2026-12-13: a new colour starts at the six-piece minimum.
+      copy.qty = 6;
       // The new colour starts with the same logo on the same spots: what is
       // saved on the item came across in the copy, and a file picked in this
       // visit (still in memory) is pointed at from the new row too.
@@ -8169,8 +8258,7 @@
           '<div class="sp-onetotal__lines"></div>' +
           '<div class="sp-onetotal__sum"><span class="sp-one-pcs"></span><strong class="sp-one-total">$-</strong></div>' +
           '<button type="button" class="sp-one-quote" onclick="spOneQuote()" data-i18n="quote.one.quote">' + escapeAttr(lang('quote.one.quote', 'Get my quote')) + '</button>' +
-          '<button type="button" class="sp-one-pay" onclick="spOnePay()" data-i18n="quote.one.pay">' + escapeAttr(lang('quote.one.pay', 'Pay now')) + '</button>' +
-          '<p class="sp-onetotal__note" data-i18n="quote.one.note">' + escapeAttr(lang('quote.one.note', 'No payment needed for a quote.')) + '</p>';
+          '<button type="button" class="sp-one-pay" onclick="spOnePay()" data-i18n="quote.one.pay">' + escapeAttr(lang('quote.one.pay', 'Pay now')) + '</button>';
         panel.insertBefore(tc, panel.firstChild);
       }
       document.addEventListener('keydown', function (e) {
@@ -8234,9 +8322,6 @@
           var u = _spLcUnit[i];
           return '<div><span>' + escapeAttr([it.brand, it.style_number].filter(Boolean).join(' ') + ((it.color_name || '') ? ' · ' + String(it.color_name).replace(/_\d+$/, '') : '')) + ' × ' + spLineQty(it) + '</span><span>' + (u != null ? spOneMoney(u * spLineQty(it)) : '…') + '</span></div>';
         }).join('');
-        if (typeof spFreeTeeQualifies === 'function' && spFreeTeeQualifies(items)) {
-          html += '<div class="is-free"><span>' + escapeAttr(spLcT('quote.one.freetee', 'Free tee')) + '</span><span>$0.00</span></div>';
-        }
         if (_rushPick && _rushAmt > 0) {
           html += '<div class="is-rush"><span>' + escapeAttr(spRushOptLabel(_rushPick)) + '</span><span>+' + spOneMoney(_rushAmt) + '</span></div>';
         }
@@ -8303,9 +8388,9 @@
       host.innerHTML = '<div class="sp-sheet__scrim" onclick="spOnePayClose()"></div>' +
         '<div class="sp-pay" role="dialog" aria-modal="true" aria-labelledby="spPayH">' +
         '<div class="lc-grab" aria-hidden="true"></div>' +
-        '<div class="sp-pay__head"><h2 id="spPayH">' + escapeAttr(spLcT('quote.one.sizes.h', 'One last thing: sizes')) + '</h2>' +
+        '<div class="sp-pay__head"><h2 id="spPayH">' + escapeAttr(spLcT('quote.one.sizes.h', 'What sizes do you need?')) + '</h2>' +
         '<button type="button" class="lc-x" onclick="spOnePayClose()" aria-label="' + escapeAttr(spLcT('quote.one.close', 'Close')) + '">✕</button></div>' +
-        '<p class="sp-pay__sub">' + escapeAttr(spLcT('quote.one.sizes.sub', 'We pull blanks by size, so we need these before we charge you.')) + '</p>' +
+        '<p class="sp-pay__sub">' + escapeAttr(spLcT('quote.one.sizes.sub', 'Tell us how many of each size. They should add up to your quantity.')) + '</p>' +
         '<div class="sp-pay__rows">' + rows + '</div>' +
         '<button type="button" class="sp-pay__go" onclick="spOnePayGo()">' + escapeAttr(spLcT('quote.one.sizes.go', 'Continue to secure payment')) + ' · <span class="sp-one-total"></span></button>' +
         '<p class="sp-pay__fine">' + escapeAttr(spLcT('quote.one.sizes.fine', 'Card or Affirm. Taxes and delivery shown at checkout.')) + '</p>' +
@@ -8767,6 +8852,8 @@
         // successfully — otherwise keep the design + old thumbnail intact.
         if (newMockups.length) {
           SinghsCart.updateSilent(idx, { mockups: newMockups });
+          // The "Your mockup" card kept the old colour (2026-12-13).
+          if (_spInlineIdx === idx) { try { spShowInlineMockups(newMockups, function () { spLaunchCartCustomizer(idx); }); } catch (e) {} }
           if (typeof renderCartList === 'function') renderCartList();
         }
       }).catch(function() {
@@ -9028,6 +9115,8 @@
       if (_spLcCount !== null) _spLcCount = Math.max(0, _spLcCount - 1);
       spLcClosePanel();
       _spLcUnit = {}; _spLcNextTxt = {}; _spOfferKept = {};
+      if (_spInlineIdx === idx) { _spInlineIdx = -1; try { spShowInlineMockups([]); } catch (e) {} }
+      else if (_spInlineIdx > idx) _spInlineIdx--;
       SinghsCart.remove(idx);
       spRecalcShippingIfStale();
     }
