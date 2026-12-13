@@ -46,8 +46,10 @@ ok('E2 the scroll trigger waits too', /if \(Date\.now\(\) - armedAt < SCROLL_AFT
 
 ok('F1 a complete, priced order leads with Pay now', /classList\.toggle\('sp-one-ready', ready\)/.test(quote) && /body\.sp-one-ready \.sp-onetotal \.sp-one-pay\{background:#e8ff3c/.test(qcss))
 ok('F2 "ready" needs colour, logo, minimums and no rush', /!!it\.color_id && \(parseInt\(it\.qty, 10\) \|\| 0\) > 0 && spLcHasArt\(i, it\)/.test(quote) && /spMinimumProblems\(items\)\.length/.test(quote) && /spRushOn\(\)/.test(quote))
-ok('F3 the no-logo tag is a label for the order logo input', /<label class="lc-s__tag lc-s__tag--none lc-s__tag--add" for="spOrderLogoInput">/.test(quote))
-ok('F4 the label sits above the row tap target', /label\.lc-s__tag--add\{position:relative;z-index:2/.test(qcss))
+ok('F3 the no-logo tag is a button: it opens that item, or reuses the one logo on the order', /<button type="button" class="lc-s__tag lc-s__tag--none lc-s__tag--add" onclick="event\.stopPropagation\(\);spLcOpenArt\(/.test(quote) && /spLogoUse\(' \+ idx \+ ',0\)/.test(quote))
+ok('F4 there is no whole-order logo card or input', !/id = 'spOrderLogo'|spOrderLogoInput|from_order_logo: true/.test(quote))
+ok('F5 add more colours carries the in-memory logo files to the new row', /cartItemFiles\[ni \+ k\.slice\(s\)\] = cartItemFiles\[k\]/.test(quote))
+ok('F6 the tag sits above the row tap target', /\.lc-s__tag--add\{position:relative;z-index:2/.test(qcss))
 
 // G. The guided form always has a way to send (2026-12-12): the quote gate
 // re-runs once the quantity is real, and Rush never leaves the request

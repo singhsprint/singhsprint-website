@@ -1264,7 +1264,7 @@
     .lc--saved:hover .lc-s__edit{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
     .lc-s__thumb{position:relative;width:76px;height:84px;flex-shrink:0;border-radius:12px;overflow:hidden;background:#fff;border:1px solid #ece9df}
     .lc-s__thumb img{width:100%;height:100%;object-fit:contain;display:block}
-    .lc-s__logo{position:absolute;top:30%;left:58%;width:12px;height:12px;border-radius:50%;background:#e8ff3c;border:1.5px solid #1a1a1a}
+    .lc-s__logo{position:absolute;transform:translate(-50%,-50%);height:auto;max-height:34%;object-fit:contain;pointer-events:none}
     .lc-s__main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
     .lc-s__name{font-size:.96rem;font-weight:700;line-height:1.25}
     .lc-s__facts{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;font-size:.8rem;color:#555}
@@ -1517,9 +1517,9 @@
     .sp-rush__opts[hidden]{display:none}
     #spRushOpts .sp-rush__opt{display:flex;align-items:center;gap:10px;padding:11px 14px;border:1.5px solid #e8e6df;border-radius:10px;background:#fafaf7;cursor:pointer;font-size:.88rem;font-weight:500;min-height:48px;line-height:1.25;box-sizing:border-box;margin:0}
     #spRushOpts .sp-rush__opt.is-on{border-color:#1a1a1a;background:#fff}
-    #spRushOpts .sp-rush__opt input{width:18px;height:18px;flex-shrink:0;accent-color:#a01a1a;margin:0;padding:0;position:static;-webkit-appearance:auto;appearance:auto}
+    #spRushOpts .sp-rush__opt input{width:18px;height:18px;flex-shrink:0;accent-color:#15803d;margin:0;padding:0;position:static;-webkit-appearance:auto;appearance:auto}
     .sp-rush__txt{flex:1 1 auto;min-width:0;color:#1a1a1a}
-    .sp-rush__amt{flex:0 0 auto;font-weight:700;color:#a01a1a;white-space:nowrap}
+    .sp-rush__amt{flex:0 0 auto;font-weight:700;color:#15803d;white-space:nowrap}
     .sp-rush__msg,.sp-rush__sum{display:block;font-size:.72rem;color:#888;margin-top:6px;line-height:1.4}
     .sp-rush__sum{font-size:.8rem;color:#1a1a1a;font-weight:600}
     .sp-rush__sum[hidden]{display:none}
@@ -1629,8 +1629,16 @@ body.sp-one-ready .sp-onebar .sp-one-pay{order:2;height:48px;padding:0 18px;back
 body.sp-one-ready .sp-onebar .sp-one-quote{height:46px;padding:0 14px;border:1.5px solid #d8d5cb;background:#fff;font-size:.84rem;font-weight:700}
 /* "+ Add your logo" on an item row opens the order-logo file picker. It sits
    above the row's full-size tap target (.lc-s__hit, z-index 1). */
-label.lc-s__tag--add{position:relative;z-index:2;cursor:pointer;padding:5px 12px;font-size:.76rem;border:1px dashed #c98a1b}
-label.lc-s__tag--add:hover{background:#ffe9c2}
+.lc-s__tag--add{position:relative;z-index:2;cursor:pointer;padding:5px 12px;font-size:.76rem;border:1px dashed #c98a1b;font-family:inherit;line-height:inherit}
+.lc-s__tag--add:hover{background:#ffe9c2}
+/* "Use same logo" in an item's logo box (2026-12-13) */
+.lc-same{display:flex;flex-direction:column;gap:8px;margin:0 0 10px}
+.lc-same__h{margin:0;font-size:.78rem;font-weight:600;color:#555}
+.lc-same__btn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border:1.5px solid #1a1a1a;border-radius:12px;background:#fff;cursor:pointer;font-family:inherit;min-height:56px}
+.lc-same__btn:hover{background:#f6f5ef}
+.lc-same__txt{display:flex;flex-direction:column;min-width:0}
+.lc-same__txt strong{font-size:.9rem;color:#1a1a1a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lc-same__txt span{font-size:.76rem;color:#666;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* Email or phone: one is enough. */
 .sp-contact-either{grid-column:1/-1;flex-basis:100%;margin:-10px 0 14px;font-size:.8rem;color:#666}
 .sp-contact-either.is-bad{color:#b42318;font-weight:600}
