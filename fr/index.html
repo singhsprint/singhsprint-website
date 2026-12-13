@@ -1456,7 +1456,7 @@
   
   
   <div class="sticky-cta">
-    <span data-i18n="home.sticky.label" data-promo="sticky">T-shirt gratuit dès 15 articles</span> <a href="quote" class="btn btn-accent" data-i18n="home.sticky.cta">Soumission</a>
+    <span data-i18n="home.sticky.label" data-promo="sticky">Sac gratuit avec votre première commande</span> <a href="quote" class="btn btn-accent" data-i18n="home.sticky.cta">Soumission</a>
   </div>
 
   <script src="/components.js" defer></script>
@@ -1592,9 +1592,7 @@
     var T = function(k, fb){ try { return (window.SP_LANG && SP_LANG.t && SP_LANG.t(k)) || fb; } catch(e){ return fb; } };
     // No embroidery note: the embroidery minimum is the order minimum (five
     // on every garment, 2026-10-17), and the smallest band is five.
-    if(lo>=15){ lines.push(T('fold.note.tee','<b>Free tee</b> included at this quantity - same design, added automatically.')); }
-    else if(hi!==null&&hi>=15){ lines.push(T('fold.note.tee15','Order <b>15 or more</b> and a free tee is added automatically.')); }
-    else { lines.push(T('fold.note.nomin','From 6 pieces, any method.')); }
+    lines.push(T('fold.note.nomin','From 6 pieces, any method.'));
     if(byo){ lines.push(T('fold.note.byo','You ship the garments - we quote decoration only.')); }
     note.innerHTML=lines.join('<br>');
 

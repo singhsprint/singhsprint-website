@@ -1,4 +1,8 @@
-// offer-popup.js — the free-tee claim, on every page that matters.
+// offer-popup.js — the free tote claim, on every page that matters.
+// 2026-12-13: the free tee ended. The offer is a free tote with a first
+// order: the visitor gives an email, the OS answers with a code, the code is
+// shown here and waits for them on the quote page (localStorage sp_tote_claim).
+// It only shows while a free-tote promo is the active one in the OS.
 //
 // 2026-11-15: phone first, email optional. A claim with a number or an email
 // is a LEAD in the OS ("Free tee claim"), not a newsletter signup: five went
@@ -24,7 +28,10 @@
 (function () {
   'use strict';
 
-  var PROMO_SLUG   = 'free-tee-15-units';
+  var PROMO_SLUG   = 'free-tote';
+  var TOTE_API     = 'https://singhsprint-crm.vercel.app/api/promo/tote-code';
+  var PROMO_API    = 'https://singhsprint-crm.vercel.app/api/promo';
+  var toteRunning  = false;   // set once the OS says a free-tote promo is the active one
   var INBOUND_API  = 'https://singhsprint-crm.vercel.app/api/inbound';
   // 30s since 2026-12-11 (was 7s, and 15s before that). At 7s it asked for a
   // mobile number before the visitor had looked at one product. The scroll
@@ -38,7 +45,7 @@
   var path      = location.pathname.replace(/\/+$/, '') || '/';
   var isQuote   = /\/quote$/.test(path) || /\/quote\.html$/.test(path);
   var isFr      = path.indexOf('/fr/') === 0 || path === '/fr';
-  var quoteHref = (isFr ? '/fr/quote' : '/quote') + '?promo=' + encodeURIComponent(PROMO_SLUG);
+  var quoteHref = (isFr ? '/fr/quote' : '/quote');
 
   if (document.body && document.body.hasAttribute('data-no-offer-popup')) return;
 
@@ -74,6 +81,11 @@
     + '.sp-op p.sp-op-fine{font-size:.72rem;color:#888;margin:-6px 0 12px;text-align:left;line-height:1.4}'
     + '.sp-op-err{font-size:.8rem;color:#c0392b;margin:-6px 0 10px;text-align:left}'
     + '.sp-op-err:empty{display:none}'
+    + '.sp-op-done[hidden]{display:none}'
+    + '.sp-op-skip[hidden],.sp-op-form[hidden]{display:none}'
+    + '.sp-op p.sp-op-codeh{margin:0 0 4px;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:#888}'
+    + '.sp-op p.sp-op-code{font-size:1.9rem;font-weight:800;letter-spacing:.06em;color:#15803d;margin:0 0 12px}'
+    + '.sp-op a.sp-op-cta{text-decoration:none;box-sizing:border-box}'
     + '.sp-op-skip{display:block;margin:12px auto 0;font-size:.85rem;color:#aaa;cursor:pointer;background:none;border:none;font-family:inherit}'
     + '@media(max-width:520px){.sp-op{padding:36px 22px}.sp-op h3{font-size:1.42rem}}';
 
@@ -92,16 +104,20 @@
     overlay.innerHTML =
         '<div class="sp-op">'
       +   '<button class="sp-op-close" type="button" aria-label="Close">&times;</button>'
-      +   '<h3 data-i18n="home.popup.h3" data-promo="popup-h3">Get a free tee on orders of 15+</h3>'
-      +   '<p data-i18n="home.popup.p">Leave your number and we&#39;ll lock it to your quote. Orders of 15+, same design.</p>'
+      +   '<h3 data-i18n="home.popup.h3" data-promo="popup-h3">Get a free tote with your first order</h3>'
+      +   '<p data-i18n="home.popup.p">Enter your email for your code. We print your logo on a tote and add it to your order, on us.</p>'
       +   '<form class="sp-op-form" novalidate>'
-      +     '<input type="tel" name="phone" placeholder="Mobile number" data-i18n-placeholder="home.popup.phone" aria-label="Mobile number" required maxlength="40" autocomplete="tel" inputmode="tel">'
-      +     '<input type="email" name="email" placeholder="Email (optional)" data-i18n-placeholder="home.popup.emailopt" aria-label="Email (optional)" maxlength="200" autocomplete="email">'
+      +     '<input type="email" name="email" placeholder="Email" data-i18n-placeholder="home.popup.email" aria-label="Email" required maxlength="200" autocomplete="email" inputmode="email">'
       +     '<div class="sp-op-err" role="alert"></div>'
-      +     '<label class="sp-op-optin"><input type="checkbox" name="deals_optin"><span data-i18n="home.popup.optin">Yes, send me deals from Singhs Print.</span></label>'
-      +     '<p class="sp-op-fine" data-i18n="home.popup.fine">A few messages a month. Reply STOP or unsubscribe anytime.</p>'
-      +     '<button type="submit" class="sp-op-cta" data-i18n="home.popup.cta" data-sp-track="popup_submit_lead">Claim my free tee</button>'
+      +     '<p class="sp-op-fine" data-i18n="home.popup.fine">We will also email you deals from Singhs Print now and then. Unsubscribe anytime.</p>'
+      +     '<button type="submit" class="sp-op-cta" data-i18n="home.popup.cta" data-sp-track="popup_submit_lead">Get my free tote</button>'
       +   '</form>'
+      +   '<div class="sp-op-done" hidden>'
+      +     '<p class="sp-op-codeh" data-i18n="home.popup.codeh">Your code</p>'
+      +     '<p class="sp-op-code"></p>'
+      +     '<p data-i18n="home.popup.codep">It is saved for you. Add your items and the tote is waiting on your quote.</p>'
+      +     '<a class="sp-op-cta sp-op-go" data-i18n="home.popup.go">Start my order</a>'
+      +   '</div>'
       +   '<button class="sp-op-skip" type="button" data-i18n="home.popup.skip">Maybe later</button>'
       + '</div>';
     document.body.appendChild(overlay);
@@ -126,6 +142,8 @@
 
   function show() {
     if (!overlay || overlay.classList.contains('show') || dismissed()) return;
+    // Only while the free tote is the promo that is running.
+    if (!toteRunning) return;
     // Someone already building a quote is not interrupted.
     if (isQuote) {
       try {
@@ -134,7 +152,7 @@
       } catch (_) {}
     }
     overlay.classList.add('show');
-    var i = overlay.querySelector('input[name="phone"]');
+    var i = overlay.querySelector('input[name="email"]');
     if (i && window.matchMedia && window.matchMedia('(min-width:768px)').matches) i.focus();
     if (typeof window.spTrack === 'function') {
       window.spTrack('popup_shown', { promo_slug: PROMO_SLUG, path: path });
@@ -149,100 +167,91 @@
     } catch (_) {}
   }
 
-  // "Maybe later" still attaches the promo, so a visitor who comes back to
-  // the quote builder on their own is not silently dropped out of the offer.
-  function skip() {
-    try { sessionStorage.setItem('sp_promo_slug', PROMO_SLUG); } catch (_) {}
-    close();
-  }
+  // "Maybe later": nothing is attached. The same offer is on the quote page.
+  function skip() { close(); }
 
+  var busy = false;
   function submit(e) {
     e.preventDefault();
+    if (busy) return;
     var form  = e.target;
     var err   = form.querySelector('.sp-op-err');
-    var phone = ((form.querySelector('input[name="phone"]') || {}).value || '').trim();
+    var btn   = form.querySelector('.sp-op-cta');
     var email = ((form.querySelector('input[name="email"]') || {}).value || '').trim();
-    var digits = phone.replace(/\D/g, '');
-    var phoneOk = digits.length >= 10 && digits.length <= 15;
-    var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-    // The number is what we ask for. Someone who would rather give an email
-    // can: one of the two is enough to claim it.
-    if (!phoneOk && !emailOk) {
-      if (err) err.textContent = isFr ? 'Ajoutez un numéro de cellulaire (ou un courriel).' : 'Add a mobile number (or an email).';
-      var first = form.querySelector('input[name="phone"]'); if (first) first.focus();
-      return;
-    }
-    if (email && !emailOk) {
-      if (err) err.textContent = isFr ? 'Ce courriel ne semble pas complet.' : 'That email looks incomplete.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      if (err) err.textContent = isFr ? 'Entrez une adresse courriel valide.' : 'Enter a valid email address.';
       return;
     }
     if (err) err.textContent = '';
-    if (!phoneOk) phone = '';
-    var deals      = !!(form.querySelector('input[name="deals_optin"]') || {}).checked;
-    var emailOptin = deals && emailOk;
-    var smsOptin   = deals && phoneOk;
-    try {
-      if (emailOk) sessionStorage.setItem('sp_lead_email', email);
-      if (phoneOk) sessionStorage.setItem('sp_lead_phone', phone);
-      sessionStorage.setItem('sp_promo_slug', PROMO_SLUG);
-    } catch (_) {}
-    // Meta: a claim is FreeTeeClaim, never Lead. Pixel and server copy share
-    // one event id so Meta counts it once.
-    try {
-      var claimId = (window.SP_META && window.SP_META.newEventId) ? window.SP_META.newEventId() : ('ftc-' + Date.now());
-      var claimData = { content_name: 'Free tee claim', promo_slug: PROMO_SLUG };
-      if (typeof window.fbq === 'function') window.fbq('trackCustom', 'FreeTeeClaim', claimData, { eventID: claimId });
-      if (window.SP_META && window.SP_META.send) window.SP_META.send('FreeTeeClaim', claimId, claimData);
-    } catch (_) {}
-    try {
-      fetch(INBOUND_API, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          kind: 'other',
-          email: emailOk ? email : null,
-          phone: phone || null,
-          notes: 'Popup capture - visitor opted into the free-tee offer (15+).',
-          cart_items: [],
-          size_breakdown: {},
-          meta: {
-            popup_capture: true,
-            promo_slug:    PROMO_SLUG,
-            // Which page the capture came from now matters — this used to be
-            // homepage-only, so a single constant told you nothing.
-            source:        'offer_popup',
-            source_path:   path
-          },
-          source_url: location.href
-        }),
-        keepalive: true
-      }).catch(function () {});
-    } catch (_) {}
-    // Mailing list: only what they ticked. The free tee never depends on it.
-    if ((emailOptin || smsOptin) && window.SP_MAILING) {
-      window.SP_MAILING.subscribe({
-        source: 'popup',
-        email: emailOptin ? email : null,
-        phone: smsOptin ? phone : null,
-        email_optin: emailOptin,
-        sms_optin: smsOptin
-      });
-    }
-    if (typeof window.spTrack === 'function') {
-      window.spTrack('popup_submit', { promo_slug: PROMO_SLUG, path: path, email_optin: emailOptin, sms_optin: smsOptin });
-    }
-    try { sessionStorage.setItem('popupClosed', '1'); } catch (_) {}
-
-    // On /quote they are already where the CTA would send them. Navigating
-    // would throw away a part-built cart, so just close and let them carry on.
-    if (isQuote) {
-      close();
-      var banner = document.getElementById('promoApplied');
-      if (banner) banner.setAttribute('data-promo-armed', '1');
-      if (typeof window.updateCartTotal === 'function') { try { window.updateCartTotal(); } catch (_) {} }
-      return;
-    }
-    window.location.href = quoteHref;
+    busy = true; if (btn) btn.disabled = true;
+    var fail = function (msg) {
+      busy = false; if (btn) btn.disabled = false;
+      if (err) err.textContent = msg || (isFr ? 'Ça n\'a pas fonctionné. Réessayez dans un instant.' : 'That did not work. Try again in a moment.');
+    };
+    // The OS makes the code, and says no when the email has ordered before.
+    fetch(TOTE_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email, lang: isFr ? 'fr' : 'en' }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.ok || !j.code) { fail(j && j.error); return; }
+        busy = false;
+        var slug = (document.body && document.body.getAttribute('data-promo-slug')) || PROMO_SLUG;
+        try {
+          sessionStorage.setItem('sp_lead_email', email);
+          localStorage.setItem('sp_tote_claim', JSON.stringify({ code: String(j.code), email: email.toLowerCase(), at: Date.now() }));
+        } catch (_) {}
+        // Meta: a claim is its own event, never Lead. Pixel and server copy
+        // share one event id so Meta counts it once.
+        try {
+          var claimId = (window.SP_META && window.SP_META.newEventId) ? window.SP_META.newEventId() : ('ftc-' + Date.now());
+          var claimData = { content_name: 'Free tote claim', promo_slug: slug };
+          if (typeof window.fbq === 'function') window.fbq('trackCustom', 'FreeToteClaim', claimData, { eventID: claimId });
+          if (window.SP_META && window.SP_META.send) window.SP_META.send('FreeToteClaim', claimId, claimData);
+        } catch (_) {}
+        try {
+          fetch(INBOUND_API, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              kind: 'other',
+              email: email,
+              phone: null,
+              notes: 'Popup capture - visitor got a free tote code (first order).',
+              cart_items: [],
+              size_breakdown: {},
+              meta: { popup_capture: true, promo_slug: slug, source: 'offer_popup', source_path: path },
+              source_url: location.href
+            }),
+            keepalive: true
+          }).catch(function () {});
+        } catch (_) {}
+        // Said on the form: this email also joins the mailing list.
+        if (window.SP_MAILING) {
+          window.SP_MAILING.subscribe({ source: 'popup', email: email, email_optin: true });
+        }
+        if (typeof window.spTrack === 'function') {
+          window.spTrack('popup_submit', { promo_slug: slug, path: path, email_optin: true });
+        }
+        try { sessionStorage.setItem('popupClosed', '1'); } catch (_) {}
+        // Show the code. On /quote they stay where they are; elsewhere the
+        // button takes them to the quote page, where the code is waiting.
+        form.hidden = true;
+        var sk = overlay.querySelector('.sp-op-skip'); if (sk) sk.hidden = true;
+        var done = overlay.querySelector('.sp-op-done');
+        if (done) {
+          done.hidden = false;
+          done.querySelector('.sp-op-code').textContent = String(j.code);
+          var go = done.querySelector('.sp-op-go');
+          if (isQuote) {
+            go.textContent = isFr ? 'Continuer' : 'Continue';
+            go.removeAttribute('data-i18n');
+            go.addEventListener('click', function (ev) { ev.preventDefault(); close(); });
+            try { document.dispatchEvent(new CustomEvent('sp-tote-claim')); } catch (_) {}
+          } else {
+            go.setAttribute('href', quoteHref);
+          }
+        }
+      })
+      .catch(function () { fail(); });
   }
 
   // ---- triggers ------------------------------------------------------
@@ -303,9 +312,18 @@
     }
   }
 
+  function start() {
+    try {
+      fetch(PROMO_API, { credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        var slug = String((j && j.promo && j.promo.slug) || '').toLowerCase();
+        toteRunning = slug.indexOf('free-tote') === 0;
+        if (toteRunning) arm();
+      }).catch(function () {});
+    } catch (_) {}
+  }
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', arm);
+    document.addEventListener('DOMContentLoaded', start);
   } else {
-    arm();
+    start();
   }
 })();
