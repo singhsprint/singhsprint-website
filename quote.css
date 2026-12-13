@@ -602,6 +602,12 @@
 
     /* Success */
     .form-success{text-align:center;padding:40px 0;display:none}
+    .form-success h2{display:block;text-align:center}
+    .form-success .btn{margin-top:6px}
+    /* After a request is sent (2026-12-13): nothing left to press. */
+    body.sp-sent .page-header,body.sp-sent .sp-one-pay,body.sp-sent .sp-one-quote,body.sp-sent .sp-onebar,body.sp-sent #spRushBox{display:none !important}
+    body.sp-sent .sp-onetotal__sum{border-bottom:0;margin-bottom:0;padding-bottom:0}
+    body.sp-sent .form-success{padding:28px 0 40px}
     .form-success .success-icon{font-size:3.5rem;margin-bottom:14px}
     .form-success h2{margin-bottom:10px}
     .form-success p{color:#666;font-size:1rem;max-width:400px;margin:0 auto}
@@ -1523,6 +1529,16 @@
     .sp-rush__msg,.sp-rush__sum{display:block;font-size:.72rem;color:#888;margin-top:6px;line-height:1.4}
     .sp-rush__sum{font-size:.8rem;color:#1a1a1a;font-weight:600}
     .sp-rush__sum[hidden]{display:none}
+    #spRushOpts .sp-rush__opt.is-late{opacity:.62}
+    .sp-rush__late{display:block;font-size:.72rem;font-weight:600;color:#b42318;margin-top:2px}
+    .sp-rush__msg.is-warn{color:#b42318;font-weight:600}
+    /* tap a photo to see it large (2026-12-13) */
+    .sp-zoomable{cursor:zoom-in}
+    .sp-zoom{position:fixed;inset:0;z-index:2147483600;background:rgba(15,15,15,.88);display:flex;align-items:center;justify-content:center;padding:18px;cursor:zoom-out}
+    .sp-zoom[hidden]{display:none}
+    .sp-zoom img{max-width:100%;max-height:100%;object-fit:contain;border-radius:12px;background:#fff}
+    .sp-zoom__x{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:14px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#1a1a1a;font-size:1.1rem;cursor:pointer}
+    body.sp-zoom-open{overflow:hidden}
     .sp-onetotal__lines .is-rush{color:#ffd9a8}
     .sp-ol__err{font-size:.82rem;color:#a01a1a;font-weight:600;margin:8px 0 0}
     .sp-ol__spin{width:20px;height:20px;border-radius:50%;border:2.5px solid #d8d5cb;border-top-color:#1a1a1a;animation:spOlSpin .8s linear infinite}
