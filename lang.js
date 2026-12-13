@@ -214,7 +214,7 @@ var SP_LANG = (function() {
     'home.faq.q2': { en: 'Is there a minimum order?', fr: 'Y a-t-il une commande minimum ?' },
     'home.faq.a2': { en: '6 printed pieces of an item (12 embroidered), any mix of colours. Most shops start at 24. Want to see one first? Ask for a sample.', fr: '6 pièces imprimées d\'un article (12 brodées), toutes couleurs confondues. La plupart des ateliers commencent à 24. Vous voulez en voir un d\'abord? Demandez un échantillon.' },
     'home.faq.q3': { en: 'How fast can you complete an order?', fr: 'En combien de temps pouvez-vous compléter une commande ?' },
-    'home.faq.a3': { en: "Standard turnaround is 5-10 business days from approved artwork, and rush in 3 days is available for 25% extra. You'll get an exact timeline at the quote stage.", fr: "Le délai standard est de 5 à 10 jours ouvrables après l'approbation du visuel, avec un service accéléré en 3 jours pour 25 % de plus. On vous donne un échéancier précis à l'étape de la soumission." },
+    'home.faq.a3': { en: "Standard turnaround is 5-10 business days from approved artwork. Rush is available on in-stock items: printed orders in 4 business days for 25% extra or 3 business days for 50% extra, embroidered orders in 5 business days for 50% extra. You'll get an exact timeline at the quote stage.", fr: "Le délai standard est de 5 à 10 jours ouvrables après l'approbation du visuel. Un service accéléré est offert sur les articles en stock : commandes imprimées en 4 jours ouvrables pour 25 % de plus ou en 3 jours ouvrables pour 50 % de plus, commandes brodées en 5 jours ouvrables pour 50 % de plus. On vous donne un échéancier précis à l'étape de la soumission." },
     'home.faq.q4': { en: 'Can you supply the blank apparel?', fr: 'Pouvez-vous fournir les vêtements vierges ?' },
     'home.faq.a4': { en: "Yes. We carry Gildan, Bella+Canvas, Comfort Colors, Champion, Next Level, Independent, American Apparel, Hanes, and dozens more. Or bring your own garments and we'll print on anything.", fr: 'Oui. On offre Gildan, Bella+Canvas, Comfort Colors, Champion, Next Level, Independent, American Apparel, Hanes et des dizaines d\'autres. Ou apportez vos propres vêtements et on imprime sur n\'importe quoi.' },
     'home.faq.q5': { en: 'What file types do you accept?', fr: 'Quels formats de fichier acceptez-vous ?' },
@@ -378,8 +378,8 @@ var SP_LANG = (function() {
     },
     'about.values.turnaround.h': { en: 'Real turnaround times', fr: 'De vrais délais de livraison' },
     'about.values.turnaround.p': {
-      en: 'Orders run 5-10 business days from approved artwork, with a 3-day rush available for 25% extra. We don\'t quote timelines we can\'t hit.',
-      fr: 'Les commandes prennent de 5 à 10 jours ouvrables après l\'approbation du visuel, avec une option accélérée en 3 jours pour 25 % de plus. On ne promet pas de délais qu\'on ne peut pas tenir.'
+      en: 'Orders run 5-10 business days from approved artwork. Rush is available on in-stock items: printed orders in 4 business days for 25% extra or 3 business days for 50% extra, embroidered orders in 5 business days for 50% extra. We don\'t quote timelines we can\'t hit.',
+      fr: 'Les commandes prennent de 5 à 10 jours ouvrables après l\'approbation du visuel. Un service accéléré est offert sur les articles en stock : commandes imprimées en 4 jours ouvrables pour 25 % de plus ou en 3 jours ouvrables pour 50 % de plus, commandes brodées en 5 jours ouvrables pour 50 % de plus. On ne promet pas de délais qu\'on ne peut pas tenir.'
     },
     'about.values.qc.h': { en: 'Quality control', fr: 'Contrôle de qualité' },
     'about.values.qc.p': {
@@ -572,8 +572,8 @@ var SP_LANG = (function() {
     },
     'biz.why.turnaround.h': { en: '5-10 Day Turnaround', fr: 'Délai de 5 à 10 jours' },
     'biz.why.turnaround.p': {
-      en: 'Most orders ready in 5-10 business days. A 3-day rush is available for 25% extra when deadlines are tight.',
-      fr: 'La plupart des commandes prêtes en 5 à 10 jours ouvrables. Service accéléré en 3 jours (+25 %) quand les échéances sont serrées.'
+      en: 'Most orders ready in 5-10 business days. Rush is available on in-stock items: printed orders in 4 business days for 25% extra or 3 business days for 50% extra, embroidered orders in 5 business days for 50% extra.',
+      fr: 'La plupart des commandes prêtes en 5 à 10 jours ouvrables. Un service accéléré est offert sur les articles en stock : commandes imprimées en 4 jours ouvrables pour 25 % de plus ou en 3 jours ouvrables pour 50 % de plus, commandes brodées en 5 jours ouvrables pour 50 % de plus.'
     },
     'biz.why.design.h': { en: 'Free Design Help', fr: 'Aide au design gratuite' },
     'biz.why.design.p': {
@@ -721,7 +721,7 @@ var SP_LANG = (function() {
     'quote.sizes': { en: 'Sizes Needed', fr: 'Tailles requises' },
     'quote.timeline': { en: 'Timeline', fr: 'Délai' },
     'quote.timeline.standard': { en: 'Standard (5-10 business days)', fr: 'Standard (5 à 10 jours ouvrables)' },
-    'quote.timeline.rush': { en: 'Rush (3 business days, +25%)', fr: 'Accéléré (3 jours ouvrables, +25 %)' },
+    'quote.timeline.rush': { en: 'Rush (3 to 5 business days, in-stock items)', fr: 'Accéléré (3 à 5 jours ouvrables, articles en stock)' },
     'quote.timeline.flexible': { en: 'Flexible / No rush', fr: 'Flexible / Pas presse' },
     'quote.upload': { en: 'Upload Your Design', fr: 'Téléversez votre design' },
     'quote.notes': { en: 'Additional Notes', fr: 'Notes supplémentaires' },
@@ -1511,16 +1511,23 @@ var SP_LANG = (function() {
     'quote.contact.delivery.opt2': { en: 'Montreal delivery', fr: 'Livraison à Montréal' },
     'quote.contact.delivery.opt3': { en: 'Shipping (Canada-wide)', fr: 'Expédition (partout au Canada)' },
     'quote.contact.needby': { en: 'When do you need these by? <span style="color:#888;font-weight:400">(optional)</span>', fr: 'Pour quand en avez-vous besoin ? <span style="color:#888;font-weight:400">(facultatif)</span>' },
-    'quote.contact.needby.hint': { en: 'The day you need them in hand. Within 2–4 business days? Toggle Rush - rush orders are confirmed by phone, not paid online.', fr: 'Le jour où il vous les faut en main. D\'ici 2 à 4 jours ouvrables ? Activez Urgent - les commandes urgentes sont confirmées par téléphone, pas payées en ligne.' },
-    'quote.contact.rushlabel': { en: 'Rush?', fr: 'Urgent ?' },
-    'quote.contact.rush': { en: 'Rush - I need these within 2–4 business days', fr: 'Urgent - j\'en ai besoin d\'ici 2 à 4 jours ouvrables' },
+    'quote.contact.needby.hint': { en: 'The day you need them in hand. Standard orders are ready 5 to 10 business days after you approve your mockup.', fr: 'Le jour où il vous les faut en main. Les commandes standards sont prêtes de 5 à 10 jours ouvrables après l\'approbation de votre maquette.' },
+    'quote.contact.rushlabel': { en: 'Need it sooner?', fr: 'Besoin plus vite ?' },
+    'quote.contact.rush': { en: 'Rush - call me about a faster date', fr: 'Urgent - appelez-moi pour une date plus rapide' },
     // Rush mode on the order step (2026-10-24): a rush cannot be paid online.
     // The pay button goes away; the quote button becomes the request, and the
     // note says we call. No date and no price are promised here — the call is
     // where both get confirmed.
+    // Rush bought on the page (2026-12-13): the OS says which tiers this cart
+    // may buy; {days} and {pct} come from its answer.
+    'quote.rush.opt': { en: 'Rush - ready in {days} business days (+{pct}%)', fr: 'Accéléré - prêt en {days} jours ouvrables (+{pct} %)' },
+    'quote.rush.standard': { en: 'Standard - 5 to 10 business days', fr: 'Standard - 5 à 10 jours ouvrables' },
+    'quote.rush.fine': { en: 'Business days count from the day you approve your mockup. Rush is only offered when every item is in stock.', fr: 'Les jours ouvrables comptent à partir du jour où vous approuvez votre maquette. Le service accéléré est offert seulement quand tous les articles sont en stock.' },
+    'quote.rush.callhint': { en: 'Rush is 3 to 5 business days when the blanks are in stock. Tick this and we call you to confirm the date and the price.', fr: 'Le service accéléré prend de 3 à 5 jours ouvrables quand les vêtements sont en stock. Cochez ceci et on vous appelle pour confirmer la date et le prix.' },
+    'quote.rush.sum': { en: 'Rush adds {amt}. New total {total} before tax.', fr: 'Le service accéléré ajoute {amt}. Nouveau total {total} avant taxes.' },
     'quote.rush.quotebtn': { en: 'Send my rush request - we\'ll call you', fr: 'Envoyer ma demande urgente - on vous appelle' },
-    'quote.rush.note': { en: 'Rush orders aren\'t paid online. Send this and we\'ll call you at the first chance we get to confirm the date and the price.', fr: 'Les commandes urgentes ne se paient pas en ligne. Envoyez ceci et on vous appelle à la première occasion pour confirmer la date et le prix.' },
-    'quote.rush.blocked': { en: 'Rush orders aren\'t paid online - send the request and we\'ll call you to confirm the date and the price.', fr: 'Les commandes urgentes ne se paient pas en ligne - envoyez la demande et on vous appelle pour confirmer la date et le prix.' },
+    'quote.rush.note': { en: 'Send this and we\'ll call you at the first chance we get to confirm the rush date and the price.', fr: 'Envoyez ceci et on vous appelle à la première occasion pour confirmer la date accélérée et le prix.' },
+    'quote.rush.blocked': { en: 'This rush is confirmed by phone - send the request and we\'ll call you to confirm the date and the price.', fr: 'Ce service accéléré se confirme par téléphone - envoyez la demande et on vous appelle pour confirmer la date et le prix.' },
     'quote.cart.addmore.hint': { en: 'Each item can have its own print method and sizes - mix DTG and embroidery freely.', fr: 'Chaque article peut avoir sa propre méthode d\'impression et ses tailles - combinez DTG et broderie librement.' },
     'quote.promoApplied.body': { en: 'Locked to this quote. Your free tee is added once we confirm 15+ units - no code needed.', fr: 'Réservé à cette soumission. Votre t-shirt gratuit est ajouté dès la confirmation de 15 unités ou plus - aucun code requis.' },
     'quote.contact.hear': { en: 'How did you hear about us?', fr: 'Comment avez-vous entendu parler de nous ?' },
@@ -1636,7 +1643,7 @@ var SP_LANG = (function() {
     'rfp.label.garments': { en: 'What are you ordering?', fr: 'Que commandez-vous ?' },
     'rfp.ph.garments': { en: 'E.g. 80 hi-vis t-shirts (cotton blend, embroidered logo left chest), 40 fleece hoodies for winter. Include any spec you have.', fr: 'Ex. 80 t-shirts hi-vis (coton mélangé, logo brodé poitrine gauche), 40 hoodies en molleton pour l\'hiver. Incluez toute spécification utile.' },
     'rfp.label.needed': { en: 'Needed by', fr: 'Requis pour le' },
-    'rfp.hint.turnaround': { en: 'Standard turnaround is 5-10 business days from mockup approval. Rush in 3 days is 25% extra.', fr: 'Délai standard de 5 à 10 jours ouvrables après l\'approbation de la maquette. Service accéléré en 3 jours pour 25 % de plus.' },
+    'rfp.hint.turnaround': { en: 'Standard turnaround is 5-10 business days from mockup approval. Rush is available on in-stock items: printed orders in 4 business days for 25% extra or 3 business days for 50% extra, embroidered orders in 5 business days for 50% extra.', fr: 'Délai standard de 5 à 10 jours ouvrables après l\'approbation de la maquette. Un service accéléré est offert sur les articles en stock : commandes imprimées en 4 jours ouvrables pour 25 % de plus ou en 3 jours ouvrables pour 50 % de plus, commandes brodées en 5 jours ouvrables pour 50 % de plus.' },
     'rfp.label.terms': { en: 'Preferred payment terms', fr: 'Modalités de paiement souhaitées' },
     'rfp.terms.prepaid': { en: 'Prepaid (2% discount)', fr: 'Prépayé (rabais de 2 %)' },
     'rfp.terms.full': { en: 'Pay in full', fr: 'Paiement complet' },

@@ -2395,7 +2395,7 @@ function loadSchema() {
           {
             "@type": "Question",
             "name": "How long does a typical order take?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Standard turnaround is 5-10 business days from approved artwork, and rush in 3 days is available for 25% extra." }
+            "acceptedAnswer": { "@type": "Answer", "text": "Standard turnaround is 5-10 business days from approved artwork. Rush is available on in-stock items: printed orders in 4 business days for 25% extra or 3 business days for 50% extra, embroidered orders in 5 business days for 50% extra." }
           },
           {
             "@type": "Question",
@@ -3402,8 +3402,10 @@ document.addEventListener('DOMContentLoaded', function() {
  * Turnaround toast — 2026-07-31.
  *
  * Decoration method drives lead time and customers kept missing it:
- * DTG runs on our own press (3-5 days, same-day rush possible) while
- * embroidery goes to our contract embroiderer and takes 7-11 days.
+ * DTG runs on our own press while embroidery goes to our contract
+ * embroiderer and takes longer. Since 2026-12-13 the fast window is a paid
+ * rush (3 or 4 business days printed, 5 embroidered, in-stock blanks only),
+ * so the toast gives the standard window and says a rush exists.
  * Quoting the print lead time on an embroidered order was the biggest
  * source of over-promised dates, so every method toggle now says it out
  * loud. Lives here rather than quote.js because the catalog customizer
@@ -3415,9 +3417,9 @@ document.addEventListener('DOMContentLoaded', function() {
 (function () {
   if (window.spShowTurnaround) return;
   var TURNAROUND = {
-    dtg:        { label: 'DTG',        days: '3\u20135 business days', rush: 'same-day rush available' },
-    dtf:        { label: 'DTF',        days: '3\u20135 business days', rush: 'same-day rush available' },
-    embroidery: { label: 'Embroidery', days: '7\u201311 days',         rush: '' }
+    dtg:        { label: 'DTG',        days: '5\u201310 business days', rush: 'rush from 3 days on in-stock items' },
+    dtf:        { label: 'DTF',        days: '5\u201310 business days', rush: 'rush from 3 days on in-stock items' },
+    embroidery: { label: 'Embroidery', days: '7\u201311 days',         rush: 'rush in 5 days on in-stock items' }
   };
   var CSS = [
     // At the top of the screen since 2026-12-12: at the bottom it sat on the
