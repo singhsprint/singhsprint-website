@@ -3752,18 +3752,190 @@
     }
 
     // ───── Rush mode (2026-10-24) ─────────────────────────────────────
-    // The rush toggle means "within 2–4 business days". A rush is not paid
-    // online: the shop confirms the date and the price on a call. So when
-    // the toggle is on, the Order & Pay button (and the legacy pay button)
-    // disappear, the quote button becomes the rush request, and the note
-    // says we call. Off again restores every original label. handlePayment
-    // refuses too, in case a stale button is still on screen.
+    // ---- Rush (2026-12-13) -------------------------------------------------
+    // The rule is the OS's (lib/shop/rush), and this page renders its answer:
+    //   printed          3 business days +50%, or 4 business days +25%
+    //   embroidered/mix  5 business days +50%
+    // from mockup approval, and only when every blank is confirmed in stock.
+    // /api/v1/price-cart says which of those THIS cart may buy and what each
+    // comes to; the customer ticks one and pays it at checkout, where the OS
+    // decides again from the cart it prices. The page sends the tier it
+    // showed ('d3' | 'd4' | 'd5'), never a percent.
+    //
+    // When the OS cannot offer one (stock not confirmed, a backorder, no
+    // catalogue item to price, a sample), the old toggle stays: tick it and
+    // the request goes in with "call me", which is the 2026-10-24 behaviour.
+    var SP_PRICE_CART_API = 'https://singhsprint-crm.vercel.app/api/v1/price-cart';
+    var _spRush = { offer: null, sig: null, timer: null, seq: 0 };
+    function spRushLang() {
+      try { return (typeof SP_LANG !== 'undefined' && SP_LANG.getLang && SP_LANG.getLang() === 'fr') ? 'fr' : 'en'; } catch (e) { return 'en'; }
+    }
+    function spRushTier() {
+      var el = document.getElementById('rushTier');
+      return el ? String(el.value || '') : '';
+    }
+    // The rush being bought online, or null.
+    function spRushChosen() {
+      var o = _spRush.offer, t = spRushTier();
+      if (!o || !o.available || !t || !Array.isArray(o.options)) return null;
+      for (var i = 0; i < o.options.length; i++) if (o.options[i].tier === t) return o.options[i];
+      return null;
+    }
+    // "Call me about a faster date": the toggle, with no rush bought online.
+    function spRushCallOnly() {
+      var el = document.getElementById('rushFlag');
+      return !!(el && el.checked) && !spRushChosen();
+    }
+    // Any rush at all (what meta.is_rush says).
     function spRushOn() {
       var el = document.getElementById('rushFlag');
-      return !!(el && el.checked);
+      return !!(el && el.checked) || !!spRushChosen();
     }
+    // The rush charge on a before-tax amount, by the OS's arithmetic.
+    function spRushAmount(subtotal) {
+      var o = spRushChosen();
+      var n = Number(subtotal);
+      if (!o || !isFinite(n) || n <= 0) return 0;
+      return Math.round(n * o.pct) / 100;
+    }
+    function spRushMoney(n) {
+      return '$' + Number(n || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    }
+    function spRushOptLabel(o) {
+      return spByoT('quote.rush.opt', 'Rush - ready in {days} business days (+{pct}%)')
+        .replace('{days}', o.days).replace('{pct}', o.pct);
+    }
+    function spRushBase() {
+      // The before-tax amount on screen, or null when there is none yet.
+      try {
+        var wrap = document.getElementById('livePriceTotalWrap');
+        var el = document.getElementById('livePriceTotal');
+        if (wrap && wrap.style.display !== 'none' && el) {
+          var n = parseFloat(String(el.textContent || '').replace(/[^0-9.]/g, ''));
+          if (isFinite(n) && n > 0) return n;
+        }
+        if (typeof SinghsCart !== 'undefined' && typeof _spLcUnit !== 'undefined') {
+          var items = SinghsCart.read().items || [], sum = 0, all = true;
+          items.forEach(function (it, i) { if (_spLcUnit[i] != null) sum += _spLcUnit[i] * spLineQty(it); else if (spLcIsCatalogRow(it)) all = false; });
+          if (sum > 0 && all) return sum;
+        }
+      } catch (e) {}
+      return null;
+    }
+    function spRushRender() {
+      var box = document.getElementById('spRushOpts');
+      var call = document.getElementById('spRushCall');
+      var msg = document.getElementById('spRushMsg');
+      var tierEl = document.getElementById('rushTier');
+      var flag = document.getElementById('rushFlag');
+      if (!box || !tierEl) return;
+      var o = _spRush.offer;
+      var can = !!(o && o.available && Array.isArray(o.options) && o.options.length);
+      if (can) {
+        // A tier this cart can no longer have is let go, not kept quietly.
+        if (tierEl.value && !spRushChosen()) tierEl.value = '';
+        if (flag && flag.checked) { flag.checked = false; }
+        var base = spRushBase();
+        var cur = tierEl.value;
+        var row = function (val, label, extra) {
+          return '<label class="sp-rush__opt' + (cur === val ? ' is-on' : '') + '">' +
+            '<input type="radio" name="sp_rush_pick" value="' + val + '"' + (cur === val ? ' checked' : '') + ' onchange="spRushPick(this.value)">' +
+            '<span class="sp-rush__txt">' + escapeAttr(label) + '</span>' +
+            (extra ? '<span class="sp-rush__amt">' + escapeAttr(extra) + '</span>' : '') + '</label>';
+        };
+        var html = row('', spByoT('quote.rush.standard', 'Standard - 5 to 10 business days'), '');
+        o.options.forEach(function (op) {
+          var amt = base ? '+' + spRushMoney(Math.round(base * op.pct) / 100) : '';
+          html += row(op.tier, spRushOptLabel(op), amt);
+        });
+        // Redrawn only when it changed, so a radio being tapped is not replaced under the finger.
+        if (box.dataset.html !== html) { box.innerHTML = html; box.dataset.html = html; }
+        box.hidden = false;
+        if (call) call.style.display = 'none';
+        if (msg) msg.textContent = spByoT('quote.rush.fine', 'Business days count from the day you approve your mockup. Rush is only offered when every item is in stock.');
+      } else {
+        if (tierEl.value) tierEl.value = '';
+        box.hidden = true;
+        box.innerHTML = ''; box.dataset.html = '';
+        if (call) call.style.display = '';
+        var why = (o && o.message && (o.message[spRushLang()] || o.message.en)) || '';
+        if (msg) msg.textContent = why || spByoT('quote.rush.callhint', 'Rush is 3 to 5 business days when the blanks are in stock. Tick this and we call you to confirm the date and the price.');
+      }
+      var sum = document.getElementById('spRushSum');
+      if (sum) {
+        var ch = spRushChosen(), b = spRushBase();
+        if (ch && b) {
+          var amt2 = spRushAmount(b);
+          sum.textContent = spByoT('quote.rush.sum', 'Rush adds {amt}. New total {total} before tax.')
+            .replace('{amt}', spRushMoney(amt2)).replace('{total}', spRushMoney(b + amt2));
+          sum.hidden = false;
+        } else { sum.hidden = true; sum.textContent = ''; }
+      }
+    }
+    function spRushPick(tier) {
+      var el = document.getElementById('rushTier');
+      if (el) el.value = tier || '';
+      spRushRender();
+      spApplyRushMode();
+      try { if (typeof spOneSync === 'function' && document.body.classList.contains('sp-onepage')) spOneSync(); } catch (e) {}
+    }
+    window.spRushPick = spRushPick;
+    // Ask the OS what this cart may buy. Debounced, and keyed on the cart so
+    // the same cart is asked once.
+    function spRushRefresh() {
+      var items = [];
+      try { items = (spBuildCheckoutItems() || []).filter(function (it) { return it && it.product_id && (parseInt(it.qty, 10) || 0) > 0; }); } catch (e) { items = []; }
+      var all = [];
+      try { all = (typeof SinghsCart !== 'undefined' && SinghsCart.count() > 0) ? SinghsCart.read().items : []; } catch (e) {}
+      // A row the OS cannot price here (your own garments, a jersey, a sample)
+      // makes the order a request, and a request's rush is a call.
+      var odd = all.some(function (it) { return it && (it.is_byo || it.is_jersey || it.is_sample === true || !it.product_id); });
+      if (!items.length || odd) {
+        _spRush.sig = null; _spRush.seq++;
+        if (_spRush.timer) { clearTimeout(_spRush.timer); _spRush.timer = null; }
+        var had = !!_spRush.offer;
+        _spRush.offer = null;
+        spRushRender();
+        if (had) spApplyRushMode();
+        return;
+      }
+      var lean = items.map(function (it) {
+        return { product_id: it.product_id, variant_id: it.variant_id || null, color_id: it.color_id || null, qty: it.qty,
+                 sizes: it.sizes || {}, placements: it.placements || [], decoration_method: it.decoration_method || null,
+                 placement_methods: it.placement_methods || undefined, neck_tag: it.neck_tag || undefined,
+                 garment_type: it.garment_type || null, design_path: it.design_path || null, placement_designs: it.placement_designs || undefined };
+      });
+      var sig = JSON.stringify(lean);
+      if (sig === _spRush.sig) { spRushRender(); return; }
+      _spRush.sig = sig;
+      if (_spRush.timer) clearTimeout(_spRush.timer);
+      var seq = ++_spRush.seq;
+      _spRush.timer = setTimeout(function () {
+        _spRush.timer = null;
+        fetch(SP_PRICE_CART_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: lean }) })
+          .then(function (r) { return r.json(); })
+          .then(function (j) {
+            if (seq !== _spRush.seq) return;
+            _spRush.offer = (j && j.ok && j.rush && typeof j.rush === 'object') ? j.rush : null;
+            spRushRender(); spApplyRushMode();
+            try { if (typeof spOneSync === 'function' && document.body.classList.contains('sp-onepage')) spOneSync(); } catch (e) {}
+          })
+          .catch(function () {
+            if (seq !== _spRush.seq) return;
+            _spRush.offer = null; _spRush.sig = null;
+            spRushRender(); spApplyRushMode();
+          });
+      }, 450);
+    }
+    window.spRushRefresh = spRushRefresh;
+
+    // A rush the OS cannot sell online is confirmed on a call. So when the
+    // "call me" toggle is on, the Order & Pay button (and the legacy pay
+    // button) disappear, the quote button becomes the rush request, and the
+    // note says we call. A rush bought online changes none of that: the pay
+    // button stays and the charge is on the total.
     function spApplyRushMode() {
-      var on = spRushOn();
+      var on = spRushCallOnly();
       ['orderPayBtn', 'quoteOrderNote', 'quoteCtaDivider', 'payButton'].forEach(function(id) {
         var el = document.getElementById(id);
         if (!el) return;
@@ -3785,22 +3957,31 @@
         else if (btnSpan.dataset._spText != null) { btnSpan.textContent = spByoT('quote.order.quoteinstead', btnSpan.dataset._spText); delete btnSpan.dataset._spText; }
       }
       if (note) {
-        if (on) { if (note.dataset._spText == null) note.dataset._spText = note.textContent; note.textContent = spByoT('quote.rush.note', "Rush orders aren't paid online. Send this and we'll call you at the first chance we get to confirm the date and the price."); }
+        if (on) { if (note.dataset._spText == null) note.dataset._spText = note.textContent; note.textContent = spByoT('quote.rush.note', "Send this and we'll call you at the first chance we get to confirm the rush date and the price."); }
         else if (note.dataset._spText != null) { note.textContent = spByoT('quote.lead.note', note.dataset._spText); delete note.dataset._spText; }
       }
     }
     document.addEventListener('DOMContentLoaded', function () {
       var rush = document.getElementById('rushFlag');
-      if (rush) rush.addEventListener('change', spApplyRushMode);
+      if (rush) rush.addEventListener('change', function () { spApplyRushMode(); try { if (document.body.classList.contains('sp-onepage')) spOneSync(); } catch (e) {} });
+      spRushRender();
       spApplyRushMode();
+      setTimeout(spRushRefresh, 600);
+      // The guided form has no single "cart changed" moment, so the offer is
+      // re-asked on the things that change a cart; the same cart is asked once.
+      var form = document.getElementById('quoteForm');
+      if (form) {
+        form.addEventListener('change', function () { setTimeout(spRushRefresh, 0); });
+        form.addEventListener('click', function () { setTimeout(spRushRefresh, 250); });
+      }
     });
     // The language switcher rewrites every data-i18n node, which would put
     // the original labels back on a rush that is still toggled on.
-    document.addEventListener('sp-lang-change', function () { spApplyRushMode(); });
+    document.addEventListener('sp-lang-change', function () { var b = document.getElementById('spRushOpts'); if (b) b.dataset.html = ''; spRushRender(); spApplyRushMode(); });
 
     function handlePayment() {
-      if (spRushOn()) {
-        alert(spByoT('quote.rush.blocked', "Rush orders aren't paid online - send the request and we'll call you to confirm the date and the price."));
+      if (spRushCallOnly()) {
+        alert(spByoT('quote.rush.blocked', "This rush is confirmed by phone - send the request and we'll call you to confirm the date and the price."));
         spApplyRushMode();
         var q = document.getElementById('quoteInsteadBtn');
         if (q) { q.focus(); q.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
@@ -3996,7 +4177,7 @@
         var rushEl   = document.getElementById('rushFlag');
         var nb = needByEl && /^\d{4}-\d{2}-\d{2}$/.test(needByEl.value || '') ? needByEl.value : null;
         utm.needed_by = nb;
-        utm.is_rush   = !!(rushEl && rushEl.checked);
+        utm.is_rush   = spRushOn();
       } catch (e) {}
 
       // Disable both possible triggers (panel button + bottom order button)
@@ -4068,6 +4249,8 @@
             items:          items,
             size_breakdown: sizeBreakdown,
             deposit_choice: 'full',
+            // The rush being bought, as the tier the page showed. The OS decides.
+            rush:           (spRushChosen() || {}).tier || undefined,
             source_url:     location.href,
             meta:           utm,
             marketing_optin:    spOptins().email,
@@ -4118,6 +4301,9 @@
         }
       }).catch(function(err) {
         restoreBtn();
+        // A rush the OS just refused (stock moved since the page asked): ask
+        // again so the page stops offering it.
+        try { _spRush.sig = null; spRushRefresh(); } catch (e) {}
         alert('We couldn’t start secure checkout: ' + ((err && err.message) || err) +
               '\n\nYou can still submit the form below to request a quote and we’ll send a payment link.');
       });
@@ -7979,6 +8165,13 @@
         items.forEach(function (it, i) { if (_spLcUnit[i] != null) sum += _spLcUnit[i] * spLineQty(it); else if (spLcIsCatalogRow(it)) all = false; });
         total = (sum && all) ? spOneMoney(sum) : '$-';
       }
+      // A rush bought online is on the total, and on its own line below.
+      var _rushPick = spRushChosen(), _rushAmt = 0;
+      if (_rushPick && /\d/.test(total)) {
+        var _base = parseFloat(total.replace(/[^0-9.]/g, ''));
+        _rushAmt = spRushAmount(_base);
+        if (_rushAmt > 0) total = spOneMoney(_base + _rushAmt);
+      }
       var pcsTxt = pcs + ' ' + spLcT('quote.lc.pcs', 'pcs') + ' · ' + spLcT('quote.one.beforetax', 'before tax');
       document.querySelectorAll('.sp-one-total').forEach(function (e) { e.textContent = total; });
       document.querySelectorAll('.sp-one-pcs').forEach(function (e) { e.textContent = pcsTxt; });
@@ -8000,7 +8193,7 @@
         ready = !qHidden && !pHidden && items.length > 0 && /\d/.test(total) &&
           items.every(function (it, i) { return spLcIsCatalogRow(it) && it.is_sample !== true && !!it.color_id && (parseInt(it.qty, 10) || 0) > 0 && spLcHasArt(i, it); }) &&
           !(typeof window.spMinimumProblems === 'function' && window.spMinimumProblems(items).length) &&
-          !(typeof spRushOn === 'function' && spRushOn());
+          !(typeof spRushCallOnly === 'function' && spRushCallOnly());
       } catch (e) { ready = false; }
       document.body.classList.toggle('sp-one-ready', ready);
       var lines = document.querySelector('#spOneTotal .sp-onetotal__lines');
@@ -8013,8 +8206,12 @@
         if (typeof spFreeTeeQualifies === 'function' && spFreeTeeQualifies(items)) {
           html += '<div class="is-free"><span>' + escapeAttr(spLcT('quote.one.freetee', 'Free tee')) + '</span><span>$0.00</span></div>';
         }
+        if (_rushPick && _rushAmt > 0) {
+          html += '<div class="is-rush"><span>' + escapeAttr(spRushOptLabel(_rushPick)) + '</span><span>+' + spOneMoney(_rushAmt) + '</span></div>';
+        }
         lines.innerHTML = html;
       }
+      try { spRushRefresh(); } catch (e) {}
     }
 
     function spOneQuote() {
@@ -10631,7 +10828,10 @@
               // quote builder's `deadline` from needed_by so the rep
               // doesn't re-type.
               needed_by:      fd.get('need_by_date') || null,
-              is_rush:        !!fd.get('is_rush'),
+              is_rush:        !!fd.get('is_rush') || !!(typeof spRushChosen === 'function' && spRushChosen()),
+              // The rush tier picked on the page, when the OS offered one. A
+              // request is not a payment: the shop confirms it on the call.
+              rush_tier:      (typeof spRushChosen === 'function' && spRushChosen() || {}).tier || null,
               // What the customer saw in the single-product customizer.
               customer_mockups: (Array.isArray(window.__spSingleMockups) && window.__spSingleMockups.length) ? window.__spSingleMockups : null
             },

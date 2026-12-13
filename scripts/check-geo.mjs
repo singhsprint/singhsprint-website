@@ -40,7 +40,7 @@ for (const f of ['catalog.html', 'why-us.html', 'jerseys.html', 'shop/index.html
 
 // ── llms.txt says what the site says ──────────────────────────────────────
 const llms = read('llms.txt')
-ok('llms.txt: minimum, turnaround and rush', /Minimum order: 5 pieces/.test(llms) && /5-10 business days/.test(llms) && /3 business days for 25% extra/.test(llms))
+ok('llms.txt: minimum, turnaround and rush', /Minimum order: 5 pieces/.test(llms) && /5-10 business days/.test(llms) && /4 business days for 25% extra or 3 business days for 50% extra/.test(llms))
 ok('llms.txt: hours, phone and address', /Monday to Friday 10am-4pm, Saturday and Sunday 12pm-4pm/.test(llms) && /438-544-3800/.test(llms) && /83 rue Sainte-Anne/.test(llms))
 ok('llms.txt: does not claim screen printing or a carrier', /do not run screen printing/.test(llms) && !/Canpar|Purolator/.test(llms))
 const linked = [...llms.matchAll(/\]\(https:\/\/www\.singhsprint\.com([^)]*)\)/g)].map((m) => m[1] || '/')

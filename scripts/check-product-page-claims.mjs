@@ -67,7 +67,7 @@ console.log('1. the generator states one turnaround, and it is the owner-confirm
   ok('1a the generator says the standard is 5-10 business days',
     /Standard turnaround is 5-10 business days/.test(body), body.slice(0, 90));
   ok('1b and that 3 days is the rush path, not the standard',
-    /rush in 3 days/.test(body) && !/Standard turnaround is 3/.test(body));
+    /3 business days for 50% extra/.test(body) && !/Standard turnaround is 3/.test(body));
   // The figure it replaced, and the one that came with it. 2-3 days was a
   // rush floor faster than the fastest supplier handling window in this
   // file's own table (3 days), so it could not be met even in principle.
@@ -289,7 +289,7 @@ console.log('6. one turnaround standard, in the layer visitors actually see');
   // said 5-10.
   const LANG = read('lang.js');
   const FIGURE = /\d{1,2}\s*(?:-|–|&ndash;|to|à)\s*\d{1,2}\s*(?:business\s+|jours?\s+)?(?:days?|jours?|weeks?|semaines?)|same[-\s]day|jour même/gi;
-  const ALLOWED = /^(?:5\s*(?:–|-|à)\s*10)/;
+  const ALLOWED = /^(?:5\s*(?:–|-|à|to)\s*10)/;
 
   // The one key that may say "same day" is about how fast a QUOTE comes back,
   // not how fast an order ships. Named explicitly so it cannot become a
@@ -303,8 +303,11 @@ console.log('6. one turnaround standard, in the layer visitors actually see');
   // days?". That is the RUSH window, not the standard, and the owner
   // confirmed 2-4 is accurate (2026-11-24). Named explicitly, and only that
   // figure, so a standard-turnaround key cannot hide behind it.
-  const RUSH_WINDOW_KEYS = new Set(['quote.contact.needby.hint', 'quote.contact.rush']);
-  const RUSH_WINDOW = /^2\s*(?:–|-|à)\s*4\b/;
+  //
+  // 2026-12-13: the rush is now 3, 4 or 5 business days and is bought on the
+  // quote page (OS lib/shop/rush), so the window the page names is 3 to 5.
+  const RUSH_WINDOW_KEYS = new Set(['quote.rush.callhint', 'quote.timeline.rush']);
+  const RUSH_WINDOW = /^3\s*(?:–|-|à|to)\s*5\b/;
 
   const offenders = [];
   for (const [, key, body] of entries) {
