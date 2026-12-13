@@ -13,6 +13,8 @@ ok('the email joins the mailing list, and the form says so', /SP_MAILING\.subscr
 ok('checkout carries the code and the tote', /promo_code:\s+\(spTotePayload\(\) \|\| \{\}\)\.code/.test(q) && /promo_tote:\s+\(spTotePayload\(\) \|\| \{\}\)\.tote/.test(q))
 ok('a request carries the code, the email and the tote', /promo_email:/.test(q) && /promo_tote:\s+\(typeof spTotePayload/.test(q))
 ok('the tote uses the same mockup editor', /function spToteCustomize\(\)[\s\S]{0,400}spOpenCustomizer\(/.test(q))
+ok('the tote mocks itself up with the logo on the order, no tap', /function spToteAuto\(\)[\s\S]{0,700}spLogoList\(\)\[0\]/.test(q) && /try \{ spToteAuto\(\); \} catch/.test(q) && /SHOP_COMPOSE_API[\s\S]{0,300}placement: SP_TOTE\.spot/.test(q))
+ok('a logo taken off the tote on purpose is not put back', /if \(t\.logo_cleared\) return;/.test(q) && /logo_cleared: true/.test(q))
 ok('a different order email is caught before paying', /quote\.tote\.emailmismatch/.test(q))
 ok('every tote string has French', (lang.match(/'quote\.tote\.[a-z0-9]+': \{ en: '[^\n]*', fr: '[^\n]+' \}/g) || []).length >= 22)
 ok('the pop-up asks for an email and shows the code', /name="email"[^>]*required/.test(pop) && /sp-op-code/.test(pop) && !/name="phone"/.test(pop))

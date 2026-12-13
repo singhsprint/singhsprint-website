@@ -1240,6 +1240,7 @@ var SP_LANG = (function() {
     'quote.tote.code': { en: 'Code {code} applied', fr: 'Code {code} appliqué' },
     'quote.tote.free': { en: 'Free', fr: 'Gratuit' },
     'quote.tote.placed': { en: 'Placed on your tote', fr: 'Placé sur votre sac' },
+    'quote.tote.baking': { en: 'Making your mockup...', fr: 'Création de votre maquette...' },
     'quote.tote.notplaced': { en: 'Not placed yet', fr: 'Pas encore placé' },
     'quote.tote.adjust': { en: 'Adjust on the tote', fr: 'Ajuster sur le sac' },
     'quote.tote.place': { en: 'Place it on the tote', fr: 'Le placer sur le sac' },
