@@ -3834,6 +3834,27 @@
       return null;
     }
     // ---- the need-by date and the speed (2026-12-13) ----------------------
+    // Québec statutory holidays, by rule (the same eight the OS skips in
+    // lib/orders/holidays): not counted as business days.
+    var _spHol = {};
+    function spHolidays(y) {
+      if (_spHol[y]) return _spHol[y];
+      var k = function (dt) { return dt.getFullYear() + '-' + (dt.getMonth() + 1) + '-' + dt.getDate(); };
+      var a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+      var g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), kk = c % 4;
+      var l = (32 + 2 * e + 2 * i - h - kk) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+      var easter = new Date(y, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1);
+      var goodFriday = new Date(easter.getFullYear(), easter.getMonth(), easter.getDate() - 2);
+      var may24 = new Date(y, 4, 24), patriotes = new Date(y, 4, 24 - ((may24.getDay() + 6) % 7));
+      var nthMon = function (mo, n) { var first = new Date(y, mo, 1).getDay(); return new Date(y, mo, 1 + ((8 - first) % 7) + (n - 1) * 7); };
+      var set = {};
+      [new Date(y, 0, 1), goodFriday, patriotes, new Date(y, 5, 24), new Date(y, 6, 1), nthMon(8, 1), nthMon(9, 2), new Date(y, 11, 25)].forEach(function (dt) { set[k(dt)] = 1; });
+      return (_spHol[y] = set);
+    }
+    function spIsHoliday(dt) {
+      return !!spHolidays(dt.getFullYear())[dt.getFullYear() + '-' + (dt.getMonth() + 1) + '-' + dt.getDate()];
+    }
+    window.spIsHoliday = spIsHoliday;
     // Business days from today up to and including the date asked for.
     function spNeedBy() {
       var el = document.getElementById('needByDate');
@@ -3843,7 +3864,7 @@
       if (isNaN(d.getTime())) return null;
       var t = new Date(); t.setHours(0, 0, 0, 0);
       var n = 0, c = new Date(t.getTime());
-      while (c < d && n < 400) { c.setDate(c.getDate() + 1); var w = c.getDay(); if (w !== 0 && w !== 6) n++; }
+      while (c < d && n < 400) { c.setDate(c.getDate() + 1); var w = c.getDay(); if (w !== 0 && w !== 6 && !spIsHoliday(c)) n++; }
       var label = v;
       try { label = d.toLocaleDateString(spRushLang() === 'fr' ? 'fr-CA' : 'en-CA', { weekday: 'short', month: 'short', day: 'numeric' }); } catch (e) {}
       return { key: v, days: d < t ? -1 : n, label: label };
