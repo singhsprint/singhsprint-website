@@ -8303,9 +8303,47 @@
         }).catch(function () {});
       } catch (e) {}
     }
+    // The tote mocks itself up (owner, 2026-12-13): it takes whatever logo is
+    // on the order and bakes the mockup at the standard spot, with no tap.
+    // "Adjust on the tote" is still there to move or resize it. A logo the
+    // customer took off the tote on purpose is not put back.
+    var _spToteBaking = false, _spToteBakeTried = {};
+    function spToteAuto() {
+      var t = spToteState();
+      if (!t || _spToteBusy || _spToteBaking) return;
+      var d = spToteDesign(t);
+      if (!d) {
+        if (t.logo_cleared) return;
+        var l = spLogoList()[0];
+        if (!l) return;
+        if (l.path) { spToteSetDesign(l); d = spToteDesign(); }
+        else if (l.file) { spToteUpload(l.file); return; }
+        else return;
+      }
+      if (!d || (t.mockups && t.mockups.length) || _spToteBakeTried[d.path]) return;
+      _spToteBaking = true;
+      var box = spDefaultBox(SP_TOTE.spot);
+      fetch(SHOP_COMPOSE_API, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ color_id: SP_TOTE.color_id, placement: SP_TOTE.spot, design_path: d.path, design_url: d.signed_url || null,
+                               box: box, remove_bg: false, remove_bg_color: null,
+                               session_id: (typeof SINGHS_CART_ID !== 'undefined') ? SINGHS_CART_ID : null })
+      }).then(function (r) { return r.json(); }).then(function (j) {
+        _spToteBaking = false;
+        var now = spToteDesign();
+        // Only keep it if the tote still has this logo and nobody placed it by hand meanwhile.
+        if (!j || !j.mockup_url) _spToteBakeTried[d.path] = 1;   // a failed bake is not retried in a loop
+        if (j && j.mockup_url && now && now.path === d.path && !((spToteState() || {}).mockups || []).length) {
+          var b = {}; b[SP_TOTE.spot] = box;
+          spToteSave({ mockups: [{ placement: SP_TOTE.spot, url: j.mockup_url }], design_boxes: b });
+        }
+        spToteRender();
+      }).catch(function () { _spToteBaking = false; _spToteBakeTried[d.path] = 1; spToteRender(); });
+    }
     function spToteRender() {
       var host = document.getElementById('spToteCard');
       if (!host) return;
+      try { spToteAuto(); } catch (e) {}
       var t = spToteState();
       var hasItems = false;
       try { hasItems = (SinghsCart.read().items || []).some(spLcIsCatalogRow); } catch (e) {}
@@ -8337,7 +8375,7 @@
       } else if (d) {
         logoHtml = '<div class="sp-tote__logo"><span class="sp-ol__thumb">' + spOneLogoThumb(d) + '</span>' +
           '<span class="lc-same__txt"><strong>' + escapeAttr(d.filename || 'logo') + '</strong>' +
-          '<span>' + escapeAttr(mock ? spToteT('quote.tote.placed', 'Placed on your tote') : spToteT('quote.tote.notplaced', 'Not placed yet')) + '</span></span></div>' +
+          '<span>' + escapeAttr(mock ? spToteT('quote.tote.placed', 'Placed on your tote') : (_spToteBaking ? spToteT('quote.tote.baking', 'Making your mockup...') : spToteT('quote.tote.notplaced', 'Not placed yet'))) + '</span></span></div>' +
           '<div class="sp-tote__acts">' +
             '<button type="button" class="sp-tote__go" onclick="spToteCustomize()">' + escapeAttr(mock ? spToteT('quote.tote.adjust', 'Adjust on the tote') : spToteT('quote.tote.place', 'Place it on the tote')) + '</button>' +
             '<button type="button" class="sp-tote__link" onclick="spToteClearLogo()">' + escapeAttr(spToteT('quote.tote.change', 'Use a different logo')) + '</button>' +
@@ -8392,7 +8430,7 @@
         .catch(function () { _spToteBusy = false; _spToteErr = spToteT('quote.tote.fail', 'That did not work. Try again in a moment.'); spToteRender(); });
     }
     function spToteSetDesign(d) {
-      spToteSave({ design: { path: d.path, signed_url: d.signed_url || '', filename: d.filename || 'logo', mime: d.mime || '' }, mockups: [], design_boxes: null });
+      spToteSave({ design: { path: d.path, signed_url: d.signed_url || '', filename: d.filename || 'logo', mime: d.mime || '' }, mockups: [], design_boxes: null, logo_cleared: false });
     }
     // A logo already on the order. One still uploading is sent up first.
     function spToteUse(n) {
@@ -8416,7 +8454,7 @@
         spToteRender();
       });
     }
-    function spToteClearLogo() { _spToteFile = null; spToteSave({ design: null, mockups: [], design_boxes: null }); spToteRender(); }
+    function spToteClearLogo() { _spToteFile = null; spToteSave({ design: null, mockups: [], design_boxes: null, logo_cleared: true }); spToteRender(); }
     function spToteRemove() { _spToteFile = null; _spToteErr = ''; try { localStorage.removeItem('sp_tote_claim'); } catch (e) {} spToteSave(null); spToteRender(); }
     document.addEventListener('sp-tote-claim', function () { try { spToteRender(); } catch (e) {} });
     // The same mockup editor as a cart item, on the tote.
