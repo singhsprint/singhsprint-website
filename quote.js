@@ -3872,9 +3872,11 @@
       try { label = d.toLocaleDateString(spRushLang() === 'fr' ? 'fr-CA' : 'en-CA', { weekday: 'short', month: 'short', day: 'numeric' }); } catch (e) {}
       return { key: v, days: d < t ? -1 : n, label: label };
     }
-    // Standard is promised at "5 to 10 business days", so a date is only
-    // safe on Standard when it is ten or more business days out.
-    var SP_STANDARD_DAYS = 10;
+    // Standard is promised at "5 to 10 business days". A date five or more
+    // business days out is fine on Standard and is never charged rush (owner,
+    // 2026-12-14: "its within 5-10, so it shouldnt charge rush"). Only a date
+    // sooner than five picks a rush.
+    var SP_STANDARD_DAYS = 5;
     // The slowest speed that still makes the date; the fastest when none does.
     function spRushForDate(o, need) {
       if (need.days >= SP_STANDARD_DAYS) return { tier: '', fits: true };
