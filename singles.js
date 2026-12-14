@@ -783,7 +783,7 @@
     if (pn) {
       var s = cfg() || {};
       pn.innerHTML = '<span class="sps-panel__pill">' + esc(L('q.panel.pill')) + '</span><h3>' + esc(L('q.panel.h', { d: leadIn() })) + '</h3>' +
-        '<ol><li>' + esc(L('q.panel.1')) + '</li><li>' + esc(L('q.panel.2', { f: money(s.print_ready_fee || 0) })) + '</li><li>' + esc(L('q.panel.3', { d: leadIn() })) + '</li></ol>' +
+        '<ol><li>' + esc(L('q.panel.1')) + '</li><li>' + esc(L('q.panel.3', { d: leadIn() })) + '</li></ol>' +
         '<small>' + esc(L('q.panel.foot')) + '</small>';
     }
   }

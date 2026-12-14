@@ -1575,21 +1575,6 @@
         renderDmczPreview();
       });
     });
-    // Singles: "make my file print-ready", once per design.
-    var _sgl = dmSingleNow();
-    if (_sgl) {
-      var _fee = Number((spSinglesNow() || {}).print_ready_fee || 0);
-      if (_fee > 0) {
-        var pr = document.createElement('label');
-        pr.className = 'dmcz__single-pr';
-        pr.setAttribute('style', 'display:flex;gap:10px;align-items:flex-start;border:1px solid #e3e0d8;border-radius:12px;padding:10px 12px;margin-top:10px;cursor:pointer;font-size:.9rem');
-        pr.innerHTML = '<input type="checkbox" data-single-pr' + (_dmczState.printReady ? ' checked' : '') + ' style="margin-top:3px"/>' +
-          '<span>' + esc((t('cat.detail.single.pr') || 'Make my file print-ready +${f}').replace('{f}', _fee.toFixed(2))) +
-          '<small style="display:block;color:#666;font-size:.78rem;margin-top:2px">' + esc(t('cat.detail.single.prsub') || 'We bring your file up to 1200 dpi and colour-correct it for the highest quality print.') + '</small></span>';
-        host.appendChild(pr);
-        pr.querySelector('input').addEventListener('change', function (e) { _dmczState.printReady = !!e.target.checked; });
-      }
-    }
     dmczRenderContactAsk();
   }
 
