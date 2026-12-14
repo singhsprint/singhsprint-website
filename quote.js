@@ -5290,10 +5290,8 @@
               });
               var n = (res.mockups && res.mockups.length) || 0;
               var b = document.getElementById('spCartCzBtn-' + idx);
-              if (b) {
-                b.textContent = n ? '✓ Mockup ready · edit' : 'Customize';
-                if (n) { b.style.background = '#143a14'; b.style.color = '#9dff9d'; }
-              }
+              // The mockup is on the card now: the button goes with it.
+              if (b && n && b.parentNode) b.parentNode.removeChild(b);
               // Swap the cart row thumbnail to the baked front mockup so the
               // customer sees their design right on the item, inline.
               if (n) {
@@ -7776,7 +7774,9 @@
         '        <div class="lc-sec lc-art">' +
         '          <div class="lc-sec__h"><span>' + escapeAttr(spLcT('quote.one.logo.sec', 'Logo')) + '</span></div>' +
         _same + parts.uploads +
-        (hasArt ? '<button type="button" id="spCartCzBtn-' + idx + '" class="lc-czbtn' + (spCartHasMockup(it) ? ' is-ready' : '') + '" onclick="spLaunchCartCustomizer(' + idx + ')">' + (spCartHasMockup(it) ? escapeAttr(spLcT('quote.lc.mockupready', '✓ Mockup ready · edit')) : escapeAttr(spLcT('quote.lc.preview', 'Preview my logo on it'))) + '</button>' : '') +
+        // No button once the mockup exists (owner, 2026-12-14): the "Customize"
+        // button on each logo row reopens the editor on that placement.
+        (hasArt && !spCartHasMockup(it) ? '<button type="button" id="spCartCzBtn-' + idx + '" class="lc-czbtn" onclick="spLaunchCartCustomizer(' + idx + ')">' + escapeAttr(spLcT('quote.lc.preview', 'Preview my logo on it')) + '</button>' : '') +
         '        </div>' +
         '        <div class="lc-sec lc-specs" id="ci-specs-' + idx + '">' + spLcSpecsHtml(_spRowProducts[it.product_id]) + '</div>' +
         '    </div>' +
@@ -9393,11 +9393,24 @@
     // the persisted design path/url + the stored 0–1 box — no re-upload. On ANY
     // failure we leave the design data intact so the artwork never disappears;
     // we just keep the old thumbnail (or the new bare garment) until next edit.
-    function spRecolorMockups(idx, newColorId) {
+    var _spRecolorSeq = {};
+    function spRecolorMockups(idx, newColorId, _retry) {
       var it = (SinghsCart.read().items || [])[idx];
       if (!it || !newColorId) return;
+      // Latest pick wins: an answer for a colour picked earlier is dropped.
+      var seq = _retry ? _spRecolorSeq[idx] : (_spRecolorSeq[idx] = (_spRecolorSeq[idx] || 0) + 1);
+      // The old colour's mockup must not stay up beside the new colour's name
+      // (2026-12-14). The artwork stays attached; only the pictures go, and the
+      // card offers "Preview my logo on it" again.
+      function dropStale() {
+        var cur = (SinghsCart.read().items || [])[idx];
+        if (!cur || cur.color_id !== newColorId || !spCartHasMockup(cur)) return;
+        SinghsCart.updateSilent(idx, { mockups: [] });
+        if (_spInlineIdx === idx) { try { spShowInlineMockups([]); } catch (e) {} }
+        if (typeof renderCartList === 'function') renderCartList();
+      }
       var hasArt = (it.placement_designs && Object.keys(it.placement_designs).length) || it.design_path;
-      if (!hasArt || !it.design_boxes) return;
+      if (!hasArt || !it.design_boxes) { dropStale(); return; }
       var placements = (Array.isArray(it.placements) && it.placements.length) ? it.placements.slice() : ['center-chest'];
       // The inside-neck tag is deliberately kept OUT of it.placements so the
       // engine never bills it as a print side — the neck_tag flag carries it.
@@ -9454,11 +9467,18 @@
         jobs.push(job);
       });
 
-      if (!jobs.length) { if (thumb) thumb.style.opacity = ''; return; }
+      if (!jobs.length) { if (thumb) thumb.style.opacity = ''; dropStale(); return; }
+      function undim() { var t2 = document.getElementById('ci-img-' + idx); if (t2) t2.style.opacity = ''; if (thumb) thumb.style.opacity = ''; }
 
       Promise.all(jobs).then(function(results) {
-        if (thumb) thumb.style.opacity = '';
+        if (_spRecolorSeq[idx] !== seq) return;   // a newer colour is on its way
+        undim();
         var newMockups = results.filter(Boolean);
+        // Every spot or none: a half set would show one side in the old colour.
+        if (newMockups.length !== jobs.length) {
+          if (!_retry) { spRecolorMockups(idx, newColorId, true); return; }
+          dropStale(); return;
+        }
         // Only overwrite mockups when at least one placement re-composed
         // successfully — otherwise keep the design + old thumbnail intact.
         if (newMockups.length) {
@@ -9468,8 +9488,10 @@
           if (typeof renderCartList === 'function') renderCartList();
         }
       }).catch(function() {
-        if (thumb) thumb.style.opacity = '';
+        if (_spRecolorSeq[idx] !== seq) return;
+        undim();
         // Never clear the design on failure — leave everything attached.
+        dropStale();
       });
     }
 

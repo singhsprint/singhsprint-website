@@ -1216,6 +1216,9 @@
     renderDmczMethods();
     renderDmczPlacements();
     renderDmczUploads();
+    // Embroidery can drop a spot (full back, oversized). The stage kept
+    // showing that spot's side and artwork until the next colour change.
+    try { renderDmczPreview(); } catch (e) {}
     refreshDmczPrice();
     dmczLoadDeltas();  // embroidery vs dtf can carry different placement deltas
   }
