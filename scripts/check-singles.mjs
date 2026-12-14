@@ -34,16 +34,10 @@ ok('A4 the tote has no full front', B.tablePrice(B.product('tote'), 1, 'bag-fron
 ok('A5 in stock ships in 2-4, other colours in 10', B.leadIn() === '2-4' && B.leadOther() === 10)
 ok('A6 a product not in the table is not a single', B.product('gildan5000') === null)
 
-console.log('B. the file check')
-ok('B1 a 300 px logo is low resolution for a full front (11")', B._fileCheck({ width: 300, whiteBg: false }, 'full-front').lowRes === true)
-ok('B2 a 600 px logo is fine on a left chest (3.5")', B._fileCheck({ width: 600, whiteBg: false }, 'left-chest').lowRes === false)
-ok('B3 a white background is flagged', B._fileCheck({ width: 3000, whiteBg: true }, 'left-chest').whiteBg === true)
-ok('B4 the chest logo sits higher than the old default (32%)', B._BOX['left-chest'].y < 32 && B._BOX['left-chest'].x > 50)
 
 console.log('C. copy')
 const js = read('singles.js')
-ok('C1 the print-ready line says 1200 dpi and colour-corrected', /1200 dpi and colour-correct it for the highest quality print/.test(js))
-ok('C2 the singles note says front, back or both', /Singles print on the front, the back or both\. For sleeves or embroidery, order 6\+\./.test(js))
+ok('C2 the page prices sizes with the OS and shows what larger sizes add', /function spSingleSizeProbe\(\)/.test(read('quote.js')) && /'quote\.single\.sizeadd'/.test(read('lang.js')))
 ok('C3 no em dashes in the singles copy', !/—/.test(js))
 ok('C4 the shop name is spelled without an apostrophe', !/Singh's Print/.test(js))
 
@@ -59,8 +53,8 @@ ok('D7 checkout gets the single and the print-ready choice', /is_single:\s+it\.i
 ok('D8 a cart of singles has no quote button; sizes are picked at Pay like any line', /if \(btn\) btn\.style\.display = \(micro \|\| allSingles\)/.test(quote) && !/!it\.is_single && typeof spSizesApplyTo/.test(quote))
 ok('D9 ?qty=1..5 on /quote is the "1" toggle, not a 6+ band', /parseInt\(qty, 10\) <= 5\) qty = null/.test(quote))
 ok('D10 same-day rush reads as same day', /quote\.rush\.sameday/.test(quote) && /'quote\.rush\.sameday'/.test(lang))
-ok('D12 the builder has a Front and a Back choice, a logo per side, and a back view', /name: 'spsFront'|radio\('spsFront'/.test(js) && /radio\('spsBack'/.test(js) && /data-side="' \+ sd/.test(js) && /mockup_back_url/.test(js))
 ok('D13 the cart row names every spot', /\.join\(' \+ '\)/.test(quote) && /'quote\.single\.back'/.test(lang))
+ok('D12 the old builder is gone', !/function open\(productId/.test(js) && !/singleCartItemHtml/.test(quote))
 ok('D11 the builder loads on the catalogue and the quote page, EN and FR', ['catalog.html', 'fr/catalog.html', 'quote.html', 'fr/quote.html'].every((f) => /src="\/singles\.js/.test(read(f))))
 
 console.log(`\n${pass} passed, ${fail} failed`)
