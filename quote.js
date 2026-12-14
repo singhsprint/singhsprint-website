@@ -5118,35 +5118,6 @@
       }
     }
 
-    // Render baked mockups inline on the page (in the right panel) so the
-    // customer sees their design on the garment without re-opening the modal.
-    // Which cart row the "Your mockup" card is showing (-1: none / the
-    // single-product flow), so a colour change can redraw it.
-    var _spInlineIdx = -1;
-    function spShowInlineMockups(mockups, onEdit) {
-      var host = document.getElementById('spInlinePreview');
-      if (!host) return;
-      if (!mockups || !mockups.length) { host.style.display = 'none'; host.innerHTML = ''; return; }
-      function lbl(p) { return (placementPresets[p] && placementPresets[p].label) || p; }
-      var imgs = mockups.map(function(m) {
-        return '<figure style="margin:0;flex:1;min-width:120px;max-width:200px">' +
-          '<img src="' + m.url + '" alt="' + lbl(m.placement) + ' mockup" class="sp-zoomable" onclick="spZoom(this.src)" style="width:100%;border-radius:10px;border:1px solid #eee;background:#fff;display:block"/>' +
-          '<figcaption style="font-size:.7rem;color:#888;text-align:center;margin-top:5px;font-weight:600">' + lbl(m.placement) + '</figcaption>' +
-        '</figure>';
-      }).join('');
-      host.innerHTML =
-        '<div style="background:#fff;border:1px solid #e8e8e8;border-radius:16px;padding:16px 16px 14px;box-shadow:0 2px 12px rgba(0,0,0,.05)">' +
-          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px">' +
-            '<div style="display:flex;align-items:center;gap:7px;font-weight:700;font-size:.85rem;color:#1a1a1a"><span style="width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.18)"></span>Your mockup</div>' +
-            '<button type="button" id="spInlineEdit" style="background:transparent;border:1px solid #d8d8d8;border-radius:50px;padding:6px 13px;font-size:.76rem;font-weight:700;cursor:pointer;color:#1a1a1a">Edit</button>' +
-          '</div>' +
-          '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">' + imgs + '</div>' +
-        '</div>';
-      host.style.display = 'block';
-      var eb = document.getElementById('spInlineEdit');
-      if (eb) eb.onclick = (typeof onEdit === 'function') ? onEdit : function() {};
-    }
-
     // ---- Single-product wiring -------------------------------------------
     function spSingleColor() {
       var cidEl = document.getElementById('catalogColorId');
@@ -5191,7 +5162,6 @@
           window.__spSingleBgKey     = res.bgKey;
           window.__spSingleDesign    = res.design || null;
           spMarkCustomized(res.mockups);
-          spShowInlineMockups(res.mockups, spLaunchSingleCustomizer);
         }
       });
     }
@@ -5300,8 +5270,6 @@
                 if (thumb && front) { thumb.src = front.url; thumb.style.objectFit = 'contain'; thumb.style.background = '#fff'; }
               }
               // Show the inline preview panel + reflect on the primary button.
-              _spInlineIdx = idx;
-              spShowInlineMockups(res.mockups, function() { spLaunchCartCustomizer(idx); });
               spMarkCustomized(res.mockups);
             }
           });
@@ -9406,7 +9374,6 @@
         var cur = (SinghsCart.read().items || [])[idx];
         if (!cur || cur.color_id !== newColorId || !spCartHasMockup(cur)) return;
         SinghsCart.updateSilent(idx, { mockups: [] });
-        if (_spInlineIdx === idx) { try { spShowInlineMockups([]); } catch (e) {} }
         if (typeof renderCartList === 'function') renderCartList();
       }
       var hasArt = (it.placement_designs && Object.keys(it.placement_designs).length) || it.design_path;
@@ -9483,8 +9450,6 @@
         // successfully — otherwise keep the design + old thumbnail intact.
         if (newMockups.length) {
           SinghsCart.updateSilent(idx, { mockups: newMockups });
-          // The "Your mockup" card kept the old colour (2026-12-13).
-          if (_spInlineIdx === idx) { try { spShowInlineMockups(newMockups, function () { spLaunchCartCustomizer(idx); }); } catch (e) {} }
           if (typeof renderCartList === 'function') renderCartList();
         }
       }).catch(function() {
@@ -9748,8 +9713,6 @@
       if (_spLcCount !== null) _spLcCount = Math.max(0, _spLcCount - 1);
       spLcClosePanel();
       _spLcUnit = {}; _spLcNextTxt = {}; _spOfferKept = {};
-      if (_spInlineIdx === idx) { _spInlineIdx = -1; try { spShowInlineMockups([]); } catch (e) {} }
-      else if (_spInlineIdx > idx) _spInlineIdx--;
       SinghsCart.remove(idx);
       spRecalcShippingIfStale();
     }

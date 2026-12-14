@@ -754,7 +754,7 @@
              mockup card, etc.) gets explicitly hidden so we don't
              leak marketing copy into the form flow. */
       .mockup-panel{display:contents !important}
-      .mockup-panel > :not(#livePriceStrip):not(#shippingEstimateCard):not(#spInlinePreview){
+      .mockup-panel > :not(#livePriceStrip):not(#shippingEstimateCard){
         display:none !important;
       }
 
