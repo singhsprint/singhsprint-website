@@ -287,7 +287,6 @@
     var singles = !!spSinglesNow();
     // The 1 rung is the single (or, singles off, the sample); 2 is singles only.
     try { document.querySelectorAll('.qty-tier[data-qty="1"]').forEach(function (b) { var v = on || singles; b.hidden = !v; b.style.display = v ? '' : 'none'; b.textContent = singles ? '1' : ((typeof SP_LANG !== 'undefined' && SP_LANG.t && SP_LANG.t('cat.qty.sample')) || 'Sample'); if (singles) b.removeAttribute('data-i18n'); }); } catch (_) {}
-    try { document.querySelectorAll('.qty-tier[data-qty="2"]').forEach(function (b) { b.hidden = !singles; b.style.display = singles ? '' : 'none'; }); } catch (_) {}
     // "From 1 piece on in-stock Comfort Colors · 6 on everything else"
     try {
       var tr0 = (typeof SP_LANG !== 'undefined' && SP_LANG.t) ? SP_LANG.t : null;
@@ -4346,7 +4345,7 @@
   // The 500 stop is gone: nothing gets cheaper past 300.
   // 2026-12-09: 6-11 / 12-23 / 24-49 / 50-99 / 100-149 / 150-199 / 200+.
   // 2026-12-14: 1 and 2 are the singles rungs (2 shows the 2-5 price).
-  const QTY_TIERS = [1, 2, 6, 12, 24, 50, 100, 150, 200];
+  const QTY_TIERS = [1, 6, 12, 50, 100];   // owner, 2026-12-14: five buttons; Custom covers the rest
   let _qtyDebounce = null;
 
   // Retained as a no-op: the slider is gone, but a browser holding a cached
@@ -4386,7 +4385,9 @@
     // on the tier it actually prices at (largest tier <= n), which is the
     // same rule hitToProduct() uses to resolve the price - so the highlight
     // can never disagree with the number on the card.
-    const active = QTY_TIERS.filter(t => t <= n).pop() || QTY_TIERS[0];
+    // A button lights up only for its own number, and 100+ for 100 and up.
+    // Anything else (2-5, 24, 75...) is in the Custom box and no button lights.
+    const active = n >= 100 ? 100 : (QTY_TIERS.indexOf(n) >= 0 ? n : -1);
     document.querySelectorAll('.qty-tier').forEach(b => {
       b.setAttribute('aria-pressed', String(parseInt(b.dataset.qty, 10) === active));
     });
