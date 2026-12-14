@@ -696,7 +696,7 @@
         var b = e.target.closest && e.target.closest('[data-spsq]');
         if (b) setQuoteMode(b.getAttribute('data-spsq'));
       });
-      // Tiles: in "1", an eligible tile opens the builder; any other does nothing.
+      // Tiles: in "1", an eligible tile opens that product's normal window; any other does nothing.
       group.addEventListener('click', function (e) {
         if (Q.mode !== '1') return;
         var tile = e.target.closest && e.target.closest('.product-option');
@@ -704,11 +704,8 @@
         e.preventDefault(); e.stopPropagation();
         var sp = productForGarment(TILE_GARMENT[tile.getAttribute('data-garment')] || '');
         if (!sp || tile.getAttribute('data-value') === 'Other') return;
-        open(sp.product_id, {
-          qty: quoteQtyParam() || 1,
-          onBulk: function () { setQuoteMode('6'); },
-          onAdded: function () { try { if (typeof window.spCartRefresh === 'function') window.spCartRefresh(); } catch (x) {} }
-        });
+        // The product's normal window, on the catalogue, at this quantity.
+        location.href = (lang() === 'fr' ? '/fr/catalog' : '/catalog') + '?qty=' + (quoteQtyParam() || 1) + '&open=' + encodeURIComponent(sp.product_id);
       }, true);
     }
     var panelHost = document.querySelector('.mockup-panel');
@@ -726,7 +723,7 @@
     document.body.classList.toggle('sp-singles-mode', one);
     document.querySelectorAll('[data-spsq]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-spsq') === Q.mode)); });
     var help = document.getElementById('spsqHelp');
-    if (help) { help.hidden = !one; help.textContent = L('q.helper', { d: leadIn() }); }
+    if (help) { help.hidden = true; help.textContent = ''; }   // owner, 2026-12-14: no subtext
     // Hero and step label. lang.js re-fills every [data-i18n] node, so the key
     // itself is swapped (lang.js carries the singles keys) and swapped back.
     [['.page-header h1', 'quote.singles.h1', 'q.h1'], ['.page-header > p:not(.page-header__short)', 'quote.singles.sub', 'q.sub'], ['[data-step-label="3"]', 'quote.singles.step2', 'q.step2']].forEach(function (x) {

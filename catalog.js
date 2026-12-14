@@ -127,6 +127,8 @@
       // turn the sample beside it into 26, and a second identical sample is
       // still one sample.
       (it && it.is_sample === true) ? 'sample' : '',
+      // A single (1-5) carries its own price: never merged into another line.
+      (it && it.is_single === true) ? 'single:' + Date.now() + ':' + Math.random() : '',
       // A mixed line is also WHICH spot is stitched: left chest stitched with
       // a printed back is not the same garment as the reverse.
       (m === 'mixed' && it.placement_methods && typeof it.placement_methods === 'object')
@@ -752,6 +754,7 @@
     return ['left-chest', 'center-chest'].filter(function (p) { return pl.indexOf(p) >= 0; })[0] || '';
   }
   function dmczOfferFits() {
+    if (dmSingleNow()) return false;   // a single is printed only
     return _dmczState.method === 'DTG' && !dmczEmbroideryOnly(_detailProduct) && !!dmczOfferSpot();
   }
   // The spot that is stitched right now, or ''.
@@ -993,8 +996,82 @@
       return v.method === 'embroidery' || !!v.param;
     } catch (_) { return false; }
   }
+  // ── Singles in the product window (owner, 2026-12-14) ──────────────────
+  // Under 6 pieces a singles blank opens in this same window: qty down to 1,
+  // DTG, a front and/or a back, the flat singles price. The colours we keep
+  // on hand say "ready in 2-4 business days"; every other colour keeps the
+  // regular wording. No separate builder.
+  function dmSingleCfg(p) {
+    var s = spSinglesNow();
+    if (!s || !p || !Array.isArray(s.products)) return null;
+    for (var i = 0; i < s.products.length; i++) if (s.products[i].product_id === String(p.product_id)) return s.products[i];
+    return null;
+  }
+  function dmSingleQty() {
+    try { if (_dmMulti) return dmMultiTotal(); } catch (_) {}
+    return dmczCurrentQty();
+  }
+  /** The singles entry when the window is a single right now, else null. */
+  function dmSingleNow() {
+    var sp = dmSingleCfg(_detailProduct);
+    if (!sp) return null;
+    var s = spSinglesNow() || {}, n = dmSingleQty();
+    if (!(n >= 1 && n <= (Number(s.max_qty) || 5))) return null;
+    if (_dmczState && _dmczState.method === 'Embroidery') return null;
+    return sp;
+  }
+  function dmSingleSpots(sp) {
+    var s = spSinglesNow() || {}, area = (sp && sp.print_area) || 'chest';
+    return {
+      fronts: (s.placements && s.placements[area]) || (area === 'tote' ? ['bag-front'] : ['left-chest', 'full-front']),
+      backs: (s.back_placements && s.back_placements[area]) || (area === 'tote' ? [] : ['back-top', 'back-across', 'back-full'])
+    };
+  }
+  function dmSingleAllowed(sp, pid) {
+    var sp2 = dmSingleSpots(sp);
+    return sp2.fronts.indexOf(pid) >= 0 || sp2.backs.indexOf(pid) >= 0;
+  }
+  function dmSingleInStock(sp, colorId) { return !!(sp && (sp.in_stock_color_ids || []).indexOf(colorId) >= 0); }
+  function dmSingleLead() {
+    var s = spSinglesNow() || {};
+    var a = Number(s.lead_days_in_stock_min) || Number(s.lead_days_in_stock) || 2, b = Number(s.lead_days_in_stock) || 4;
+    return a < b ? a + '-' + b : String(b);
+  }
+  /** Per piece, from the singles table (the OS prices it again at checkout). */
+  function dmSingleUnit(sp, n, pls) {
+    var s = spSinglesNow() || {}, sp2 = dmSingleSpots(sp);
+    var hasFront = pls.some(function (x) { return sp2.fronts.indexOf(x) >= 0; });
+    var back = pls.filter(function (x) { return sp2.backs.indexOf(x) >= 0; })[0];
+    var base = n <= 1 ? Number(sp.price_1) : Number(sp.price_2_5);
+    var ff = pls.indexOf('full-front') >= 0 ? Number(s.full_front_add || 0) : 0;
+    var bk = (hasFront && back && s.back_adds) ? Number(s.back_adds[back] || 0) : 0;
+    return Math.round((base + ff + bk) * 100) / 100;
+  }
+  /** One is a Sample only on products that are not singles. */
+  function dmSampleOk() { return spSamplesOnNow() && !dmSingleCfg(_detailProduct); }
+  // Entering or leaving singles: drop spots a single cannot print and repaint.
+  var _dmSingleWas = null;
+  function dmSingleSync() {
+    var sp = dmSingleNow(), key = sp ? sp.product_id : '';
+    if (sp) {
+      var keep = _dmczState.placements.filter(function (pid) { return dmSingleAllowed(sp, pid); });
+      if (keep.length !== _dmczState.placements.length) {
+        _dmczState.placements.forEach(function (pid) { if (keep.indexOf(pid) < 0) { delete _dmczState.uploads[pid]; delete _dmczState.boxes[pid]; } });
+        _dmczState.placements = keep.length ? keep : [dmSingleSpots(sp).fronts[0]];
+        _dmczState.activePreview = null;
+        _dmSingleWas = null;   // force the repaint below
+      }
+      _dmczState.embSpot = '';
+    }
+    if (key === _dmSingleWas) return;
+    _dmSingleWas = key;
+    try { renderDmczPlacements(); renderDmczUploads(); renderDmczPreview(); } catch (_) {}
+  }
+
   function dmczMinLineQty(p) {
     if (!p) return 2;
+    // A singles blank printed (not stitched) goes down to one piece.
+    if (dmSingleCfg(p) && !dmczIsEmbroideredWindow(p)) return 1;
     var emb = dmczIsEmbroideredWindow(p);
     var min = emb ? (window.SP_MIN_EMBROIDERED || 12) : (window.SP_MIN_PRINTED || 6);
     var inCart = 0;
@@ -1022,6 +1099,7 @@
     };
     _dmczNeckTagPerUnit = null;
     _dmczRunNote = null;
+    _dmSingleWas = null;   // a new window paints its singles state afresh
     dmczSetAddBlocked(false);   // a refusal on the last product must not follow this one
     // Opening any product is a fresh, unlocked session. spApplySharedDesign
     // re-arms the lock ~700ms later when the modal was opened from a share.
@@ -1231,10 +1309,27 @@
     var html = groups.map(function(g){
       var ids = g.ids.filter(function(pid){ return !(emb && EMB_DISALLOWED[pid]); });
       if (!ids.length) return '';
+      var _sgl = dmSingleNow();
       var chips = ids.map(function(pid){
         var pre = DMCZ_placementPresets[pid] || { label: pid, desc: '' };
         var desc = (emb && EMB_PLACEMENT_DESC[pid]) || pre.desc || '';
         var on = _dmczState.placements.indexOf(pid) >= 0;
+        if (_sgl && !dmSingleAllowed(_sgl, pid)) {
+          return '<button type="button" class="dmcz__chip is-blocked" data-pid="' + pid + '" aria-pressed="false" disabled aria-disabled="true">' +
+                 '<span class="dmcz__chip-name">' + pre.label + '</span>' +
+                 '<span class="dmcz__chip-desc">' + (tE('cat.detail.single.six') || 'From 6 pieces') + '</span>' +
+                 '</button>';
+        }
+        if (_sgl) {
+          // The singles add, not the 6+ engine's delta.
+          var _sgFront = dmSingleSpots(_sgl).fronts, _sgBacks = dmSingleSpots(_sgl).backs, _sgS = spSinglesNow() || {};
+          var _add = pid === 'full-front' ? Number(_sgS.full_front_add || 0)
+                   : (_sgBacks.indexOf(pid) >= 0 && _dmczState.placements.some(function (x) { return _sgFront.indexOf(x) >= 0; }) && _sgS.back_adds) ? Number(_sgS.back_adds[pid] || 0) : 0;
+          return '<button type="button" class="dmcz__chip" data-pid="' + pid + '" aria-pressed="' + on + '">' +
+                 '<span class="dmcz__chip-name">' + pre.label + (_add > 0 ? '<span class="dmcz__chip-price">+$' + _add.toFixed(2) + '</span>' : '') + '</span>' +
+                 '<span class="dmcz__chip-desc">' + desc + '</span>' +
+                 '</button>';
+        }
         var hint = dmczChipHint(pid);
         var stitchedSpot = on && pid === embSpotNow;
         var hintHtml = stitchedSpot
@@ -1261,7 +1356,7 @@
     // "Where to print" reads wrong on a stitched job.
     var head = document.querySelector('.dmcz__sub[data-i18n="cat.detail.whereprint"]');
     if (head) head.textContent = emb ? 'Where to stitch' : 'Where to print';
-    host.querySelectorAll('.dmcz__chip').forEach(function(btn){
+    host.querySelectorAll('.dmcz__chip:not([disabled])').forEach(function(btn){
       btn.addEventListener('click', function(){ dmczTogglePlacement(btn.getAttribute('data-pid')); });
     });
   }
@@ -1476,6 +1571,21 @@
         renderDmczPreview();
       });
     });
+    // Singles: "make my file print-ready", once per design.
+    var _sgl = dmSingleNow();
+    if (_sgl) {
+      var _fee = Number((spSinglesNow() || {}).print_ready_fee || 0);
+      if (_fee > 0) {
+        var pr = document.createElement('label');
+        pr.className = 'dmcz__single-pr';
+        pr.setAttribute('style', 'display:flex;gap:10px;align-items:flex-start;border:1px solid #e3e0d8;border-radius:12px;padding:10px 12px;margin-top:10px;cursor:pointer;font-size:.9rem');
+        pr.innerHTML = '<input type="checkbox" data-single-pr' + (_dmczState.printReady ? ' checked' : '') + ' style="margin-top:3px"/>' +
+          '<span>' + esc((t('cat.detail.single.pr') || 'Make my file print-ready +${f}').replace('{f}', _fee.toFixed(2))) +
+          '<small style="display:block;color:#666;font-size:.78rem;margin-top:2px">' + esc(t('cat.detail.single.prsub') || 'We bring your file up to 1200 dpi and colour-correct it for the highest quality print.') + '</small></span>';
+        host.appendChild(pr);
+        pr.querySelector('input').addEventListener('change', function (e) { _dmczState.printReady = !!e.target.checked; });
+      }
+    }
     dmczRenderContactAsk();
   }
 
@@ -2434,7 +2544,22 @@
     var t = (typeof SP_LANG !== 'undefined' && SP_LANG.t) ? SP_LANG.t : function(){ return ''; };
     var qtyInput = document.getElementById('detailModalQtyInput');
     var ownQty = Math.max(1, parseInt(qtyInput && qtyInput.value, 10) || (state && state.qty) || 25);
-    if (ownQty === 1 && spSamplesOnNow()) {
+    dmSingleSync();
+    var _single = dmSingleNow();
+    if (_single) {
+      // Singles: the flat table, painted the same way as every other price.
+      ++_dmczState.priceSeq;
+      var _pls = dmczPricingPlacements(_dmczState.placements);
+      var _n = dmSingleQty();
+      var _unit = dmSingleUnit(_single, _n, _pls);
+      var _sw = _pls.length > 1 ? _pls.length + (t('cat.detail.sideprint') || '-side print') : (t('cat.card.oneside') || '1-side print');
+      priceEl.innerHTML = dmczPriceMarkup(_unit, t('cat.card.perunit') || '/unit', _sw) +
+        (_n <= 1 ? '<div class="detail-modal__break-hint">' + esc((t('cat.detail.nextbreak') || '${p} each at {n}+').replace('{p}', dmSingleUnit(_single, 2, _pls).toFixed(2)).replace('{n}', 2)) + '</div>' : '');
+      dmczSetAddBlocked(false);
+      try { spAvailPaintPromise(); } catch (_) {}
+      return;
+    }
+    if (ownQty === 1 && dmSampleOk()) {
       // A sample (2026-12-07): no price here or anywhere. It goes in the
       // cart as a sample line and through the request checkout.
       ++_dmczState.priceSeq;
@@ -2810,6 +2935,8 @@
     var chip = document.getElementById('spStockChip');
     if (chip && chip.remove) chip.remove();
     renderDetailSizesLegacy();
+    // A singles colour on hand still says its 2-4 days with no server answer.
+    try { spAvailPaintPromise(); } catch (_) {}
   }
 
   /** Paint the server's sentence under the price. Idempotent, and re-callable
@@ -2821,6 +2948,13 @@
     if (!host || !host.querySelector) return;
     var node = host.querySelector('.detail-modal__promise');
     var promise = _spAvail && _spAvail.promise;
+    // Singles, a colour we keep on hand: 2-4 business days. Every other
+    // colour keeps the regular sentence below.
+    var _sgl = dmSingleNow();
+    if (_sgl && dmSingleInStock(_sgl, dmczCurrentColor().color_id)) {
+      var _tp = (typeof SP_LANG !== 'undefined' && SP_LANG.t) ? SP_LANG.t : function(){ return ''; };
+      promise = { sentence: (_tp('cat.detail.single.lead') || 'In stock · ready in {d} business days').replace('{d}', dmSingleLead()) };
+    }
     // No answer, or an answer with no sentence: render NOTHING. Never a
     // placeholder, never a default window — the server returning null means
     // the data could not answer, and this browser is not entitled to guess.
@@ -3122,10 +3256,10 @@
     {
       const lineFloor = dmczMinLineQty(p);
       // The catalogue's Sample stays a sample in the window.
-      const seeded = (state.qty === 1 && spSamplesOnNow()) ? 1 : Math.max(lineFloor, state.qty || 25);
+      const seeded = (state.qty === 1 && dmSampleOk()) ? 1 : Math.max(lineFloor, state.qty || 25);
       const lifted = seeded !== (parseInt(qtyInput.value, 10) || 0);
       qtyInput.value = seeded;
-      qtyInput.min = spSamplesOnNow() ? '1' : String(lineFloor);   // 1 is a sample, when samples are on
+      qtyInput.min = (dmSampleOk() || lineFloor === 1) ? '1' : String(lineFloor);   // 1 is a sample, when samples are on
       syncDetailAddBtn();
       // initDmczCustomizer() already asked the engine for a price at the
       // slider's quantity. If the floor lifted it, ask again — otherwise a
@@ -3604,7 +3738,7 @@
     // Label shows the typed value (or blank if mid-edit / invalid).
     const label = document.getElementById('detailModalAddQty');
     const _tt = (typeof SP_LANG !== 'undefined' && SP_LANG.t) ? SP_LANG.t : function(){ return ''; };
-    if (label) label.textContent = (raw === '' || isNaN(n)) ? '' : ((n === 1 && spSamplesOnNow()) ? (_tt('cat.detail.sample') || 'Sample') : String(n));
+    if (label) label.textContent = (raw === '' || isNaN(n)) ? '' : ((n === 1 && dmSampleOk()) ? (_tt('cat.detail.sample') || 'Sample') : String(n));
     if (typeof renderOrderMeter === 'function') renderOrderMeter();
   }
   // Final clamp — called on blur and on Add click.
@@ -3619,7 +3753,7 @@
     const floor = dmczMinLineQty(_detailProduct);
     // 1 is a sample; 2 up to the floor goes up to the floor (2026-12-07).
     if (!n || n < 1) n = floor;
-    else if ((n > 1 || !spSamplesOnNow()) && n < floor) n = floor;   // samples off: 1 goes up too
+    else if ((n > 1 || !dmSampleOk()) && n < floor) n = floor;   // samples off: 1 goes up too
     if (n > 10000) n = 10000;
     inp.value = n;
     syncDetailAddBtn();
@@ -3642,7 +3776,7 @@
     if (qtyMinus) qtyMinus.addEventListener('click', () => {
       // Down from the minimum is a Sample, not 4 (2026-12-07).
       const _cur = parseInt(qtyInp.value, 10) || 1, _floor = dmczMinLineQty(_detailProduct);
-      qtyInp.value = _cur <= _floor ? (spSamplesOnNow() ? 1 : _floor) : _cur - 1;
+      qtyInp.value = _cur <= _floor ? (dmSampleOk() ? 1 : _floor) : _cur - 1;
       syncDetailAddBtn();
       if (typeof dmczLoadDeltas === 'function') dmczLoadDeltas();  // refresh chip $ hints across the qty-50 break
       if (typeof refreshDmczPrice === 'function') refreshDmczPrice();
@@ -3653,7 +3787,7 @@
     if (qtyPlus) qtyPlus.addEventListener('click', () => {
       // Up from a Sample is the minimum, not 2 (2026-12-07).
       const _curUp = parseInt(qtyInp.value, 10) || 0;
-      qtyInp.value = _curUp <= 1 ? dmczMinLineQty(_detailProduct) : Math.min(10000, _curUp + 1);
+      qtyInp.value = (_curUp <= 1 && dmSampleOk()) ? dmczMinLineQty(_detailProduct) : Math.min(10000, Math.max(dmczMinLineQty(_detailProduct), _curUp + 1));
       syncDetailAddBtn();
       if (typeof dmczLoadDeltas === 'function') dmczLoadDeltas();
       if (typeof refreshDmczPrice === 'function') refreshDmczPrice();
@@ -3752,6 +3886,7 @@
       // an embroidered line. emb_offer lets the cart row show the line ticked.
       const embVariant = dmczVariant(dmczEmbSpot());
       const mixedLine = !!embVariant.param;
+      const _single = dmSingleNow();   // read before the window closes
       const decoration_type = mixedLine ? 'mixed' : (dmczEmbSpot() ? embVariant.method : dmczMethodApi(st.method || 'DTG'));   // 'dtf' | 'embroidery' | 'mixed'
       const uploads = st.uploads || {};
       // Per-placement upload map for ALL uploaded artwork.
@@ -3930,6 +4065,22 @@
           })(),
           // Photoreal mockups baked above (empty when no art was uploaded).
           mockups:           (_withMockups && mockups.length) ? mockups : undefined,
+          ...(function () {
+            if (!_single) return {};
+            const _ss = spSinglesNow() || {};
+            const _tot = _dmMulti ? dmMultiTotal() : n;
+            const _u = dmSingleUnit(_single, _tot, placements);
+            const _stock = dmSingleInStock(_single, c.color_id);
+            return {
+              is_single: true,
+              print_ready: st.printReady || undefined,
+              single_unit_price: _u,
+              single_line_total: Math.round(_u * n * 100) / 100,
+              single_print_ready_fee: st.printReady ? Number(_ss.print_ready_fee || 0) : 0,
+              single_in_stock: _stock,
+              single_lead: _stock ? dmSingleLead() : '5-10',
+            };
+          })(),
         }); };
         if (_dmMulti) {
           dmMultiIdxs().forEach(function (i) {
@@ -3961,6 +4112,29 @@
     });
   });
 
+  // ?open=<product_id>: open that product's window on arrival. The quote
+  // page's "1" tiles land here (owner, 2026-12-14: singles use the normal
+  // product window). A singles blank opens on its first colour on hand.
+  document.addEventListener('DOMContentLoaded', function () {
+    var pid = getQueryParam('open');
+    if (!pid || !/^[0-9a-f-]{36}$/i.test(pid)) return;
+    fetch('https://singhsprint-crm.vercel.app/api/catalog?product_id=' + encodeURIComponent(pid) + '&limit=1', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        var full = d && d.products && d.products[0];
+        if (!full) return;
+        var go = function () {
+          var sp = dmSingleCfg(full), idx = -1;
+          if (sp && state.qty <= 5) idx = (full.colors || []).findIndex(function (c) { return (sp.in_stock_color_ids || []).indexOf(c.color_id) >= 0; });
+          openProductDetail(full, idx >= 0 ? idx : 0);
+        };
+        // Wait (briefly) for the registry, so a 1-5 lands as a single.
+        var t0 = Date.now();
+        (function wait() { if (spSinglesNow() || Date.now() - t0 > 3000) go(); else setTimeout(wait, 100); })();
+      })
+      .catch(function () {});
+  });
+
   // Adds the currently-selected product to the cart with the qty from the
   // slider. Called from each card's "+ Add" button.
   function addToCart(productId, payload) {
@@ -3988,7 +4162,16 @@
       // catalog slider value (state.qty) for whole-card clicks.
       qty:          qty,
       // One piece is a SAMPLE (2026-12-07): no price, request checkout.
-      is_sample:    (qty === 1 && spSamplesOnNow() && !payload.multi_colour) ? true : undefined,
+      is_sample:    (qty === 1 && spSamplesOnNow() && !payload.multi_colour && !payload.is_single) ? true : undefined,
+      // A single (1-5 on a singles blank): read by quote.js and the OS.
+      is_single:              payload.is_single || undefined,
+      print_ready:            payload.print_ready || undefined,
+      sizes:                  payload.sizes || undefined,
+      single_unit_price:      payload.is_single ? payload.single_unit_price : undefined,
+      single_line_total:      payload.is_single ? payload.single_line_total : undefined,
+      single_print_ready_fee: payload.is_single ? payload.single_print_ready_fee : undefined,
+      single_in_stock:        payload.is_single ? payload.single_in_stock : undefined,
+      single_lead:            payload.is_single ? payload.single_lead : undefined,
       sides:        sides,
       // Up-front decoration (read by /quote + the CRM). All optional —
       // omitted on bare whole-card adds.
@@ -4202,15 +4385,11 @@
     const note = document.getElementById('qtyNote');
     if (note) {
       const _t = (typeof SP_LANG !== 'undefined' && SP_LANG.t) ? SP_LANG.t : function () { return ''; };
-      note.setAttribute('data-i18n', singlesMode ? 'cat.qty.note.singles' : (few ? 'cat.qty.note.sample' : 'cat.qty.note.bulk'));
+      note.setAttribute('data-i18n', few ? 'cat.qty.note.sample' : 'cat.qty.note.bulk');
       // Through the translator, not a literal: this wrote "5-piece minimum"
       // straight into the node and applyLang() only runs on a language
       // switch, so the per-item wording survived the per-order rewrite.
-      var _sg = spSinglesNow() || {};
-      var _la = Number(_sg.lead_days_in_stock_min) || Number(_sg.lead_days_in_stock) || 5, _lb = Number(_sg.lead_days_in_stock) || 5;
-      note.innerHTML = singlesMode
-        ? (_t('cat.qty.note.singles') || ('Under 6 pieces: Comfort Colors tees, long sleeves, crewnecks, hoodies and Q-Tees totes. Ships in ' + (_la < _lb ? _la + '-' + _lb : String(_lb)) + ' days. Everything else starts at 6.'))
-        : few
+      note.innerHTML = few
           ? (_t('cat.qty.note.sample') || 'Sample: one decorated piece, no price shown')
           : (_t('cat.qty.note.bulk') || 'Per-unit price \u00b7 1 print side');
     }
@@ -5285,19 +5464,9 @@
       ev.preventDefault();
       // Singles (1-5): an eligible product opens the singles builder; any
       // other product opens its normal window at 6 (build prompt 2.1).
-      if (state.qty <= 5 && spSinglesNow()) {
-        if (spCardSingle(p, state.qty, spSinglesNow()) && window.SP_SINGLES_BUILDER) {
-          const col = (p.colors || [])[card._selectedColorIdx] || {};
-          const sp = spCardSingle(p, state.qty, spSinglesNow());
-          window.SP_SINGLES_BUILDER.open(p.product_id, {
-            qty: state.qty,
-            colorId: sp.in_stock_color_ids.indexOf(col.color_id) >= 0 ? col.color_id : null,
-            onBulk: function (n) { setQty(Math.max(n, catMinOrder())); openProductDetail(p, card._selectedColorIdx); },
-          });
-          return;
-        }
-        setQty(catMinOrder());
-      }
+      // Singles (1-5): a singles blank opens its normal window at that
+      // quantity; any other product opens at the minimum.
+      if (state.qty <= 5 && spSinglesNow() && !spCardSingle(p, state.qty, spSinglesNow())) setQty(catMinOrder());
       openProductDetail(p, card._selectedColorIdx);
     };
     card.addEventListener('click', openDetail);

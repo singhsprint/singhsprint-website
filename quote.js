@@ -8808,8 +8808,8 @@
       var miss = items.findIndex(function (it) { return spLcIsCatalogRow(it) && (parseInt(it.qty, 10) || 0) > 0 && !it.color_id; });
       if (miss >= 0) { spLcForceOpen(miss); setTimeout(function () { spLcMsg(miss, spLcT('quote.lc.needcolour', 'Pick a colour to save this item')); }, 60); return; }
       if (!spOneContactOk()) return;
-      // A single already has its sizes (picked in its builder).
-      var needs = items.some(function (it) { return spLcIsCatalogRow(it) && !it.is_single && typeof spSizesApplyTo === 'function' && spSizesApplyTo(it); });
+      // Singles pick their sizes here too, like every other line.
+      var needs = items.some(function (it) { return spLcIsCatalogRow(it) && typeof spSizesApplyTo === 'function' && spSizesApplyTo(it); });
       if (!needs) { handlePayment(); return; }
       _spPayOpen = true;
       spOneRenderPay();
@@ -8825,7 +8825,7 @@
       if (!_spPayOpen) { host.hidden = true; host.innerHTML = ''; document.body.classList.remove('sp-sheet-open'); return; }
       var items = SinghsCart.read().items || [];
       var rows = items.map(function (it, idx) {
-        if (!spLcIsCatalogRow(it) || it.is_single || !(typeof spSizesApplyTo === 'function' && spSizesApplyTo(it))) return '';
+        if (!spLcIsCatalogRow(it) || !(typeof spSizesApplyTo === 'function' && spSizesApplyTo(it))) return '';
         return '<div class="sp-pay__row" data-idx="' + idx + '"><div class="sp-pay__label"><strong>' + escapeAttr(it.name || '') + '</strong><span>' + escapeAttr((it.color_name || '').replace(/_\d+$/, '')) + '</span></div>' +
           renderCartItemSizes(idx, it.sizes || {}, it.qty || 0, it) + '</div>';
       }).join('');

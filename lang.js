@@ -1480,7 +1480,10 @@ var SP_LANG = (function() {
     'cat.qty.sample': { en: 'Sample', fr: 'Échantillon' },
     'cat.qty.note.sample': { en: 'Sample: one decorated piece, no price shown', fr: 'Échantillon : une pièce décorée, sans prix affiché' },
     // Singles: 1-5 pieces (2026-12-14). FR drafts, flagged for review.
-    'cat.qty.note.singles': { en: 'Under 6 pieces: Comfort Colors tees, long sleeves, crewnecks, hoodies and Q-Tees totes. Ships in {singlesdays} days. Everything else starts at 6.', fr: 'Moins de 6 pièces : t-shirts, manches longues, cols ronds et kangourous Comfort Colors et sacs Q-Tees. Expédié en {singlesdays} jours. Tout le reste commence à 6.' },
+    'cat.detail.single.lead': { en: 'In stock · ready in {d} business days', fr: 'En stock · prêt en {d} jours ouvrables' },
+    'cat.detail.single.six': { en: 'From 6 pieces', fr: 'À partir de 6 pièces' },
+    'cat.detail.single.pr': { en: 'Make my file print-ready +${f}', fr: 'Préparer mon fichier pour l\'impression +{f} $' },
+    'cat.detail.single.prsub': { en: 'We bring your file up to 1200 dpi and colour-correct it for the highest quality print.', fr: 'Nous montons votre fichier à 1200 ppp et corrigeons les couleurs pour une impression de la plus haute qualité.' },
     'cat.hero.meta3.singles': { en: '<strong>From 1 piece</strong> on in-stock Comfort Colors \u00b7 6 on everything else', fr: '<strong>Dès 1 pièce</strong> en Comfort Colors en stock \u00b7 6 pour tout le reste' },
     'cat.card.single-pill': { en: 'In stock \u00b7 Order from 1', fr: 'En stock \u00b7 Dès 1 pièce' },
     'cat.card.single-pill-nostock': { en: 'Order from 1', fr: 'Dès 1 pièce' },
