@@ -29,7 +29,7 @@ ok('M8 one cart line per colour, through the same builder as a single add', /con
 const builder = (cat.match(/const _addOne = function[\s\S]*?\}\); \};/) || [''])[0]
 ok('M9 every colour carries the same placements, artwork and boxes', /placements:\s+placements,/.test(builder) && /placement_designs: placement_designs,/.test(builder) && /design_boxes:\s+\(function\(\)\{/.test(builder) && !/c\.design|c\.placements/.test(builder))
 ok('M10 the baked mockup goes on the colour on screen only', /mockups:\s+\(_withMockups && mockups\.length\) \? mockups : undefined/.test(builder))
-ok('M11 one piece of a colour in a multi-colour add is not a sample', /!payload\.multi_colour\) \? true : undefined/.test(cat))
+ok('M11 one piece of a colour in a multi-colour add is not a sample', /!payload\.multi_colour( && !payload\.is_single)?\) \? true : undefined/.test(cat))
 ok('M12 a hidden stepper is really hidden (its class sets display)', /\.detail-modal__qty\[hidden\][^{]*\{display:none\}/.test(css))
 ok('M13 phone: the photo steps back and the controls are finger-sized', /@media \(max-width:760px\)\{[\s\S]*\.is-multi \.detail-modal__preview-col \.dmcz__stage\{max-width:190px\}[\s\S]*\.dm-multi-row \.detail-modal__qty-btn\{width:36px;height:36px\}/.test(css))
 ok('M14 the words are in both languages', ['off', 'on', 'note', 'across', 'colors', 'remove'].every((k) => new RegExp("'cat\\.detail\\.multi\\." + k + "': \\{ en: '[^']+', fr: '[^']+' \\}").test(lang)))

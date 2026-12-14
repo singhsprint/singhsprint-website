@@ -29,19 +29,19 @@
   var BOX = {
     'left-chest': { x: 62, y: 27, w: 14 },
     'full-front': { x: 50, y: 40, w: 38 },
-    'bag-front':  { x: 50, y: 52, w: 46 }
+    'bag-front':  { x: 50, y: 52, w: 46 },
+    'back-across': { x: 50, y: 34, w: 40 },
+    'back-top':    { x: 50, y: 20, w: 22 },
+    'back-full':   { x: 50, y: 44, w: 56 }
   };
   // Print width in inches, for the resolution check (150 dpi is our floor).
-  var PRINT_IN = { 'left-chest': 3.5, 'full-front': 11, 'bag-front': 10 };
+  var PRINT_IN = { 'left-chest': 3.5, 'full-front': 11, 'bag-front': 10, 'back-across': 12, 'back-top': 5, 'back-full': 14 };
   var MIN_DPI = 150;
 
   // ── Strings (EN, and FR drafts flagged for review) ──────────────────────
   var FR_REVIEW = true; // eslint-disable-line no-unused-vars
   var STR = {
     'pill':          { en: 'In stock · Order from 1', fr: 'En stock · Dès 1 pièce' },
-    'per.lc':        { en: '/unit · left chest', fr: '/unité · poitrine gauche' },
-    'per.ff':        { en: '/unit · full front', fr: '/unité · devant complet' },
-    'per.bag':       { en: '/unit · front of bag', fr: '/unité · devant du sac' },
     'each.from2':    { en: '{p} each from 2', fr: '{p} chacun dès 2' },
     'bulk.hint':     { en: 'Order 6+ for bulk pricing', fr: 'Commandez 6+ pour le prix de volume' },
     'ships.in':      { en: 'In stock · ships in {d} business days', fr: 'En stock · expédié en {d} jours ouvrables' },
@@ -55,7 +55,21 @@
     'lc':            { en: 'Left Chest', fr: 'Poitrine gauche' },
     'ff':            { en: 'Full Front', fr: 'Devant complet' },
     'bag':           { en: 'Front of bag', fr: 'Devant du sac' },
-    'note':          { en: 'Singles are one print, front only. For back prints, sleeves or embroidery, order 6+.', fr: 'Les pièces à l\'unité ont une impression, à l\'avant seulement. Pour le dos, les manches ou la broderie, commandez 6+.' },
+    'h.front':       { en: 'Front', fr: 'Devant' },
+    'h.back':        { en: 'Back', fr: 'Dos' },
+    'none':          { en: 'None', fr: 'Aucun' },
+    'back':          { en: 'Across the back', fr: 'Dans le dos' },
+    'back.top':      { en: 'Top back', fr: 'Haut du dos' },
+    'back.full':     { en: 'Full back', fr: 'Dos complet' },
+    'back.alone':    { en: 'same price', fr: 'même prix' },
+    'unit':          { en: 'unit', fr: 'unité' },
+    'v.front':       { en: 'Front', fr: 'Devant' },
+    'v.back':        { en: 'Back', fr: 'Dos' },
+    'h.art.front':   { en: 'Front logo', fr: 'Logo avant' },
+    'h.art.back':    { en: 'Back logo', fr: 'Logo arrière' },
+    'same.as.front': { en: 'Same as the front', fr: 'Le même qu\'à l\'avant' },
+    'upload.other':  { en: 'Use a different logo', fr: 'Utiliser un autre logo' },
+    'note':          { en: 'Singles print on the front, the back or both. For sleeves or embroidery, order 6+.', fr: 'Les pièces à l\'unité s\'impriment à l\'avant, au dos ou les deux. Pour les manches ou la broderie, commandez 6+.' },
     'h.art':         { en: 'Your artwork', fr: 'Votre logo' },
     'upload':        { en: 'Upload your logo', fr: 'Téléverser votre logo' },
     'uploading':     { en: 'Uploading…', fr: 'Téléversement…' },
@@ -84,7 +98,7 @@
     'q.how':         { en: 'How many pieces?', fr: 'Combien de pièces?' },
     'q.one':         { en: '1', fr: '1' },
     'q.six':         { en: '6+', fr: '6+' },
-    'q.helper':      { en: 'Under 6 pieces: in-stock Comfort Colors and totes, front only. Order and pay now - ships in {d} business days.', fr: 'Moins de 6 pièces : Comfort Colors en stock et sacs, à l\'avant seulement. Commandez et payez maintenant - expédié en {d} jours ouvrables.' },
+    'q.helper':      { en: 'Under 6 pieces: in-stock Comfort Colors and totes, printed on the front, the back or both. Order and pay now - ships in {d} business days.', fr: 'Moins de 6 pièces : Comfort Colors en stock et sacs, imprimés à l\'avant, au dos ou les deux. Commandez et payez maintenant - expédié en {d} jours ouvrables.' },
     'q.h1':          { en: 'Order a custom piece', fr: 'Commandez une pièce personnalisée' },
     'q.sub':         { en: 'Pick a piece, upload your logo, see it instantly and check out. No quote, no waiting.', fr: 'Choisissez une pièce, téléversez votre logo, voyez-le tout de suite et payez. Pas de soumission, pas d\'attente.' },
     'q.instock':     { en: 'In stock', fr: 'En stock' },
@@ -97,7 +111,7 @@
     'q.panel.1':     { en: 'Upload your logo - see the mockup instantly.', fr: 'Téléversez votre logo - voyez la maquette tout de suite.' },
     'q.panel.2':     { en: 'Print as uploaded, or add print-ready for {f}.', fr: 'Imprimé tel quel, ou ajoutez la préparation pour {f}.' },
     'q.panel.3':     { en: 'Pay and we ship in {d} business days.', fr: 'Payez et on expédie en {d} jours ouvrables.' },
-    'q.panel.foot':  { en: 'Shipping calculated at checkout. Need 6+ or a back print? Switch to 6+ for a full quote.', fr: 'Livraison calculée à la caisse. Besoin de 6+ ou d\'une impression au dos? Passez à 6+ pour une soumission complète.' }
+    'q.panel.foot':  { en: 'Shipping calculated at checkout. Need 6+, sleeves or embroidery? Switch to 6+ for a full quote.', fr: 'Livraison calculée à la caisse. Besoin de 6+, de manches ou de broderie? Passez à 6+ pour une soumission complète.' }
   };
   function lang() {
     try { return (typeof SP_LANG !== 'undefined' && SP_LANG.getLang && SP_LANG.getLang() === 'fr') ? 'fr' : 'en'; } catch (e) { return 'en'; }
@@ -131,10 +145,16 @@
   function leadIn() { var s = cfg() || {}; var a = s.lead_days_in_stock_min || s.lead_days_in_stock || 5, b = s.lead_days_in_stock || 5; return a < b ? a + '-' + b : String(b); }
   function leadOther() { var s = cfg() || {}; return s.lead_days_other || 10; }
   /** Price per piece the page shows before the OS answers: the table, nothing else. */
-  function tablePrice(p, groupQty, placement) {
+  function tablePrice(p, groupQty, placements) {
     var s = cfg() || {};
+    var pls = (Array.isArray(placements) ? placements : [placements]).filter(Boolean);
+    var fronts = (s.placements && s.placements[p.print_area]) || ['left-chest', 'full-front', 'bag-front'];
+    var backs = (s.back_placements && s.back_placements[p.print_area]) || [];
+    var hasFront = pls.some(function (x) { return fronts.indexOf(x) >= 0; }), hasBack = pls.some(function (x) { return backs.indexOf(x) >= 0; });
     var base = groupQty <= 1 ? Number(p.price_1) : Number(p.price_2_5);
-    return Math.round((base + (placement === 'full-front' ? Number(s.full_front_add || 0) : 0)) * 100) / 100;
+    var backSpot = pls.filter(function (x) { return backs.indexOf(x) >= 0; })[0];
+    var backAdd = backSpot && s.back_adds ? Number(s.back_adds[backSpot] || 0) : 0;
+    return Math.round((base + (pls.indexOf('full-front') >= 0 ? Number(s.full_front_add || 0) : 0) + (hasFront && hasBack ? backAdd : 0)) * 100) / 100;
   }
 
   // ── Styles (scoped, injected once) ──────────────────────────────────────
@@ -181,6 +201,9 @@
     '.sps-cta[disabled]{opacity:.45;cursor:not-allowed}',
     '.sps-done{padding:28px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}',
     '.sps-done a,.sps-done button{border-radius:999px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}',
+    '.sps-views{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:4px;background:#fff;border-radius:999px;padding:3px;box-shadow:0 2px 8px rgba(0,0,0,.12)}',
+    '.sps-views button{border:0;background:transparent;border-radius:999px;padding:6px 14px;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}',
+    '.sps-views button[aria-pressed="true"]{background:#1a1a1a;color:#fff}',
     '.sps-pill{position:absolute;top:10px;left:10px;background:#1a1a1a;color:#fff;font-size:.7rem;font-weight:700;border-radius:999px;padding:5px 10px;z-index:2;letter-spacing:.02em}'
   ].join('\n');
   function injectCss() {
@@ -277,8 +300,10 @@
     if (!p) return false;
     injectCss();
     close();
+    // front: 'left-chest' | 'full-front' | 'bag-front' | null; back: 'back-across' | null (owner, 2026-12-14).
     S = { productId: String(productId), cfg: p, opts: opts, product: null, colorId: opts.colorId || null, showAll: false,
-          sizes: {}, placement: p.print_area === 'tote' ? 'bag-front' : 'left-chest', art: null, probe: null, printReady: false,
+          sizes: {}, front: p.print_area === 'tote' ? 'bag-front' : 'left-chest', back: null, view: 'front',
+          arts: { front: null, back: null }, probes: { front: null, back: null }, side: 'front', printReady: false,
           priced: null, pricing: false, seq: 0, startQty: Math.max(1, Math.min(maxQty(), parseInt(opts.qty, 10) || 1)) };
     var ov = document.createElement('div');
     ov.className = 'sps-ov'; ov.id = 'spsOverlay';
@@ -327,14 +352,25 @@
   }
   function onKey(e) { if (e.key === 'Escape') close(); }
 
+  /** The spots on this single, front first. */
+  function spots() { return [S.front, S.back].filter(Boolean); }
+  /** The logo for a side: its own, or (a back with none yet) the front's. */
+  function artFor(side) { return S.arts[side] || (side === 'back' ? S.arts.front : null) || null; }
+  function artReady() { return (!S.front || !!(artFor('front') && artFor('front').path)) && (!S.back || !!(artFor('back') && artFor('back').path)) && spots().length > 0; }
+
   function unitShown() {
     if (S.priced && S.priced.unit != null) return S.priced.unit;
-    return tablePrice(S.cfg, pieces(), S.placement);
+    return tablePrice(S.cfg, pieces(), spots());
   }
   function totalShown() {
     if (S.priced && S.priced.total != null) return S.priced.total;
     var s = cfg() || {};
-    return Math.round((tablePrice(S.cfg, pieces(), S.placement) * pieces() + (S.printReady ? Number(s.print_ready_fee || 0) : 0)) * 100) / 100;
+    return Math.round((tablePrice(S.cfg, pieces(), spots()) * pieces() + (S.printReady ? Number(s.print_ready_fee || 0) : 0)) * 100) / 100;
+  }
+
+  function radio(name, val, cur, label, extra) {
+    var on = cur === val;
+    return '<label class="' + (on ? 'on' : '') + '"><input type="radio" name="' + name + '" value="' + esc(val) + '"' + (on ? ' checked' : '') + '/> ' + esc(label) + (extra ? ' <small style="display:inline;margin-left:4px">' + esc(extra) + '</small>' : '') + '</label>';
   }
 
   function paint() {
@@ -346,14 +382,19 @@
     var otherCols = cols.filter(function (x) { return !inStock(x.color_id); });
     var isIn = inStock(S.colorId);
     var n = pieces();
-    // Stage
-    var box = BOX[S.placement] || BOX['left-chest'];
-    var art = S.art && S.art.signed_url
-      ? '<img class="a" alt="" src="' + esc(S.art.signed_url) + '" style="left:' + box.x + '%;top:' + box.y + '%;width:' + box.w + '%"/>' : '';
-    ov.querySelector('.sps-stage').innerHTML = (isIn ? '<span class="sps-pill">' + esc(L('pill')) + '</span>' : '') + '<div class="sps-shirt"><img class="g" alt="" src="' + esc(img(c.mockup_front_url || S.product.hero_image_url, 1000)) + '"/>' + art + '</div>';
+    var hasBackOpt = backOptions().length > 0;
+    if (S.view === 'back' && !S.back) S.view = 'front';
+    // Stage: the side being looked at, with its logo.
+    var side = S.view, spot = side === 'back' ? S.back : S.front, a = spot ? artFor(side) : null;
+    var box = BOX[spot] || BOX['left-chest'];
+    var art = a && a.signed_url ? '<img class="a" alt="" src="' + esc(a.signed_url) + '" style="left:' + box.x + '%;top:' + box.y + '%;width:' + box.w + '%"/>' : '';
+    var photo = side === 'back' ? (c.mockup_back_url || c.mockup_front_url) : (c.mockup_front_url || S.product.hero_image_url);
+    var views = S.back && S.front
+      ? '<div class="sps-views"><button type="button" data-sps="view" data-v="front" aria-pressed="' + (side === 'front') + '">' + esc(L('v.front')) + '</button><button type="button" data-sps="view" data-v="back" aria-pressed="' + (side === 'back') + '">' + esc(L('v.back')) + '</button></div>' : '';
+    ov.querySelector('.sps-stage').innerHTML = (isIn ? '<span class="sps-pill">' + esc(L('pill')) + '</span>' : '') + '<div class="sps-shirt"><img class="g" alt="" src="' + esc(img(photo, 1000)) + '"/>' + art + '</div>' + views;
     // Pane
-    var per = S.placement === 'full-front' ? L('per.ff') : (S.placement === 'bag-front' ? L('per.bag') : L('per.lc'));
-    var line2 = n <= 1 ? L('each.from2', { p: money(tablePrice(p, 2, S.placement)) }) : L('bulk.hint');
+    var per = spots().map(function (x) { return x === 'full-front' ? L('ff') : x === 'bag-front' ? L('bag') : x === 'back-across' ? L('back') : x === 'back-top' ? L('back.top') : x === 'back-full' ? L('back.full') : L('lc'); }).join(' + ');
+    var line2 = n <= 1 ? L('each.from2', { p: money(tablePrice(p, 2, spots())) }) : L('bulk.hint');
     var lead = isIn ? '<div class="sps-lead">' + esc(L('ships.in', { d: leadIn() })) + '</div>' : '<div class="sps-lead other">' + esc(L('ships.other', { d: leadOther() })) + '</div>';
     var sw = function (list) {
       return '<div class="sps-sw">' + list.map(function (x) {
@@ -367,18 +408,44 @@
       '<div class="sps-cname">' + esc(c.color_name || '') + (isIn ? ' · ' + esc(lang() === 'fr' ? 'en stock' : 'in stock') : '') + '</div>' +
       (otherCols.length ? '<p class="sps-small" style="margin:6px 0 0">' + L('more.colours', { d: leadIn(), n: otherCols.length, o: leadOther() }) + '</p>' : '') +
       (S.showAll && otherCols.length ? '<div style="margin-top:10px"><div class="sps-h">' + esc(L('all.colours', { o: leadOther() })) + '</div>' + sw(otherCols) + '</div>' : '') + '</div>';
-    var where = p.print_area === 'tote'
-      ? '<div class="sps-radio"><label class="on"><input type="radio" name="spsPl" value="bag-front" checked/> ' + esc(L('bag')) + '</label></div>'
-      : '<div class="sps-row sps-radio">' +
-          '<label class="' + (S.placement === 'left-chest' ? 'on' : '') + '"><input type="radio" name="spsPl" value="left-chest"' + (S.placement === 'left-chest' ? ' checked' : '') + '/> ' + esc(L('lc')) + '</label>' +
-          '<label class="' + (S.placement === 'full-front' ? 'on' : '') + '"><input type="radio" name="spsPl" value="full-front"' + (S.placement === 'full-front' ? ' checked' : '') + '/> ' + esc(L('ff')) + ' <small style="display:inline;margin-left:4px">+' + esc(money(s.full_front_add || 0)) + '</small></label>' +
-        '</div>';
-    var chk = fileCheck(S.probe, S.placement);
-    var warn = (chk.lowRes || chk.whiteBg) && !S.printReady
-      ? '<div class="sps-warn">' + esc(chk.lowRes && chk.whiteBg ? L('warn.both') : (chk.lowRes ? L('warn.res') : L('warn.bg'))) + '</div>' : '';
+    var where;
+    if (p.print_area === 'tote') {
+      where = '<div class="sps-radio"><label class="on"><input type="radio" name="spsFront" value="bag-front" checked/> ' + esc(L('bag')) + '</label></div>';
+    } else {
+      where = '<div class="sps-h" style="margin-top:4px">' + esc(L('h.front')) + '</div><div class="sps-row sps-radio">' +
+          radio('spsFront', 'left-chest', S.front, L('lc')) +
+          radio('spsFront', 'full-front', S.front, L('ff'), '+' + money(s.full_front_add || 0)) +
+          (hasBackOpt ? radio('spsFront', '', S.front || '', L('none')) : '') +
+        '</div>' +
+        (hasBackOpt
+          ? '<div class="sps-h" style="margin-top:10px">' + esc(L('h.back')) + '</div><div class="sps-row sps-radio">' +
+              radio('spsBack', '', S.back || '', L('none')) +
+              backOptions().map(function (bk) {
+                var add = s.back_adds ? Number(s.back_adds[bk] || 0) : 0;
+                return radio('spsBack', bk, S.back, L(bk === 'back-top' ? 'back.top' : bk === 'back-full' ? 'back.full' : 'back'), S.front ? '+' + money(add) : L('back.alone'));
+              }).join('') +
+            '</div>'
+          : '');
+    }
+    // One logo slot per side chosen. A back with no logo of its own uses the front's.
+    var slot = function (sd) {
+      var mine = S.arts[sd], used = artFor(sd);
+      var label = sd === 'back' ? L('h.art.back') : (S.back ? L('h.art.front') : L('h.art'));
+      var note = sd === 'back' && !mine && used ? '<span class="sps-small">' + esc(L('same.as.front')) + '</span>' : '';
+      return '<div style="margin-top:6px"><div class="sps-small" style="font-weight:600;margin-bottom:4px">' + esc(label) + '</div><div class="sps-up"><button type="button" data-sps="pick" data-side="' + sd + '">' +
+        esc(mine ? (mine.filename || L('upload')) : (sd === 'back' && used ? L('upload.other') : L('upload'))) + '</button>' + note + '<span class="sps-small" id="spsUpStatus-' + sd + '"></span></div></div>';
+    };
+    var warns = [];
+    ['front', 'back'].forEach(function (sd) {
+      var sp = sd === 'back' ? S.back : S.front; if (!sp) return;
+      var pr = S.arts[sd] ? S.probes[sd] : (sd === 'back' ? S.probes.front : null);
+      var chk = fileCheck(pr, sp);
+      if ((chk.lowRes || chk.whiteBg) && warns.indexOf(chk.lowRes && chk.whiteBg ? 'both' : (chk.lowRes ? 'res' : 'bg')) < 0) warns.push(chk.lowRes && chk.whiteBg ? 'both' : (chk.lowRes ? 'res' : 'bg'));
+    });
+    var warn = warns.length && !S.printReady ? '<div class="sps-warn">' + esc(warns.indexOf('both') >= 0 ? L('warn.both') : (warns.indexOf('res') >= 0 && warns.indexOf('bg') >= 0 ? L('warn.both') : (warns[0] === 'res' ? L('warn.res') : L('warn.bg')))) + '</div>' : '';
     var artHtml = '<div><div class="sps-h">' + esc(L('h.art')) + '</div>' +
-      '<div class="sps-up"><button type="button" data-sps="pick">' + esc(S.art ? (S.art.filename || L('upload')) : L('upload')) + '</button><span class="sps-small" id="spsUpStatus"></span>' +
-      '<input type="file" id="spsFile" accept="image/png,image/jpeg,image/webp,image/svg+xml,application/pdf" hidden/></div>' +
+      (S.front ? slot('front') : '') + (S.back ? slot('back') : '') +
+      '<input type="file" id="spsFile" accept="image/png,image/jpeg,image/webp,image/svg+xml,application/pdf" hidden/>' +
       '<div class="sps-radio" style="margin-top:10px">' +
         '<label class="' + (!S.printReady ? 'on' : '') + '"><input type="radio" name="spsPr" value="0"' + (!S.printReady ? ' checked' : '') + '/><span>' + esc(L('asis')) + '<small>' + esc(L('asis.sub')) + '</small></span></label>' +
         '<label class="' + (S.printReady ? 'on' : '') + '"><input type="radio" name="spsPr" value="1"' + (S.printReady ? ' checked' : '') + '/><span>' + esc(L('pr', { f: money(s.print_ready_fee || 0) })) + '<small>' + esc(L('pr.sub')) + '</small></span></label>' +
@@ -388,11 +455,11 @@
       var v = S.sizes[sz] || 0;
       return '<div class="sps-sz"><b>' + esc(sz) + '</b><div class="st"><button type="button" data-sps="minus" data-size="' + esc(sz) + '" aria-label="-">−</button><span>' + v + '</span><button type="button" data-sps="plus" data-size="' + esc(sz) + '" aria-label="+">+</button></div></div>';
     }).join('') + '</div>' + (S.wantsBulk ? '<p class="sps-small" style="margin:8px 0 0">' + L('six.switch') + '</p>' : '') + '</div>';
-    var ready = !!(S.art && S.art.path) && n > 0;
-    var ctaTxt = !n ? L('add.need.size') : (!S.art || !S.art.path ? L('add.need.art') : L('add', { t: money(totalShown()) }));
+    var ready = artReady() && n > 0;
+    var ctaTxt = !n ? L('add.need.size') : (!artReady() ? L('add.need.art') : L('add', { t: money(totalShown()) }));
     ov.querySelector('.sps-pane').innerHTML =
       '<div><div class="sps-name">' + esc([S.product.brand, S.product.style_number].filter(Boolean).join(' ')) + ' · ' + esc(S.product.name || '') + '</div>' +
-      '<div class="sps-price">' + esc(money(unitShown())) + '<small>' + esc(per) + '</small></div>' +
+      '<div class="sps-price">' + esc(money(unitShown())) + '<small>/' + esc(L('unit')) + ' · ' + esc(per) + '</small></div>' +
       '<div class="sps-sub">' + esc(line2) + '</div>' + lead + '</div>' +
       colourHtml +
       '<div><div class="sps-h">' + esc(L('h.custom')) + '</div><div class="sps-small" style="margin-bottom:8px">' + L('method') + '</div>' +
@@ -401,6 +468,11 @@
       artHtml + sizesHtml +
       '<div class="sps-foot"><button type="button" class="sps-cta" data-sps="add"' + (ready ? '' : ' disabled') + '>' + esc(ctaTxt) + '</button>' +
         '<div class="sps-small" style="text-align:center;margin-top:6px">' + esc(L('shipping')) + '</div></div>';
+  }
+  /** The back spots this product may print (the OS's list; none for a tote). */
+  function backOptions() {
+    var s = cfg() || {}; var b = s.back_placements && s.back_placements[S.cfg.print_area];
+    return Array.isArray(b) ? b : [];
   }
 
   // The OS's price for what is on screen. Debounced; the newest answer wins.
@@ -411,7 +483,7 @@
     if (_priceTimer) clearTimeout(_priceTimer);
     var seq = ++S.seq;
     _priceTimer = setTimeout(function () {
-      if (!S || seq !== S.seq || !pieces()) return;
+      if (!S || seq !== S.seq || !pieces() || !spots().length) return;
       fetch(API + '/api/v1/price-cart', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: [lineForEngine()] }) })
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (j) {
@@ -425,17 +497,25 @@
         .catch(function () {});
     }, 250);
   }
+  function placementDesigns() {
+    var o = {};
+    if (S.front && artFor('front')) o[S.front] = { path: artFor('front').path, url: artFor('front').remote_url || null };
+    if (S.back && artFor('back')) o[S.back] = { path: artFor('back').path, url: artFor('back').remote_url || null };
+    return o;
+  }
   function lineForEngine() {
-    return { product_id: S.productId, color_id: S.colorId, qty: pieces(), sizes: S.sizes, placements: [S.placement], decoration_method: 'dtg',
-             design_path: S.art && S.art.path || null, print_ready: S.printReady || undefined };
+    var first = (S.front && artFor('front')) || (S.back && artFor('back')) || null;
+    return { product_id: S.productId, color_id: S.colorId, qty: pieces(), sizes: S.sizes, placements: spots(), decoration_method: 'dtg',
+             design_path: first && first.path || null, placement_designs: placementDesigns(), print_ready: S.printReady || undefined };
   }
 
   function onChange(e) {
     if (!S) return;
     var el = e.target;
-    if (el.name === 'spsPl') { S.placement = el.value; reprice(); paint(); }
+    if (el.name === 'spsFront') { S.front = el.value || null; if (!S.front && !S.back) S.back = backOptions()[0] || null; S.view = S.front ? 'front' : 'back'; reprice(); paint(); }
+    else if (el.name === 'spsBack') { S.back = el.value || null; if (!S.front && !S.back) S.front = S.cfg.print_area === 'tote' ? 'bag-front' : 'left-chest'; S.view = S.back ? 'back' : 'front'; reprice(); paint(); }
     else if (el.name === 'spsPr') { S.printReady = el.value === '1'; reprice(); paint(); }
-    else if (el.id === 'spsFile') { handleFile(el.files && el.files[0]); }
+    else if (el.id === 'spsFile') { handleFile(el.files && el.files[0], S.side); el.value = ''; }
   }
   function onClick(e) {
     if (!S) return;
@@ -445,8 +525,9 @@
     var act = b.getAttribute('data-sps');
     if (act === 'close') { e.preventDefault(); close(); return; }
     if (act === 'more') { e.preventDefault(); S.showAll = !S.showAll; paint(); return; }
+    if (act === 'view') { S.view = b.getAttribute('data-v') === 'back' ? 'back' : 'front'; paint(); return; }
     if (act === 'colour') { S.colorId = b.getAttribute('data-id'); seedSizes(); reprice(); paint(); return; }
-    if (act === 'pick') { var f = document.getElementById('spsFile'); if (f) f.click(); return; }
+    if (act === 'pick') { S.side = b.getAttribute('data-side') === 'back' ? 'back' : 'front'; var f = document.getElementById('spsFile'); if (f) f.click(); return; }
     if (act === 'plus' || act === 'minus') {
       var sz = b.getAttribute('data-size'); var v = S.sizes[sz] || 0;
       if (act === 'plus') {
@@ -466,55 +547,64 @@
     if (act === 'add') { add(b); return; }
   }
 
-  function handleFile(file) {
+  function handleFile(file, side) {
     if (!file || !S) return;
-    if (file.size > 25 * 1024 * 1024) { setStatus(L('upload.fail')); return; }
-    setStatus(L('uploading'));
+    side = side === 'back' ? 'back' : 'front';
+    if (file.size > 25 * 1024 * 1024) { setStatus(side, L('upload.fail')); return; }
+    setStatus(side, L('uploading'));
     var seq = S.seq;
     Promise.all([upload(file), probeImage(file)]).then(function (res) {
       if (!S) return;
       var up = res[0], pr = res[1];
-      if (!up || !up.path) { setStatus(L('upload.fail')); return; }
-      S.art = { path: up.path, signed_url: pr.drawable ? URL.createObjectURL(file) : up.signed_url, remote_url: up.signed_url, filename: file.name, ar: pr.ar };
-      S.probe = pr;
+      if (!up || !up.path) { setStatus(side, L('upload.fail')); return; }
+      S.arts[side] = { path: up.path, signed_url: pr.drawable ? URL.createObjectURL(file) : up.signed_url, remote_url: up.signed_url, filename: file.name, ar: pr.ar };
+      S.probes[side] = pr;
+      S.view = side;
       if (seq === S.seq) reprice();
       paint();
-    }).catch(function () { setStatus(L('upload.fail')); });
+    }).catch(function () { setStatus(side, L('upload.fail')); });
   }
-  function setStatus(msg) { var el = document.getElementById('spsUpStatus'); if (el) el.textContent = msg; }
+  function setStatus(side, msg) { var el = document.getElementById('spsUpStatus-' + side); if (el) el.textContent = msg; }
 
-  /** Bake the mockup the cart and the order carry (the catalogue's compose). */
-  function compose() {
-    var box = BOX[S.placement] || BOX['left-chest'];
-    var ar = (S.art && S.art.ar) || 1;
+  /** Bake one side's mockup (the catalogue's compose). */
+  function compose(spot, a) {
+    var box = BOX[spot] || BOX['left-chest'];
+    var ar = (a && a.ar) || 1;
     var cb = { x: Math.max(0, Math.min(1, (box.x - box.w / 2) / 100)), y: Math.max(0, Math.min(1, box.y / 100 - (box.w / 100) * ar / 2)), w: Math.max(0, Math.min(1, box.w / 100)) };
     var sid = null; try { sid = localStorage.getItem('singhsCartId_v1'); } catch (e) {}
     return fetch(API + '/api/shop/compose', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ color_id: S.colorId, placement: S.placement, design_path: S.art.path, design_url: S.art.remote_url || null, box: cb, remove_bg: false, session_id: sid }) })
+      body: JSON.stringify({ color_id: S.colorId, placement: spot, design_path: a.path, design_url: a.remote_url || null, box: cb, remove_bg: false, session_id: sid }) })
       .then(function (r) { return r.json().then(function (j) { return r.ok && j ? (j.mockup_url || j.url || null) : null; }); })
+      .then(function (url) { return url ? { placement: spot, url: url } : null; })
       .catch(function () { return null; });
   }
 
   function add(btn) {
-    if (!S || !S.art || !S.art.path || !pieces()) return;
+    if (!S || !artReady() || !pieces()) return;
     var st = S, c = colour() || {};
     btn.disabled = true; btn.textContent = L('adding');
-    compose().then(function (mockUrl) {
+    var jobs = [];
+    if (st.front) jobs.push(compose(st.front, artFor('front')));
+    if (st.back) jobs.push(compose(st.back, artFor('back')));
+    Promise.all(jobs).then(function (mocks) {
       if (S !== st) return;
       var s = cfg() || {};
-      var unit = st.priced && st.priced.unit != null ? st.priced.unit : tablePrice(st.cfg, pieces(), st.placement);
+      var pls = spots();
+      var unit = st.priced && st.priced.unit != null ? st.priced.unit : tablePrice(st.cfg, pieces(), pls);
       var lineTotal = st.priced && st.priced.line != null ? st.priced.line : Math.round(unit * pieces() * 100) / 100;
+      var first = (st.front && artFor('front')) || artFor('back');
+      var boxes = {}; pls.forEach(function (x) { boxes[x] = BOX[x]; });
       var line = {
         product_id: st.productId, color_id: st.colorId, color_name: c.color_name || '',
         brand: st.product.brand || '', style_number: st.product.style_number || '', name: st.product.name || '',
         garment_type: st.product.garment_type || null, supplier_code: st.product.supplier_code || null,
         hero_url: c.mockup_front_url || st.product.hero_image_url || '',
         qty: pieces(), sizes: JSON.parse(JSON.stringify(st.sizes)),
-        placements: [st.placement], sides: 1, decoration_type: 'dtg',
-        design_path: st.art.path, design_url: st.art.remote_url || null,
-        placement_designs: (function () { var o = {}; o[st.placement] = { path: st.art.path, url: st.art.remote_url || null }; return o; })(),
-        design_boxes: (function () { var o = {}; o[st.placement] = BOX[st.placement]; return o; })(),
-        mockups: mockUrl ? [{ placement: st.placement, url: mockUrl }] : [],
+        placements: pls, sides: pls.length, decoration_type: 'dtg',
+        design_path: first.path, design_url: first.remote_url || null,
+        placement_designs: placementDesigns(),
+        design_boxes: boxes,
+        mockups: mocks.filter(Boolean),
         // Singles (read by quote.js and the OS)
         is_single: true,
         print_ready: st.printReady || undefined,
@@ -525,7 +615,7 @@
         single_lead: inStock(st.colorId) ? leadIn() : String(leadOther())
       };
       writeLine(line);
-      try { if (window.spTrack) window.spTrack('singles_add_to_cart', { product_id: line.product_id, qty: line.qty, color_name: line.color_name, print_ready: !!line.print_ready }); } catch (e) {}
+      try { if (window.spTrack) window.spTrack('singles_add_to_cart', { product_id: line.product_id, qty: line.qty, color_name: line.color_name, print_ready: !!line.print_ready, back: !!st.back }); } catch (e) {}
       var after = st.opts.onAdded;
       paintDone();
       if (typeof after === 'function') { try { after(line); } catch (e) {} }
@@ -606,7 +696,7 @@
         var b = e.target.closest && e.target.closest('[data-spsq]');
         if (b) setQuoteMode(b.getAttribute('data-spsq'));
       });
-      // Tiles: in "1", an eligible tile opens the builder; any other does nothing.
+      // Tiles: in "1", an eligible tile opens that product's normal window; any other does nothing.
       group.addEventListener('click', function (e) {
         if (Q.mode !== '1') return;
         var tile = e.target.closest && e.target.closest('.product-option');
@@ -614,11 +704,8 @@
         e.preventDefault(); e.stopPropagation();
         var sp = productForGarment(TILE_GARMENT[tile.getAttribute('data-garment')] || '');
         if (!sp || tile.getAttribute('data-value') === 'Other') return;
-        open(sp.product_id, {
-          qty: quoteQtyParam() || 1,
-          onBulk: function () { setQuoteMode('6'); },
-          onAdded: function () { try { if (typeof window.spCartRefresh === 'function') window.spCartRefresh(); } catch (x) {} }
-        });
+        // The product's normal window, on the catalogue, at this quantity.
+        location.href = (lang() === 'fr' ? '/fr/catalog' : '/catalog') + '?qty=' + (quoteQtyParam() || 1) + '&open=' + encodeURIComponent(sp.product_id);
       }, true);
     }
     var panelHost = document.querySelector('.mockup-panel');
@@ -636,7 +723,7 @@
     document.body.classList.toggle('sp-singles-mode', one);
     document.querySelectorAll('[data-spsq]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-spsq') === Q.mode)); });
     var help = document.getElementById('spsqHelp');
-    if (help) { help.hidden = !one; help.textContent = L('q.helper', { d: leadIn() }); }
+    if (help) { help.hidden = true; help.textContent = ''; }   // owner, 2026-12-14: no subtext
     // Hero and step label. lang.js re-fills every [data-i18n] node, so the key
     // itself is swapped (lang.js carries the singles keys) and swapped back.
     [['.page-header h1', 'quote.singles.h1', 'q.h1'], ['.page-header > p:not(.page-header__short)', 'quote.singles.sub', 'q.sub'], ['[data-step-label="3"]', 'quote.singles.step2', 'q.step2']].forEach(function (x) {

@@ -6996,7 +6996,9 @@
       if (unit != null) _spLcUnit[idx] = unit;
       var qty = spLineQty(it);
       var sizes = Object.keys(it.sizes || {}).filter(function (k) { return Number(it.sizes[k]) > 0; }).map(function (k) { return k + ' × ' + it.sizes[k]; }).join(', ');
-      var spot = (it.placements || [])[0] === 'full-front' ? spByoT('quote.single.ff', 'Full front') : ((it.placements || [])[0] === 'bag-front' ? spByoT('quote.single.bag', 'Front of bag') : spByoT('quote.single.lc', 'Left chest'));
+      var spot = (it.placements || []).map(function (pl) {
+        return pl === 'full-front' ? spByoT('quote.single.ff', 'Full front') : pl === 'bag-front' ? spByoT('quote.single.bag', 'Front of bag') : pl === 'back-across' ? spByoT('quote.single.back', 'Back') : pl === 'back-top' ? spByoT('quote.single.backtop', 'Top back') : pl === 'back-full' ? spByoT('quote.single.backfull', 'Full back') : spByoT('quote.single.lc', 'Left chest');
+      }).join(' + ');
       var lead = it.single_in_stock ? spByoT('quote.single.ships', 'In stock · ships in {d} business days').replace('{d}', it.single_lead || '') : spByoT('quote.single.ships.other', 'Ships in {d} business days').replace('{d}', it.single_lead || '');
       var thumb = (it.mockups && it.mockups[0] && it.mockups[0].url) || it.hero_url || '';
       return '' +
@@ -8806,8 +8808,8 @@
       var miss = items.findIndex(function (it) { return spLcIsCatalogRow(it) && (parseInt(it.qty, 10) || 0) > 0 && !it.color_id; });
       if (miss >= 0) { spLcForceOpen(miss); setTimeout(function () { spLcMsg(miss, spLcT('quote.lc.needcolour', 'Pick a colour to save this item')); }, 60); return; }
       if (!spOneContactOk()) return;
-      // A single already has its sizes (picked in its builder).
-      var needs = items.some(function (it) { return spLcIsCatalogRow(it) && !it.is_single && typeof spSizesApplyTo === 'function' && spSizesApplyTo(it); });
+      // Singles pick their sizes here too, like every other line.
+      var needs = items.some(function (it) { return spLcIsCatalogRow(it) && typeof spSizesApplyTo === 'function' && spSizesApplyTo(it); });
       if (!needs) { handlePayment(); return; }
       _spPayOpen = true;
       spOneRenderPay();
@@ -8823,7 +8825,7 @@
       if (!_spPayOpen) { host.hidden = true; host.innerHTML = ''; document.body.classList.remove('sp-sheet-open'); return; }
       var items = SinghsCart.read().items || [];
       var rows = items.map(function (it, idx) {
-        if (!spLcIsCatalogRow(it) || it.is_single || !(typeof spSizesApplyTo === 'function' && spSizesApplyTo(it))) return '';
+        if (!spLcIsCatalogRow(it) || !(typeof spSizesApplyTo === 'function' && spSizesApplyTo(it))) return '';
         return '<div class="sp-pay__row" data-idx="' + idx + '"><div class="sp-pay__label"><strong>' + escapeAttr(it.name || '') + '</strong><span>' + escapeAttr((it.color_name || '').replace(/_\d+$/, '')) + '</span></div>' +
           renderCartItemSizes(idx, it.sizes || {}, it.qty || 0, it) + '</div>';
       }).join('');
