@@ -4109,6 +4109,26 @@
     });
   });
 
+  // ?placement=<id>: start the window on that spot if it offers it (a /b/ or
+  // ?open link from the OS). Anything else is ignored.
+  function spApplyUrlPlacement(full) {
+    var pl = String(getQueryParam('placement') || '').toLowerCase();
+    if (!pl || !DMCZ_placementPresets[pl] || !_dmczState || _dmczState.placements.indexOf(pl) >= 0) return;
+    var offered = dmczPlacementGroupsFor((full && full.garment_type) || 'tshirt').some(function (g) { return g.ids.indexOf(pl) >= 0; });
+    var sgl = dmSingleNow();
+    if (!offered || (sgl && !dmSingleAllowed(sgl, pl))) return;
+    _dmczState.placements = [pl];
+    _dmczState.activePreview = null;
+    try { renderDmczPlacements(); renderDmczUploads(); renderDmczPreview(); refreshDmczPrice(); } catch (_) {}
+  }
+  // Under 6 the window needs the singles settings to open as a single, or it
+  // opens at the minimum. Wait for them (3s at most).
+  function spWhenSinglesKnown(fn) {
+    if (!(state.qty >= 1 && state.qty <= 5) || window.__spRegistrySeen) { fn(); return; }
+    var t0 = Date.now();
+    (function wait() { if (window.__spRegistrySeen || Date.now() - t0 > 3000) fn(); else setTimeout(wait, 100); })();
+  }
+
   // ?open=<product_id>: open that product's window on arrival. The quote
   // page's "1" tiles land here (owner, 2026-12-14: singles use the normal
   // product window). A singles blank opens on its first colour on hand.
@@ -4127,17 +4147,7 @@
           if (want) idx = (full.colors || []).findIndex(function (c) { return c.color_id === want || String(c.color_name || '').replace(/_\d+$/, '').toLowerCase() === want; });
           if (idx < 0 && sp && state.qty <= 5) idx = (full.colors || []).findIndex(function (c) { return (sp.in_stock_color_ids || []).indexOf(c.color_id) >= 0; });
           openProductDetail(full, idx >= 0 ? idx : 0);
-          // ?placement=<id>: start on that spot if this window offers it.
-          var pl = String(getQueryParam('placement') || '').toLowerCase();
-          if (pl && DMCZ_placementPresets[pl] && _dmczState && _dmczState.placements.indexOf(pl) < 0) {
-            var offered = dmczPlacementGroupsFor((full && full.garment_type) || 'tshirt').some(function (g) { return g.ids.indexOf(pl) >= 0; });
-            var sgl = dmSingleNow();
-            if (offered && (!sgl || dmSingleAllowed(sgl, pl))) {
-              _dmczState.placements = [pl];
-              _dmczState.activePreview = null;
-              try { renderDmczPlacements(); renderDmczUploads(); renderDmczPreview(); refreshDmczPrice(); } catch (_) {}
-            }
-          }
+          spApplyUrlPlacement(full);
         };
         // Wait (briefly) for the registry, so a 1-5 lands as a single.
         var t0 = Date.now();
@@ -7195,7 +7205,12 @@
               });
               if (found >= 0) idx = found;
             }
-            openProductDetail(p, idx);
+            // A /b/ link at 1-5 opens as a single once the settings are in.
+            spWhenSinglesKnown(function () {
+              if (state.qty >= 1 && state.qty <= 5 && spSinglesNow()) { try { setQty(state.qty, { silent: true }); } catch (_) {} }
+              openProductDetail(p, idx);
+              spApplyUrlPlacement(p);
+            });
           })
           .catch(function () {});
       } catch (e) {}

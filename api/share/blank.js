@@ -260,6 +260,9 @@ module.exports = async (req, res) => {
   const params = new URLSearchParams({ product: String(product.product_id) });
   if (color && color.color_id) params.set('color', String(color.color_id));
   if (qty !== DEFAULT_QTY) params.set('qty', String(qty));
+  // ?placement=<id> (a singles link from the OS): passed through, the catalogue checks it.
+  const placement = String(q.placement || '').toLowerCase();
+  if (/^[a-z-]{3,20}$/.test(placement)) params.set('placement', placement);
   const target = `${catalogPath}?${params.toString()}`;
 
   const host = req.headers['x-forwarded-host'] || req.headers.host || 'www.singhsprint.com';
