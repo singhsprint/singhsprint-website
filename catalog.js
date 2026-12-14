@@ -1022,7 +1022,7 @@
   function dmSingleSpots(sp) {
     var s = spSinglesNow() || {}, area = (sp && sp.print_area) || 'chest';
     return {
-      fronts: (s.placements && s.placements[area]) || (area === 'tote' ? ['bag-front'] : ['left-chest', 'full-front']),
+      fronts: (s.placements && s.placements[area]) || (area === 'tote' ? ['bag-front'] : ['left-chest', 'full-front', 'oversized']),
       backs: (s.back_placements && s.back_placements[area]) || (area === 'tote' ? [] : ['back-top', 'back-across', 'back-full'])
     };
   }
@@ -1047,7 +1047,7 @@
     var hasFront = pls.some(function (x) { return sp2.fronts.indexOf(x) >= 0; });
     var back = pls.filter(function (x) { return sp2.backs.indexOf(x) >= 0; })[0];
     var base = n <= 1 ? Number(sp.price_1) : Number(sp.price_2_5);
-    var ff = pls.indexOf('full-front') >= 0 ? Number(s.full_front_add || 0) : 0;
+    var ff = pls.indexOf('full-front') >= 0 ? Number(s.full_front_add || 0) : (pls.indexOf('oversized') >= 0 ? Number(s.oversized_add != null ? s.oversized_add : 6) : 0);
     var bk = (hasFront && back && s.back_adds) ? Number(s.back_adds[back] || 0) : 0;
     return Math.round((base + ff + bk) * 100) / 100;
   }
@@ -1328,6 +1328,7 @@
           // The singles add, not the 6+ engine's delta.
           var _sgFront = dmSingleSpots(_sgl).fronts, _sgBacks = dmSingleSpots(_sgl).backs, _sgS = spSinglesNow() || {};
           var _add = pid === 'full-front' ? Number(_sgS.full_front_add || 0)
+                   : pid === 'oversized' ? Number(_sgS.oversized_add != null ? _sgS.oversized_add : 6)
                    : (_sgBacks.indexOf(pid) >= 0 && _dmczState.placements.some(function (x) { return _sgFront.indexOf(x) >= 0; }) && _sgS.back_adds) ? Number(_sgS.back_adds[pid] || 0) : 0;
           return '<button type="button" class="dmcz__chip" data-pid="' + pid + '" aria-pressed="' + on + '">' +
                  '<span class="dmcz__chip-name">' + pre.label + (_add > 0 ? '<span class="dmcz__chip-price">+$' + _add.toFixed(2) + '</span>' : '') + '</span>' +

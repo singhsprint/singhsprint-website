@@ -121,7 +121,7 @@ window.spPaintSampleCopy = function () {
             var _a = document.querySelector('a[href*="/quote?product="]');
             var _m = _a && /product=([0-9a-f-]{36})/i.exec(_a.getAttribute('href') || '');
             if (_m && window.SP_SINGLES.products.some(function (x) { return x.product_id === _m[1]; })) {
-              var _sc = document.createElement('script'); _sc.src = '/p-singles.js?v=20261214f'; document.head.appendChild(_sc);
+              var _sc = document.createElement('script'); _sc.src = '/p-singles.js?v=20261214g'; document.head.appendChild(_sc);
             }
           }
         } catch (x) {}
