@@ -7,39 +7,8 @@ let pass = 0, fail = 0
 const ok = (name, cond, got) => { if (cond) { pass++; console.log('  ok  ' + name) } else { fail++; console.log('  FAIL ' + name + (got !== undefined ? '  got: ' + JSON.stringify(got) : '')) } }
 const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8')
 
-// Load singles.js in a sandbox with the OS's settings.
-const SINGLES = {
-  max_qty: 5, full_front_add: 5, back_adds: { 'back-top': 4, 'back-across': 6, 'back-full': 8 },
-  placements: { chest: ['left-chest', 'full-front'], tote: ['bag-front'] }, back_placements: { chest: ['back-top', 'back-across', 'back-full'], tote: [] }, lead_days_in_stock_min: 2, lead_days_in_stock: 4, lead_days_other: 10, print_ready_fee: 10,
-  products: [
-    { product_id: 'tee', label: 'Comfort Colors 1717', garment: 'tshirt', print_area: 'chest', price_1: 44.95, price_2_5: 37.95, in_stock_color_ids: ['ivory', 'pepper', 'black'] },
-    { product_id: 'tote', label: 'Q-Tees Q800', garment: 'tote', print_area: 'tote', price_1: 34.95, price_2_5: 29.95, in_stock_color_ids: [] },
-  ],
-}
-const win = { SP_SINGLES: SINGLES }
-const sandbox = { window: win, document: undefined, location: { pathname: '/catalog', search: '' }, console }
-vm.createContext(sandbox)
-vm.runInContext(read('singles.js'), sandbox)
-const B = win.SP_SINGLES_BUILDER
-
-console.log('A. the table')
-ok('A1 the builder loads and reads the OS settings', !!B && B.on() && B.maxQty() === 5)
-ok('A2 1717, 1, left chest: $44.95 (acceptance 1)', B.tablePrice(B.product('tee'), 1, 'left-chest') === 44.95)
-ok('A3 1717, 2, full front: $42.95 each, so 2 x $42.95 + $10 = $95.90 (acceptance 2)', B.tablePrice(B.product('tee'), 2, 'full-front') === 42.95 && Math.round((42.95 * 2 + 10) * 100) / 100 === 95.9)
-ok('A3b a back print alone is the single price ($44.95)', B.tablePrice(B.product('tee'), 1, ['back-across']) === 44.95)
-ok('A3c left chest + across back: $44.95 + $6 = $50.95', B.tablePrice(B.product('tee'), 1, ['left-chest', 'back-across']) === 50.95)
-ok('A3d 2-5, full front + full back: $37.95 + $5 + $8 = $50.95', B.tablePrice(B.product('tee'), 3, ['full-front', 'back-full']) === 50.95)
-ok('A3e top back beside a front adds $4', B.tablePrice(B.product('tee'), 1, ['left-chest', 'back-top']) === 48.95)
-ok('A4 the tote has no full front', B.tablePrice(B.product('tote'), 1, 'bag-front') === 34.95)
-ok('A5 in stock ships in 2-4, other colours in 10', B.leadIn() === '2-4' && B.leadOther() === 10)
-ok('A6 a product not in the table is not a single', B.product('gildan5000') === null)
-
-
 console.log('C. copy')
-const js = read('singles.js')
 ok('C2 the page prices sizes with the OS and shows what larger sizes add', /function spSizeAddStore\(sent, j\)/.test(read('quote.js')) && /'quote\.single\.sizeadd'/.test(read('lang.js')))
-ok('C3 no em dashes in the singles copy', !/—/.test(js))
-ok('C4 the shop name is spelled without an apostrophe', !/Singh's Print/.test(js))
 
 console.log('D. wiring')
 const comp = read('components.js'), cat = read('catalog.js'), quote = read('quote.js'), lang = read('lang.js')
@@ -54,8 +23,9 @@ ok('D8 a cart of singles has no quote button; sizes are picked at Pay like any l
 ok('D9 ?qty=1..5 on /quote is the "1" toggle, not a 6+ band', /parseInt\(qty, 10\) <= 5\) qty = null/.test(quote))
 ok('D10 same-day rush reads as same day', /quote\.rush\.sameday/.test(quote) && /'quote\.rush\.sameday'/.test(lang))
 ok('D13 the cart row names every spot', /\.join\(' \+ '\)/.test(quote) && /'quote\.single\.back'/.test(lang))
-ok('D12 the old builder is gone', !/function open\(productId/.test(js) && !/singleCartItemHtml/.test(quote))
-ok('D11 the builder loads on the catalogue and the quote page, EN and FR', ['catalog.html', 'fr/catalog.html', 'quote.html', 'fr/quote.html'].every((f) => /src="\/singles\.js/.test(read(f))))
+
+ok('D11 the quote page has no 1 / 6+ toggle: singles.js is gone and only a catalogue single is a single there', !/singles\.js/.test(read('quote.html') + read('fr/quote.html') + read('catalog.html')) && /it\.is_single === true \|\| it\.single_origin === true\)\) return null/.test(quote))
+ok('D12 the old row renderer is gone', !/singleCartItemHtml/.test(quote))
 
 console.log(`\n${pass} passed, ${fail} failed`)
 if (fail) process.exit(1)
