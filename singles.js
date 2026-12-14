@@ -30,10 +30,12 @@
     'left-chest': { x: 62, y: 27, w: 14 },
     'full-front': { x: 50, y: 40, w: 38 },
     'bag-front':  { x: 50, y: 52, w: 46 },
-    'back-across': { x: 50, y: 34, w: 40 }
+    'back-across': { x: 50, y: 34, w: 40 },
+    'back-top':    { x: 50, y: 20, w: 22 },
+    'back-full':   { x: 50, y: 44, w: 56 }
   };
   // Print width in inches, for the resolution check (150 dpi is our floor).
-  var PRINT_IN = { 'left-chest': 3.5, 'full-front': 11, 'bag-front': 10, 'back-across': 12 };
+  var PRINT_IN = { 'left-chest': 3.5, 'full-front': 11, 'bag-front': 10, 'back-across': 12, 'back-top': 5, 'back-full': 14 };
   var MIN_DPI = 150;
 
   // ── Strings (EN, and FR drafts flagged for review) ──────────────────────
@@ -57,6 +59,8 @@
     'h.back':        { en: 'Back', fr: 'Dos' },
     'none':          { en: 'None', fr: 'Aucun' },
     'back':          { en: 'Across the back', fr: 'Dans le dos' },
+    'back.top':      { en: 'Top back', fr: 'Haut du dos' },
+    'back.full':     { en: 'Full back', fr: 'Dos complet' },
     'back.alone':    { en: 'same price', fr: 'même prix' },
     'unit':          { en: 'unit', fr: 'unité' },
     'v.front':       { en: 'Front', fr: 'Devant' },
@@ -148,7 +152,9 @@
     var backs = (s.back_placements && s.back_placements[p.print_area]) || [];
     var hasFront = pls.some(function (x) { return fronts.indexOf(x) >= 0; }), hasBack = pls.some(function (x) { return backs.indexOf(x) >= 0; });
     var base = groupQty <= 1 ? Number(p.price_1) : Number(p.price_2_5);
-    return Math.round((base + (pls.indexOf('full-front') >= 0 ? Number(s.full_front_add || 0) : 0) + (hasFront && hasBack ? Number(s.back_add || 0) : 0)) * 100) / 100;
+    var backSpot = pls.filter(function (x) { return backs.indexOf(x) >= 0; })[0];
+    var backAdd = backSpot && s.back_adds ? Number(s.back_adds[backSpot] || 0) : 0;
+    return Math.round((base + (pls.indexOf('full-front') >= 0 ? Number(s.full_front_add || 0) : 0) + (hasFront && hasBack ? backAdd : 0)) * 100) / 100;
   }
 
   // ── Styles (scoped, injected once) ──────────────────────────────────────
@@ -387,7 +393,7 @@
       ? '<div class="sps-views"><button type="button" data-sps="view" data-v="front" aria-pressed="' + (side === 'front') + '">' + esc(L('v.front')) + '</button><button type="button" data-sps="view" data-v="back" aria-pressed="' + (side === 'back') + '">' + esc(L('v.back')) + '</button></div>' : '';
     ov.querySelector('.sps-stage').innerHTML = (isIn ? '<span class="sps-pill">' + esc(L('pill')) + '</span>' : '') + '<div class="sps-shirt"><img class="g" alt="" src="' + esc(img(photo, 1000)) + '"/>' + art + '</div>' + views;
     // Pane
-    var per = spots().map(function (x) { return x === 'full-front' ? L('ff') : (x === 'bag-front' ? L('bag') : (x === 'back-across' ? L('back') : L('lc'))); }).join(' + ');
+    var per = spots().map(function (x) { return x === 'full-front' ? L('ff') : x === 'bag-front' ? L('bag') : x === 'back-across' ? L('back') : x === 'back-top' ? L('back.top') : x === 'back-full' ? L('back.full') : L('lc'); }).join(' + ');
     var line2 = n <= 1 ? L('each.from2', { p: money(tablePrice(p, 2, spots())) }) : L('bulk.hint');
     var lead = isIn ? '<div class="sps-lead">' + esc(L('ships.in', { d: leadIn() })) + '</div>' : '<div class="sps-lead other">' + esc(L('ships.other', { d: leadOther() })) + '</div>';
     var sw = function (list) {
@@ -414,7 +420,10 @@
         (hasBackOpt
           ? '<div class="sps-h" style="margin-top:10px">' + esc(L('h.back')) + '</div><div class="sps-row sps-radio">' +
               radio('spsBack', '', S.back || '', L('none')) +
-              radio('spsBack', 'back-across', S.back, L('back'), S.front ? '+' + money(s.back_add || 0) : L('back.alone')) +
+              backOptions().map(function (bk) {
+                var add = s.back_adds ? Number(s.back_adds[bk] || 0) : 0;
+                return radio('spsBack', bk, S.back, L(bk === 'back-top' ? 'back.top' : bk === 'back-full' ? 'back.full' : 'back'), S.front ? '+' + money(add) : L('back.alone'));
+              }).join('') +
             '</div>'
           : '');
     }
@@ -504,7 +513,7 @@
     if (!S) return;
     var el = e.target;
     if (el.name === 'spsFront') { S.front = el.value || null; if (!S.front && !S.back) S.back = backOptions()[0] || null; S.view = S.front ? 'front' : 'back'; reprice(); paint(); }
-    else if (el.name === 'spsBack') { S.back = el.value || null; if (!S.front && !S.back) S.front = 'left-chest'; S.view = S.back ? 'back' : 'front'; reprice(); paint(); }
+    else if (el.name === 'spsBack') { S.back = el.value || null; if (!S.front && !S.back) S.front = S.cfg.print_area === 'tote' ? 'bag-front' : 'left-chest'; S.view = S.back ? 'back' : 'front'; reprice(); paint(); }
     else if (el.name === 'spsPr') { S.printReady = el.value === '1'; reprice(); paint(); }
     else if (el.id === 'spsFile') { handleFile(el.files && el.files[0], S.side); el.value = ''; }
   }

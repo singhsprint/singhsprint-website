@@ -1579,6 +1579,8 @@ var SP_LANG = (function() {
     'quote.single.lc': { en: 'Left chest', fr: 'Poitrine gauche' },
     'quote.single.ff': { en: 'Full front', fr: 'Devant complet' },
     'quote.single.bag': { en: 'Front of bag', fr: 'Devant du sac' },
+    'quote.single.backtop': { en: 'Top back', fr: 'Haut du dos' },
+    'quote.single.backfull': { en: 'Full back', fr: 'Dos complet' },
     'quote.single.back': { en: 'Back', fr: 'Dos' },
     'quote.single.pr': { en: 'Print-ready file', fr: 'Fichier préparé' },
     'quote.single.ships': { en: 'In stock · ships in {d} business days', fr: 'En stock · expédié en {d} jours ouvrables' },
