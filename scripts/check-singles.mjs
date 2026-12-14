@@ -54,7 +54,7 @@ ok('D2 a singles line skips the page\'s minimum check', /it\.is_single === true\
 ok('D3 the catalogue ladder has 1 and 2', /const QTY_TIERS = \[1, 2, 6, 12, 24, 50, 100, 150, 200\]/.test(cat) && /data-qty="2"/.test(read('catalog.html')) && /data-qty="2"/.test(read('fr/catalog.html')))
 ok('D4 a single card opens its normal window at its quantity; any other opens at 6', !/SP_SINGLES_BUILDER\.open\(p\.product_id/.test(cat) && /!spCardSingle\(p, state\.qty, spSinglesNow\(\)\)\) setQty\(catMinOrder\(\)\);\s*openProductDetail/.test(cat))
 ok('D5 cards are priced from the singles table (an argument, not window)', /function priceLockup\(p, qty, minOrder, minEmb, singles\)/.test(cat))
-ok('D6 the cart shows a single as its own row and counts it in the total', /if \(it\.is_single\) return singleCartItemHtml\(it, idx\)/.test(quote) && /if \(it\.is_single\) \{\s*var su = spSingleUnit/.test(quote))
+ok('D6 a single is a normal cart row priced from the singles table, and counts in the total', /if \(it\.is_single\) \{ var _su = spSingleUnit\(items, idx\)/.test(quote) && /function spSingleSync\(\)/.test(quote) && /if \(it\.is_single\) \{\s*var su = spSingleUnit/.test(quote))
 ok('D7 checkout gets the single and the print-ready choice', /is_single:\s+it\.is_single === true \? true : undefined/.test(quote) && /print_ready:\s+it\.is_single === true && it\.print_ready === true/.test(quote))
 ok('D8 a cart of singles has no quote button; sizes are picked at Pay like any line', /if \(btn\) btn\.style\.display = \(micro \|\| allSingles\)/.test(quote) && !/!it\.is_single && typeof spSizesApplyTo/.test(quote))
 ok('D9 ?qty=1..5 on /quote is the "1" toggle, not a 6+ band', /parseInt\(qty, 10\) <= 5\) qty = null/.test(quote))

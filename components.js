@@ -1099,15 +1099,15 @@ function loadNav() {
         + '<a href="' + BASE + '/quote">' + t('Get your quote', 'Demander une soumission') + '</a>'
         + '</div>';
     } else {
-      promoHTML = '<div class="promo-bar">'
-        + '<span data-i18n="promo" data-promo="short">FREE TOTE with your first order. Get your code on the quote page.</span> '
-        + '<a href="' + BASE + '/quote" data-i18n="promo.link">Get your quote</a>'
+      promoHTML = '<div class="promo-bar" data-tote-bar role="button" tabindex="0" style="cursor:pointer">'
+        + '<span data-i18n="promo" data-promo="short">FREE TOTE with your first order. Get your code.</span> '
+        + '<a href="' + BASE + '/quote" data-i18n="promo.link.code">Get your code</a>'
         + '</div>';
     }
   } catch (err) {
-    promoHTML = '<div class="promo-bar">'
-      + '<span data-i18n="promo" data-promo="short">FREE TOTE with your first order. Get your code on the quote page.</span> '
-      + '<a href="' + BASE + '/quote" data-i18n="promo.link">Get your quote</a>'
+    promoHTML = '<div class="promo-bar" data-tote-bar role="button" tabindex="0" style="cursor:pointer">'
+      + '<span data-i18n="promo" data-promo="short">FREE TOTE with your first order. Get your code.</span> '
+      + '<a href="' + BASE + '/quote" data-i18n="promo.link.code">Get your code</a>'
       + '</div>';
   }
 
@@ -1562,6 +1562,25 @@ function loadNav() {
     + '    </div>'
     + '  </div>'
     + '</div>';
+  // The tote bar opens the tote pop-up (owner, 2026-12-14). Pages without
+  // the pop-up keep the link, which goes to the quote page.
+  try {
+    var _tb = el.querySelector('[data-tote-bar]');
+    if (_tb) {
+      var _openTote = function (ev) {
+        if (ev) ev.preventDefault();
+        if (window.SP_TOTE_POPUP && typeof window.SP_TOTE_POPUP.open === 'function') { window.SP_TOTE_POPUP.open(); return; }
+        // This page does not load the pop-up: load it now, then open it.
+        var sc = document.createElement('script');
+        sc.src = '/offer-popup.js';
+        sc.onload = function () { if (window.SP_TOTE_POPUP) window.SP_TOTE_POPUP.open(); else location.href = BASE + '/quote'; };
+        sc.onerror = function () { location.href = BASE + '/quote'; };
+        document.head.appendChild(sc);
+      };
+      _tb.addEventListener('click', _openTote);
+      _tb.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') _openTote(ev); });
+    }
+  } catch (_) {}
 
   // ----- Cart count binding -----
   function refreshCartCount() {

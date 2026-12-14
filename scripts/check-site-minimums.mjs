@@ -60,7 +60,7 @@ ok('B2 Pay checks the per-product minimums', /window\.spMinimumProblems\(_cartNo
 ok('B3 the per-ORDER gate is gone from Pay', !/spOrderPieces < spMinOrder/.test(quote))
 ok('B4 the request gate measures products, and a cart of samples can go out', /window\.spMinimumProblems\(_items\)\.length\) return true/.test(quote))
 ok('B5 a cart with a sample hides Pay and shows the credit line', /if \(hasByo \|\| hasSample\)/.test(quote) && /spPaintSampleNote\(hasSample\)/.test(quote))
-ok('B6 cart rows: Sample, then the minimum, then up', /function spSetRowQty/.test(quote) && /if \(n <= 1 && [^)]*spSamplesOn\(\)\) \{[\s\S]{0,600}is_sample: true/.test(quote))
+ok('B6 cart rows: Sample, then the minimum, then up', /function spSetRowQty/.test(quote) && /if \(n <= 1 && [^)]*spSamplesOn\(\)( && !spSingleBlankOf\(it\))?\) \{[\s\S]{0,600}is_sample: true/.test(quote))
 ok('B7 a sample row fetches no price', /if \(it\.is_sample === true\) \{\s*var _sEl/.test(quote))
 ok('B8 samples are out of the total and the piece count', /items = allItems\.filter\(function \(it\) \{ return !\(it && it\.is_sample === true\); \}\)/.test(quote) && /A sample is not a piece of an order/.test(quote))
 ok('B9 samples never pool for a price band', /A sample is never priced and never pools/.test(quote))
@@ -86,7 +86,7 @@ ok('S2 the registry is not read from a cache that never expires', !/registry', \
 }
 ok('S4 off: the 1 rung is hidden unless singles or samples are on, and a state under the minimum is lifted', /qty-tier\[data-qty="1"\]/.test(cat) && /var v = on \|\| singles;/.test(cat) && /if \(n < catMinOrder\(\) && !spUnderMinOk\(n\)/.test(cat))
 ok('S5 off: the modal stepper stops at the minimum', /_cur <= _floor \? \(dmSampleOk\(\) \? 1 : _floor\)/.test(cat) && /\(n > 1 \|\| !dmSampleOk\(\)\) && n < floor/.test(cat))
-ok('S6 off: no "Just a sample" on a cart row, and one size does not make a sample', /spSamplesOn\(\)\)\s*\n\s*\? '      <button type="button" onclick="spSetRowQty/.test(quote) && /sizeSum === 1 && it\.is_sample !== true && typeof window\.spSamplesOn/.test(quote))
+ok('S6 off: no "Just a sample" on a cart row, and one size does not make a sample', /spSamplesOn\(\)( && !spSingleBlankOf\(it\))?\)\s*\n\s*\? '      <button type="button" onclick="spSetRowQty/.test(quote) && /sizeSum === 1 && it\.is_sample !== true && typeof window\.spSamplesOn/.test(quote))
 ok('S7 off: the copy that offers a sample has a twin without it, EN and FR', ['quote.order.minqty.alert', 'cat.detail.meter.min', 'cat.cart.meter.item.cta', 'cat.detail.minprice', 'home.faq.a2'].every((k) => new RegExp("'" + k.replace(/\./g, '\\.') + "\\.nosample': \\{ en: '[^']*', fr: '").test(lang)) && !/\.nosample': \{ en: '[^}]*[Ss]ample/.test(lang))
 
 // ── The page's wrappers must not call themselves (2026-12-08) ────────────

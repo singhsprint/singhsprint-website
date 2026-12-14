@@ -5874,6 +5874,9 @@
     }
     // The chip's label for this row as it stands, or '' while it is priced.
     function spRowChipLabel(idx, pid) {
+      // Singles: the singles table's adds, not the 6+ engine's.
+      var _it = (SinghsCart.read().items || [])[idx], _sp = spSingleCfgOf(_it);
+      if (_sp) { var _a = spSingleAddOf(_sp, pid, _it.placements || []); return _a > 0 ? '+$' + _a.toFixed(2) : ''; }
       var body = spRowChipsBody(idx); if (!body) return '';
       var have = _spRowChips[idx];
       if (!have || have.key !== JSON.stringify(body)) { spLoadRowChips(); return ''; }
@@ -5904,8 +5907,13 @@
         html += '<div class="ci-picker__group">';
         html += '  <div class="ci-picker__group-label">' + escapeAttr(g.label) + '</div>';
         html += '  <div class="ci-picker__opts">';
+        var _sgl = spSingleCfgOf(it);
         ids.forEach(function(id) {
           var sel = pickedSet[id] ? ' is-selected' : '';
+          if (_sgl && !spSingleAllowed(_sgl, id)) {
+            html += '    <button type="button" class="ci-picker__opt" disabled style="opacity:.45;cursor:not-allowed">' + escapeAttr(_placementLabel(id)) + ' <small class="ci-picker__surcharge">' + escapeAttr(spLcT('cat.detail.single.six', 'From 6 pieces')) + '</small></button>';
+            return;
+          }
           var hint = '';
           if (isEmb && EMB_PLACEMENT_HINT[id]) {
             hint = ' <small style="opacity:.7;font-weight:500">· ' + EMB_PLACEMENT_HINT[id] + '</small>';
@@ -7089,6 +7097,8 @@
     // what this product still needs beyond its other rows, never less than 1.
     function _spT(k) { return (typeof SP_LANG !== 'undefined' && SP_LANG.t) ? (SP_LANG.t(k) || '') : ''; }
     function spRowMinimum(idx, it) {
+      // A singles blank, printed, goes down to one piece.
+      if (spSingleBlankOf(it) && !(window.spIsEmbroideredLine && window.spIsEmbroideredLine(it))) return 1;
       var min = (typeof window.spLineMinimum === 'function') ? window.spLineMinimum(it) : 6;
       var others = 0;
       try {
@@ -7116,7 +7126,7 @@
       return '    <label style="' + lab + '">' + lblQty +
         '      <input type="number" inputmode="numeric" min="' + floor + '" max="10000" value="' + (it.qty||50) + '" onchange="spSetRowQty(' + idx + ', this.value)" style="width:80px;padding:6px 8px;margin-top:3px;border:1.5px solid #e8e6df;border-radius:8px;font-weight:600;font-family:inherit;text-align:right"/>' +
         // "Just a sample" only while samples are on (Settings -> Shop in the OS).
-        ((typeof window.spSamplesOn === 'function' && window.spSamplesOn())
+        ((typeof window.spSamplesOn === 'function' && window.spSamplesOn() && !spSingleBlankOf(it))
           ? '      <button type="button" onclick="spSetRowQty(' + idx + ', 1)" style="' + link + '">' + (_t('quote.cart.item.make_sample') || 'Just a sample') + '</button>'
           : '') +
         '    </label>';
@@ -7126,7 +7136,7 @@
       if (!it) return;
       var n = Math.trunc(Number(raw) || 0);
       // Samples off: 1 or less goes up to the row's minimum below, like 2 to 4.
-      if (n <= 1 && typeof window.spSamplesOn === 'function' && window.spSamplesOn()) {
+      if (n <= 1 && typeof window.spSamplesOn === 'function' && window.spSamplesOn() && !spSingleBlankOf(it)) {
         // One piece, one size: keep the first size they had picked, if any.
         var sizes = (it.sizes && typeof it.sizes === 'object') ? it.sizes : {};
         var first = Object.keys(sizes).filter(function (k) { return Number(sizes[k]) > 0; })[0];
@@ -7142,6 +7152,86 @@
     }
     window.spSetRowQty = spSetRowQty;
 
+
+    // ── Singles on the quote page (owner, 2026-12-14) ───────────────────────
+    // A singles blank at 1-5 pieces, printed, IS a single: same row and the
+    // same product window as every other line, priced from the singles table
+    // (the OS prices it again at checkout). spSingleSync keeps the line's
+    // single_* fields true to what is on screen.
+    function spSingleBlankOf(it) {
+      if (!it || it.is_byo || it.is_jersey || !it.product_id) return null;
+      var s = (typeof window.spSinglesOn === 'function' && window.spSinglesOn()) ? window.SP_SINGLES : null;
+      if (!s) return null;
+      for (var i = 0; i < s.products.length; i++) if (s.products[i].product_id === String(it.product_id)) return s.products[i];
+      return null;
+    }
+    function spSingleCfgOf(it) {
+      var sp = spSingleBlankOf(it);
+      if (!sp || it.is_sample === true) return null;
+      var q = Number(it.qty) || 0, max = Number((window.SP_SINGLES || {}).max_qty) || 5;
+      if (!(q >= 1 && q <= max)) return null;
+      var m = String(it.decoration_type || 'dtg').toLowerCase();
+      if (m === 'embroidery' || m === 'mixed') return null;
+      return sp;
+    }
+    function spSingleSpotsOf(sp) {
+      var s = window.SP_SINGLES || {}, area = (sp && sp.print_area) || 'chest';
+      return {
+        fronts: (s.placements && s.placements[area]) || (area === 'tote' ? ['bag-front'] : ['left-chest', 'full-front']),
+        backs: (s.back_placements && s.back_placements[area]) || (area === 'tote' ? [] : ['back-top', 'back-across', 'back-full'])
+      };
+    }
+    function spSingleAllowed(sp, pid) { var x = spSingleSpotsOf(sp); return x.fronts.indexOf(pid) >= 0 || x.backs.indexOf(pid) >= 0; }
+    function spSingleAddOf(sp, pid, pls) {
+      var s = window.SP_SINGLES || {}, x = spSingleSpotsOf(sp);
+      if (pid === 'full-front') return Number(s.full_front_add || 0);
+      if (x.backs.indexOf(pid) >= 0 && (pls || []).some(function (p) { return x.fronts.indexOf(p) >= 0; }) && s.back_adds) return Number(s.back_adds[pid] || 0);
+      return 0;
+    }
+    function spSingleTable(sp, n, pls) {
+      var s = window.SP_SINGLES || {}, x = spSingleSpotsOf(sp);
+      var hasFront = pls.some(function (p) { return x.fronts.indexOf(p) >= 0; });
+      var back = pls.filter(function (p) { return x.backs.indexOf(p) >= 0; })[0];
+      var base = n <= 1 ? Number(sp.price_1) : Number(sp.price_2_5);
+      var ff = pls.indexOf('full-front') >= 0 ? Number(s.full_front_add || 0) : 0;
+      var bk = (hasFront && back && s.back_adds) ? Number(s.back_adds[back] || 0) : 0;
+      return Math.round((base + ff + bk) * 100) / 100;
+    }
+    function spSingleLeadIn() {
+      var s = window.SP_SINGLES || {};
+      var a = Number(s.lead_days_in_stock_min) || Number(s.lead_days_in_stock) || 2, b = Number(s.lead_days_in_stock) || 4;
+      return a < b ? a + '-' + b : String(b);
+    }
+    function spSingleSync() {
+      var c = SinghsCart.read(), changed = false;
+      (c.items || []).forEach(function (it) {
+        var sp = spSingleCfgOf(it);
+        if (!sp) {
+          if (it.is_single) {
+            ['is_single', 'single_unit_price', 'single_line_total', 'single_print_ready_fee', 'single_in_stock', 'single_lead'].forEach(function (k) { delete it[k]; });
+            changed = true;
+          }
+          return;
+        }
+        var pls = (it.placements || []).filter(function (p) { return spSingleAllowed(sp, p); });
+        if (!pls.length) pls = [spSingleSpotsOf(sp).fronts[0]];
+        var unit = spSingleTable(sp, Number(it.qty), pls);
+        var inStock = (sp.in_stock_color_ids || []).indexOf(it.color_id) >= 0;
+        var next = {
+          is_single: true, placements: pls, sides: pls.length, decoration_type: 'dtg',
+          single_unit_price: unit, single_line_total: Math.round(unit * Number(it.qty) * 100) / 100,
+          single_print_ready_fee: it.print_ready ? Number((window.SP_SINGLES || {}).print_ready_fee || 0) : 0,
+          single_in_stock: inStock, single_lead: inStock ? spSingleLeadIn() : '5-10'
+        };
+        Object.keys(next).forEach(function (k) {
+          if (JSON.stringify(it[k]) !== JSON.stringify(next[k])) { it[k] = next[k]; changed = true; }
+        });
+      });
+      if (changed) SinghsCart.writeSilent(c);
+    }
+    // The registry can answer after the cart drew: draw it again as singles.
+    document.addEventListener('sp:site-minimums', function () { try { renderCartList(); updateCartTotal(); } catch (e) {} });
+
     // singles.js adds a line from its own builder and calls this to redraw.
     window.spCartRefresh = function () { try { renderCartList(); updateCartTotal(); } catch (e) {} };
     function renderCartList() {
@@ -7154,6 +7244,7 @@
       var emptyCta = document.getElementById('catalogPickEmpty');
       var singlePick = document.getElementById('catalogPick');
       if (!host) return;
+      try { spSingleSync(); } catch (e) {}
       var items = SinghsCart.read().items;
       if (items.length === 0) {
         _spLcOpen = -1; _spLcCount = 0; _spLcSheetHtml = ''; _spPayOpen = false;
@@ -7262,7 +7353,8 @@
       host.innerHTML = '<h2 class="sp-sec-h">' + escapeAttr(_spT('quote.one.order') || 'Your order') + '</h2>' + comboStrip + items.map(function(it, idx) {
         if (it.is_jersey) return jerseyCartItemHtml(it, idx);
         if (it.is_byo)    return byoCartItemHtml(it, idx);
-        if (it.is_single) return singleCartItemHtml(it, idx);
+        // A single is a normal row; its price is the singles table.
+        if (it.is_single) { var _su = spSingleUnit(items, idx); if (_su != null) _spLcUnit[idx] = _su; }
         var _saved = spLcSavedHtml(it, idx);
         if (_spLcOpen !== idx) return _saved;
         var placementsHtml = renderCartPlacementWidget(idx, it.placements || [], it.garment_type);
@@ -7302,8 +7394,6 @@
         // roster — skip the generic swatch/live-price/tier-matrix fetches
         // (they would overwrite the jersey price and re-prompt decoration).
         if (it.is_jersey) { updateCartTotal(); return; }
-        // A single (1-5, singles.js) carries the OS's price from its builder.
-        if (it.is_single) { updateCartTotal(); return; }
         // BYO rows have no product_id and no blank to price, so every
         // catalog fetch below would run with product_id=null. They are
         // priced decoration-only instead. (2026-09-08)
@@ -7369,6 +7459,8 @@
     var _spLcNextTxt = {};       // idx -> last next-break line
     var _spLcPromiseTxt = {};    // product|colour -> last delivery sentence
     function spPaintRowLivePrice(idx, it, _bulkCtx) {
+        var _itNow = (SinghsCart.read().items || [])[idx];
+        if (_itNow && _itNow.is_single && spSingleCfgOf(_itNow)) { spPaintSingleRowPrice(idx, _itNow); return; }
         var _lp = spLinePricing(it, _bulkCtx);
         var _t = (typeof SP_LANG !== 'undefined' && SP_LANG.t) ? SP_LANG.t : function(){ return ''; };
         liveUnitPrice(it.product_id, _lp.qty, it.sides || 1, it.placements || [], function(price) {
@@ -7408,6 +7500,25 @@
           }
           updateCartTotal();
         }, spEngineMethod(it, _lp.print_tier_qty), _lp.tier_qty, !!it.neck_tag, it.color_id || '');
+    }
+    function spPaintSingleRowPrice(idx, it) {
+      var _t = (typeof SP_LANG !== 'undefined' && SP_LANG.t) ? SP_LANG.t : function(){ return ''; };
+      var price = spSingleUnit(SinghsCart.read().items || [], idx);
+      if (price == null) { updateCartTotal(); return; }
+      var qty = spLineQty(it);
+      _spLcUnit[idx] = price;
+      var row = document.getElementById('ci-sprice-' + idx);
+      if (row) row.innerHTML = '<span class="lc-s__sub">' + spOneMoney(price * qty) + '</span><span class="lc-s__unit">' + spOneMoney(price) + (_t('quote.one.perpc') || '/pc') + '</span>';
+      var big = document.getElementById('ci-big-' + idx);
+      if (big) big.textContent = spOneMoney(price);
+      var unit = document.getElementById('ci-unit-' + idx);
+      if (unit) unit.textContent = (_t('quote.lc.unit') || '/unit · {n}-side print').replace(/\{n\}/g, Math.max(1, (it.placements || []).length));
+      var el = document.getElementById('ci-price-' + idx); if (el) el.innerHTML = '';
+      var nx = document.getElementById('ci-next-' + idx);
+      if (nx) { var sp = spSingleCfgOf(it); nx.textContent = (qty <= 1 && sp) ? (_t('cat.detail.nextbreak') || '${p} each at {n}+').replace('{p}', spSingleTable(sp, 2, it.placements || []).toFixed(2)).replace('{n}', 2) : ''; }
+      var save = document.getElementById('ci-save-' + idx);
+      if (save) save.textContent = spOneMoney(price * qty);
+      updateCartTotal();
     }
     function spOneMoney(n) {
       return '$' + Number(n || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
@@ -7549,6 +7660,9 @@
         '    <span class="lc-s__name">' + escapeAttr(it.name || '') + '</span>' +
         '    <span class="lc-s__facts">' + colour + '<span class="lc-s__sep">·</span>' + qty + ' ' + escapeAttr(spLcT('quote.lc.pcs', 'pcs')) + '</span>' +
         '    <span class="lc-s__facts lc-s__spots">' + escapeAttr(spots) + ' · ' + escapeAttr(spLcMethodLabel(it)) + '</span>' +
+        (it.is_single ? '    <span class="lc-s__facts" style="color:#155c33">' + escapeAttr(it.single_in_stock
+            ? spByoT('quote.single.ships', 'In stock · ships in {d} business days').replace('{d}', it.single_lead || '')
+            : spByoT('quote.single.ships.other', 'Ships in {d} business days').replace('{d}', it.single_lead || '')) + '</span>' : '') +
         (function () {
           var k = spLcLogoKind(idx, it);
           // No logo yet: the tag IS the upload (2026-12-11). It used to only
@@ -7614,7 +7728,7 @@
         '          <div class="lc-sec__h"><span>' + escapeAttr(spLcT('quote.lc.allcolors', 'All colors')) + ' (<span id="ci-ccount-' + idx + '">' + (count || '…') + '</span>)</span>' +
         '            <button type="button" class="lc-morecol" onclick="spLcAddColour(' + idx + ')" ' + (it.color_id ? '' : 'disabled') + '><span class="lc-morecol__mark" aria-hidden="true">+</span>' + escapeAttr(spLcT('quote.lc.addcolour', 'Add more colours')) + '</button>' +
         '          </div>' +
-        '          <div class="lc-colors" id="ci-swatches-' + idx + '">' + (_spRowColors[it.product_id] ? spLcColorsHtml(spLcColorList(_spRowColors[it.product_id], it.color_id), it.color_id) : '<div class="lc-loading">' + escapeAttr(spLcT('quote.lc.loadingcolors', 'Loading colours…')) + '</div>') + '</div>' +
+        '          <div class="lc-colors" id="ci-swatches-' + idx + '">' + (_spRowColors[it.product_id] ? spLcColorsHtml(spLcColorList(_spRowColors[it.product_id], it.color_id, spSingleFastIds(it)), it.color_id) : '<div class="lc-loading">' + escapeAttr(spLcT('quote.lc.loadingcolors', 'Loading colours…')) + '</div>') + '</div>' +
         '        </div>' +
         '      </div>' +
         '    </div>' +
@@ -7686,19 +7800,28 @@
     }
 
     // Named colour grid for the open window.
-    function spLcColorList(colors, selectedColorId) {
+    function spLcColorList(colors, selectedColorId, fastIds) {
       var seen = {}, list = [];
+      fastIds = fastIds || [];
       (colors || []).forEach(function (c) {
         var clean = (c.color_name || '').replace(/_\d+$/, '');
         if (!clean) return;
         if (!seen[clean]) {
           seen[clean] = { hex: c.hex_code, color_id: c.color_id, name: clean, front: c.mockup_front_url, back: c.mockup_back_url,
-                          sizes: Array.isArray(c.sizes_in_stock) ? c.sizes_in_stock : [] };
+                          sizes: Array.isArray(c.sizes_in_stock) ? c.sizes_in_stock : [], fast: fastIds.indexOf(c.color_id) >= 0 };
           list.push(seen[clean]);
         } else if (c.color_id === selectedColorId) { seen[clean].color_id = c.color_id; }
+        if (fastIds.indexOf(c.color_id) >= 0) seen[clean].fast = true;
       });
+      // Singles: the colours on hand come first.
+      if (fastIds.length) list = list.map(function (c, i) { return [c, i]; }).sort(function (a, b) { return (a[0].fast ? 0 : 1) - (b[0].fast ? 0 : 1) || a[1] - b[1]; }).map(function (x) { return x[0]; });
       return list;
     }
+    function spFastPill() {
+      var tt = (typeof SP_LANG !== 'undefined' && SP_LANG.t) ? SP_LANG.t : function(){ return ''; };
+      return (tt('cat.detail.single.fast') || '{d} days').replace('{d}', spSingleLeadIn());
+    }
+    function spSingleFastIds(it) { var sp = spSingleCfgOf(it); return (sp && sp.in_stock_color_ids) || []; }
     function spLcColorsHtml(list, selectedColorId) {
       return list.map(function (c) {
         var on = c.color_id === selectedColorId;
@@ -7706,7 +7829,8 @@
         return '<button type="button" class="lc-col' + (on ? ' is-on' : '') + (oos ? ' is-oos' : '') + '" data-cid="' + escapeAttr(c.color_id) + '" aria-pressed="' + on + '"' +
           ' title="' + escapeAttr(c.name + (oos ? ' (out of stock)' : '')) + '">' +
           '<span class="lc-col__dot" style="background:' + (c.hex || '#ccc') + '"></span>' +
-          '<span class="lc-col__name">' + escapeAttr(c.name) + '</span></button>';
+          '<span class="lc-col__name">' + escapeAttr(c.name) + '</span>' +
+          (c.fast ? '<span class="lc-col__fast">' + escapeAttr(spFastPill()) + '</span>' : '') + '</button>';
       }).join('');
     }
     // Named colour grid for the open window. Drawn in the window's markup
@@ -7717,7 +7841,7 @@
       if (!host) return;
       var it = (SinghsCart.read().items || [])[idx];
       if (!it) return;
-      var list = spLcColorList(colors, selectedColorId);
+      var list = spLcColorList(colors, selectedColorId, spSingleFastIds(it));
       var cc = document.getElementById('ci-ccount-' + idx); if (cc) cc.textContent = list.length;
       if (!host.querySelector('.lc-col')) host.innerHTML = spLcColorsHtml(list, selectedColorId);
       var byId = {}; list.forEach(function (c) { byId[c.color_id] = c; });
@@ -7882,6 +8006,12 @@
       var host = document.getElementById('ci-promise-' + idx);
       if (!host) return;
       if (!it || !it.product_id || !it.color_id) { host.textContent = ''; return; }
+      var _sp = spSingleCfgOf(it);
+      if (_sp && (_sp.in_stock_color_ids || []).indexOf(it.color_id) >= 0) {
+        var _tt = (typeof SP_LANG !== 'undefined' && SP_LANG.t) ? SP_LANG.t : function(){ return ''; };
+        host.textContent = (_tt('cat.detail.single.lead') || 'In stock · ready in {d} business days').replace('{d}', spSingleLeadIn());
+        return;
+      }
       var known = _spLcPromiseTxt[it.product_id + '|' + it.color_id];
       if (typeof known === 'string') { host.textContent = known; return; }
       var seq = ++_spLcPromiseSeq;
