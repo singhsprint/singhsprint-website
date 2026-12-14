@@ -752,3 +752,14 @@ button.dm-multi-row__name:hover span:nth-child(2){text-decoration:underline;text
 .dmcz-contact__err{min-height:1em;margin-top:4px;font-size:.76rem;color:#b42318}
 .dmcz-contact__err:empty{display:none}
 .dmcz-contact__ok{margin:0;font-size:.86rem;font-weight:600;color:#1a7f37}
+
+/* Singles (1-5 pieces, 2026-12-14): the black pill on an eligible card's photo. */
+.card .sp-single-pill{display:none}
+.card.card--single{position:relative}
+.card.card--single .sp-single-pill{display:block;position:absolute;top:10px;left:10px;z-index:3;background:#1a1a1a;color:#fff;font-size:.68rem;font-weight:700;letter-spacing:.02em;border-radius:999px;padding:5px 10px;pointer-events:none}
+.card.card--single .badge{display:none}
+/* Singles: the note under the ladder is a sentence, so it takes its own line. */
+@media (min-width:601px){
+  .qty-bar.sp-singles-on{flex-wrap:wrap}
+  .qty-bar.sp-singles-on .qty-bar__note{flex:1 1 100%;order:9;flex-shrink:1;padding-top:2px}
+}

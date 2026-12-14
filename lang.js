@@ -1479,6 +1479,19 @@ var SP_LANG = (function() {
     'quote.cart.sample.noprice': { en: 'Samples have no price here. We confirm them with you.', fr: 'Les échantillons n’ont pas de prix ici. Nous les confirmons avec vous.' },
     'cat.qty.sample': { en: 'Sample', fr: 'Échantillon' },
     'cat.qty.note.sample': { en: 'Sample: one decorated piece, no price shown', fr: 'Échantillon : une pièce décorée, sans prix affiché' },
+    // Singles: 1-5 pieces (2026-12-14). FR drafts, flagged for review.
+    'cat.qty.note.singles': { en: 'Under 6 pieces: Comfort Colors tees, long sleeves, crewnecks, hoodies and Q-Tees totes. Ships in {singlesdays} days. Everything else starts at 6.', fr: 'Moins de 6 pièces : t-shirts, manches longues, cols ronds et kangourous Comfort Colors et sacs Q-Tees. Expédié en {singlesdays} jours. Tout le reste commence à 6.' },
+    'cat.hero.meta3.singles': { en: '<strong>From 1 piece</strong> on in-stock Comfort Colors \u00b7 6 on everything else', fr: '<strong>Dès 1 pièce</strong> en Comfort Colors en stock \u00b7 6 pour tout le reste' },
+    'cat.card.single-pill': { en: 'In stock \u00b7 Order from 1', fr: 'En stock \u00b7 Dès 1 pièce' },
+    'cat.card.single-pill-nostock': { en: 'Order from 1', fr: 'Dès 1 pièce' },
+    'cat.card.single-sub': { en: 'Left chest \u00b7 front print', fr: 'Poitrine gauche \u00b7 impression avant' },
+    'cat.card.from6': { en: 'From 6 pieces', fr: 'À partir de 6 pièces' },
+    'cat.card.from6-sub': { en: 'Opens at 6', fr: 'S\'ouvre à 6' },
+    'cat.card.from6-cta': { en: 'From 6 pieces', fr: 'À partir de 6 pièces' },
+    'cat.card.single-unit': { en: 'unit', fr: 'unité' },
+    'cat.card.single-units': { en: 'units', fr: 'unités' },
+    'cat.card.ships-in': { en: 'ships in', fr: 'expédié en' },
+    'cat.card.days': { en: 'days', fr: 'jours' },
     'cat.card.sample': { en: 'Sample', fr: 'Échantillon' },
     'cat.card.sample-sub': { en: 'One decorated piece · no price shown', fr: 'Une pièce décorée · sans prix affiché' },
     'cat.card.sample-cta': { en: 'Sample · request it with your cart', fr: 'Échantillon · demandez-le avec votre panier' },
@@ -1557,6 +1570,20 @@ var SP_LANG = (function() {
     // Rush bought on the page (2026-12-13): the OS says which tiers this cart
     // may buy; {days} and {pct} come from its answer.
     'quote.rush.opt': { en: 'Rush - ready in {days} business days (+{pct}%)', fr: 'Accéléré - prêt en {days} jours ouvrables (+{pct} %)' },
+    'quote.singles.h1': { en: 'Order a custom piece', fr: 'Commandez une pièce personnalisée' },
+    'quote.singles.sub': { en: 'Pick a piece, upload your logo, see it instantly and check out. No quote, no waiting.', fr: 'Choisissez une pièce, téléversez votre logo, voyez-le tout de suite et payez. Pas de soumission, pas d\'attente.' },
+    'quote.singles.step2': { en: '2 · Checkout', fr: '2 · Paiement' },
+    'quote.rush.sameday': { en: 'Rush - ready same day (+{pct}%)', fr: 'Service accéléré - prêt le jour même (+{pct} %)' },
+    // Singles lines in the cart (singles.js, 2026-12-14). FR drafts, flagged for review.
+    'quote.single.tag': { en: 'Single', fr: 'À l\'unité' },
+    'quote.single.lc': { en: 'Left chest', fr: 'Poitrine gauche' },
+    'quote.single.ff': { en: 'Full front', fr: 'Devant complet' },
+    'quote.single.bag': { en: 'Front of bag', fr: 'Devant du sac' },
+    'quote.single.pr': { en: 'Print-ready file', fr: 'Fichier préparé' },
+    'quote.single.ships': { en: 'In stock · ships in {d} business days', fr: 'En stock · expédié en {d} jours ouvrables' },
+    'quote.single.ships.other': { en: 'Ships in {d} business days', fr: 'Expédié en {d} jours ouvrables' },
+    'quote.rush.standard.single': { en: 'Standard - {d} business days', fr: 'Standard - {d} jours ouvrables' },
+    'quote.rush.fine.single': { en: 'Business days count from the day you pay. Rush is for the colours we keep on hand.', fr: 'Les jours ouvrables comptent à partir du jour où vous payez. Le service accéléré est offert dans les couleurs qu\'on a en stock.' },
     'quote.rush.standard': { en: 'Standard - 5 to 10 business days', fr: 'Standard - 5 à 10 jours ouvrables' },
     'quote.rush.fine': { en: 'Business days count from the day you approve your mockup. Rush is only offered when every item is in stock.', fr: 'Les jours ouvrables comptent à partir du jour où vous approuvez votre maquette. Le service accéléré est offert seulement quand tous les articles sont en stock.' },
     'quote.rush.callhint': { en: 'Rush is 3 to 5 business days when the blanks are in stock. Tick this and we call you to confirm the date and the price.', fr: 'Le service accéléré prend de 3 à 5 jours ouvrables quand les vêtements sont en stock. Cochez ceci et on vous appelle pour confirmer la date et le prix.' },
@@ -1966,6 +1993,12 @@ var SP_LANG = (function() {
     // moves, and is filled by its own caller. Two minimums, two tokens.
     // {minprint} / {minemb}: the per-product minimums since 2026-12-07
     // (components.js SP_MIN_PRINTED / SP_MIN_EMBROIDERED).
+    // {singlesdays}: how fast an in-stock single ships ("2-4"), from the OS registry.
+    if (v.indexOf('{singlesdays}') !== -1) {
+      var sg = (typeof window !== 'undefined' && window.SP_SINGLES) || {};
+      var la = Number(sg.lead_days_in_stock_min) || Number(sg.lead_days_in_stock) || 5, lb = Number(sg.lead_days_in_stock) || 5;
+      v = v.replace(/\{singlesdays\}/g, la < lb ? la + '-' + lb : String(lb));
+    }
     if (v.indexOf('{minprint}') !== -1 || v.indexOf('{minemb}') !== -1) {
       var mp = (typeof window !== 'undefined' && window.SP_MIN_PRINTED > 0) ? window.SP_MIN_PRINTED : 6;
       var me = (typeof window !== 'undefined' && window.SP_MIN_EMBROIDERED > 0) ? window.SP_MIN_EMBROIDERED : 12;

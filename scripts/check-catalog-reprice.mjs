@@ -190,7 +190,7 @@ ok('renderOpts supplies updateCard', /updateCard\s*:/.test(src))
 ok('…wired to repriceCard at the current catalogue quantity',
   /updateCard\s*:[^\n]*repriceCard\(\s*node\s*,\s*p\s*,\s*state\.qty\s*[,)]/.test(src))
 ok('…and at the current per-product minimums, not literals',
-  /updateCard\s*:[^\n]*repriceCard\([^)]*catMinOrder\(\)\s*,\s*catMinEmb\(\)\s*\)/.test(src))
+  /updateCard\s*:[^\n]*repriceCard\([^)]*catMinOrder\(\)\s*,\s*catMinEmb\(\)\s*(,\s*spSinglesNow\(\)\s*)?\)/.test(src))
 
 // One definition of the price cell. The bug was survivable only because the
 // markup existed in exactly one place; two would have drifted instead.

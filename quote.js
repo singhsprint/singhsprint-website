@@ -2600,7 +2600,10 @@
     function spRefreshQuoteGate() {
       var micro = spIsMicroRun();
       var btn = document.getElementById('quoteInsteadBtn');
-      if (btn) btn.style.display = micro ? 'none' : '';
+      // A cart of singles only is an order, never a quote (singles.js).
+      var allSingles = false;
+      try { var _its = SinghsCart.read().items || []; allSingles = _its.length > 0 && _its.every(function (it) { return it && it.is_single === true; }); } catch (e) {}
+      if (btn) btn.style.display = (micro || allSingles) ? 'none' : '';
 
       // A cart holding customer-supplied garments is quote-only (see the
       // checkout guard). Hide the pay CTA rather than letting someone press it
@@ -3571,7 +3574,7 @@
             // A mixed row goes up as its print method plus the per-placement
             // map; the server prices and stores it as 'embroidery + dtg'. A
             // "mixed" row whose spots all agree is just that one method.
-            decoration_method: spMixKind(it) === 'mixed' ? 'dtg'
+            decoration_method: it.is_single ? 'dtg' : spMixKind(it) === 'mixed' ? 'dtg'
               : (spMixKind(it) === 'embroidery' ? 'embroidery'
               : (spMixKind(it) ? 'dtg' : ((it.decoration_type || '').toLowerCase() || 'dtf'))),
             placement_methods: spMixKind(it) === 'mixed' ? spMixMethods(it) : undefined,
@@ -3606,7 +3609,11 @@
             // in the `sizes` map. The server's size check needs to know that
             // or it would reject every jersey order; without this flag a
             // jersey is indistinguishable from a tee on the wire.
-            is_jersey:         !!it.is_jersey
+            is_jersey:         !!it.is_jersey,
+            // Singles (singles.js): the customer paid to have the file made
+            // print-ready (charged once per design by the OS).
+            is_single:         it.is_single === true ? true : undefined,
+            print_ready:       it.is_single === true && it.print_ready === true ? true : undefined
           };
         });
       }
@@ -3816,6 +3823,8 @@
       return '$' + Number(n || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
     }
     function spRushOptLabel(o) {
+      // Singles rush: same day (s0) and 2 business days (s2).
+      if (Number(o.days) === 0) return spByoT('quote.rush.sameday', 'Rush - ready same day (+{pct}%)').replace('{pct}', o.pct);
       return spByoT('quote.rush.opt', 'Rush - ready in {days} business days (+{pct}%)')
         .replace('{days}', o.days).replace('{pct}', o.pct);
     }
@@ -3916,7 +3925,12 @@
               (isLate ? '<span class="sp-rush__late">' + escapeAttr(spByoT('quote.rush.late', 'Too slow for {date}').replace('{date}', need.label)) + '</span>' : '') + '</span>' +
             (extra ? '<span class="sp-rush__amt">' + escapeAttr(extra) + '</span>' : '') + '</label>';
         };
-        var html = row('', spByoT('quote.rush.standard', 'Standard - 5 to 10 business days'), '', late(SP_STANDARD_DAYS));
+        // A cart of singles only: its own standard (in stock 2-4 days, from the day they pay).
+        var _singlesOnly = false, _singleLead = '';
+        try { var _si = SinghsCart.read().items || []; _singlesOnly = _si.length > 0 && _si.every(function (it) { return it && it.is_single; }); _singleLead = _si.length ? String(_si.reduce(function (a, it) { return Number(String(it.single_lead || '').split('-').pop()) > Number(String(a).split('-').pop()) ? it.single_lead : a; }, _si[0].single_lead || '')) : ''; } catch (e) {}
+        var html = _singlesOnly
+          ? row('', spByoT('quote.rush.standard.single', 'Standard - {d} business days').replace('{d}', _singleLead), '', late(Number(String(_singleLead).split('-').pop()) || SP_STANDARD_DAYS))
+          : row('', spByoT('quote.rush.standard', 'Standard - 5 to 10 business days'), '', late(SP_STANDARD_DAYS));
         o.options.forEach(function (op) {
           var amt = base ? '+' + spRushMoney(Math.round(base * op.pct) / 100) : '';
           html += row(op.tier, spRushOptLabel(op), amt, late(op.days));
@@ -3926,7 +3940,9 @@
         box.hidden = false;
         if (call) call.style.display = 'none';
         if (msg) {
-          var fine = spByoT('quote.rush.fine', 'Business days count from the day you approve your mockup. Rush is only offered when every item is in stock.');
+          var fine = _singlesOnly
+            ? spByoT('quote.rush.fine.single', 'Business days count from the day you pay. Rush is for the colours we keep on hand.')
+            : spByoT('quote.rush.fine', 'Business days count from the day you approve your mockup. Rush is only offered when every item is in stock.');
           if (need && want && !want.fits) {
             msg.textContent = spByoT('quote.rush.toosoon', '{date} is sooner than our fastest rush. Call us at {phone} and we will see what we can do.').replace('{date}', need.label).replace('{phone}', PHONE);
             msg.classList.add('is-warn');
@@ -6953,6 +6969,52 @@
         '</div>';
     }
 
+    // ── Singles (1-5 pieces, singles.js; owner 2026-12-14) ─────────────────
+    // A single is finished in its builder: colour, sizes, one front print,
+    // the logo and the mockup. The row shows it and can be removed; changing
+    // it means building it again. Its price is the OS's (price-cart, read by
+    // the builder) and checkout prices it once more.
+    // Per piece, with the print-ready fee (once per design) spread over the
+    // first line that carries that design, so every sum on this page adds up.
+    function spSingleUnit(items, idx) {
+      var it = items[idx];
+      if (!it || !it.is_single) return null;
+      var qty = spLineQty(it) || 1;
+      var line = Number(it.single_line_total);
+      if (!isFinite(line)) line = (Number(it.single_unit_price) || 0) * qty;
+      var fee = 0;
+      if (it.print_ready && Number(it.single_print_ready_fee) > 0) {
+        var first = -1;
+        for (var i = 0; i < items.length; i++) { if (items[i] && items[i].is_single && items[i].print_ready && items[i].design_path === it.design_path) { first = i; break; } }
+        if (first === idx) fee = Number(it.single_print_ready_fee);
+      }
+      return Math.round(((line + fee) / qty) * 10000) / 10000;
+    }
+    function singleCartItemHtml(it, idx) {
+      var items = SinghsCart.read().items;
+      var unit = spSingleUnit(items, idx);
+      if (unit != null) _spLcUnit[idx] = unit;
+      var qty = spLineQty(it);
+      var sizes = Object.keys(it.sizes || {}).filter(function (k) { return Number(it.sizes[k]) > 0; }).map(function (k) { return k + ' × ' + it.sizes[k]; }).join(', ');
+      var spot = (it.placements || [])[0] === 'full-front' ? spByoT('quote.single.ff', 'Full front') : ((it.placements || [])[0] === 'bag-front' ? spByoT('quote.single.bag', 'Front of bag') : spByoT('quote.single.lc', 'Left chest'));
+      var lead = it.single_in_stock ? spByoT('quote.single.ships', 'In stock · ships in {d} business days').replace('{d}', it.single_lead || '') : spByoT('quote.single.ships.other', 'Ships in {d} business days').replace('{d}', it.single_lead || '');
+      var thumb = (it.mockups && it.mockups[0] && it.mockups[0].url) || it.hero_url || '';
+      return '' +
+        '<div class="cart-item lc lc--saved lc--single" data-idx="' + idx + '">' +
+        '  <span class="lc-s__thumb"><img src="' + imgUrl(thumb) + '" alt=""/></span>' +
+        '  <span class="lc-s__main">' +
+        '    <span class="lc-brand">' + escapeAttr(it.brand || '') + ' · ' + escapeAttr(it.style_number || '') + ' · <b>' + escapeAttr(spByoT('quote.single.tag', 'Single')) + '</b></span>' +
+        '    <span class="lc-s__name">' + escapeAttr(it.name || '') + '</span>' +
+        '    <span class="lc-s__facts">' + escapeAttr(String(it.color_name || '').replace(/_\d+$/, '')) + '<span class="lc-s__sep">·</span>' + escapeAttr(sizes || (qty + ' ' + spLcT('quote.lc.pcs', 'pcs'))) + '</span>' +
+        '    <span class="lc-s__facts lc-s__spots">' + escapeAttr(spot) + ' · DTG' + (it.print_ready ? ' · ' + escapeAttr(spByoT('quote.single.pr', 'Print-ready file')) : '') + '</span>' +
+        '    <span class="lc-s__facts" style="color:#155c33">' + escapeAttr(lead) + '</span>' +
+        '  </span>' +
+        '  <span class="lc-s__price">' + (unit != null ? '<span class="lc-s__sub">' + spOneMoney(unit * qty) + '</span>' : '<span class="lc-s__unit">…</span>') +
+        '      <button type="button" class="lc-s__remove" onclick="removeCartItem(' + idx + ')">' + escapeAttr(spLcT('quote.cart.item.remove', 'Remove')) + '</button>' +
+        '  </span>' +
+        '</div>';
+    }
+
     function jerseyCartItemHtml(it, idx){
       var _t = (typeof SP_LANG !== 'undefined' && SP_LANG.t) ? SP_LANG.t : function(){ return ''; };
       var label = (it.color_name || '').replace(/_\d+$/, '');
@@ -7078,6 +7140,8 @@
     }
     window.spSetRowQty = spSetRowQty;
 
+    // singles.js adds a line from its own builder and calls this to redraw.
+    window.spCartRefresh = function () { try { renderCartList(); updateCartTotal(); } catch (e) {} };
     function renderCartList() {
       // Also here, not only from updateCartTotal: that one returns early on an
       // empty cart, so removing the last BYO line left Pay Now switched off
@@ -7196,6 +7260,7 @@
       host.innerHTML = '<h2 class="sp-sec-h">' + escapeAttr(_spT('quote.one.order') || 'Your order') + '</h2>' + comboStrip + items.map(function(it, idx) {
         if (it.is_jersey) return jerseyCartItemHtml(it, idx);
         if (it.is_byo)    return byoCartItemHtml(it, idx);
+        if (it.is_single) return singleCartItemHtml(it, idx);
         var _saved = spLcSavedHtml(it, idx);
         if (_spLcOpen !== idx) return _saved;
         var placementsHtml = renderCartPlacementWidget(idx, it.placements || [], it.garment_type);
@@ -7235,6 +7300,8 @@
         // roster — skip the generic swatch/live-price/tier-matrix fetches
         // (they would overwrite the jersey price and re-prompt decoration).
         if (it.is_jersey) { updateCartTotal(); return; }
+        // A single (1-5, singles.js) carries the OS's price from its builder.
+        if (it.is_single) { updateCartTotal(); return; }
         // BYO rows have no product_id and no blank to price, so every
         // catalog fetch below would run with product_id=null. They are
         // priced decoration-only instead. (2026-09-08)
@@ -8739,7 +8806,8 @@
       var miss = items.findIndex(function (it) { return spLcIsCatalogRow(it) && (parseInt(it.qty, 10) || 0) > 0 && !it.color_id; });
       if (miss >= 0) { spLcForceOpen(miss); setTimeout(function () { spLcMsg(miss, spLcT('quote.lc.needcolour', 'Pick a colour to save this item')); }, 60); return; }
       if (!spOneContactOk()) return;
-      var needs = items.some(function (it) { return spLcIsCatalogRow(it) && typeof spSizesApplyTo === 'function' && spSizesApplyTo(it); });
+      // A single already has its sizes (picked in its builder).
+      var needs = items.some(function (it) { return spLcIsCatalogRow(it) && !it.is_single && typeof spSizesApplyTo === 'function' && spSizesApplyTo(it); });
       if (!needs) { handlePayment(); return; }
       _spPayOpen = true;
       spOneRenderPay();
@@ -8755,7 +8823,7 @@
       if (!_spPayOpen) { host.hidden = true; host.innerHTML = ''; document.body.classList.remove('sp-sheet-open'); return; }
       var items = SinghsCart.read().items || [];
       var rows = items.map(function (it, idx) {
-        if (!spLcIsCatalogRow(it) || !(typeof spSizesApplyTo === 'function' && spSizesApplyTo(it))) return '';
+        if (!spLcIsCatalogRow(it) || it.is_single || !(typeof spSizesApplyTo === 'function' && spSizesApplyTo(it))) return '';
         return '<div class="sp-pay__row" data-idx="' + idx + '"><div class="sp-pay__label"><strong>' + escapeAttr(it.name || '') + '</strong><span>' + escapeAttr((it.color_name || '').replace(/_\d+$/, '')) + '</span></div>' +
           renderCartItemSizes(idx, it.sizes || {}, it.qty || 0, it) + '</div>';
       }).join('');
@@ -9636,6 +9704,12 @@
         if (it.is_jersey) {
           var ju = it.jersey_unit_price;
           if (typeof ju === 'number') { cartUnitSum += ju; cartLineTotal += ju * qty; }
+          else knownAll = false;
+          return;
+        }
+        if (it.is_single) {
+          var su = spSingleUnit(items, items.indexOf(it));
+          if (typeof su === 'number') { cartUnitSum += su; cartLineTotal += su * qty; }
           else knownAll = false;
           return;
         }
@@ -12657,6 +12731,8 @@
         try { sp = new URLSearchParams(location.search); } catch (e) { return false; }
         var garment = sp.get('garment');
         var qty     = sp.get('qty');
+        // ?qty=1..5 is the singles page (singles.js opens the "1" toggle), not a 6+ band.
+        if (qty && parseInt(qty, 10) >= 1 && parseInt(qty, 10) <= 5) qty = null;
         var method  = sp.get('method');
         if (!garment && !qty && !method) return false;
         // ?product= (a catalog deep link) and a live cart both out-rank this.
