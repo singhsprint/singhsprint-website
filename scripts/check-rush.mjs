@@ -46,5 +46,21 @@ ok('llms.txt states the rule', /4 business days for 25% extra or 3 business days
 const sample = ['p/adidas-a230/index.html', 'fr/p/adidas-a230/index.html'].map(read)
 ok('product pages state the rule in both languages', /3 business days for 50% extra/.test(sample[0]) && /3 jours ouvrables pour 50 % de plus/.test(sample[1]))
 
+// A need-by date inside the standard 5 to 10 business days is Standard, never rush (owner, 2026-12-14).
+{
+  const q = read('quote.js')
+  const days = Number((q.match(/var SP_STANDARD_DAYS = (\d+);/) || [])[1])
+  const src = (q.match(/function spRushForDate\(o, need\) \{[\s\S]*?\n    \}/) || [''])[0]
+  const pick = new Function('SP_STANDARD_DAYS', src + '; return spRushForDate;')(days)
+  const print = { options: [{ tier: 'd3', days: 3, pct: 50 }, { tier: 'd4', days: 4, pct: 25 }] }
+  const stitch = { options: [{ tier: 'd5', days: 5, pct: 50 }] }
+  ok('need-by: standard starts at 5 business days', days === 5)
+  ok('need-by: 7 business days out (e.g. Mon Dec 14 -> Wed Dec 23) is Standard, no rush', pick(print, { days: 7 }).tier === '' && pick(print, { days: 7 }).fits)
+  ok('need-by: 5 business days out is Standard', pick(print, { days: 5 }).tier === '')
+  ok('need-by: 4 days picks the 4-day rush, 3 days the 3-day rush', pick(print, { days: 4 }).tier === 'd4' && pick(print, { days: 3 }).tier === 'd3')
+  ok('need-by: 2 days is sooner than any rush (call us)', pick(print, { days: 2 }).fits === false)
+  ok('need-by: embroidered, 6 days is Standard; 4 days is too soon', pick(stitch, { days: 6 }).tier === '' && pick(stitch, { days: 4 }).fits === false)
+}
+
 console.log(`\n${pass} passed, ${fail} failed`)
 process.exit(fail ? 1 : 0)
