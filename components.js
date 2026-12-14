@@ -115,16 +115,6 @@ window.spPaintSampleCopy = function () {
         window.__spRegistrySeen = true;
         window.SP_SINGLES = (j.singles && typeof j.singles === 'object' && Array.isArray(j.singles.products)) ? j.singles : null;
         try { document.dispatchEvent(new CustomEvent('sp:site-minimums')); } catch (x) {}
-        // A /p/ page of a singles blank gets its 1-5 box (p-singles.js).
-        try {
-          if (window.SP_SINGLES && /^\/(fr\/)?p\//.test(location.pathname) && !window.SP_PDP_SINGLES) {
-            var _a = document.querySelector('a[href*="/quote?product="]');
-            var _m = _a && /product=([0-9a-f-]{36})/i.exec(_a.getAttribute('href') || '');
-            if (_m && window.SP_SINGLES.products.some(function (x) { return x.product_id === _m[1]; })) {
-              var _sc = document.createElement('script'); _sc.src = '/p-singles.js?v=20261214g'; document.head.appendChild(_sc);
-            }
-          }
-        } catch (x) {}
       })
       .catch(function () {});
   } catch (e) {}
