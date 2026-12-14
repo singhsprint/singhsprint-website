@@ -4634,7 +4634,9 @@
         '@media (max-width:560px){' +
           '.sp-cz-overlay{padding:0;align-items:stretch}' +
           '.sp-cz{max-width:none;max-height:100vh;height:100vh;border-radius:0;display:flex;flex-direction:column}' +
-          '.sp-cz-stage{aspect-ratio:auto;height:min(56vh,60vw);flex:0 0 auto}' +
+          // Square, like the picture the server draws on. A wide stage with a
+          // letterboxed garment put the logo further right and larger than it prints.
+          '.sp-cz-stage{aspect-ratio:1/1;width:min(calc(100% - 40px),56vh);height:auto;margin-left:auto;margin-right:auto;flex:0 0 auto}' +
           '.sp-cz-foot{flex-wrap:wrap}' +
           '.sp-cz-status{flex:1 0 100%;order:1;margin-bottom:4px}' +
           '.sp-cz-btn{flex:1;order:2;padding:13px 16px;font-size:.92rem}' +
@@ -4813,7 +4815,7 @@
             '<p class="sp-cz-bgh"></p>' +
           '</div>' +
           '<div class="sp-cz-foot">' +
-            '<span class="sp-cz-status">Drag your art, set the size, then preview.</span>' +
+            '<span class="sp-cz-status">Drag your logo into place and set the size.</span>' +
             '<button type="button" class="sp-cz-btn sp-cz-btn--primary sp-cz-done">Use this mockup</button>' +
           '</div>' +
         '</div>';
@@ -4930,7 +4932,7 @@
           slider.disabled = false;
           slider.value = boxes[p].w;
           positionArt();
-          statusEl.textContent = 'Drag your art, set the size, then preview.';
+          statusEl.textContent = 'Drag your logo into place and set the size.';
         } else {
           // No design uploaded for this placement — show the blank garment only.
           artImg.src = '';
@@ -6323,7 +6325,13 @@
       var filled = Object.keys(sizes).filter(function(k){ return Number(sizes[k]) > 0; });
       var qty = Number(it.qty) || 0;
       if (!qty) return;
-      if (filled.length === 0) { sizes.M = qty; SinghsCart.update(idx, { sizes: sizes }); return; }
+      if (filled.length === 0) {
+        // A size this blank really comes in. It used to be M whatever the
+        // product, which ordered a one-size tote in "M".
+        var _rl = spRowSizes(it).list || [];
+        var _pick = _rl.length === 1 ? _rl[0] : (_rl.indexOf('M') >= 0 ? 'M' : (_rl[Math.floor(_rl.length / 2)] || 'M'));
+        sizes[_pick] = qty; SinghsCart.update(idx, { sizes: sizes }); return;
+      }
       var total = filled.reduce(function(s,k){ return s + Number(sizes[k] || 0); }, 0);
       var delta = qty - total;
       if (delta === 0) return;
@@ -6445,7 +6453,9 @@
         }
         next.push(presetId);
       }
-      if (next.length === 0) next = ['center-chest']; // never zero
+      // The last spot stays ticked. It used to fall back to Center Chest, which
+      // put a chest print on a tote or a cap.
+      if (next.length === 0) return;
       var hadMockup = spCartHasMockup(it);
       var patch = spPlacementArtPatch(idx, it, next, movedFrom, movedFrom ? presetId : null);
       patch.sides = next.length;
@@ -9056,7 +9066,12 @@
       _spPayOpen = false;
       spOneRenderPay();
     }
+    var _spPayGoAt = 0;
     function spOnePayGo() {
+      // One checkout per press: a double click started two.
+      var now = Date.now();
+      if (now - _spPayGoAt < 4000) return;
+      _spPayGoAt = now;
       _spPayOpen = false;
       spOneRenderPay();
       handlePayment();   // its own checks (sizes, minimums, rush) still run
@@ -9806,6 +9821,10 @@
       spLcClosePanel();
       _spLcUnit = {}; _spLcNextTxt = {}; _spOfferKept = {};
       SinghsCart.remove(idx);
+      // Last line gone: start again from the clean empty page. Staying put left
+      // the cart page half torn down (its heading, an empty order box and the
+      // promo card sitting inside the product picker).
+      if (!(SinghsCart.read().items || []).length) { try { window.location.replace(window.location.pathname); } catch (e) {} return; }
       spRecalcShippingIfStale();
     }
 
@@ -11467,6 +11486,11 @@
 
         // Block the native submit; we'll re-submit after upload + POST.
         e.preventDefault();
+        // One request per send. The overlay stops a second tap, but not Enter
+        // pressed twice in a field: that sent the same request two times.
+        if (form.dataset.spSending === '1') return;
+        form.dataset.spSending = '1';
+        setTimeout(function () { form.dataset.spSending = '0'; }, 60000);
         var fileCount = pendingFiles.length;
         spShowUploadOverlay(
           fileCount === 0 ? 'Sending your request…' :
