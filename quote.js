@@ -7074,7 +7074,7 @@
     function _spT(k) { return (typeof SP_LANG !== 'undefined' && SP_LANG.t) ? (SP_LANG.t(k) || '') : ''; }
     function spRowMinimum(idx, it) {
       // A singles blank, printed, goes down to one piece.
-      if (spSingleBlankOf(it) && !(window.spIsEmbroideredLine && window.spIsEmbroideredLine(it))) return 1;
+      if (spSingleBlankOf(it) && (it.is_single === true || it.single_origin === true) && !(window.spIsEmbroideredLine && window.spIsEmbroideredLine(it))) return 1;
       var min = (typeof window.spLineMinimum === 'function') ? window.spLineMinimum(it) : 6;
       var others = 0;
       try {
@@ -7144,6 +7144,10 @@
     function spSingleCfgOf(it) {
       var sp = spSingleBlankOf(it);
       if (!sp || it.is_sample === true) return null;
+      // The quote page assumes 6+ (owner, 2026-12-14): only a line that came
+      // in as a single from the catalogue is one here. A row started on this
+      // page keeps the 6 minimum.
+      if (!(it.is_single === true || it.single_origin === true)) return null;
       var q = Number(it.qty) || 0, max = Number((window.SP_SINGLES || {}).max_qty) || 5;
       if (!(q >= 1 && q <= max)) return null;
       var m = String(it.decoration_type || 'dtg').toLowerCase();
@@ -7231,7 +7235,7 @@
         var unit = spSingleTable(sp, Number(it.qty), pls);
         var inStock = (sp.in_stock_color_ids || []).indexOf(it.color_id) >= 0;
         var next = {
-          is_single: true, placements: pls, sides: pls.length, decoration_type: 'dtg',
+          is_single: true, single_origin: true, placements: pls, sides: pls.length, decoration_type: 'dtg',
           single_unit_price: unit, single_line_total: Math.round(unit * Number(it.qty) * 100) / 100,
           single_print_ready_fee: it.print_ready ? Number((window.SP_SINGLES || {}).print_ready_fee || 0) : 0,
           single_in_stock: inStock, single_lead: inStock ? spSingleLeadIn() : '5-10'
@@ -12895,7 +12899,7 @@
         try { sp = new URLSearchParams(location.search); } catch (e) { return false; }
         var garment = sp.get('garment');
         var qty     = sp.get('qty');
-        // ?qty=1..5 is the singles page (singles.js opens the "1" toggle), not a 6+ band.
+        // ?qty=1..5 is not a 6+ band: ignored (1-5 pieces are ordered from the catalogue).
         if (qty && parseInt(qty, 10) >= 1 && parseInt(qty, 10) <= 5) qty = null;
         var method  = sp.get('method');
         if (!garment && !qty && !method) return false;
