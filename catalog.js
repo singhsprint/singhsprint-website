@@ -1037,6 +1037,11 @@
     var a = Number(s.lead_days_in_stock_min) || Number(s.lead_days_in_stock) || 2, b = Number(s.lead_days_in_stock) || 4;
     return a < b ? a + '-' + b : String(b);
   }
+  /** The pill on a colour we keep on hand: "2-4 days". */
+  function spFastLabel() {
+    var tt = (typeof SP_LANG !== 'undefined' && SP_LANG.t) ? SP_LANG.t : function () { return ''; };
+    return (tt('cat.detail.single.fast') || '{d} days').replace('{d}', dmSingleLead());
+  }
   /** Per piece, from the singles table (the OS prices it again at checkout). */
   function dmSingleUnit(sp, n, pls) {
     var s = spSinglesNow() || {}, sp2 = dmSingleSpots(sp);
@@ -1065,7 +1070,7 @@
     }
     if (key === _dmSingleWas) return;
     _dmSingleWas = key;
-    try { renderDmczPlacements(); renderDmczUploads(); renderDmczPreview(); } catch (_) {}
+    try { renderDmczPlacements(); renderDmczUploads(); renderDmczPreview(); renderDetailModalSwatches(); } catch (_) {}
   }
 
   function dmczMinLineQty(p) {
@@ -3572,7 +3577,14 @@
     const p = _detailProduct; if (!p) return;
     const host = document.getElementById('detailModalSwatches');
     if (!host) return;
-    host.innerHTML = (p.colors || []).map((c, i) => {
+    // Singles (1-5): the colours on hand first, each with a pill.
+    const _sgl = dmSingleNow();
+    const _fast = (_sgl && _sgl.in_stock_color_ids) || [];
+    const _order = (p.colors || []).map((c, i) => i);
+    if (_fast.length) _order.sort((a, b) => (_fast.indexOf(p.colors[a].color_id) >= 0 ? 0 : 1) - (_fast.indexOf(p.colors[b].color_id) >= 0 ? 0 : 1) || a - b);
+    host.innerHTML = _order.map((i) => {
+      const c = p.colors[i];
+      const fast = _fast.indexOf(c.color_id) >= 0;
       // No hex? Try the swatch thumbnail first, then the front mockup
       // (Blanks.ca colors often have only the latter), then grey as a
       // last resort. Route via imgUrl() so S&S URLs go through proxy.
@@ -3585,7 +3597,7 @@
       const isSelected = i === _detailColorIdx;
       return `<button type="button" class="detail-modal__swatch ${oosCls}" data-idx="${i}" aria-selected="${isSelected ? 'true' : 'false'}" title="${cleanName}${hasStock ? '' : ' (out of stock)'}">
         <span class="detail-modal__swatch-dot" style="background:${bg}"></span>
-        <span class="detail-modal__swatch-name">${cleanName || ' - '}</span>
+        <span class="detail-modal__swatch-name">${cleanName || ' - '}</span>${fast ? `<span class="detail-modal__swatch-fast">${esc(spFastLabel())}</span>` : ''}
       </button>`;
     }).join('');
     host.querySelectorAll('.detail-modal__swatch').forEach(s => {
@@ -4507,6 +4519,37 @@
       return;
     }
 
+    // SINGLES PATH (owner, 2026-12-14): at 1-5 pieces the catalogue shows
+    // only the singles blanks, in the OS's order. Filters do not apply.
+    const _sg = state.qty <= 5 ? spSinglesNow() : null;
+    if (_sg && Array.isArray(_sg.products) && _sg.products.length) {
+      try {
+        const got = await Promise.all(_sg.products.map(function (sp) {
+          return fetch(CATALOG_API + '?product_id=' + encodeURIComponent(sp.product_id) + '&limit=1&qty=' + encodeURIComponent(state.qty))
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (j) { return (j && j.products && j.products[0]) || null; })
+            .catch(function () { return null; });
+        }));
+        state.products      = got.filter(Boolean);
+        state.serverPaged   = true;
+        state.totalPages    = 1;
+        state.pageIndex     = 0;
+        state.done          = true;
+        state._algoliaFacets = null;
+        state._algoliaTotal  = state.products.length;
+        render();
+      } catch (e) {
+        console.error('singles fetch failed:', e);
+        state.products = [];
+        render();
+      } finally {
+        state.loading = false;
+        document.getElementById('catLoading').style.display = 'none';
+        if (state._again) { state._again = false; resetAndFetch(); }
+      }
+      return;
+    }
+
     // ----------------------------------------------------------------------
     // ALGOLIA PATH — when /catalog-algolia.js has loaded with valid config,
     // route through Algolia's hosted index. Each request pulls 30 hits
@@ -5369,8 +5412,13 @@
     // (click the card) shows EVERY color in a proper grid with names,
     // which is the right UX for browsing colorways anyway.
     const SWATCH_LIMIT = 8;
+    // Singles (1-5): the colours on hand come first, ringed.
+    const _fastIds = (_spSingle && _spSingle.in_stock_color_ids) || [];
+    const _swOrder = (p.colors || []).map((c, i) => i);
+    if (_fastIds.length) _swOrder.sort((a, b) => (_fastIds.indexOf(p.colors[a].color_id) >= 0 ? 0 : 1) - (_fastIds.indexOf(p.colors[b].color_id) >= 0 ? 0 : 1) || a - b);
     const renderSwatches = () => {
-      return (p.colors || []).slice(0, SWATCH_LIMIT).map((c, i) => {
+      return _swOrder.slice(0, SWATCH_LIMIT).map((i) => {
+        const c = p.colors[i];
         // Multi-tone colorways ("BLACK/GRAPHITE", "Black/Red", most
         // Blanks.ca complex shades, all hi-vis stripe patterns) have no
         // parseable single hex — but they always have a swatch_image_url
@@ -5386,7 +5434,8 @@
         const oosCls = hasStock ? '' : 'swatch--oos';
         const selected = i === card._selectedColorIdx ? 'swatch--selected' : '';
         const cleanName = (c.color_name || '').replace(/_\d+$/, '');
-        return `<button type="button" class="swatch ${light ? 'is-light' : ''} ${oosCls} ${selected}" style="background:${bg}" title="${cleanName}${hasStock ? '' : ' (out of stock)'}" data-idx="${i}" aria-label="${cleanName}"></button>`;
+        const fast = _fastIds.indexOf(c.color_id) >= 0;
+        return `<button type="button" class="swatch ${light ? 'is-light' : ''} ${oosCls} ${selected}${fast ? ' swatch--fast' : ''}" style="background:${bg}" title="${cleanName}${hasStock ? '' : ' (out of stock)'}${fast ? ' \u00b7 ' + esc(spFastLabel()) : ''}" data-idx="${i}" aria-label="${cleanName}"></button>`;
       }).join('');
     };
     const extra = p.colors.length > SWATCH_LIMIT ? `<span class="more">+${p.colors.length - SWATCH_LIMIT}</span>` : '';
@@ -5399,8 +5448,8 @@
       const colorLabel = card.querySelector('.selected-color-name');
       if (colorLabel) colorLabel.textContent = (c.color_name || '').replace(/_\d+$/, '');
       // Update swatch selection state
-      card.querySelectorAll('.swatch').forEach((s, i) => {
-        s.classList.toggle('swatch--selected', i === card._selectedColorIdx);
+      card.querySelectorAll('.swatch').forEach((s) => {
+        s.classList.toggle('swatch--selected', parseInt(s.dataset.idx, 10) === card._selectedColorIdx);
       });
     };
 

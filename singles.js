@@ -704,8 +704,9 @@
         e.preventDefault(); e.stopPropagation();
         var sp = productForGarment(TILE_GARMENT[tile.getAttribute('data-garment')] || '');
         if (!sp || tile.getAttribute('data-value') === 'Other') return;
-        // The product's normal window, on the catalogue, at this quantity.
-        location.href = (lang() === 'fr' ? '/fr/catalog' : '/catalog') + '?qty=' + (quoteQtyParam() || 1) + '&open=' + encodeURIComponent(sp.product_id);
+        // Like every other product on this page: a row for that blank at this
+        // quantity, opened in the product window (owner, 2026-12-14).
+        addQuoteRow(sp, quoteQtyParam() || 1);
       }, true);
     }
     var panelHost = document.querySelector('.mockup-panel');
@@ -716,6 +717,30 @@
     }
     Q.mounted = true;
     setQuoteMode(quoteQtyParam() ? '1' : (Q.mode || '6'));
+  }
+  function addQuoteRow(sp, n) {
+    if (!window.SinghsCart || typeof window.SinghsCart.read !== 'function') return;
+    fetch(API + '/api/catalog?product_id=' + encodeURIComponent(sp.product_id) + '&limit=1')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        var p = d && d.products && d.products[0];
+        if (!p) return;
+        var s = cfg() || {};
+        var fronts = (s.placements && s.placements[sp.print_area]) || (sp.print_area === 'tote' ? ['bag-front'] : ['left-chest']);
+        var c = window.SinghsCart.read(); c.items = c.items || [];
+        c.items.push({
+          product_id: p.product_id, color_id: null, color_name: '',
+          brand: p.brand || '', style_number: p.style_number || '', name: p.name || '',
+          garment_type: p.garment_type || null, supplier_code: p.supplier_code || null,
+          hero_url: p.hero_image_url || ((p.colors || [])[0] || {}).mockup_front_url || '',
+          qty: Math.max(1, Math.min(maxQty(), n)), sides: 1, sizes: {}, decoration_type: 'dtg',
+          placements: [fronts[0]], is_single: true
+        });
+        window.SinghsCart.write(c);
+        var idx = c.items.length - 1;
+        setTimeout(function () { try { if (typeof window.spLcOpenLine === 'function') window.spLcOpenLine(idx); } catch (e) {} }, 50);
+      })
+      .catch(function () {});
   }
   function setQuoteMode(mode) {
     Q.mode = mode === '1' ? '1' : '6';

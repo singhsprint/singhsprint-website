@@ -38,10 +38,11 @@ var SP_LANG = (function() {
   var translations = {
     // ===== NAV / PROMO =====
     'promo': {
-      en: 'FREE TOTE with your first order. Get your code on the quote page.',
-      fr: 'SAC GRATUIT avec votre première commande. Obtenez votre code sur la page de soumission.'
+      en: 'FREE TOTE with your first order. Get your code.',
+      fr: 'SAC GRATUIT avec votre première commande. Obtenez votre code.'
     },
     'promo.link': { en: 'Get your quote', fr: 'Obtenir votre soumission' },
+    'promo.link.code': { en: 'Get your code', fr: 'Obtenir votre code' },
     'nav.products': { en: 'Products', fr: 'Produits' },
     'nav.services': { en: 'Services', fr: 'Services' },
     'nav.howitworks': { en: 'How It Works', fr: 'Comment ça marche' },
@@ -1481,6 +1482,7 @@ var SP_LANG = (function() {
     'cat.qty.note.sample': { en: 'Sample: one decorated piece, no price shown', fr: 'Échantillon : une pièce décorée, sans prix affiché' },
     // Singles: 1-5 pieces (2026-12-14). FR drafts, flagged for review.
     'cat.detail.single.lead': { en: 'In stock · ready in {d} business days', fr: 'En stock · prêt en {d} jours ouvrables' },
+    'cat.detail.single.fast': { en: '{d} days', fr: '{d} jours' },
     'cat.detail.single.six': { en: 'From 6 pieces', fr: 'À partir de 6 pièces' },
     'cat.detail.single.pr': { en: 'Make my file print-ready +${f}', fr: 'Préparer mon fichier pour l\'impression +{f} $' },
     'cat.detail.single.prsub': { en: 'We bring your file up to 1200 dpi and colour-correct it for the highest quality print.', fr: 'Nous montons votre fichier à 1200 ppp et corrigeons les couleurs pour une impression de la plus haute qualité.' },
