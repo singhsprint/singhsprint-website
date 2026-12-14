@@ -274,18 +274,40 @@
 
   // Samples on/off (components.js SP_SAMPLES_ENABLED, from the OS registry).
   function spSamplesOnNow() { return typeof window.spSamplesOn === 'function' && window.spSamplesOn(); }
+  // Singles on (components.js, from the OS registry): the settings, else null.
+  function spSinglesNow() { return (typeof window.spSinglesOn === 'function' && window.spSinglesOn()) ? window.SP_SINGLES : null; }
+  // The quantities under the minimum the catalogue may sit on: 1-5 with singles, 1 with samples.
+  function spUnderMinOk(n) { return (n >= 1 && n <= 5 && !!spSinglesNow()) || (n === 1 && spSamplesOnNow()); }
   // The Sample rung on the quantity ladder, and the lines that offer a sample,
   // exist only while samples are on. Runs at load and again when the registry answers.
   function spPaintSamplesSwitch() {
     var on = spSamplesOnNow();
-    try { document.querySelectorAll('.qty-tier[data-qty="1"]').forEach(function (b) { b.hidden = !on; b.style.display = on ? '' : 'none'; }); } catch (_) {}
+    var singles = !!spSinglesNow();
+    // The 1 rung is the single (or, singles off, the sample); 2 is singles only.
+    try { document.querySelectorAll('.qty-tier[data-qty="1"]').forEach(function (b) { var v = on || singles; b.hidden = !v; b.style.display = v ? '' : 'none'; b.textContent = singles ? '1' : ((typeof SP_LANG !== 'undefined' && SP_LANG.t && SP_LANG.t('cat.qty.sample')) || 'Sample'); if (singles) b.removeAttribute('data-i18n'); }); } catch (_) {}
+    try { document.querySelectorAll('.qty-tier[data-qty="2"]').forEach(function (b) { b.hidden = !singles; b.style.display = singles ? '' : 'none'; }); } catch (_) {}
+    // "From 1 piece on in-stock Comfort Colors · 6 on everything else"
+    try {
+      var tr0 = (typeof SP_LANG !== 'undefined' && SP_LANG.t) ? SP_LANG.t : null;
+      document.querySelectorAll('[data-i18n="cat.hero.meta3"],[data-i18n="cat.hero.meta3.singles"]').forEach(function (el) {
+        el.setAttribute('data-i18n', singles ? 'cat.hero.meta3.singles' : 'cat.hero.meta3');
+        var v = tr0 && tr0(el.getAttribute('data-i18n'));
+        if (v) el.innerHTML = v;
+        else if (singles) el.innerHTML = '<strong>From 1 piece</strong> on in-stock Comfort Colors \u00b7 6 on everything else';
+      });
+    } catch (_) {}
     try {
       var tr = (typeof SP_LANG !== 'undefined' && SP_LANG.t) ? SP_LANG.t : null;
       if (tr) ['cat.hero.meta3', 'home.faq.a2', 'quote.order.minqty.note'].forEach(function (k) {
         document.querySelectorAll('[data-i18n="' + k + '"]').forEach(function (el) { var v = tr(k); if (v) el.innerHTML = v; });
       });
     } catch (_) {}
-    try { if (!on && typeof state !== 'undefined' && state && state.qty === 1 && typeof setQty === 'function') setQty(catMinOrder()); } catch (_) {}
+    try {
+      if (typeof state !== 'undefined' && state && typeof setQty === 'function' && state.qty <= 5) {
+        // Registry answered: a 1-5 link stays on singles, else goes up to the minimum.
+        if (spUnderMinOk(state.qty)) setQty(state.qty); else setQty(catMinOrder());
+      }
+    } catch (_) {}
   }
   if (typeof document !== 'undefined') {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', spPaintSamplesSwitch); else spPaintSamplesSwitch();
@@ -4101,7 +4123,8 @@
     // items quickly. Bulk shoppers can drag the slider up. The URL can
     // pre-select any tier via ?qty=N.
     // A link with ?qty=3 lands on the printed minimum; ?qty=1 is the Sample.
-    qty:     (function () { var q = Math.max(1, Math.min(10000, parseInt(getQueryParam('qty') || '50', 10) || 50)); return (q === 1 && spSamplesOnNow()) ? 1 : Math.max(catMinOrder(), q); })(),
+    // ?qty=1..5 is kept until the registry answers (spPaintSamplesSwitch): singles keep it, else it goes up to the minimum.
+    qty:     (function () { var q = Math.max(1, Math.min(10000, parseInt(getQueryParam('qty') || '50', 10) || 50)); return q <= 5 ? q : Math.max(catMinOrder(), q); })(),
     products: [],
     page: 0,
     loading: false,
@@ -4127,7 +4150,8 @@
   // 2026-12-08: the engine's breaks (5-11 / 12-23 / 24-69 / 70-149 / 150-299 / 300+).
   // The 500 stop is gone: nothing gets cheaper past 300.
   // 2026-12-09: 6-11 / 12-23 / 24-49 / 50-99 / 100-149 / 150-199 / 200+.
-  const QTY_TIERS = [1, 6, 12, 24, 50, 100, 150, 200];
+  // 2026-12-14: 1 and 2 are the singles rungs (2 shows the 2-5 price).
+  const QTY_TIERS = [1, 2, 6, 12, 24, 50, 100, 150, 200];
   let _qtyDebounce = null;
 
   // Retained as a no-op: the slider is gone, but a browser holding a cached
@@ -4153,13 +4177,15 @@
     // embroidered) and one piece is a Sample. A typed 1 stays 1 and reads as
     // Sample; 2 to 4 go up to the printed minimum. Embroidered cards tag
     // their own minimum (priceLockup), since this one box serves every card.
-    setQty((n <= 1 && spSamplesOnNow()) ? 1 : Math.min(10000, Math.max(catMinOrder(), n)));
+    setQty(spUnderMinOk(n) ? n : ((n <= 1 && spSamplesOnNow()) ? 1 : Math.min(10000, Math.max(catMinOrder(), n))));
   }
   function setQty(n, opts) {
-    // Samples off: there is no rung under the minimum.
-    if (n === 1 && !spSamplesOnNow()) n = catMinOrder();
+    // Nothing under the minimum unless singles (1-5) or samples (1) are on.
+    if (n < catMinOrder() && !spUnderMinOk(n) && !(typeof spSinglesNow === 'function' && n <= 5 && !window.__spRegistrySeen)) n = catMinOrder();
     state.qty = n;
-    const few = n === 1;   // the Sample rung (2026-12-07)
+    const singlesMode = n <= 5 && !!spSinglesNow();
+    try { const _bar = document.getElementById('qtyPricingBar'); if (_bar) _bar.classList.toggle('sp-singles-on', singlesMode); } catch (_) {}
+    const few = n === 1 && !singlesMode;   // the Sample rung (2026-12-07)
 
     // Ladder: mark the active tier. A custom number that isn't a tier lands
     // on the tier it actually prices at (largest tier <= n), which is the
@@ -4176,13 +4202,17 @@
     const note = document.getElementById('qtyNote');
     if (note) {
       const _t = (typeof SP_LANG !== 'undefined' && SP_LANG.t) ? SP_LANG.t : function () { return ''; };
-      note.setAttribute('data-i18n', few ? 'cat.qty.note.sample' : 'cat.qty.note.bulk');
+      note.setAttribute('data-i18n', singlesMode ? 'cat.qty.note.singles' : (few ? 'cat.qty.note.sample' : 'cat.qty.note.bulk'));
       // Through the translator, not a literal: this wrote "5-piece minimum"
       // straight into the node and applyLang() only runs on a language
       // switch, so the per-item wording survived the per-order rewrite.
-      note.innerHTML = few
-        ? (_t('cat.qty.note.sample') || 'Sample: one decorated piece, no price shown')
-        : (_t('cat.qty.note.bulk') || 'Per-unit price \u00b7 1 print side');
+      var _sg = spSinglesNow() || {};
+      var _la = Number(_sg.lead_days_in_stock_min) || Number(_sg.lead_days_in_stock) || 5, _lb = Number(_sg.lead_days_in_stock) || 5;
+      note.innerHTML = singlesMode
+        ? (_t('cat.qty.note.singles') || ('Under 6 pieces: Comfort Colors tees, long sleeves, crewnecks, hoodies and Q-Tees totes. Ships in ' + (_la < _lb ? _la + '-' + _lb : String(_lb)) + ' days. Everything else starts at 6.'))
+        : few
+          ? (_t('cat.qty.note.sample') || 'Sample: one decorated piece, no price shown')
+          : (_t('cat.qty.note.bulk') || 'Per-unit price \u00b7 1 print side');
     }
 
     const input = document.getElementById('qtyInput');
@@ -4623,7 +4653,7 @@
       keyOfProduct: function (p) { return p.product_id; },
       mountedCards: function (grid) { return Array.prototype.slice.call(grid.querySelectorAll('[data-product-id]')); },
       makeCard:     function (p, i) { return productCard(p, { eager: i < 6 }); },
-      updateCard:   function (node, p) { repriceCard(node, p, state.qty, catMinOrder(), catMinEmb()); },
+      updateCard:   function (node, p) { repriceCard(node, p, state.qty, catMinOrder(), catMinEmb(), spSinglesNow()); },
       makeTailCard: function () { return byoCard(); },
       isTailCard:   function (node) { return node.classList && node.classList.contains('card-byo'); },
       initialCount: INITIAL_RENDER,
@@ -4931,7 +4961,25 @@
    * `qty` is a parameter rather than a read of state.qty so
    * scripts/check-price-lockup.mjs can exercise every branch.
    */
-  function priceLockup(p, qty, minOrder, minEmb) {
+  function priceLockup(p, qty, minOrder, minEmb, singles) {
+    // SINGLES (owner, 2026-12-14): at 1 to max_qty pieces, a singles product
+    // (Settings > Singles, registry.singles) shows its flat price, and every
+    // other product says it starts at 6. `singles` arrives as an argument like
+    // the minimums. Without it (singles off) the old rules below apply.
+    if (singles && Array.isArray(singles.products) && qty >= 1 && qty <= (Number(singles.max_qty) || 5)) {
+      let sp = null;
+      for (let i = 0; i < singles.products.length; i++) {
+        if (singles.products[i].product_id === String(p.product_id)) { sp = singles.products[i]; break; }
+      }
+      if (!sp) {
+        return `<strong data-i18n="cat.card.from6">From 6 pieces</strong>` +
+          `<span class="price-sub"><span data-i18n="cat.card.from6-sub">Opens at 6</span></span>`;
+      }
+      const each = Number(qty <= 1 ? sp.price_1 : sp.price_2_5);
+      return (qty <= 1 ? `<span class="price-from" data-i18n="cat.card.from">From</span> ` : '') +
+        `<strong>$${each.toFixed(2)}</strong><span data-i18n="cat.card.perunit">/unit</span>` +
+        `<span class="price-sub"><span data-i18n="cat.card.single-sub">Left chest · front print</span></span>`;
+    }
     // ONE PIECE IS A SAMPLE (owner, 2026-12-07). It has no price anywhere on
     // the site, so the card shows none: not the qty-1 rung the index still
     // carries, not a "from". It is decided before anything else, a missing
@@ -5007,8 +5055,8 @@
    * way a card could get a new price was to be rebuilt from scratch — and
    * stopped being fine the moment reconcileGrid started reusing nodes.
    */
-  function priceCellHtml(p, qty, minOrder, minEmb) {
-    return priceLockup(p, qty, minOrder, minEmb) +
+  function priceCellHtml(p, qty, minOrder, minEmb, singles) {
+    return priceLockup(p, qty, minOrder, minEmb, singles) +
       (p.weight_oz ? ' \u00b7 <span class="price-meta">' + p.weight_oz + ' oz</span>' : '');
   }
 
@@ -5042,22 +5090,37 @@
    * only in productCard, so a card reused across a quantity change kept
    * saying "50 units" over a price computed for 1.
    */
-  function ctaSubHtml(qty, minOrder) {
+  function ctaSubHtml(qty, minOrder, p, singles) {
+    // A single: "1 unit · ships in 2-4 days" (singles.js owns the rest).
+    if (p && singles && Array.isArray(singles.products) && qty >= 1 && qty <= (Number(singles.max_qty) || 5)) {
+      const sp = singles.products.filter((x) => x.product_id === String(p.product_id))[0];
+      if (!sp) return '<span data-i18n="cat.card.from6-cta">From 6 pieces</span>';
+      const a = Number(singles.lead_days_in_stock_min) || Number(singles.lead_days_in_stock) || 5;
+      const b = Number(singles.lead_days_in_stock) || 5;
+      return '<span class="card-cta__qty">' + qty + '</span> <span data-i18n="' + (qty === 1 ? 'cat.card.single-unit' : 'cat.card.single-units') + '">' + (qty === 1 ? 'unit' : 'units') + '</span> \u00b7 <span data-i18n="cat.card.ships-in">ships in</span> ' + (a < b ? a + '-' + b : b) + ' <span data-i18n="cat.card.days">days</span>';
+    }
     return qty === 1
       ? '<span data-i18n="cat.card.sample-cta">Sample \u00b7 request it with your cart</span>'
       : '<span class="card-cta__qty">' + qty + '</span> <span data-i18n="cat.card.units-at-tier">units \u00b7 adjust qty later</span>';
   }
 
-  function repriceCard(node, p, qty, minOrder, minEmb) {
+  function repriceCard(node, p, qty, minOrder, minEmb, singles) {
     var cell = node.querySelector && node.querySelector('.price');
     if (!cell) return;
-    cell.innerHTML = priceCellHtml(p, qty, minOrder, minEmb);
+    cell.innerHTML = priceCellHtml(p, qty, minOrder, minEmb, singles);
     var sub = node.querySelector('.card-cta__sub');
-    if (sub) sub.innerHTML = ctaSubHtml(qty, minOrder);
+    if (sub) sub.innerHTML = ctaSubHtml(qty, minOrder, p, singles);
+    if (node.classList) node.classList.toggle('card--single', !!spCardSingle(p, qty, singles));
     // setQty() painted this on to say "a new number is coming". The number
     // has arrived, so the dimming comes off here — never on a timer, which
     // would clear it whether or not the price actually updated.
     cell.style.opacity = '';
+  }
+
+  /** Pure. The singles entry this card sells at this quantity, or null. */
+  function spCardSingle(p, qty, singles) {
+    if (!p || !singles || !Array.isArray(singles.products) || !(qty >= 1 && qty <= (Number(singles.max_qty) || 5))) return null;
+    return singles.products.filter((x) => x.product_id === String(p.product_id))[0] || null;
   }
 
   // ===== SP_PRICE_LOCKUP_END ========================================
@@ -5089,9 +5152,12 @@
     //   3) Otherwise, index 0.
     const filterIdx     = pickColorByFilter(p, state.filters.colorFamilies);
     const firstInStockIdx = (p.colors || []).findIndex(c => Array.isArray(c.sizes_in_stock) && c.sizes_in_stock.length > 0);
+    // Singles: the card opens on the first colour we keep on hand ("Ivory · in stock").
+    const _spSingle = spCardSingle(p, state.qty, spSinglesNow());
+    const singleIdx = _spSingle ? (p.colors || []).findIndex(c => _spSingle.in_stock_color_ids.indexOf(c.color_id) >= 0) : -1;
     card._selectedColorIdx = filterIdx >= 0
       ? filterIdx
-      : (firstInStockIdx >= 0 ? firstInStockIdx : 0);
+      : (singleIdx >= 0 ? singleIdx : (firstInStockIdx >= 0 ? firstInStockIdx : 0));
 
     let badge = '';
     if (p.in_stock === false)                                            badge = `<div class="badge badge--oos" data-i18n="cat.card.oos">Out of stock</div>`;
@@ -5162,8 +5228,10 @@
     const heroColor = (p.colors || [])[card._selectedColorIdx] || {};
     const photoUrl = imgUrl(heroColor.mockup_front_url || p.hero_image_url, 480);
 
+    if (spCardSingle(p, state.qty, spSinglesNow())) card.classList.add('card--single');
     card.innerHTML = `
       ${badge}
+      ${(_spSingle && !_spSingle.in_stock_color_ids.length) ? '<span class="sp-single-pill" data-i18n="cat.card.single-pill-nostock">Order from 1</span>' : '<span class="sp-single-pill" data-i18n="cat.card.single-pill">In stock \u00b7 Order from 1</span>'}
       <div class="photo"><img src="${esc(photoUrl)}" alt="${esc((p.brand || '') + ' ' + (p.style_number || ''))}" loading="${opts.eager ? 'eager' : 'lazy'}" decoding="async"${opts.eager ? ' fetchpriority="high"' : ''}/><button type="button" class="sp-card-share" aria-label="${esc(spShareT('cat.share.aria', 'Share this blank'))}" title="${esc(spShareT('cat.share.aria', 'Share this blank'))}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M9.5 14.5l5-5"/><path d="M12.5 7.5l1.6-1.6a3.4 3.4 0 014.8 4.8L17.3 12.3"/><path d="M11.5 16.5l-1.6 1.6a3.4 3.4 0 01-4.8-4.8L6.7 11.7"/></svg></button></div>
       <div class="body">
         <div class="brand-row">${esc((p.brand || '').toUpperCase())} · ${esc(p.style_number || '')}</div>
@@ -5171,10 +5239,10 @@
         ${pickNoteHtml(p)}
         <div class="swatches">${renderSwatches()}${extra}</div>
         <div class="selected-color-name" style="font-size:.72rem;color:var(--soft);min-height:1em;margin-bottom:6px">${esc((heroColor.color_name || '').replace(/_\d+$/, ''))}</div>
-        <div class="price">${priceCellHtml(p, state.qty, catMinOrder(), catMinEmb())}</div>
+        <div class="price">${priceCellHtml(p, state.qty, catMinOrder(), catMinEmb(), spSinglesNow())}</div>
         <div class="card-cta">
           <span class="card-cta__main" data-i18n="cat.card.view-details-cta">View details &amp; add</span>
-          <span class="card-cta__sub">${ctaSubHtml(state.qty, catMinOrder())}</span>
+          <span class="card-cta__sub">${ctaSubHtml(state.qty, catMinOrder(), p, spSinglesNow())}</span>
         </div>
       </div>
     `;
@@ -5215,6 +5283,21 @@
     // through the detail view as the canonical product surface.
     const openDetail = (ev) => {
       ev.preventDefault();
+      // Singles (1-5): an eligible product opens the singles builder; any
+      // other product opens its normal window at 6 (build prompt 2.1).
+      if (state.qty <= 5 && spSinglesNow()) {
+        if (spCardSingle(p, state.qty, spSinglesNow()) && window.SP_SINGLES_BUILDER) {
+          const col = (p.colors || [])[card._selectedColorIdx] || {};
+          const sp = spCardSingle(p, state.qty, spSinglesNow());
+          window.SP_SINGLES_BUILDER.open(p.product_id, {
+            qty: state.qty,
+            colorId: sp.in_stock_color_ids.indexOf(col.color_id) >= 0 ? col.color_id : null,
+            onBulk: function (n) { setQty(Math.max(n, catMinOrder())); openProductDetail(p, card._selectedColorIdx); },
+          });
+          return;
+        }
+        setQty(catMinOrder());
+      }
       openProductDetail(p, card._selectedColorIdx);
     };
     card.addEventListener('click', openDetail);

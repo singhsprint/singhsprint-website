@@ -71,6 +71,16 @@ window.SP_SAMPLE_QTY = 1;
 // Off = no Sample rung, no "Just a sample", and one piece goes up to the
 // product's minimum like 2, 3 and 4 do.
 window.SP_SAMPLES_ENABLED = false;
+// Singles: orders of 1-5 pieces (owner, 2026-12-14; singles.js). The OS
+// serves them as registry.singles (Settings > Singles); null = off. Until the
+// registry answers nothing is offered under 6.
+window.SP_SINGLES = null;
+window.spSinglesOn = function () { return !!(window.SP_SINGLES && Array.isArray(window.SP_SINGLES.products) && window.SP_SINGLES.products.length); };
+window.spSingleProduct = function (id) {
+  var s = window.SP_SINGLES; if (!s || !id) return null;
+  for (var i = 0; i < (s.products || []).length; i++) if (s.products[i].product_id === String(id)) return s.products[i];
+  return null;
+};
 window.spSamplesOn = function () { return window.SP_SAMPLES_ENABLED === true; };
 // Lines of copy that offer a sample have a '.nosample' twin in lang.js. The
 // English text is baked into the HTML, so re-fill those nodes at load and
@@ -102,6 +112,8 @@ window.spPaintSampleCopy = function () {
         if (p >= 2 && p <= 500) { window.SP_MIN_PRINTED = Math.trunc(p); window.SP_MIN_ORDER = window.SP_MIN_PRINTED; }
         if (e >= 2 && e <= 500) window.SP_MIN_EMBROIDERED = Math.trunc(e);
         if (typeof j.samples_enabled === 'boolean') window.SP_SAMPLES_ENABLED = j.samples_enabled;
+        window.__spRegistrySeen = true;
+        window.SP_SINGLES = (j.singles && typeof j.singles === 'object' && Array.isArray(j.singles.products)) ? j.singles : null;
         try { document.dispatchEvent(new CustomEvent('sp:site-minimums')); } catch (x) {}
       })
       .catch(function () {});
@@ -191,7 +203,14 @@ window.spIsSampleLine = spIsSampleLine;
 window.spIsEmbroideredLine = spIsEmbroideredLine;
 window.spSitePieces = spSitePieces;
 window.spLineMinimum = function (it) { return _spLineMinimumPure(it, window.SP_MIN_PRINTED, window.SP_MIN_EMBROIDERED); };
-window.spMinimumProblems = function (items) { return _spMinimumProblemsPure(items, window.SP_MIN_PRINTED, window.SP_MIN_EMBROIDERED); };
+// A singles line (1-5 pieces, singles.js) is its own product with its own
+// price; the OS exempts it from the minimum, so the page does too.
+window.spMinimumProblems = function (items) {
+  var keep = [], at = [];
+  (items || []).forEach(function (it, i) { if (!(it && it.is_single === true)) { keep.push(it); at.push(i); } });
+  return _spMinimumProblemsPure(keep, window.SP_MIN_PRINTED, window.SP_MIN_EMBROIDERED)
+    .map(function (g) { g.lines = (g.lines || []).map(function (j) { return at[j]; }); return g; });
+};
 // The page's own snap: with samples off, 1 or less lands on the minimum.
 window.spSnapQty = function (n, min) {
   var r = _spSnapQtyPure(n, min);

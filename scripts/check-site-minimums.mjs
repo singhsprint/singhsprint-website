@@ -66,7 +66,8 @@ ok('B8 samples are out of the total and the piece count', /items = allItems\.fil
 ok('B9 samples never pool for a price band', /A sample is never priced and never pools/.test(quote))
 ok('B10 the row price asks the server with the product\'s cart total', /&product_qty=/.test(quote) && /&product_qty=/.test(cat))
 ok('B11 catalogue: 1 is a Sample with no price on the card', /if \(qty === 1\) \{\s*return `<strong data-i18n="cat\.card\.sample">/.test(cat))
-ok('B12 catalogue: a typed 2-4 goes to the printed minimum', /setQty\(\(n <= 1 && spSamplesOnNow\(\)\) \? 1 : Math\.min\(10000, Math\.max\(catMinOrder\(\), n\)\)\)/.test(cat))
+// Singles (2026-12-14): 1-5 stays when singles are on (spUnderMinOk); otherwise 2-4 still goes up.
+ok('B12 catalogue: a typed 2-4 goes to the printed minimum unless singles are on', /setQty\(spUnderMinOk\(n\) \? n : \(\(n <= 1 && spSamplesOnNow\(\)\) \? 1 : Math\.min\(10000, Math\.max\(catMinOrder\(\), n\)\)\)\)/.test(cat) && /function spUnderMinOk\(n\) \{ return \(n >= 1 && n <= 5 && !!spSinglesNow\(\)\) \|\| \(n === 1 && spSamplesOnNow\(\)\); \}/.test(cat))
 ok('B13 catalogue: a one-piece add is a sample line, kept apart from real lines', /is_sample:\s*\(qty === 1 && spSamplesOnNow\(\) && !payload\.multi_colour\) \? true : undefined/.test(cat) && /'sample' : ''/.test(cat))
 ok('B14 the modal shows no price for a sample', /if \(ownQty === 1 && spSamplesOnNow\(\)\) \{[\s\S]{0,300}cat\.detail\.sample/.test(cat))
 ok('B15 the credit line exists in English and French', /credited back when you order 25 or more of a similar item/.test(comp) && /crédités quand vous commandez 25 pièces ou plus/.test(comp))
@@ -83,7 +84,7 @@ ok('S2 the registry is not read from a cache that never expires', !/registry', \
   const mk = (on) => { const window = { SP_SAMPLES_ENABLED: on }; window.spSamplesOn = () => window.SP_SAMPLES_ENABLED === true; const snap = (n, min) => { const r = R.spSnapQty(n, min); return (r.sample && !window.spSamplesOn()) ? { sample: false, qty: min } : r }; return snap }
   eq('S3 off: a typed 1 lands on the minimum; on: it is a sample', [mk(false)(1, 5), mk(false)(1, 10), mk(true)(1, 5)], [{ sample: false, qty: 5 }, { sample: false, qty: 10 }, { sample: true, qty: 1 }])
 }
-ok('S4 off: the Sample rung is hidden and a state of 1 is lifted', /qty-tier\[data-qty="1"\]/.test(cat) && /if \(n === 1 && !spSamplesOnNow\(\)\) n = catMinOrder\(\)/.test(cat))
+ok('S4 off: the 1 rung is hidden unless singles or samples are on, and a state under the minimum is lifted', /qty-tier\[data-qty="1"\]/.test(cat) && /var v = on \|\| singles;/.test(cat) && /if \(n < catMinOrder\(\) && !spUnderMinOk\(n\)/.test(cat))
 ok('S5 off: the modal stepper stops at the minimum', /_cur <= _floor \? \(spSamplesOnNow\(\) \? 1 : _floor\)/.test(cat) && /\(n > 1 \|\| !spSamplesOnNow\(\)\) && n < floor/.test(cat))
 ok('S6 off: no "Just a sample" on a cart row, and one size does not make a sample', /spSamplesOn\(\)\)\s*\n\s*\? '      <button type="button" onclick="spSetRowQty/.test(quote) && /sizeSum === 1 && it\.is_sample !== true && typeof window\.spSamplesOn/.test(quote))
 ok('S7 off: the copy that offers a sample has a twin without it, EN and FR', ['quote.order.minqty.alert', 'cat.detail.meter.min', 'cat.cart.meter.item.cta', 'cat.detail.minprice', 'home.faq.a2'].every((k) => new RegExp("'" + k.replace(/\./g, '\\.') + "\\.nosample': \\{ en: '[^']*', fr: '").test(lang)) && !/\.nosample': \{ en: '[^}]*[Ss]ample/.test(lang))
