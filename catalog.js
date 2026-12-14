@@ -1575,21 +1575,6 @@
         renderDmczPreview();
       });
     });
-    // Singles: "make my file print-ready", once per design.
-    var _sgl = dmSingleNow();
-    if (_sgl) {
-      var _fee = Number((spSinglesNow() || {}).print_ready_fee || 0);
-      if (_fee > 0) {
-        var pr = document.createElement('label');
-        pr.className = 'dmcz__single-pr';
-        pr.setAttribute('style', 'display:flex;gap:10px;align-items:flex-start;border:1px solid #e3e0d8;border-radius:12px;padding:10px 12px;margin-top:10px;cursor:pointer;font-size:.9rem');
-        pr.innerHTML = '<input type="checkbox" data-single-pr' + (_dmczState.printReady ? ' checked' : '') + ' style="margin-top:3px"/>' +
-          '<span>' + esc((t('cat.detail.single.pr') || 'Make my file print-ready +${f}').replace('{f}', _fee.toFixed(2))) +
-          '<small style="display:block;color:#666;font-size:.78rem;margin-top:2px">' + esc(t('cat.detail.single.prsub') || 'We bring your file up to 1200 dpi and colour-correct it for the highest quality print.') + '</small></span>';
-        host.appendChild(pr);
-        pr.querySelector('input').addEventListener('change', function (e) { _dmczState.printReady = !!e.target.checked; });
-      }
-    }
     dmczRenderContactAsk();
   }
 
@@ -4136,8 +4121,22 @@
         if (!full) return;
         var go = function () {
           var sp = dmSingleCfg(full), idx = -1;
-          if (sp && state.qty <= 5) idx = (full.colors || []).findIndex(function (c) { return (sp.in_stock_color_ids || []).indexOf(c.color_id) >= 0; });
+          // ?color=<id or name> (a /p/ page or a singles link). Ignored if unknown.
+          var want = String(getQueryParam('color') || '').trim().toLowerCase();
+          if (want) idx = (full.colors || []).findIndex(function (c) { return c.color_id === want || String(c.color_name || '').replace(/_\d+$/, '').toLowerCase() === want; });
+          if (idx < 0 && sp && state.qty <= 5) idx = (full.colors || []).findIndex(function (c) { return (sp.in_stock_color_ids || []).indexOf(c.color_id) >= 0; });
           openProductDetail(full, idx >= 0 ? idx : 0);
+          // ?placement=<id>: start on that spot if this window offers it.
+          var pl = String(getQueryParam('placement') || '').toLowerCase();
+          if (pl && DMCZ_placementPresets[pl] && _dmczState && _dmczState.placements.indexOf(pl) < 0) {
+            var offered = dmczPlacementGroupsFor((full && full.garment_type) || 'tshirt').some(function (g) { return g.ids.indexOf(pl) >= 0; });
+            var sgl = dmSingleNow();
+            if (offered && (!sgl || dmSingleAllowed(sgl, pl))) {
+              _dmczState.placements = [pl];
+              _dmczState.activePreview = null;
+              try { renderDmczPlacements(); renderDmczUploads(); renderDmczPreview(); refreshDmczPrice(); } catch (_) {}
+            }
+          }
         };
         // Wait (briefly) for the registry, so a 1-5 lands as a single.
         var t0 = Date.now();
