@@ -37,7 +37,7 @@ ok('A6 a product not in the table is not a single', B.product('gildan5000') === 
 
 console.log('C. copy')
 const js = read('singles.js')
-ok('C2 the page prices sizes with the OS and shows what larger sizes add', /function spSingleSizeProbe\(\)/.test(read('quote.js')) && /'quote\.single\.sizeadd'/.test(read('lang.js')))
+ok('C2 the page prices sizes with the OS and shows what larger sizes add', /function spSizeAddStore\(sent, j\)/.test(read('quote.js')) && /'quote\.single\.sizeadd'/.test(read('lang.js')))
 ok('C3 no em dashes in the singles copy', !/—/.test(js))
 ok('C4 the shop name is spelled without an apostrophe', !/Singh's Print/.test(js))
 

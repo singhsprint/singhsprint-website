@@ -3839,7 +3839,7 @@
         }
         if (typeof SinghsCart !== 'undefined' && typeof _spLcUnit !== 'undefined') {
           var items = SinghsCart.read().items || [], sum = 0, all = true;
-          items.forEach(function (it, i) { if (_spLcUnit[i] != null) sum += _spLcUnit[i] * spLineQty(it); else if (spLcIsCatalogRow(it)) all = false; });
+          items.forEach(function (it, i) { if (_spLcUnit[i] != null) sum += _spLcUnit[i] * spLineQty(it) + (it.is_single ? 0 : spSizeAddTotal(it)); else if (spLcIsCatalogRow(it)) all = false; });
           if (sum > 0 && all) return sum;
         }
       } catch (e) {}
@@ -4003,7 +4003,7 @@
         return;
       }
       var lean = items.map(function (it) {
-        return { product_id: it.product_id, variant_id: it.variant_id || null, color_id: it.color_id || null, qty: it.qty,
+        return { is_single: it.is_single || undefined, product_id: it.product_id, variant_id: it.variant_id || null, color_id: it.color_id || null, qty: it.qty,
                  sizes: it.sizes || {}, placements: it.placements || [], decoration_method: it.decoration_method || null,
                  placement_methods: it.placement_methods || undefined, neck_tag: it.neck_tag || undefined,
                  garment_type: it.garment_type || null, design_path: it.design_path || null, placement_designs: it.placement_designs || undefined };
@@ -4019,6 +4019,7 @@
           .then(function (r) { return r.json(); })
           .then(function (j) {
             if (seq !== _spRush.seq) return;
+            try { spSizeAddStore(lean, j); } catch (e) {}
             _spRush.offer = (j && j.ok && j.rush && typeof j.rush === 'object') ? j.rush : null;
             spRushRender(); spApplyRushMode();
             try { if (typeof spOneSync === 'function' && document.body.classList.contains('sp-onepage')) spOneSync(); } catch (e) {}
@@ -6990,7 +6991,7 @@
       var qty = spLineQty(it) || 1;
       var line = Number(it.single_line_total);
       if (!isFinite(line)) line = (Number(it.single_unit_price) || 0) * qty;
-      // 2XL and up cost more: the OS's own figure for the sizes picked (spSingleSizeProbe).
+      // 2XL and up cost more: the OS's own figure for the sizes picked (spSizeAddFor).
       line += Number(it.single_size_surcharge) || 0;
       var fee = 0;
       if (it.print_ready && Number(it.single_print_ready_fee) > 0) {
@@ -7178,42 +7179,42 @@
       var a = Number(s.lead_days_in_stock_min) || Number(s.lead_days_in_stock) || 2, b = Number(s.lead_days_in_stock) || 4;
       return a < b ? a + '-' + b : String(b);
     }
-    // What the sizes picked add (2XL and up), from the OS that will charge it
-    // (/api/v1/price-cart prices, it writes nothing). Kept per product, colour
-    // and size mix; the cart redraws once when an answer lands.
-    var _spSingleSize = {}, _spSingleSizeBusy = false;
-    function spSingleSizeKey(it, pls) {
+    // What the sizes picked add (2XL and up), per line, from the OS that will
+    // charge it. The page already asks /api/v1/price-cart to price the cart
+    // (spRushRefresh, on every change); its answer carries each line's size
+    // surcharge, kept here by product, colour, spots, quantity and size mix.
+    // Until 2026-12-14 the total read a size grid this flow hides, so it
+    // added nothing and the surcharge first showed at Stripe.
+    var _spSizeAdd = {};
+    function spSizeAddKey(it) {
+      if (!it || !it.product_id || !it.color_id) return '';
       var sz = (it.sizes && typeof it.sizes === 'object') ? it.sizes : {};
       var keys = Object.keys(sz).filter(function (k) { return Number(sz[k]) > 0; }).sort();
       var sum = keys.reduce(function (a, k) { return a + Number(sz[k]); }, 0);
-      if (!keys.length || sum !== Number(it.qty) || !it.color_id) return '';
-      return [it.product_id, it.color_id, (pls || it.placements || []).join(','), keys.map(function (k) { return k + ':' + sz[k]; }).join(',')].join('|');
+      if (!keys.length || sum !== (parseInt(it.qty, 10) || 0)) return '';
+      return [it.product_id, it.color_id, (it.placements || []).join(','), keys.map(function (k) { return k + ':' + sz[k]; }).join(',')].join('|');
     }
-    function spSingleSizeProbe() {
-      if (_spSingleSizeBusy) return;
-      var lines = (SinghsCart.read().items || []).filter(function (it) { return it && it.is_single && spSingleSizeKey(it) && !_spSingleSize[spSingleSizeKey(it)]; });
-      if (!lines.length) return;
-      _spSingleSizeBusy = true;
-      var keys = lines.map(function (it) { return spSingleSizeKey(it); });
-      fetch('https://singhsprint-crm.vercel.app/api/v1/price-cart', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ items: lines.map(function (it) { return { product_id: it.product_id, color_id: it.color_id, qty: Number(it.qty), sizes: it.sizes, placements: it.placements, decoration_method: 'dtg', is_single: true }; }) }) })
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (j) {
-          keys.forEach(function (k, i) {
-            var p = j && j.ok && j.items && j.items[i];
-            // No answer: zero for now, asked again on the next change of sizes.
-            if (!p) return;
-            var tot = Number(p.size_surcharge_total);
-            if (!isFinite(tot)) tot = Math.max(0, Math.round((Number(p.line_total) - Number(p.unit_price) * Number(lines[i].qty)) * 100) / 100);
-            _spSingleSize[k] = { total: tot || 0, by: (p.size_surcharge_by_size && typeof p.size_surcharge_by_size === 'object') ? p.size_surcharge_by_size : null };
-          });
-        })
-        .catch(function () {})
-        .then(function () {
-          _spSingleSizeBusy = false;
-          try { renderCartList(); updateCartTotal(); if (_spPayOpen) spOneRenderPay(); } catch (e) {}
-        });
+    function spSizeAddStore(sent, j) {
+      if (!j || !j.ok || !Array.isArray(j.items)) return;
+      var changed = false;
+      sent.forEach(function (it, i) {
+        var k = spSizeAddKey(it), p = j.items[i];
+        if (!k || !p) return;
+        var tot = Number(p.size_surcharge_total);
+        if (!isFinite(tot)) return;
+        var prev = _spSizeAdd[k];
+        if (!prev || prev.total !== tot) changed = true;
+        _spSizeAdd[k] = { total: tot, by: (p.size_surcharge_by_size && typeof p.size_surcharge_by_size === 'object') ? p.size_surcharge_by_size : null };
+      });
+      if (changed) { try { renderCartList(); updateCartTotal(); if (_spPayOpen) spOneRenderPay(); } catch (e) {} }
     }
+    /** { total, by } for a line's picked sizes, or null when not known (yet). */
+    function spSizeAddFor(it) {
+      if (!it || it.is_byo || it.is_jersey || it.is_sample === true) return null;
+      var k = spSizeAddKey(it);
+      return (k && _spSizeAdd[k]) || null;
+    }
+    function spSizeAddTotal(it) { var a = spSizeAddFor(it); return a ? Number(a.total) || 0 : 0; }
     function spSingleSync() {
       var c = SinghsCart.read(), changed = false, _probe = false;
       (c.items || []).forEach(function (it) {
@@ -7235,28 +7236,28 @@
           single_print_ready_fee: it.print_ready ? Number((window.SP_SINGLES || {}).print_ready_fee || 0) : 0,
           single_in_stock: inStock, single_lead: inStock ? spSingleLeadIn() : '5-10'
         };
-        var _sk = spSingleSizeKey(it, pls);
-        var _sc = _sk ? _spSingleSize[_sk] : null;
+        var _sc = spSizeAddFor(Object.assign({}, it, { placements: pls }));
         next.single_size_surcharge = _sc ? _sc.total : 0;
         next.single_size_adds = _sc ? _sc.by : null;
-        if (_sk && !_sc) _probe = true;
+        if (!_sc && spSizeAddKey(Object.assign({}, it, { placements: pls }))) _probe = true;
         Object.keys(next).forEach(function (k) {
           if (JSON.stringify(it[k]) !== JSON.stringify(next[k])) { it[k] = next[k]; changed = true; }
         });
       });
       if (changed) SinghsCart.writeSilent(c);
-      if (_probe) setTimeout(spSingleSizeProbe, 0);
+      if (_probe) setTimeout(function () { try { spRushRefresh(); } catch (e) {} }, 0);
     }
-    /** "2XL +$14.00 · 3XL +$22.00 each" for a single's picked sizes, or ''. */
+    /** "Larger sizes cost more: 2XL +$14.00 · 3XL +$22.00 each ..." for a line's picked sizes, or ''. */
     function spSingleSizeNote(it) {
-      if (!it || !it.is_single || !(Number(it.single_size_surcharge) > 0)) return '';
-      var by = it.single_size_adds || {}, sz = it.sizes || {};
+      var a = spSizeAddFor(it);
+      if (!a || !(Number(a.total) > 0)) return '';
+      var by = a.by || {}, sz = it.sizes || {};
       var parts = Object.keys(by).filter(function (k) { return Number(by[k]) > 0 && Number(sz[k]) > 0; }).map(function (k) {
         return k + ' +' + spOneMoney(Number(by[k]));   // per piece, as the OS returns it
       });
       var tt = (typeof SP_LANG !== 'undefined' && SP_LANG.t) ? SP_LANG.t : function () { return ''; };
       return (tt('quote.single.sizeadd') || 'Larger sizes cost more: {list} each. Included in your total ({t}).')
-        .replace('{list}', parts.join(' \u00b7 ') || '2XL+').replace('{t}', '+' + spOneMoney(Number(it.single_size_surcharge)));
+        .replace('{list}', parts.join(' \u00b7 ') || '2XL+').replace('{t}', '+' + spOneMoney(Number(a.total)));
     }
     // The registry can answer after the cart drew: draw it again as singles.
     document.addEventListener('sp:site-minimums', function () { try { renderCartList(); updateCartTotal(); } catch (e) {} });
@@ -7512,7 +7513,7 @@
                 : '');
           var tag = it.neck_tag ? (_t('quote.cart.item.necktag') || 'incl. inside-neck tag') : '';
           if (row) {
-            row.innerHTML = '<span class="lc-s__sub">' + spOneMoney(price * qty) + '</span>' +
+            row.innerHTML = '<span class="lc-s__sub">' + spOneMoney(price * qty + spSizeAddTotal(it)) + '</span>' +
               '<span class="lc-s__unit">' + spOneMoney(price) + (_t('quote.one.perpc') || '/pc') + '</span>' +
               (rate ? '<span class="lc-s__rate">' + escapeAttr(rate) + '</span>' : '');
           }
@@ -7675,7 +7676,7 @@
       var price = it.is_sample === true
         ? '<span class="lc-s__sub">' + escapeAttr(spLcT('quote.cart.item.sample', 'Sample')) + '</span>'
         : (_spLcUnit[idx] != null
-            ? '<span class="lc-s__sub">' + spOneMoney(_spLcUnit[idx] * qty) + '</span><span class="lc-s__unit">' + spOneMoney(_spLcUnit[idx]) + (spLcT('quote.one.perpc', '/pc')) + '</span>'
+            ? '<span class="lc-s__sub">' + spOneMoney(_spLcUnit[idx] * qty + (it.is_single ? 0 : spSizeAddTotal(it))) + '</span><span class="lc-s__unit">' + spOneMoney(_spLcUnit[idx]) + (spLcT('quote.one.perpc', '/pc')) + '</span>'
             : '<span class="lc-s__unit">…</span>');
       return '' +
         '<div class="cart-item lc lc--saved" data-idx="' + idx + '">' +
@@ -8885,7 +8886,7 @@
       if (/\d/.test(total)) { var _n = parseFloat(total.replace(/[^0-9.]/g, '')); if (isFinite(_n)) total = spOneMoney(_n); }
       else {
         var sum = 0, all = true;
-        items.forEach(function (it, i) { if (_spLcUnit[i] != null) sum += _spLcUnit[i] * spLineQty(it); else if (spLcIsCatalogRow(it)) all = false; });
+        items.forEach(function (it, i) { if (_spLcUnit[i] != null) sum += _spLcUnit[i] * spLineQty(it) + (it.is_single ? 0 : spSizeAddTotal(it)); else if (spLcIsCatalogRow(it)) all = false; });
         total = (sum && all) ? spOneMoney(sum) : '$-';
       }
       // A rush bought online is on the total, and on its own line below.
@@ -9897,7 +9898,7 @@
         var p     = _priceCache[spPriceCacheKey(it.product_id, _clp.qty, sides, method, pk, _clp.tier_qty, !!it.neck_tag, it.color_id || '')];
         if (typeof p === 'number') {
           cartUnitSum  += p;
-          cartLineTotal += p * qty;
+          cartLineTotal += p * qty + spSizeAddTotal(it);
         } else {
           knownAll = false;
         }
