@@ -4136,8 +4136,22 @@
         if (!full) return;
         var go = function () {
           var sp = dmSingleCfg(full), idx = -1;
-          if (sp && state.qty <= 5) idx = (full.colors || []).findIndex(function (c) { return (sp.in_stock_color_ids || []).indexOf(c.color_id) >= 0; });
+          // ?color=<id or name> (a /p/ page or a singles link). Ignored if unknown.
+          var want = String(getQueryParam('color') || '').trim().toLowerCase();
+          if (want) idx = (full.colors || []).findIndex(function (c) { return c.color_id === want || String(c.color_name || '').replace(/_\d+$/, '').toLowerCase() === want; });
+          if (idx < 0 && sp && state.qty <= 5) idx = (full.colors || []).findIndex(function (c) { return (sp.in_stock_color_ids || []).indexOf(c.color_id) >= 0; });
           openProductDetail(full, idx >= 0 ? idx : 0);
+          // ?placement=<id>: start on that spot if this window offers it.
+          var pl = String(getQueryParam('placement') || '').toLowerCase();
+          if (pl && DMCZ_placementPresets[pl] && _dmczState && _dmczState.placements.indexOf(pl) < 0) {
+            var offered = dmczPlacementGroupsFor((full && full.garment_type) || 'tshirt').some(function (g) { return g.ids.indexOf(pl) >= 0; });
+            var sgl = dmSingleNow();
+            if (offered && (!sgl || dmSingleAllowed(sgl, pl))) {
+              _dmczState.placements = [pl];
+              _dmczState.activePreview = null;
+              try { renderDmczPlacements(); renderDmczUploads(); renderDmczPreview(); refreshDmczPrice(); } catch (_) {}
+            }
+          }
         };
         // Wait (briefly) for the registry, so a 1-5 lands as a single.
         var t0 = Date.now();

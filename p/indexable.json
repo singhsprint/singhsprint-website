@@ -2,6 +2,8 @@
   "_note": "Product pages Google may index. Everything else under /p/ and /fr/p/ carries noindex,follow and is left out of sitemap.xml. Source: the CRM /api/catalog?popular=1 list (blanks with placed orders, plus a few curated picks per category). Rebuild with tmp/cleanup-20261007/indexable_products.py.",
   "generated": "2026-10-07",
   "slugs": [
+    "comfort-colors-1567",
+    "q-tees-q800",
     "ajm-international-0530m",
     "allpro-41800l",
     "american-apparel-1301",
