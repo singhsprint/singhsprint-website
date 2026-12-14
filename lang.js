@@ -1483,6 +1483,7 @@ var SP_LANG = (function() {
     // Singles: 1-5 pieces (2026-12-14). FR drafts, flagged for review.
     'cat.detail.single.lead': { en: 'In stock · ready in {d} business days', fr: 'En stock · prêt en {d} jours ouvrables' },
     'cat.detail.single.fast': { en: '{d} days', fr: '{d} jours' },
+    'quote.single.sizeadd': { en: 'Larger sizes cost more: {list} each. Included in your total ({t}).', fr: 'Les grandes tailles coûtent plus cher : {list} chacune. Inclus dans votre total ({t}).' },
     'cat.detail.single.six': { en: 'From 6 pieces', fr: 'À partir de 6 pièces' },
     'cat.detail.single.pr': { en: 'Make my file print-ready +${f}', fr: 'Préparer mon fichier pour l\'impression +{f} $' },
     'cat.detail.single.prsub': { en: 'We bring your file up to 1200 dpi and colour-correct it for the highest quality print.', fr: 'Nous montons votre fichier à 1200 ppp et corrigeons les couleurs pour une impression de la plus haute qualité.' },

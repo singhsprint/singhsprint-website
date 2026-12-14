@@ -362,8 +362,8 @@ const I18N = {
   // The separate embroidery figure is gone rather than corrected: at 7-11 it
   // sat INSIDE the 7-14 standard, so it read as embroidery being the fast
   // option, and nobody has given a measured embroidery window.
-  bodyP2:          { en: 'Minimum order is 6 pieces of this item for DTG/DTF or 12 for embroidery, any mix of colours, and you can ask for a single piece as a sample first. Standard turnaround is 5-10 business days from approved artwork. Rush is available on in-stock items: printed orders in 4 business days for 25% extra or 3 business days for 50% extra, embroidered orders in 5 business days for 50% extra. Local pickup in Sainte-Anne-de-Bellevue is free, and we ship Canada-wide.',
-                     fr: 'Commande minimum de 6 pièces de cet article en DTG/DTF ou de 12 en broderie, toutes couleurs confondues, et vous pouvez d’abord demander une seule pièce comme échantillon. Délai standard : 5 à 10 jours ouvrables à partir de l\'approbation du visuel. Un service accéléré est offert sur les articles en stock : commandes imprimées en 4 jours ouvrables pour 25 % de plus ou en 3 jours ouvrables pour 50 % de plus, commandes brodées en 5 jours ouvrables pour 50 % de plus. Ramassage gratuit à Sainte-Anne-de-Bellevue, et expédition partout au Canada.' },
+  bodyP2:          { en: 'Minimum order is 6 pieces of this item for DTG/DTF or 12 for embroidery, any mix of colours. Standard turnaround is 5-10 business days from approved artwork. Rush is available on in-stock items: printed orders in 4 business days for 25% extra or 3 business days for 50% extra, embroidered orders in 5 business days for 50% extra. Local pickup in Sainte-Anne-de-Bellevue is free, and we ship Canada-wide.',
+                     fr: 'Commande minimum de 6 pièces de cet article en DTG/DTF ou de 12 en broderie, toutes couleurs confondues. Délai standard : 5 à 10 jours ouvrables à partir de l\'approbation du visuel. Un service accéléré est offert sur les articles en stock : commandes imprimées en 4 jours ouvrables pour 25 % de plus ou en 3 jours ouvrables pour 50 % de plus, commandes brodées en 5 jours ouvrables pour 50 % de plus. Ramassage gratuit à Sainte-Anne-de-Bellevue, et expédition partout au Canada.' },
 
   specsH2:         { en: 'Specifications', fr: 'Spécifications' },
   specBrand:       { en: 'Brand:',         fr: 'Marque :' },
@@ -373,8 +373,8 @@ const I18N = {
   specWeight:      { en: 'Weight:',        fr: 'Poids :' },
   specWeightNA:    { en: 'Weight: see product description', fr: 'Poids : voir la description du produit' },
   specColours:     { en: 'Colours available:', fr: 'Couleurs disponibles :' },
-  specSizes:       { en: 'Sizes typically available: XS–4XL depending on colour (2XL+ adds $3/pc per industry standard)',
-                     fr: 'Tailles habituellement disponibles : XS à 4XL selon la couleur (2XL et plus : supplément de 3 $/pièce, norme de l\'industrie)' },
+  specSizes:       { en: 'Sizes typically available: XS–4XL depending on colour (2XL and up cost more, shown before you pay)',
+                     fr: 'Tailles habituellement disponibles : XS à 4XL selon la couleur (2XL et plus : supplément affiché avant le paiement)' },
 
   // 2026-11-24 — "Who orders this blank?" is gone. One paragraph about West
   // Island businesses and McGill student groups was pasted under all 4,603

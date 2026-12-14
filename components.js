@@ -115,10 +115,52 @@ window.spPaintSampleCopy = function () {
         window.__spRegistrySeen = true;
         window.SP_SINGLES = (j.singles && typeof j.singles === 'object' && Array.isArray(j.singles.products)) ? j.singles : null;
         try { document.dispatchEvent(new CustomEvent('sp:site-minimums')); } catch (x) {}
+        try { spSinglesProductPage(); } catch (x) {}
       })
       .catch(function () {});
   } catch (e) {}
 })();
+
+// A /p/ page of a singles blank says what is true for it (owner, 2026-12-14):
+// the 1-5 price beside the 6+ price, a button into the normal product window,
+// and a minimum paragraph that does not say 6. Copy only; from the registry.
+function spSinglesProductPage() {
+  var S = window.SP_SINGLES;
+  if (!S || !/^\/(fr\/)?p\//.test(location.pathname) || document.getElementById('spSinglesLine')) return;
+  var a = document.querySelector('a[href*="/quote?product="]');
+  var m = a && /product=([0-9a-f-]{36})/i.exec(a.getAttribute('href') || '');
+  var sp = m && S.products.filter(function (x) { return x.product_id === m[1]; })[0];
+  if (!sp) return;
+  var fr = (document.documentElement.lang || '').toLowerCase().indexOf('fr') === 0;
+  var money = function (n) { return fr ? Number(n).toFixed(2).replace('.', ',') + ' $' : '$' + Number(n).toFixed(2); };
+  var lo = Number(S.lead_days_in_stock_min) || 2, hi = Number(S.lead_days_in_stock) || 4, d = lo < hi ? lo + '-' + hi : String(hi), max = Number(S.max_qty) || 5;
+  var price = document.querySelector('.product-hero__price');
+  if (price) {
+    var line = document.createElement('div');
+    line.id = 'spSinglesLine'; line.className = 'product-hero__price';
+    line.innerHTML = fr
+      ? '<strong>' + money(sp.price_1) + '</strong> pour 1 pièce · ' + money(sp.price_2_5) + ' chacune pour 2 à ' + max
+      : '<strong>' + money(sp.price_1) + '</strong> for 1 piece · ' + money(sp.price_2_5) + ' each for 2 to ' + max;
+    price.parentNode.insertBefore(line, price);
+  }
+  var ctas = document.querySelector('.product-hero__ctas');
+  if (ctas) {
+    var b = document.createElement('a');
+    b.className = 'btn btn-primary';
+    b.href = (fr ? '/fr' : '') + '/catalog?qty=1&open=' + encodeURIComponent(sp.product_id);
+    b.textContent = fr ? 'Commander 1 à ' + max + ' pièces →' : 'Order 1 to ' + max + ' pieces →';
+    ctas.insertBefore(b, ctas.firstChild);
+    var q = ctas.querySelector('a[href*="/quote?product="]');
+    if (q) { q.className = 'btn btn-outline'; q.textContent = fr ? '6 ou plus : soumission →' : '6 or more: get a quote →'; }
+  }
+  document.querySelectorAll('.copy-section p').forEach(function (p) {
+    if (!/^(Minimum order is|Commande minimum)/.test(p.textContent.trim())) return;
+    var rest = p.textContent.replace(/^[^.]*\.\s*/, '');
+    p.textContent = (fr
+      ? 'Commandez dès 1 pièce : de 1 à ' + max + ' pièces imprimées à l\'avant, au dos ou les deux, payées en ligne, prêtes en ' + d + ' jours ouvrables dans les couleurs en stock. Manches et broderie à partir de 6 pièces (12 en broderie). '
+      : 'Order from 1 piece: 1 to ' + max + ' pieces printed on the front, the back or both, paid online, ready in ' + d + ' business days in the in-stock colours. Sleeves and embroidery start at 6 pieces (12 for embroidery). ') + rest;
+  });
+}
 
 /** The refund line shown at the request checkout when the cart has samples. */
 window.spSampleCreditLine = function (lang) {

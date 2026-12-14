@@ -4541,7 +4541,29 @@
             .then(function (j) { return (j && j.products && j.products[0]) || null; })
             .catch(function () { return null; });
         }));
-        state.products      = got.filter(Boolean);
+        // Search and the type chips still work at 1-5: they narrow these
+        // blanks. When nothing under 6 matches, show what was asked for at
+        // the minimum instead of five unrelated blanks.
+        var _list = got.filter(Boolean);
+        var _f = state.filters || {};
+        var _q = String(_f.q || '').trim().toLowerCase();
+        var _narrow = !!(_q || _f.type || (_f.brand && _f.brand.length));
+        if (_narrow) {
+          var _hit = _list.filter(function (p) {
+            var hay = [p.brand, p.style_number, p.name, p.garment_type, p.category_effective, p.category].join(' ').toLowerCase();
+            if (_q && !_q.split(/\s+/).every(function (w) { return hay.indexOf(w) >= 0; })) return false;
+            if (_f.type && String(p.category_effective || p.category || p.garment_type || '').toLowerCase() !== String(_f.type).toLowerCase() && String(p.garment_type || '').toLowerCase() !== String(_f.type).toLowerCase()) return false;
+            if (_f.brand && _f.brand.length && _f.brand.map(function (b) { return String(b).toLowerCase(); }).indexOf(String(p.brand || '').toLowerCase()) < 0) return false;
+            return true;
+          });
+          if (!_hit.length) {
+            state.loading = false;
+            setQty(catMinOrder());   // refetches through the normal path
+            return;
+          }
+          _list = _hit;
+        }
+        state.products      = _list;
         state.serverPaged   = true;
         state.totalPages    = 1;
         state.pageIndex     = 0;
