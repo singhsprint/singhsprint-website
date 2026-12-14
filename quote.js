@@ -6384,37 +6384,81 @@
       // garment without overlap.
     };
 
+    // What a change of spots does to the artwork and the mockups (2026-12-14).
+    // Swapping one spot for another in the same group (Left Chest -> Full
+    // Front) used to leave the logo, its box and its mockup keyed to the spot
+    // that was just removed: the line asked for a new upload while the stage
+    // kept the old mockup, and no colour change could redraw it. The logo now
+    // moves with the swap, mockups of spots that are gone are dropped, and the
+    // line is redrawn for what is selected.
+    function spPlacementArtPatch(idx, it, next, movedFrom, movedTo) {
+      var patch = { placements: next };
+      var pd = {}, boxes = {}, keys = {};
+      Object.keys(it.placement_designs || {}).forEach(function (k) { pd[k] = it.placement_designs[k]; });
+      Object.keys(it.design_boxes || {}).forEach(function (k) { boxes[k] = it.design_boxes[k]; });
+      Object.keys(it.design_bg_keys || {}).forEach(function (k) { keys[k] = it.design_bg_keys[k]; });
+      var first = (Array.isArray(it.placements) && it.placements[0]) || null;
+      if (movedFrom && movedTo) {
+        var fk = idx + '_' + movedFrom, tk = idx + '_' + movedTo;
+        if (cartItemFiles[fk] instanceof File && !(cartItemFiles[tk] instanceof File)) { cartItemFiles[tk] = cartItemFiles[fk]; delete cartItemFiles[fk]; }
+        var d = pd[movedFrom] || ((movedFrom === first && it.design_path) ? { path: it.design_path, signed_url: it.design_url || null } : null);
+        if (d && !pd[movedTo]) pd[movedTo] = d;
+        if (keys[movedFrom] && !keys[movedTo]) keys[movedTo] = keys[movedFrom];
+        // A box is a size and a position for ONE spot: the new spot starts from its own.
+        if ((d || boxes[movedFrom]) && !boxes[movedTo]) { try { boxes[movedTo] = spDefaultBox(movedTo); } catch (e) {} }
+      }
+      // A spot that is no longer selected keeps nothing on the line. The inside
+      // neck tag is an add-on kept outside it.placements, so it is left alone.
+      [pd, boxes, keys].forEach(function (m) {
+        Object.keys(m).forEach(function (k) { if (k !== 'neck-tag' && next.indexOf(k) < 0) delete m[k]; });
+      });
+      if (it.placement_designs || Object.keys(pd).length) patch.placement_designs = pd;
+      if (it.design_boxes || Object.keys(boxes).length) patch.design_boxes = boxes;
+      if (it.design_bg_keys || Object.keys(keys).length) patch.design_bg_keys = keys;
+      if (Array.isArray(it.mockups) && it.mockups.length) {
+        patch.mockups = it.mockups.filter(function (m) { return m && (m.placement === 'neck-tag' || next.indexOf(m.placement) >= 0); });
+      }
+      return patch;
+    }
     function cartAddPlacement(idx, presetId) {
       var c = SinghsCart.read();
       var it = c.items[idx]; if (!it) return;
-      it.placements = Array.isArray(it.placements) ? it.placements.slice() : [];
-      var i = it.placements.indexOf(presetId);
+      var before = Array.isArray(it.placements) ? it.placements.slice() : [];
+      var next = before.slice();
+      var movedFrom = null;
+      var i = next.indexOf(presetId);
       if (i >= 0) {
         // Toggle off
-        it.placements.splice(i, 1);
+        next.splice(i, 1);
       } else {
         // Toggle on — but first kick out any sibling in the same
         // exclusive group. This is what makes picking "Full Front"
         // automatically deselect "Center Chest" / "Left Chest" / etc.
         var group = PLACEMENT_EXCLUSIVE_GROUPS[presetId];
         if (group) {
-          it.placements = it.placements.filter(function (p) {
+          var out = next.filter(function (p) { return PLACEMENT_EXCLUSIVE_GROUPS[p] === group; });
+          if (out.length === 1) movedFrom = out[0];
+          next = next.filter(function (p) {
             return PLACEMENT_EXCLUSIVE_GROUPS[p] !== group;
           });
         }
-        it.placements.push(presetId);
+        next.push(presetId);
       }
-      if (it.placements.length === 0) it.placements = ['center-chest']; // never zero
-      it.sides = it.placements.length;
-      SinghsCart.update(idx, { placements: it.placements });
-      if (window.spTrack) window.spTrack('cart_item_placement_change', { idx: idx, placements: it.placements });
+      if (next.length === 0) next = ['center-chest']; // never zero
+      var hadMockup = spCartHasMockup(it);
+      var patch = spPlacementArtPatch(idx, it, next, movedFrom, movedFrom ? presetId : null);
+      patch.sides = next.length;
+      SinghsCart.update(idx, patch);
+      // The moved logo has no mockup on its new spot yet: draw it.
+      if (hadMockup && movedFrom && it.color_id) { try { spRecolorMockups(idx, it.color_id); } catch (e) {} }
+      if (window.spTrack) window.spTrack('cart_item_placement_change', { idx: idx, placements: next });
     }
     function cartRemovePlacement(idx, presetId) {
       var c = SinghsCart.read();
       var it = c.items[idx]; if (!it) return;
       var next = (it.placements || []).filter(function(p){ return p !== presetId; });
       if (next.length === 0) return;                   // refuse to leave zero
-      SinghsCart.update(idx, { placements: next });
+      SinghsCart.update(idx, spPlacementArtPatch(idx, it, next, null, null));
     }
     function cartAttachItemFile(idx, presetId, file) {
       if (!file) return;
