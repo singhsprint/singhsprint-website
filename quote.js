@@ -5959,6 +5959,7 @@
       var it = (SinghsCart.read().items || [])[idx]; if (!it) return;
       var pd = Object.assign({}, it.placement_designs || {});
       delete pd[p];
+      spDropSpotMockup(idx, p, true);
       var patch = { placement_designs: pd };
       var remaining = Object.keys(pd);
       if (!remaining.length) { patch.design_path = ''; patch.design_url = ''; }
@@ -6460,14 +6461,36 @@
       if (next.length === 0) return;                   // refuse to leave zero
       SinghsCart.update(idx, spPlacementArtPatch(idx, it, next, null, null));
     }
+    // A spot's logo was removed or replaced: its mockup shows artwork that is
+    // no longer on the line (2026-12-14). Take the picture down; `forget`
+    // also drops the spot's box and key-out mode (the logo is gone, not swapped).
+    var _spRedrawSpot = {};
+    function spDropSpotMockup(idx, p, forget) {
+      var it = (SinghsCart.read().items || [])[idx]; if (!it) return;
+      var patch = {}, any = false;
+      if (Array.isArray(it.mockups) && it.mockups.some(function (m) { return m && m.placement === p; })) {
+        patch.mockups = it.mockups.filter(function (m) { return m && m.placement !== p; }); any = true;
+      }
+      if (forget) {
+        ['design_boxes', 'design_bg_keys'].forEach(function (f) {
+          if (it[f] && it[f][p] != null) { var m = Object.assign({}, it[f]); delete m[p]; patch[f] = m; any = true; }
+        });
+      }
+      if (any) SinghsCart.updateSilent(idx, patch);
+    }
     function cartAttachItemFile(idx, presetId, file) {
       if (!file) return;
+      var _was = (SinghsCart.read().items || [])[idx];
+      if (_was && Array.isArray(_was.mockups) && _was.mockups.some(function (m) { return m && m.placement === presetId; })) _spRedrawSpot[idx + '_' + presetId] = true;
+      spDropSpotMockup(idx, presetId, false);
       cartItemFiles[idx + '_' + presetId] = file;
       renderCartList();
       if (typeof spLogoPersist === 'function') spLogoPersist(file);
     }
     function cartClearItemFile(idx, presetId) {
       delete cartItemFiles[idx + '_' + presetId];
+      delete _spRedrawSpot[idx + '_' + presetId];
+      spDropSpotMockup(idx, presetId, true);
       var inp = document.getElementById('design_' + idx + '_' + presetId);
       if (inp) inp.value = '';
       renderCartList();
@@ -8474,7 +8497,7 @@
       file._spUp = true;
       spOneUpload(file).then(function (r) {
         if (!r || !r.path) { file._spUp = false; return; }
-        var c = SinghsCart.read(), touched = false;
+        var c = SinghsCart.read(), touched = false, redraw = {};
         Object.keys(cartItemFiles).forEach(function (k) {
           if (cartItemFiles[k] !== file) return;
           var s = k.indexOf('_'), i = parseInt(k.slice(0, s), 10), p = k.slice(s + 1);
@@ -8483,13 +8506,18 @@
           var pd = it.placement_designs || {};
           pd[p] = { path: r.path, signed_url: r.signed_url || '', filename: file.name || 'logo', mime: r.mime || file.type || '' };
           it.placement_designs = pd;
-          if (!it.design_path) { it.design_path = r.path; it.design_url = r.signed_url || ''; }
+          // The line's main artwork is its first spot's: a replaced logo there
+          // used to leave design_path on the old file.
+          if (!it.design_path || (Array.isArray(it.placements) && it.placements[0] === p)) { it.design_path = r.path; it.design_url = r.signed_url || ''; }
           // The saved copy takes over, so Send does not upload it a second
           // time. The mockup editor reads a saved path as well as a file.
           delete cartItemFiles[k];
           touched = true;
+          if (_spRedrawSpot[k]) { delete _spRedrawSpot[k]; redraw[i] = it.color_id; }
         });
         if (touched) { SinghsCart.writeSilent(c); renderCartList(); }
+        // A replaced logo had a mockup: draw the new one where the old one was.
+        Object.keys(redraw).forEach(function (i) { if (redraw[i]) { try { spRecolorMockups(parseInt(i, 10), redraw[i]); } catch (e) {} } });
       }).catch(function () { file._spUp = false; });
     }
     // Open an item with its logo box in view.
@@ -9478,11 +9506,31 @@
         jobs.push(job);
       });
 
+      // What these renders are OF. If the line's spots or artwork change while
+      // they are on their way, the answers describe a line that no longer
+      // exists: they are dropped and the line is drawn again as it stands.
+      function sigOf(x) {
+        var pl = (Array.isArray(x.placements) && x.placements.length) ? x.placements.slice() : ['center-chest'];
+        if (x.neck_tag && pl.indexOf('neck-tag') < 0) pl.push('neck-tag');
+        return pl.map(function (q) {
+          var d = (x.placement_designs && x.placement_designs[q] && x.placement_designs[q].path) || ((q === pl[0] && x.design_path) || '');
+          var bx = x.design_boxes && x.design_boxes[q];
+          return (d && bx) ? (q + '=' + d + '@' + [bx.x, bx.y, bx.w].join(',')) : '';
+        }).filter(Boolean).join('|');
+      }
+      var sig = sigOf(it);
+      function movedOn() {
+        var cur = (SinghsCart.read().items || [])[idx];
+        if (!cur || cur.color_id !== newColorId) return true;       // a colour pick owns the next draw
+        if (sigOf(cur) === sig) return false;
+        undim(); spRecolorMockups(idx, cur.color_id); return true;
+      }
       if (!jobs.length) { if (thumb) thumb.style.opacity = ''; dropStale(); return; }
       function undim() { var t2 = document.getElementById('ci-img-' + idx); if (t2) t2.style.opacity = ''; if (thumb) thumb.style.opacity = ''; }
 
       Promise.all(jobs).then(function(results) {
         if (_spRecolorSeq[idx] !== seq) return;   // a newer colour is on its way
+        if (movedOn()) return;
         undim();
         var newMockups = results.filter(Boolean);
         // Every spot or none: a half set would show one side in the old colour.
