@@ -33,14 +33,14 @@
       pill: 'From 1 piece', each: 'each', pcs: '{n} pieces', pc: '1 piece', sub: '{t} before tax',
       from2: '${p} each from 2', instock: 'In stock · ready in {d} business days', other: 'Ready in 5-10 business days',
       onhand: 'On hand · {d} business days', others: 'Every other colour', qty: 'Quantity', colour: 'Colour',
-      go: 'Add your logo and order', six: '6 or more? Get the volume price', note: 'Printed on the front, the back or both. Full front +${ff}. Sleeves and embroidery start at 6.',
+      go: 'Add your logo and order', six: '6 or more? Get the volume price', note: 'Printed on the front, the back or both. Full front +${ff}, oversized +${ov}. Sleeves and embroidery start at 6.',
       fast: '{d} days', min: 'Order 1 to {m} pieces of this item printed on the front, the back or both, paid in full at checkout. In-stock colours ship in {d} business days, other colours in 5-10. Sleeves and embroidery start at 6 pieces ({e} for embroidery), any mix of colours. Rush is available on in-stock colours. Local pickup in Sainte-Anne-de-Bellevue is free, and we ship Canada-wide.'
     },
     fr: {
       pill: 'Dès 1 pièce', each: 'chacun', pcs: '{n} pièces', pc: '1 pièce', sub: '{t} avant taxes',
       from2: '{p} $ chacun dès 2', instock: 'En stock · prêt en {d} jours ouvrables', other: 'Prêt en 5 à 10 jours ouvrables',
       onhand: 'En stock · {d} jours ouvrables', others: 'Toutes les autres couleurs', qty: 'Quantité', colour: 'Couleur',
-      go: 'Ajoutez votre logo et commandez', six: '6 ou plus? Voir le prix volume', note: 'Imprimé à l\'avant, au dos ou les deux. Pleine face avant +{ff} $. Manches et broderie dès 6.',
+      go: 'Ajoutez votre logo et commandez', six: '6 ou plus? Voir le prix volume', note: 'Imprimé à l\'avant, au dos ou les deux. Pleine face avant +{ff} $, surdimensionné +{ov} $. Manches et broderie dès 6.',
       fast: '{d} jours', min: 'Commandez de 1 à {m} pièces de cet article imprimées à l\'avant, au dos ou les deux, payées en entier au paiement. Les couleurs en stock partent en {d} jours ouvrables, les autres en 5 à 10. Manches et broderie dès 6 pièces ({e} en broderie), couleurs mélangées. Commande urgente offerte sur les couleurs en stock. Ramassage gratuit à Sainte-Anne-de-Bellevue, livraison partout au Canada.'
     }
   };
@@ -66,7 +66,7 @@
   function spots(sp) {
     var s = cfg() || {}, area = sp.print_area || 'chest';
     return {
-      fronts: (s.placements && s.placements[area]) || (area === 'tote' ? ['bag-front'] : ['left-chest', 'full-front']),
+      fronts: (s.placements && s.placements[area]) || (area === 'tote' ? ['bag-front'] : ['left-chest', 'full-front', 'oversized']),
       backs: (s.back_placements && s.back_placements[area]) || (area === 'tote' ? [] : ['back-top', 'back-across', 'back-full'])
     };
   }
@@ -76,7 +76,7 @@
     var hasFront = pls.some(function (p) { return x.fronts.indexOf(p) >= 0; });
     var back = pls.filter(function (p) { return x.backs.indexOf(p) >= 0; })[0];
     var base = n <= 1 ? Number(sp.price_1) : Number(sp.price_2_5);
-    var ff = pls.indexOf('full-front') >= 0 ? Number(s.full_front_add || 0) : 0;
+    var ff = pls.indexOf('full-front') >= 0 ? Number(s.full_front_add || 0) : (pls.indexOf('oversized') >= 0 ? Number(s.oversized_add != null ? s.oversized_add : 6) : 0);
     var bk = (hasFront && back && s.back_adds) ? Number(s.back_adds[back] || 0) : 0;
     return Math.round((base + ff + bk) * 100) / 100;
   }
@@ -206,7 +206,7 @@
       '<div class="sps-pdp__h">' + esc(L('colour')) + (cl.fast.length ? ' · ' + esc(L('onhand', { d: lead() })) : '') + '</div>' +
       (cl.fast.length ? sw(cl.fast) + '<div class="sps-pdp__h">' + esc(L('others')) + ' · 5-10</div>' : '') + sw(cl.rest) +
       '<a class="sps-pdp__go" href="' + esc(orderUrl()) + '">' + esc(L('go')) + ' →</a>' +
-      '<div class="sps-pdp__note">' + esc(L('note', { ff: FR ? String(Number(s.full_front_add || 0)) : Number(s.full_front_add || 0).toFixed(2) })) + '</div>' +
+      '<div class="sps-pdp__note">' + esc(L('note', { ff: FR ? String(Number(s.full_front_add || 0)) : Number(s.full_front_add || 0).toFixed(2), ov: FR ? String(Number(s.oversized_add != null ? s.oversized_add : 6)) : Number(s.oversized_add != null ? s.oversized_add : 6).toFixed(2) })) + '</div>' +
       '<a class="sps-pdp__six" href="' + esc((FR ? '/fr' : '') + '/catalog?qty=6&open=' + encodeURIComponent(S.sp.product_id)) + '">' + esc(L('six')) + '</a>';
   }
   function orderUrl() {

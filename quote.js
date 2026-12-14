@@ -7177,7 +7177,7 @@
     function spSingleSpotsOf(sp) {
       var s = window.SP_SINGLES || {}, area = (sp && sp.print_area) || 'chest';
       return {
-        fronts: (s.placements && s.placements[area]) || (area === 'tote' ? ['bag-front'] : ['left-chest', 'full-front']),
+        fronts: (s.placements && s.placements[area]) || (area === 'tote' ? ['bag-front'] : ['left-chest', 'full-front', 'oversized']),
         backs: (s.back_placements && s.back_placements[area]) || (area === 'tote' ? [] : ['back-top', 'back-across', 'back-full'])
       };
     }
@@ -7185,6 +7185,7 @@
     function spSingleAddOf(sp, pid, pls) {
       var s = window.SP_SINGLES || {}, x = spSingleSpotsOf(sp);
       if (pid === 'full-front') return Number(s.full_front_add || 0);
+      if (pid === 'oversized') return Number(s.oversized_add != null ? s.oversized_add : 6);
       if (x.backs.indexOf(pid) >= 0 && (pls || []).some(function (p) { return x.fronts.indexOf(p) >= 0; }) && s.back_adds) return Number(s.back_adds[pid] || 0);
       return 0;
     }
@@ -7193,7 +7194,7 @@
       var hasFront = pls.some(function (p) { return x.fronts.indexOf(p) >= 0; });
       var back = pls.filter(function (p) { return x.backs.indexOf(p) >= 0; })[0];
       var base = n <= 1 ? Number(sp.price_1) : Number(sp.price_2_5);
-      var ff = pls.indexOf('full-front') >= 0 ? Number(s.full_front_add || 0) : 0;
+      var ff = pls.indexOf('full-front') >= 0 ? Number(s.full_front_add || 0) : (pls.indexOf('oversized') >= 0 ? Number(s.oversized_add != null ? s.oversized_add : 6) : 0);
       var bk = (hasFront && back && s.back_adds) ? Number(s.back_adds[back] || 0) : 0;
       return Math.round((base + ff + bk) * 100) / 100;
     }
