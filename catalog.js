@@ -4978,7 +4978,7 @@
       const each = Number(qty <= 1 ? sp.price_1 : sp.price_2_5);
       return (qty <= 1 ? `<span class="price-from" data-i18n="cat.card.from">From</span> ` : '') +
         `<strong>$${each.toFixed(2)}</strong><span data-i18n="cat.card.perunit">/unit</span>` +
-        `<span class="price-sub"><span data-i18n="cat.card.single-sub">Left chest · front print</span></span>`;
+        `<span class="price-sub"><span data-i18n="cat.card.single-sub">Front, back or both</span></span>`;
     }
     // ONE PIECE IS A SAMPLE (owner, 2026-12-07). It has no price anywhere on
     // the site, so the card shows none: not the qty-1 rung the index still

@@ -6996,7 +6996,9 @@
       if (unit != null) _spLcUnit[idx] = unit;
       var qty = spLineQty(it);
       var sizes = Object.keys(it.sizes || {}).filter(function (k) { return Number(it.sizes[k]) > 0; }).map(function (k) { return k + ' × ' + it.sizes[k]; }).join(', ');
-      var spot = (it.placements || [])[0] === 'full-front' ? spByoT('quote.single.ff', 'Full front') : ((it.placements || [])[0] === 'bag-front' ? spByoT('quote.single.bag', 'Front of bag') : spByoT('quote.single.lc', 'Left chest'));
+      var spot = (it.placements || []).map(function (pl) {
+        return pl === 'full-front' ? spByoT('quote.single.ff', 'Full front') : pl === 'bag-front' ? spByoT('quote.single.bag', 'Front of bag') : pl === 'back-across' ? spByoT('quote.single.back', 'Back') : spByoT('quote.single.lc', 'Left chest');
+      }).join(' + ');
       var lead = it.single_in_stock ? spByoT('quote.single.ships', 'In stock · ships in {d} business days').replace('{d}', it.single_lead || '') : spByoT('quote.single.ships.other', 'Ships in {d} business days').replace('{d}', it.single_lead || '');
       var thumb = (it.mockups && it.mockups[0] && it.mockups[0].url) || it.hero_url || '';
       return '' +

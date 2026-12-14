@@ -9,7 +9,8 @@ const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8')
 
 // Load singles.js in a sandbox with the OS's settings.
 const SINGLES = {
-  max_qty: 5, full_front_add: 5, lead_days_in_stock_min: 2, lead_days_in_stock: 4, lead_days_other: 10, print_ready_fee: 10,
+  max_qty: 5, full_front_add: 5, back_add: 12,
+  placements: { chest: ['left-chest', 'full-front'], tote: ['bag-front'] }, back_placements: { chest: ['back-across'], tote: [] }, lead_days_in_stock_min: 2, lead_days_in_stock: 4, lead_days_other: 10, print_ready_fee: 10,
   products: [
     { product_id: 'tee', label: 'Comfort Colors 1717', garment: 'tshirt', print_area: 'chest', price_1: 44.95, price_2_5: 37.95, in_stock_color_ids: ['ivory', 'pepper', 'black'] },
     { product_id: 'tote', label: 'Q-Tees Q800', garment: 'tote', print_area: 'tote', price_1: 34.95, price_2_5: 29.95, in_stock_color_ids: [] },
@@ -25,6 +26,9 @@ console.log('A. the table')
 ok('A1 the builder loads and reads the OS settings', !!B && B.on() && B.maxQty() === 5)
 ok('A2 1717, 1, left chest: $44.95 (acceptance 1)', B.tablePrice(B.product('tee'), 1, 'left-chest') === 44.95)
 ok('A3 1717, 2, full front: $42.95 each, so 2 x $42.95 + $10 = $95.90 (acceptance 2)', B.tablePrice(B.product('tee'), 2, 'full-front') === 42.95 && Math.round((42.95 * 2 + 10) * 100) / 100 === 95.9)
+ok('A3b a back print alone is the single price ($44.95)', B.tablePrice(B.product('tee'), 1, ['back-across']) === 44.95)
+ok('A3c left chest + back: $44.95 + $12 = $56.95', B.tablePrice(B.product('tee'), 1, ['left-chest', 'back-across']) === 56.95)
+ok('A3d 2-5, full front + back: $37.95 + $5 + $12 = $54.95', B.tablePrice(B.product('tee'), 3, ['full-front', 'back-across']) === 54.95)
 ok('A4 the tote has no full front', B.tablePrice(B.product('tote'), 1, 'bag-front') === 34.95)
 ok('A5 in stock ships in 2-4, other colours in 10', B.leadIn() === '2-4' && B.leadOther() === 10)
 ok('A6 a product not in the table is not a single', B.product('gildan5000') === null)
@@ -38,7 +42,7 @@ ok('B4 the chest logo sits higher than the old default (32%)', B._BOX['left-ches
 console.log('C. copy')
 const js = read('singles.js')
 ok('C1 the print-ready line says 1200 dpi and colour-corrected', /1200 dpi and colour-correct it for the highest quality print/.test(js))
-ok('C2 the singles note is the owner\'s', /Singles are one print, front only\. For back prints, sleeves or embroidery, order 6\+\./.test(js))
+ok('C2 the singles note says front, back or both', /Singles print on the front, the back or both\. For sleeves or embroidery, order 6\+\./.test(js))
 ok('C3 no em dashes in the singles copy', !/—/.test(js))
 ok('C4 the shop name is spelled without an apostrophe', !/Singh's Print/.test(js))
 
@@ -54,6 +58,8 @@ ok('D7 checkout gets the single and the print-ready choice', /is_single:\s+it\.i
 ok('D8 a cart of singles has no quote button and no size sheet', /if \(btn\) btn\.style\.display = \(micro \|\| allSingles\)/.test(quote) && /!it\.is_single && typeof spSizesApplyTo/.test(quote))
 ok('D9 ?qty=1..5 on /quote is the "1" toggle, not a 6+ band', /parseInt\(qty, 10\) <= 5\) qty = null/.test(quote))
 ok('D10 same-day rush reads as same day', /quote\.rush\.sameday/.test(quote) && /'quote\.rush\.sameday'/.test(lang))
+ok('D12 the builder has a Front and a Back choice, a logo per side, and a back view', /name: 'spsFront'|radio\('spsFront'/.test(js) && /radio\('spsBack'/.test(js) && /data-side="' \+ sd/.test(js) && /mockup_back_url/.test(js))
+ok('D13 the cart row names every spot', /\.join\(' \+ '\)/.test(quote) && /'quote\.single\.back'/.test(lang))
 ok('D11 the builder loads on the catalogue and the quote page, EN and FR', ['catalog.html', 'fr/catalog.html', 'quote.html', 'fr/quote.html'].every((f) => /src="\/singles\.js/.test(read(f))))
 
 console.log(`\n${pass} passed, ${fail} failed`)
