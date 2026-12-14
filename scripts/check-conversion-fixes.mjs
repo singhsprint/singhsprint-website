@@ -78,6 +78,10 @@ async function stubOs(page, state) {
       state.priced.push(qty)
       return json({ unit_price: priceAt(TIERS[g] ? g : 'tshirt', qty) ?? null })
     }
+    // The free tote (2026-12-13): the active promo, and a code for any email.
+    if (u.pathname === '/api/promo') return json({ promo: { slug: 'free-tote-first-order' } })
+    if (u.pathname === '/api/promo/tote-code' && req.method() === 'POST') { state.toteCodes = (state.toteCodes || 0) + 1; return json({ ok: true, code: 'TOTE-ABC234' }) }
+    if (u.pathname === '/api/subscribe' && req.method() === 'POST') { state.subscribed = (state.subscribed || []).concat([JSON.parse(req.postData() || '{}')]); return json({ ok: true }) }
     if (u.pathname === '/api/google-reviews') return json({ rating: 4.7, count: 37, source: 'fallback' })
     return json({})
   })
@@ -164,7 +168,8 @@ async function submit({ q, name, tel, mail, tapProducts = [], band, consent, spa
   state.spam = spam
   await page.goto(`${BASE}/get-a-price${q}`, { waitUntil: 'load' }); await page.waitForTimeout(600)
   for (const t of tapProducts) await page.locator('#gpProducts .gp-chip', { hasText: new RegExp(`^${t}$`) }).click()
-  if (band) await page.locator('#gpQty .gp-chip', { hasText: new RegExp(`^${band.replace('+', '\\+')}$`) }).click()
+  // A band the form no longer has (the bands moved) fails its own checks below rather than stopping the run.
+  if (band) await page.locator('#gpQty .gp-chip', { hasText: new RegExp(`^${band.replace('+', '\\+')}$`) }).click({ timeout: 3000 }).catch(() => {})
   if (name != null) await page.fill('#gpName', name)
   if (tel != null) await page.fill('#gpPhone', tel)
   if (mail != null) await page.fill('#gpEmail', mail)
@@ -186,7 +191,7 @@ async function submit({ q, name, tel, mail, tapProducts = [], band, consent, spa
   ok('G16 no price is sent (nothing was priced)', b.estimated_total === 0)
   ok('G17 the page did not navigate; it swapped to the thank-you', a.url === a.urlBefore && a.done && /Got it\. We’re on it\./.test(a.text) && /We’ll text you a price and a mockup, usually within the hour \(9am-6pm\)\./.test(a.text))
   ok('G18 thank-you: what you sent, and Call + Text', /What you sent/i.test(a.text) && /Hoodies, Hats/.test(a.text) && /12-23/.test(a.text) && (await a.page.locator('#gp a[href="tel:4385443800"]').count()) === 1 && (await a.page.locator('#gp a[href="sms:4385443800"]').count()) === 1)
-  ok('G19 12-23 can reach 15: the free-tee line says "Order 15 or more"', /Order 15 or more and you get a free tee/.test(a.text))
+  ok('G19 the free tee is gone from the thank-you (the tote is claimed with a code)', !/free tee/i.test(a.text))
   // L: Lead, once, Pixel + server sharing an id
   const px = await pixel(a.page, 'Lead'), sv = await beacons(a.page, 'Lead', a.state)
   ok('L1 one Lead on the Pixel and one server copy', px.length === 1 && sv.length === 1, `${px.length} / ${sv.length}`)
@@ -198,7 +203,7 @@ async function submit({ q, name, tel, mail, tapProducts = [], band, consent, spa
   const eb = e.state.inbound[0] || {}
   ok('G20 phone and email: exactly one request, both saved', e.state.inbound.length === 1 && eb.email === 'dana@cafe.ca' && eb.phone === '(438) 555-0142')
   ok('G21 nothing preselected on the business link and none tapped: products empty, said so in the notes', JSON.stringify(eb.meta?.products) === '[]' && /Wants: not picked/.test(eb.notes))
-  ok('G22 thank-you lists the phone and the email, and 24-69 gets the free tee', /We’ll text you a price and a mockup/.test(e.text) && /dana@cafe\.ca/.test(e.text) && /\(438\) 555-0142/.test(e.text) && /Your order qualifies for a free tee/.test(e.text))
+  ok('G22 thank-you lists the phone and the email, and no free tee', /We’ll text you a price and a mockup/.test(e.text) && /dana@cafe\.ca/.test(e.text) && /\(438\) 555-0142/.test(e.text) && !/free tee/i.test(e.text))
   const px2 = await pixel(e.page, 'Lead')
   ok('L4 with consent: one Pixel Lead, one server Lead to the OS, same id', px2.length === 1 && e.state.capi.filter((c) => c.event === 'Lead').length === 1 && e.state.capi[0].body.event_id === px2[0][3].eventID && (await beacons(e.page, 'Lead', e.state)).length === 0)
   await e.ctx.close()
@@ -236,26 +241,28 @@ async function submit({ q, name, tel, mail, tapProducts = [], band, consent, spa
   const QUOTE_FORMS = ['businesses/rfp.html', 'fr/businesses/rfp.html', 'get-a-price.js', 'quick-quote.js', 'quote.js', 'toques.js']
   ok(`L8 only quote-request forms call it (${QUOTE_FORMS.join(', ')})`, callers.every((c) => QUOTE_FORMS.includes(c)) && callers.includes('get-a-price.js') && callers.includes('quote.js'), callers.join(', '))
   ok('L9 the popup, the price-sheet download and the newsletter never call it', !/SP_LEAD|'Lead'/.test(read('offer-popup.js')) && !/'Lead'/.test(read('businesses.html')) && (!has('fr/businesses.html') || !/'Lead'/.test(read('fr/businesses.html'))))
-  ok('L10 /api/meta-capi accepts FreeTeeClaim and PriceSheetDownload', /'FreeTeeClaim', 'PriceSheetDownload'\]/.test(read('api/meta-capi.js')))
+  ok('L10 /api/meta-capi accepts FreeToteClaim and PriceSheetDownload', /'FreeToteClaim'/.test(read('api/meta-capi.js')) && /'PriceSheetDownload'\]/.test(read('api/meta-capi.js')))
 
   // the popup, for real
   const { ctx, page, state } = await phone({ consent: 'denied' })
   await page.goto(`${BASE}/custom-hoodies-montreal`, { waitUntil: 'load' }); await page.waitForTimeout(500)
-  await page.evaluate(() => { const o = document.getElementById('popup'); if (o) o.classList.add('show') })
+  await page.waitForTimeout(800)
+  await page.evaluate(() => window.SP_TOTE_POPUP && window.SP_TOTE_POPUP.open())
+  await page.waitForTimeout(300)
   const fields = await page.evaluate(() => [...document.querySelectorAll('.sp-op-form input:not([type=checkbox])')].map((i) => [i.name, i.placeholder]))
-  ok('T1 popup: phone first ("Mobile number"), email second ("Email (optional)")', JSON.stringify(fields) === JSON.stringify([['phone', 'Mobile number'], ['email', 'Email (optional)']]), JSON.stringify(fields))
-  const copy = await page.evaluate(() => ({ p: document.querySelector('.sp-op p[data-i18n="home.popup.p"]')?.textContent, box: document.querySelector('.sp-op-optin span')?.textContent }))
-  ok('T2 popup copy', copy.p === "Leave your number and we'll lock it to your quote. Orders of 15+, same design." && copy.box === 'Yes, send me deals from Singhs Print.', JSON.stringify(copy))
-  await page.route(`${BASE}/quote**`, (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<html><body>quote</body></html>' }))
-  await page.fill('.sp-op-form input[name="phone"]', '438 555 0100')
-  await page.locator('.sp-op-cta').click()
-  await page.waitForURL(/\/quote/, { timeout: 5000 }).catch(() => {})
-  await page.waitForTimeout(600)
+  ok('T1 popup: the free tote, an email only', JSON.stringify(fields) === JSON.stringify([['email', 'Email']]), JSON.stringify(fields))
+  const copy = await page.evaluate(() => ({ h: document.querySelector('.sp-op h3')?.textContent, p: document.querySelector('.sp-op p[data-i18n="home.popup.p"]')?.textContent, fine: document.querySelector('.sp-op p.sp-op-fine')?.textContent, box: !!document.querySelector('.sp-op-optin') }))
+  ok('T2 popup copy: the tote, and it says the email joins the mailing list', copy.h === 'Get a free tote with your first order' && /for your code/.test(copy.p || '') && /email you deals from Singhs Print/.test(copy.fine || '') && /Unsubscribe anytime/.test(copy.fine || '') && !copy.box, JSON.stringify(copy))
+  await page.fill('.sp-op-form input[name="email"]', 'pat@cafe.ca')
+  await page.locator('.sp-op-form .sp-op-cta').click()
+  await page.waitForTimeout(1200)
+  const shown = await page.evaluate(() => ({ code: document.querySelector('.sp-op-code')?.textContent, href: document.querySelector('.sp-op-go')?.getAttribute('href'), saved: localStorage.getItem('sp_tote_claim') }))
+  ok('T3 the code is shown on screen and kept for the quote page', shown.code === 'TOTE-ABC234' && shown.href === '/quote' && /TOTE-ABC234/.test(shown.saved || ''), JSON.stringify(shown))
   const claim = state.inbound.find((b) => b.meta?.popup_capture)
-  ok('T3 a claim with only a phone goes to the OS as a popup claim', !!claim && claim.phone === '438 555 0100' && claim.email === null && claim.kind === 'other', JSON.stringify(claim || {}).slice(0, 160))
-  const ftc = await pixel(page, 'FreeTeeClaim'), lead = await pixel(page, 'Lead')
-  const ftcSrv = await beacons(page, 'FreeTeeClaim', state), leadSrv = await beacons(page, 'Lead', state)
-  ok('T4 it fires FreeTeeClaim (Pixel + server, one id) and no Lead', ftc.length === 1 && ftc[0][0] === 'trackCustom' && ftcSrv.length === 1 && ftc[0][3]?.eventID === ftcSrv[0].body.event_id && lead.length === 0 && leadSrv.length === 0, `ftc ${ftc.length}/${ftcSrv.length} lead ${lead.length}/${leadSrv.length}`)
+  ok('T4 the claim goes to the OS as a popup capture with the email, and joins the mailing list once', !!claim && claim.email === 'pat@cafe.ca' && claim.phone === null && claim.kind === 'other' && (state.subscribed || []).length === 1 && state.subscribed[0].email === 'pat@cafe.ca', JSON.stringify(claim || {}).slice(0, 160))
+  const ftc = await pixel(page, 'FreeToteClaim'), lead = await pixel(page, 'Lead')
+  const ftcSrv = await beacons(page, 'FreeToteClaim', state), leadSrv = await beacons(page, 'Lead', state)
+  ok('T5 it fires FreeToteClaim (Pixel + server, one id) and no Lead', ftc.length === 1 && ftc[0][0] === 'trackCustom' && ftcSrv.length === 1 && ftc[0][3]?.eventID === ftcSrv[0].body.event_id && lead.length === 0 && leadSrv.length === 0, `ftc ${ftc.length}/${ftcSrv.length} lead ${lead.length}/${leadSrv.length}`)
   await ctx.close()
 }
 
@@ -332,7 +339,9 @@ async function submit({ q, name, tel, mail, tapProducts = [], band, consent, spa
   ok('D2 no page still says the shop is open 9AM-6PM', oldHours.length === 0, oldHours.slice(0, 8).join(', '))
   ok('D3 the hours: "Open 7 days, 10am-4pm. Call before visiting." in the footer, the quote page box and the About page', /Open 7 days, 10am-4pm\. Call before visiting\./.test(read('components.js')) && /Open 7 days, 10am-4pm\. Call before visiting\./.test(read('quote.html')) && /Open 7 days, 10am-4pm\. Call 438-544-3800 before you come by\./.test(read('lang.js')))
   ok('D4 structured data: opens 10:00, closes 16:00, seven days', /"opens":"10:00",\s*"closes":"16:00"/.test(read('index.html')) && /"opens":"10:00",\s*"closes":"16:00"/.test(read('components.js')))
-  ok('D5 FAQ: "Any deals right now?"', /Any deals right now\?<\/button><div class="faq-a"><p data-i18n="home\.faq\.a8">Free tee on orders of 15\+, same design\. It&#39;s added automatically when you request your quote\.<\/p>/.test(read('index.html')) && !/first-order discount/.test(read('index.html') + read('lang.js')))
+  // Customer copy only: the words a visitor would read, not old code comments.
+  const teeLeft = files.filter((f) => !/^scripts\//.test(f) && /[Ff]ree tee on orders|FREE TEE|Claim my free tee|qualifies for a free tee|T-shirt gratuit dès 15/.test(read(f)))
+  ok('D5 the free tee is gone from every page (the free tote replaced it, 2026-12-13)', teeLeft.length === 0, teeLeft.slice(0, 8).join(', '))
   ok('D6 one typed rating: quote.js reads SP_REVIEWS.BAKED instead of its own 5.0 / 23', /BAKED: \{ rating: [\d.]+, count: \d+ \}/.test(comp) && !/id="spSocialRating" style="font-size:\.9rem">5\.0</.test(read('quote.js')) && !/id="spSocialCount">23</.test(read('quote.js')) && /SP_BAKED_REVIEWS/.test(read('quote.js')))
 }
 
