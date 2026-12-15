@@ -1360,8 +1360,9 @@
       el.addEventListener('mouseleave', hide);
       el.addEventListener('focus', show);
       el.addEventListener('blur', hide);
-      el.addEventListener('touchstart', function (e) { hold = setTimeout(show, 250); e.stopPropagation(); }, { passive: true });
-      el.addEventListener('touchend', function (e) { clearTimeout(hold); if (!el.classList.contains('is-open')) show(); else setTimeout(hide, 2500); e.preventDefault(); e.stopPropagation(); });
+      var wasOpen = false;
+      el.addEventListener('touchstart', function (e) { wasOpen = el.classList.contains('is-open'); if (!wasOpen) hold = setTimeout(show, 250); e.stopPropagation(); }, { passive: true });
+      el.addEventListener('touchend', function (e) { clearTimeout(hold); if (wasOpen) hide(); else if (!el.classList.contains('is-open')) show(); e.preventDefault(); e.stopPropagation(); });
       el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
       el.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); if (el.classList.contains('is-open')) hide(); else show(); });
     });

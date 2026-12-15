@@ -1748,3 +1748,8 @@ body.sp-sent .sp-tote{display:none}
 .sp-tipfloat.is-up{animation-name:sp-tipin-up}
 @keyframes sp-tipin-up{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
 .sp-tipfloat{padding:6px}.sp-tipfloat .sp-info__art{margin:0}
+
+/* Mobile pass (2026-12-15): a thumb-sized hit area round the small "i". */
+.sp-info::before{content:"";position:absolute;inset:-11px}
+#cartList .ci-method-wrap>.ci-method-chip{padding-right:40px}
+.ci-method-wrap>.sp-info{right:11px}
