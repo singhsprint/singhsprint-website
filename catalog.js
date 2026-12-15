@@ -744,9 +744,19 @@
     { id: 'Embroidery',  name: 'Embroidery',   desc: 'Stitched, premium',       method: 'embroidery',
       info: 'Your logo stitched in thread. Raised, premium and built to last. Best for small logos on polos, hoodies, jackets and hats. No setup fee.' }
   ];
+  // "Save $7" / "Économisez 7 $".
+  function spSaveText(word, n) {
+    var v = n % 1 ? n.toFixed(2) : String(n);
+    return /^fr/i.test(document.documentElement.lang || '') ? word + ' ' + v.replace('.', ',') + ' $' : word + ' $' + v;
+  }
   // Can this product take Fabric Print? /api/catalog says so in print_methods
   // (a polyester or blend blank is Film Print and embroidery only).
+  // Products the engine refused Fabric Print for, remembered for the visit:
+  // the product object is replaced when its full record loads, and the
+  // refusal must outlive that.
+  var _dmczNoFabric = {};
   function dmczFabricOk(p) {
+    if (p && _dmczNoFabric[p.product_id]) return false;
     var pm = p && p.print_methods;
     return !Array.isArray(pm) || pm.indexOf('dtg') >= 0;
   }
@@ -1107,6 +1117,7 @@
 
   function initDmczCustomizer(p) {
     var gt = (p && p.garment_type) || 'tshirt';
+    _dmczFilmSave = 0;   // a new product: no saving known until it is priced
     _dmczState = {
       method: dmczEmbroideryOnly(p) ? 'Embroidery' : (dmczFabricOk(p) ? 'DTG' : 'DTF'),
       placements: [dmczDefaultPlacementFor(gt)],
@@ -1207,11 +1218,11 @@
       var badge = '';
       if (m.id === 'DTG' && !blocked) badge = '<span class="dmcz__method-badge">' + (t('cat.detail.recommended') || m.badge) + '</span>';
       if (m.id === 'DTF' && !blocked && _dmczFilmSave > 0 && dmczFabricOk(_detailProduct)) {
-        badge = '<span class="dmcz__method-badge dmcz__method-badge--save">' + (t('cat.detail.save') || 'Save') + ' $' + (_dmczFilmSave % 1 ? _dmczFilmSave.toFixed(2) : _dmczFilmSave) + '</span>';
+        badge = '<span class="dmcz__method-badge dmcz__method-badge--save">' + spSaveText(t('cat.detail.save') || 'Save', _dmczFilmSave) + '</span>';
       }
       return '<div class="dmcz__method-wrap">' +
              '<button type="button" class="dmcz__method' + (blocked ? ' is-blocked' : '') + '"' +
-             ' data-method="' + m.id + '" aria-pressed="' + (on && !blocked) + '"' +
+             ' data-method="' + m.id + '" aria-pressed="' + on + '"' +
              (blocked ? ' disabled aria-disabled="true"' : '') + '>' +
              '<span class="dmcz__method-head"><span class="dmcz__method-name">' + name + '</span>' + badge + '</span>' +
              '<span class="dmcz__method-desc">' + desc + '</span>' +
@@ -1287,7 +1298,7 @@
     var cap = k === 'fabric' ? 'Ink soaks into the cotton' : k === 'film' ? 'Film pressed on top' : 'Thread stitched in';
     try { var _tc = (typeof SP_LANG !== 'undefined' && SP_LANG.t) ? SP_LANG.t('cat.detail.art.' + k) : ''; if (_tc) cap = _tc; } catch (e) {}
     return '<span class="sp-info__art sp-info__art--' + k + '" aria-hidden="true">' +
-      '<svg viewBox="0 0 220 86" width="100%" height="auto">' + s + '</svg>' +
+      '<svg viewBox="0 0 220 86" width="100%">' + s + '</svg>' +
       '<span class="sp-info__cap">' + cap + '</span></span>';
   }
 
@@ -1345,8 +1356,8 @@
       var hold = null;
       var show = function () { document.querySelectorAll('.sp-info.is-open').forEach(function (o) { if (o !== el) o.classList.remove('is-open'); }); spFitInfoTip(el); };
       var hide = function () { spHideInfoTip(el); };
-      el.addEventListener('mouseenter', function () { if (window.matchMedia && matchMedia('(hover: hover)').matches) show(); });
-      el.addEventListener('mouseleave', function () { if (window.matchMedia && matchMedia('(hover: hover)').matches) hide(); });
+      el.addEventListener('mouseenter', show);
+      el.addEventListener('mouseleave', hide);
       el.addEventListener('focus', show);
       el.addEventListener('blur', hide);
       el.addEventListener('touchstart', function (e) { hold = setTimeout(show, 250); e.stopPropagation(); }, { passive: true });
@@ -1688,6 +1699,9 @@
       dmczWarmBlank(pid, dmczCurrentColor());
     }
     var idx = _dmczState.placements.indexOf(pid);
+    // The last print spot stays: a shirt with nothing on it has no price and
+    // nothing to make (same rule as the quote page). Add-ons do not count.
+    if (idx >= 0 && !dmczIsAddon(pid) && dmczPricingPlacements(_dmczState.placements).length <= 1) return;
     if (idx >= 0) {
       _dmczState.placements.splice(idx, 1);
       delete _dmczState.uploads[pid];
@@ -2919,7 +2933,10 @@
       // Print and say nothing more (the Fabric box now reads why).
       if (info && info.reason === 'fabric_print_needs_cotton' && _detailProduct) {
         _detailProduct.print_methods = ['dtf'];
+        _dmczNoFabric[_detailProduct.product_id] = 1;
+        _dmczFilmSave = 0;
         if (_dmczState.method === 'DTG') { dmczSelectMethod('DTF'); return; }
+        try { renderDmczMethods(); } catch (_) {}
       }
       var msg;
       if (info && info.reason === 'below_product_minimum' && info.min_qty) {

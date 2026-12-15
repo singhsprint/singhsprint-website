@@ -68,7 +68,7 @@ function spMethodArt(kind) {
   var cap = k === 'fabric' ? 'Ink soaks into the cotton' : k === 'film' ? 'Film pressed on top' : 'Thread stitched in';
   try { var _tc = (typeof SP_LANG !== 'undefined' && SP_LANG.t) ? SP_LANG.t('cat.detail.art.' + k) : ''; if (_tc) cap = _tc; } catch (e) {}
   return '<span class="sp-info__art sp-info__art--' + k + '" aria-hidden="true">' +
-    '<svg viewBox="0 0 220 86" width="100%" height="auto">' + s + '</svg>' +
+    '<svg viewBox="0 0 220 86" width="100%">' + s + '</svg>' +
     '<span class="sp-info__cap">' + cap + '</span></span>';
 }
 
@@ -126,8 +126,8 @@ function spWireInfoTips(root) {
     var hold = null;
     var show = function () { document.querySelectorAll('.sp-info.is-open').forEach(function (o) { if (o !== el) o.classList.remove('is-open'); }); spFitInfoTip(el); };
     var hide = function () { spHideInfoTip(el); };
-    el.addEventListener('mouseenter', function () { if (window.matchMedia && matchMedia('(hover: hover)').matches) show(); });
-    el.addEventListener('mouseleave', function () { if (window.matchMedia && matchMedia('(hover: hover)').matches) hide(); });
+    el.addEventListener('mouseenter', show);
+    el.addEventListener('mouseleave', hide);
     el.addEventListener('focus', show);
     el.addEventListener('blur', hide);
     el.addEventListener('touchstart', function (e) { hold = setTimeout(show, 250); e.stopPropagation(); }, { passive: true });
@@ -6328,7 +6328,7 @@ try {
         var off = embroideryOnly || (o.value === 'dtg' && !fabricOk);
         var badge = '';
         if (o.value === 'dtg' && !off) badge = '<span class="ci-method-badge">' + spLcT('quote.one.method.recommended', 'Recommended') + '</span>';
-        if (o.value === 'dtf' && filmSave > 0 && fabricOk) badge = '<span class="ci-method-badge ci-method-badge--save">' + spLcT('quote.one.method.save', 'Save') + ' $' + (filmSave % 1 ? filmSave.toFixed(2) : filmSave) + '</span>';
+        if (o.value === 'dtf' && filmSave > 0 && fabricOk) badge = '<span class="ci-method-badge ci-method-badge--save">' + (function (w, n) { var v = n % 1 ? n.toFixed(2) : String(n); return /^fr/i.test(document.documentElement.lang || '') ? w + ' ' + v.replace('.', ',') + ' $' : w + ' $' + v; })(spLcT('quote.one.method.save', 'Save'), filmSave) + '</span>';
         return '<span class="ci-method-wrap">' +
                '<button type="button" class="ci-method-chip' + (active?' is-active':'') + (off && !active ? ' is-blocked' : '') + '"' +
                ' onclick="onCartItemChange(' + idx + ', {decoration_type: \'' + o.value + '\', print_v: 2}); spShowTurnaround(\'' + o.value + '\')"' +
@@ -8017,7 +8017,7 @@ try {
     function spLcSavedHtml(it, idx) {
       var label = (it.color_name || '').replace(/_\d+$/, '');
       var hex = spLcHex(it);
-      var spots = spLcPlacements(it).map(function (p) { return _placementLabel(p); }).join(' + ');
+      var spots = spLcPlacements(it).map(function (p) { return (spRowSidesCollapsed(it, it.garment_type) && spSideName(placementGroupsFor(it.garment_type), p)) || _placementLabel(p); }).join(' + ');
       var qty = spLineQty(it);
       var colour = it.color_id
         ? '<span class="lc-s__colour">' + (hex ? '<span class="lc-dot" style="background:' + hex + '"></span>' : '') + escapeAttr(label) + '</span>'
