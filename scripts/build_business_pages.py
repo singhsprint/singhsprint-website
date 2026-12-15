@@ -107,6 +107,7 @@ VOL = {
  'capvc300a': ('Hat/Cap', 'Embroidery', '<strong>$17.95</strong> each at 50'),
  'toteq800':  ('Tote Bag', 'DTG', '<strong>$16.95</strong> each at 50, printed'),
  'apron':     ('Other', 'Embroidery', '<strong>$25.95</strong> each at 50, stitched'),
+ 'capc130':   ('Hat/Cap', 'Embroidery', None),
 }
 
 def ticket(g, qty, m, vol=False):
@@ -162,10 +163,12 @@ def head(lbl, h2, link=None):
     return f'<p class="eyebrow">{lbl}</p><div class="sec__head"><h2>{h2}</h2>{l}</div>'
 
 def pcard(k, badge=None, vol=False):
+    # Cards go to a quote, never to the product page: that page leads with
+    # the 1-piece singles price (owner, 2026-12-15).
     p = dict(P[k])
+    g, m, price = VOL[k]
+    p['href'] = f'/quote?garment={g.replace("/", "%2F").replace(" ", "+")}&amp;qty={"b50" if vol else "b24"}&amp;method={m.replace(" ", "+")}'
     if vol:
-        g, m, price = VOL[k]
-        p['href'] = f'/quote?garment={g.replace("/", "%2F")}&amp;qty=b50&amp;method={m.replace(" ", "+")}'
         p['price'] = price
     b = f'<div class="pcard__badge">{badge}</div>' if badge else ''
     return (f'<a class="pcard" href="{p["href"]}"><div class="pcard__img">{b}<img src="{p["img"]}" alt="{p["brand"]} {p["name"]}" loading="lazy" width="400" height="400"></div>'
