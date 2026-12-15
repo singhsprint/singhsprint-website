@@ -1334,6 +1334,19 @@
     });
     return out;
   }
+  // What a spot is called on screen: 'Front' / 'Back' for a side box while
+  // sides are collapsed, else its own label.
+  function dmczSpotLabel(pid) {
+    var pre = DMCZ_placementPresets[pid] || { label: pid };
+    if (!dmczSidesCollapsed()) return pre.label;
+    var gt = (_detailProduct && _detailProduct.garment_type) || 'tshirt';
+    var name = '';
+    dmczShownGroups(gt).forEach(function (g) { if (g.side && g.names[pid]) name = g.names[pid]; });
+    var t = (typeof SP_LANG !== 'undefined' && SP_LANG.t) ? SP_LANG.t : function(){ return ''; };
+    if (name === 'front') return t('cat.detail.side.front') || 'Front';
+    if (name === 'back') return t('cat.detail.side.back') || 'Back';
+    return pre.label;
+  }
   // Move any picked spot onto its side's box, artwork and all.
   function dmczCollapseSides() {
     if (!dmczSidesCollapsed()) return;
@@ -1710,7 +1723,7 @@
                 '<span class="dmcz__upload-status" data-status="' + pid + '"></span>';
       }
       return '<div class="dmcz__upload" data-zone="' + pid + '">' +
-             '<div class="dmcz__upload-head"><span class="dmcz__upload-title">' + pre.label + '</span></div>' +
+             '<div class="dmcz__upload-head"><span class="dmcz__upload-title">' + dmczSpotLabel(pid) + '</span></div>' +
              '<div class="dmcz__upload-row">' + inner + '</div></div>';
     }).join('') + spSharedLockActions();
     host.querySelectorAll('input[data-upload]').forEach(function(inp){
@@ -2560,7 +2573,7 @@
     if (withArt.length > 1) {
       tabs = '<div class="dmcz__preview-tabs">' + withArt.map(function(pid){
         var pre = DMCZ_placementPresets[pid] || { label: pid };
-        return '<button type="button" class="dmcz__preview-tab" data-prevtab="' + esc(pid) + '" aria-pressed="' + (pid === active) + '">' + esc(pre.label) + '</button>';
+        return '<button type="button" class="dmcz__preview-tab" data-prevtab="' + esc(pid) + '" aria-pressed="' + (pid === active) + '">' + esc(dmczSpotLabel(pid)) + '</button>';
       }).join('') + '</div>';
     }
 
