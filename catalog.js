@@ -1197,7 +1197,7 @@
         blocked = true;
         desc = /quarter_zip/.test(String((_detailProduct && (_detailProduct.category_effective || _detailProduct.category || _detailProduct.garment_type)) || '').toLowerCase())
           ? (t('cat.detail.qzembonly') || 'Quarter-zips are embroidery only')
-          : (t('cat.detail.capembonly') || 'Caps are embroidery-only on our press');
+          : (t('cat.detail.capembonly') || 'We only embroider caps');
       } else if (m.id === 'DTG' && !dmczFabricOk(_detailProduct)) {
         // Polyester or a blend: the ink has no cotton to sit in.
         blocked = true;

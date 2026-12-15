@@ -6330,7 +6330,7 @@ try {
         if (o.value === 'dtg' && !off) badge = '<span class="ci-method-badge">' + spLcT('quote.one.method.recommended', 'Recommended') + '</span>';
         if (o.value === 'dtf' && filmSave > 0 && fabricOk) badge = '<span class="ci-method-badge ci-method-badge--save">' + spLcT('quote.one.method.save', 'Save') + ' $' + (filmSave % 1 ? filmSave.toFixed(2) : filmSave) + '</span>';
         return '<span class="ci-method-wrap">' +
-               '<button type="button" class="ci-method-chip' + (active?' is-active':'') + (off ? ' is-blocked' : '') + '"' +
+               '<button type="button" class="ci-method-chip' + (active?' is-active':'') + (off && !active ? ' is-blocked' : '') + '"' +
                ' onclick="onCartItemChange(' + idx + ', {decoration_type: \'' + o.value + '\', print_v: 2}); spShowTurnaround(\'' + o.value + '\')"' +
                (off ? ' disabled aria-disabled="true"' + (o.value === 'dtg' && !embroideryOnly ? ' title="Needs a cotton garment"' : '') : '') +
                '><span class="ci-method-chip__label">' + o.label + '</span>' + badge + '</button>' +
@@ -6368,7 +6368,7 @@ try {
                  ? ((typeof window.spSamplesOn === 'function' && window.spSamplesOn()) ? ' or make it a sample' : '')
                  : ((typeof window.spSamplesOn === 'function' && window.spSamplesOn()) ? ', switch to Fabric Print, or make it a sample' : ' or switch to Fabric Print')) + '</span>';
       } else if (embroideryOnly) {
-        hint = '<span class="ci-method-hint">' + (garmentType === 'quarter_zip' ? 'Quarter-zips are embroidery only' : 'Caps are embroidery-only on our press') + '</span>';
+        hint = '<span class="ci-method-hint">' + (garmentType === 'quarter_zip' ? 'Quarter-zips are embroidery only' : 'We only embroider caps') + '</span>';
       } else if (!fabricOk) {
         hint = '<span class="ci-method-hint">' + spLcT('quote.one.method.nofabric', 'Fabric Print needs a cotton garment') + '</span>';
       } else {
