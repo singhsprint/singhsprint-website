@@ -1755,7 +1755,7 @@ try {
           '<label class="placement-upload ' + (has ? 'has-file' : '') + '" for="design_' + presetId + '">' +
           '  <div class="placement-upload__icon">' + (has ? '✓' : '⇧') + '</div>' +
           '  <div class="placement-upload__copy">' +
-          '    <strong>' + (has ? 'Design for ' : 'Upload design for ') + p.label + '</strong>' +
+          '    <strong>' + (has ? 'Design for ' : 'Upload design for ') + (((String((state && state.service) || '').toLowerCase() !== 'embroidery') && spSideName(placementGroupsFor(state.garment || 'tshirt'), presetId)) || p.label) + '</strong>' +
           '    <span>' + escapeAttr(fileLabel) + '</span>' +
           '  </div>' +
           (has ? '<button type="button" class="placement-upload__remove" onclick="event.preventDefault(); event.stopPropagation(); clearPlacementFile(\'' + presetId + '\')">Remove</button>' : '') +
@@ -6048,7 +6048,7 @@ try {
         return '<label class="ci-upload ' + (has?'has-file':'') + '" for="' + fileInputId + '">' +
                '  <span class="ci-upload__icon">' + (has?'✓':'⇧') + '</span>' +
                '  <div class="ci-upload__copy">' +
-               '    <strong>' + (has?'Design for ':'Upload design for ') + escapeAttr(_placementLabel(p)) + '</strong>' +
+               '    <strong>' + (has?'Design for ':'Upload design for ') + escapeAttr((spRowSidesCollapsed(it, it.garment_type) && spSideName(placementGroupsFor(it.garment_type), p)) || _placementLabel(p)) + '</strong>' +
                '    <span>' + escapeAttr(sub) + '</span>' +
                '  </div>' +
                // The card is a <label for=…>, so any control inside it opens the
