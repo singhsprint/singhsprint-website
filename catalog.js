@@ -4401,7 +4401,7 @@
   // The 500 stop is gone: nothing gets cheaper past 300.
   // 2026-12-09: 6-11 / 12-23 / 24-49 / 50-99 / 100-149 / 150-199 / 200+.
   // 2026-12-14: 1 and 2 are the singles rungs (2 shows the 2-5 price).
-  const QTY_TIERS = [1, 6, 12, 50, 100];   // owner, 2026-12-14: five buttons; Custom covers the rest
+  const QTY_TIERS = [1, 6, 12, 24, 50, 100];   // owner, 2026-12-14: 24 added back (a real price break); Custom covers the rest
   let _qtyDebounce = null;
 
   // Retained as a no-op: the slider is gone, but a browser holding a cached
@@ -4442,7 +4442,7 @@
     // same rule hitToProduct() uses to resolve the price - so the highlight
     // can never disagree with the number on the card.
     // A button lights up only for its own number, and 100+ for 100 and up.
-    // Anything else (2-5, 24, 75...) is in the Custom box and no button lights.
+    // Anything else (2-5, 30, 75...) is in the Custom box and no button lights.
     const active = n >= 100 ? 100 : (QTY_TIERS.indexOf(n) >= 0 ? n : -1);
     document.querySelectorAll('.qty-tier').forEach(b => {
       b.setAttribute('aria-pressed', String(parseInt(b.dataset.qty, 10) === active));
