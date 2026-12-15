@@ -827,7 +827,7 @@ button.dm-multi-row__name:hover span:nth-child(2){text-decoration:underline;text
 
 /* The tip shows in one floating box on <body> (#spTipFloat), so nothing clips it. */
 .sp-info .sp-info__tip{display:none!important}
-.sp-tipfloat{position:fixed;display:none;z-index:2147483000;bottom:auto;right:auto;opacity:1;visibility:visible;transform:none;pointer-events:none;animation:sp-tipin .14s ease-out}
+.sp-tipfloat{position:fixed;display:none;z-index:2147483647;bottom:auto;right:auto;opacity:1;visibility:visible;transform:none;pointer-events:none;animation:sp-tipin .14s ease-out}
 .sp-tipfloat::after{right:auto;left:var(--sp-tip-arrow-x,12px)}
 .sp-tipfloat.is-up::after{bottom:auto;top:100%;border-bottom-color:transparent;border-top-color:#1a1a1a}
 @keyframes sp-tipin{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
