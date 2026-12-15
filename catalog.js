@@ -1236,17 +1236,42 @@
              '<span class="sp-info__tip" role="tooltip">' + esc(text) + '</span>' +
            '</span>';
   }
+  // Keep the tip inside whatever box would clip it (the cart panel, the
+  // product window) and inside the screen: shift it sideways as needed.
+  function spFitInfoTip(el) {
+    var tip = el.querySelector('.sp-info__tip'); if (!tip) return;
+    tip.style.right = ''; tip.style.left = ''; tip.style.width = '';
+    var lim = { left: 8, right: (window.innerWidth || document.documentElement.clientWidth) - 8 };
+    for (var a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+      var cs = getComputedStyle(a);
+      if (/(hidden|auto|scroll|clip)/.test(cs.overflowX + cs.overflow)) {
+        var r = a.getBoundingClientRect();
+        lim.left = Math.max(lim.left, r.left + 8); lim.right = Math.min(lim.right, r.right - 8);
+        break;
+      }
+    }
+    var room = lim.right - lim.left;
+    if (room < 240) tip.style.width = Math.max(160, room) + 'px';
+    var t = tip.getBoundingClientRect();
+    var shift = 0;
+    if (t.left < lim.left) shift = lim.left - t.left;
+    else if (t.right > lim.right) shift = lim.right - t.right;
+    if (shift) tip.style.right = (-6 - shift) + 'px';
+    tip.style.setProperty('--sp-tip-arrow', (12 + shift) + 'px');
+  }
   function spWireInfoTips(root) {
     (root || document).querySelectorAll('.sp-info').forEach(function (el) {
       if (el._spWired) return;
       el._spWired = true;
       var hold = null;
-      var show = function () { document.querySelectorAll('.sp-info.is-open').forEach(function (o) { if (o !== el) o.classList.remove('is-open'); }); el.classList.add('is-open'); };
+      var show = function () { document.querySelectorAll('.sp-info.is-open').forEach(function (o) { if (o !== el) o.classList.remove('is-open'); }); spFitInfoTip(el); el.classList.add('is-open'); };
+      el.addEventListener('mouseenter', function () { spFitInfoTip(el); });
+      el.addEventListener('focus', function () { spFitInfoTip(el); });
       var hide = function () { el.classList.remove('is-open'); };
       el.addEventListener('touchstart', function (e) { hold = setTimeout(show, 250); e.stopPropagation(); }, { passive: true });
       el.addEventListener('touchend', function (e) { clearTimeout(hold); if (!el.classList.contains('is-open')) show(); else setTimeout(hide, 2500); e.preventDefault(); e.stopPropagation(); });
       el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-      el.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); el.classList.toggle('is-open'); });
+      el.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); spFitInfoTip(el); el.classList.toggle('is-open'); });
       el.addEventListener('blur', hide);
     });
     if (!window._spInfoDocWired) {

@@ -777,7 +777,7 @@ button.dm-multi-row__name:hover span:nth-child(2){text-decoration:underline;text
 .sp-info__i{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;border:1.5px solid #9a968a;color:#6b675d;font:700 11px/1 Georgia,serif;font-style:italic;background:#fff}
 .sp-info:hover .sp-info__i,.sp-info:focus-visible .sp-info__i,.sp-info.is-open .sp-info__i{border-color:#1a1a1a;color:#1a1a1a}
 .sp-info__tip{position:absolute;top:calc(100% + 8px);right:-6px;width:240px;max-width:72vw;padding:10px 12px;border-radius:10px;background:#1a1a1a;color:#fff;font:500 .78rem/1.4 inherit;font-family:inherit;font-style:normal;text-align:left;box-shadow:0 6px 20px rgba(0,0,0,.18);opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .12s,transform .12s,visibility .12s;pointer-events:none}
-.sp-info__tip::after{content:"";position:absolute;bottom:100%;right:12px;border:6px solid transparent;border-bottom-color:#1a1a1a}
+.sp-info__tip::after{content:"";position:absolute;bottom:100%;right:var(--sp-tip-arrow,12px);border:6px solid transparent;border-bottom-color:#1a1a1a}
 @media (hover:hover){.sp-info:hover .sp-info__tip{opacity:1;visibility:visible;transform:none}}
 .sp-info:focus-visible .sp-info__tip,.sp-info.is-open .sp-info__tip{opacity:1;visibility:visible;transform:none}
 .dmcz__method-wrap{position:relative;display:flex}
