@@ -209,7 +209,7 @@
     .color-name{font-size:.8rem;color:#999;margin-top:6px}
 
     /* Consolidated print-method picker — each card is both the descriptor AND the selector */
-    .method-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px}
+    .method-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:24px}
     .method-card{position:relative;border:2px solid #eee;border-radius:14px;padding:14px 16px;background:#fff;cursor:pointer;transition:all .15s ease;display:flex;flex-direction:column;gap:6px}
     .method-card:hover{border-color:#bbb;transform:translateY(-1px)}
     .method-card.selected{border-color:#1a1a1a;background:#fafafa;box-shadow:0 0 0 1.5px #1a1a1a inset}
@@ -1685,3 +1685,80 @@ body.sp-sent .sp-tote{display:none}
 
 /* Singles (1-5): colours on hand, in the product window (2026-12-14) */
 .lc-col__fast{display:inline-block;margin-top:2px;background:#e7f6ec;color:#155c33;border-radius:999px;font-size:.58rem;font-weight:700;padding:1px 6px;line-height:1.3;white-space:nowrap}
+
+/* ── Fabric Print / Film Print (2026-12-15) ─────────────────────────────
+   The "i" on each method box: hover / focus on desktop, press and hold
+   (or tap) on a phone. Shared by the catalog modal and the quote page. */
+.sp-info{position:absolute;top:6px;right:6px;display:inline-flex;z-index:3;cursor:help;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;outline:none}
+.sp-info__i{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;border:1.5px solid #9a968a;color:#6b675d;font:700 11px/1 Georgia,serif;font-style:italic;background:#fff}
+.sp-info:hover .sp-info__i,.sp-info:focus-visible .sp-info__i,.sp-info.is-open .sp-info__i{border-color:#1a1a1a;color:#1a1a1a}
+.sp-info__tip{position:absolute;top:calc(100% + 8px);right:-6px;width:240px;max-width:72vw;padding:10px 12px;border-radius:10px;background:#1a1a1a;color:#fff;font:500 .78rem/1.4 inherit;font-family:inherit;font-style:normal;text-align:left;box-shadow:0 6px 20px rgba(0,0,0,.18);opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .12s,transform .12s,visibility .12s;pointer-events:none}
+.sp-info__tip::after{content:"";position:absolute;bottom:100%;right:var(--sp-tip-arrow,12px);border:6px solid transparent;border-bottom-color:#1a1a1a}
+@media (hover:hover){.sp-info:hover .sp-info__tip{opacity:1;visibility:visible;transform:none}}
+.sp-info:focus-visible .sp-info__tip,.sp-info.is-open .sp-info__tip{opacity:1;visibility:visible;transform:none}
+.ci-method-wrap{position:relative;display:inline-flex}
+.ci-method-wrap>.ci-method-chip{padding-right:32px}
+.ci-method-wrap>.sp-info{top:50%;right:8px;transform:translateY(-50%)}
+.ci-method-chip.is-blocked{opacity:.45;cursor:not-allowed}
+.ci-method-wrap>.ci-method-chip{display:inline-flex;align-items:center;gap:6px}
+.ci-method-badge{display:inline-flex;align-items:center;height:18px;padding:0 7px;border-radius:50px;background:#e8ff3c;color:#1a1a1a;font-size:.64rem;font-weight:700;line-height:1;white-space:nowrap}
+.ci-method-chip.is-active .ci-method-badge{background:#e8ff3c;color:#1a1a1a}
+.ci-method-badge--save{background:#dff5e3;color:#13612a}
+.ci-method__foot{margin-top:6px;font-size:.74rem;color:#777}
+.ci-picker__note{margin:0 0 8px;padding:8px 10px;border-radius:10px;background:#f4f2eb;font-size:.78rem;color:#444;line-height:1.4}
+.ci-picker__note-max{display:block;font-size:.72rem;color:#777;margin-top:2px}
+
+/* Method tip illustrations (2026-12-15): woven threads, brand yellow. */
+.sp-info__art{display:block;margin:0 0 8px;padding:6px 6px 4px;border-radius:8px;background:#f4f2eb}
+.sp-info__art svg{display:block;width:100%;height:auto;overflow:visible}
+.sp-info__cap{display:block;margin-top:2px;font-size:.68rem;font-weight:700;color:#6b675d;text-align:center;letter-spacing:.02em}
+.spa-drop{animation:spa-drop 3.4s ease-in infinite;opacity:0}
+@keyframes spa-drop{0%{transform:translateY(0);opacity:0}6%{opacity:1}34%{transform:translateY(40px);opacity:1}40%,100%{transform:translateY(40px);opacity:0}}
+.spa-soak{animation:spa-soak 3.4s ease-out infinite;opacity:0}
+@keyframes spa-soak{0%,32%{opacity:0}55%,88%{opacity:1}100%{opacity:0}}
+.spa-press{animation:spa-press 3.4s cubic-bezier(.3,.7,.3,1) infinite}
+@keyframes spa-press{0%,10%{transform:translateY(0)}38%,58%{transform:translateY(36px)}78%,100%{transform:translateY(0)}}
+.spa-film{animation:spa-film 3.4s cubic-bezier(.3,.7,.3,1) infinite}
+@keyframes spa-film{0%{transform:translateY(0);opacity:0}8%{opacity:1}38%,88%{transform:translateY(36px);opacity:1}100%{transform:translateY(36px);opacity:0}}
+.spa-shine{animation:spa-shine 3.4s ease-in-out infinite}
+@keyframes spa-shine{0%,52%{transform:translateX(-30px)}74%,100%{transform:translateX(140px)}}
+.spa-sew{stroke-dasharray:420;stroke-dashoffset:420;animation:spa-sew 3.4s linear infinite}
+@keyframes spa-sew{0%{stroke-dashoffset:420;opacity:1}75%,90%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+.spa-needle{animation:spa-needle .42s ease-in-out infinite alternate}
+@keyframes spa-needle{from{transform:translateY(0)}to{transform:translateY(22px)}}
+.sp-info__tip{width:260px}
+@media (prefers-reduced-motion:reduce){
+  .spa-drop,.spa-soak,.spa-press,.spa-film,.spa-shine,.spa-sew,.spa-needle{animation:none}
+  .spa-soak{opacity:1}.spa-film{transform:translateY(36px)}.spa-sew{stroke-dashoffset:0}
+}
+.sp-info--up .sp-info__tip{top:auto;bottom:calc(100% + 8px);transform:translateY(4px)}
+.sp-info--up .sp-info__tip::after{bottom:auto;top:100%;border-bottom-color:transparent;border-top-color:#1a1a1a}
+.sp-info--up:focus-visible .sp-info__tip,.sp-info--up.is-open .sp-info__tip{transform:none}
+@media (hover:hover){.sp-info--up:hover .sp-info__tip{transform:none}}
+.sp-info__tip{width:270px;padding:8px 10px 9px;font-size:.72rem;line-height:1.35}
+.sp-info__art{margin:0 0 6px;padding:4px 6px 3px}
+.sp-info__cap{font-size:.64rem}
+
+/* The tip shows in one floating box on <body> (#spTipFloat), so nothing clips it. */
+.sp-info .sp-info__tip{display:none!important}
+.sp-tipfloat{position:fixed;display:none;z-index:2147483647;bottom:auto;right:auto;opacity:1;visibility:visible;transform:none;pointer-events:none;animation:sp-tipin .14s ease-out}
+.sp-tipfloat::after{right:auto;left:var(--sp-tip-arrow-x,12px)}
+.sp-tipfloat.is-up::after{bottom:auto;top:100%;border-bottom-color:transparent;border-top-color:#1a1a1a}
+@keyframes sp-tipin{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+.sp-tipfloat.is-up{animation-name:sp-tipin-up}
+@keyframes sp-tipin-up{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.sp-tipfloat{padding:6px}.sp-tipfloat .sp-info__art{margin:0}
+
+/* Mobile pass (2026-12-15): a thumb-sized hit area round the small "i". */
+.sp-info::before{content:"";position:absolute;inset:-11px}
+#cartList .ci-method-wrap>.ci-method-chip{padding-right:40px}
+.ci-method-wrap>.sp-info{right:11px}
+/* Line editor footer on small phones (2026-12-15): the Save · $total button
+   kept its full width and ran out of the card. Let it take what is left
+   beside the quantity, tighten it, and wrap only as a last resort. */
+@media (max-width:420px){
+  #cartList .lc-foot{gap:10px}
+  #cartList .lc-foot__right{flex:1 1 auto;min-width:0}
+  #cartList .lc-btn--done{flex:1 1 auto;min-width:0;padding:13px 14px;font-size:.95rem;white-space:normal;line-height:1.15;text-align:center}
+  #cartList .lc-foot label input{width:64px !important}
+}

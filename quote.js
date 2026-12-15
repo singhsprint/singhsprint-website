@@ -1,3 +1,152 @@
+// Fabric Print / Film Print (2026-12-15): the engine method for a cart or
+// page method. 'dtf' is Film Print, 'embroidery' is stitched, anything else
+// (dtg, DTG, '', not-sure, print) is Fabric Print, the default.
+function spEngineMeth(v) {
+  var m = String(v || '').toLowerCase();
+  if (m === 'embroidery') return 'embroidery';
+  if (m === 'dtf' || m === 'film') return 'dtf';
+  return 'dtg';
+}
+try { window.spEngineMeth = spEngineMeth; } catch (e) {}
+// The "i" beside each method box: hover / focus on desktop, press and hold
+// (or tap) on a phone. Same markup and behaviour as the catalog modal.
+function spInfoTipHtml(text, label, art) {
+  var esc = function (x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); };
+  return '<span class="sp-info" tabindex="0" role="button" aria-label="' + esc(label + ': ' + text) + '">' +
+           '<span class="sp-info__i" aria-hidden="true">i</span>' +
+           '<span class="sp-info__tip" role="tooltip">' + (art || esc(text)) + '</span>' +
+         '</span>';
+}
+// Keep the tip inside whatever box would clip it (the cart panel, the
+// product window) and inside the screen: shift it sideways as needed.
+// Little looping cross-sections for the method "i" tips (2026-12-15, set 1:
+// woven threads, brand yellow). Fabric Print: drops fall and the threads
+// themselves turn yellow. Film Print: a press lays a yellow film ON TOP of the
+// weave. Embroidery: a needle runs yellow thread up and down through it.
+// Pure SVG + CSS (spa-* keyframes in the page CSS); no images to load.
+function spMethodArt(kind) {
+  var k = String(kind || '').toLowerCase();
+  if (k === 'dtg' || k === 'fabric') k = 'fabric';
+  else if (k === 'dtf' || k === 'film') k = 'film';
+  else if (k === 'embroidery' || k === 'emb') k = 'emb';
+  else return '';
+  var INK = '#e8ff3c', EDGE = '#8a9a12', uid = 'spa' + k + Math.floor(Math.random() * 1e6);
+  var y = 64, a = 7, pa = 'M6 ' + y, pb = 'M6 ' + y;
+  for (var i = 0; i < 10; i++) {
+    var x = 6 + i * 20.8;
+    pa += ' Q ' + (x + 10.4) + ' ' + (y + (i % 2 ? a : -a) * 2) + ' ' + (x + 20.8) + ' ' + y;
+    pb += ' Q ' + (x + 10.4) + ' ' + (y + (i % 2 ? -a : a) * 2) + ' ' + (x + 20.8) + ' ' + y;
+  }
+  var weave = '<path d="' + pa + '" fill="none" stroke="#d9d1bc" stroke-width="7" stroke-linecap="round"/>' +
+    '<path d="' + pb + '" fill="none" stroke="#e9e3d3" stroke-width="7" stroke-linecap="round"/>' +
+    '<path d="' + pa + '" fill="none" stroke="#c9c0a8" stroke-width="1" opacity=".6"/>' +
+    '<path d="' + pb + '" fill="none" stroke="#c9c0a8" stroke-width="1" opacity=".6"/>';
+  var s = '';
+  if (k === 'fabric') {
+    s = '<rect x="72" y="2" width="76" height="11" rx="3" fill="#4a4a4a"/>' +
+      [82, 96, 110, 124, 138].map(function (x, j) {
+        return '<circle class="spa-drop" style="animation-delay:' + (j * 0.1).toFixed(2) + 's" cx="' + x + '" cy="18" r="3.2" fill="' + INK + '" stroke="' + EDGE + '" stroke-width="1"/>';
+      }).join('') + weave +
+      '<g class="spa-soak"><clipPath id="' + uid + '"><rect x="68" y="40" width="84" height="50"/></clipPath><g clip-path="url(#' + uid + ')">' +
+      '<path d="' + pa + '" fill="none" stroke="' + EDGE + '" stroke-width="8" stroke-linecap="round"/>' +
+      '<path d="' + pb + '" fill="none" stroke="' + EDGE + '" stroke-width="8" stroke-linecap="round"/>' +
+      '<path d="' + pa + '" fill="none" stroke="' + INK + '" stroke-width="6" stroke-linecap="round"/>' +
+      '<path d="' + pb + '" fill="none" stroke="#d8ef2a" stroke-width="6" stroke-linecap="round"/></g></g>';
+  } else if (k === 'film') {
+    s = weave +
+      '<g class="spa-press"><rect x="52" y="0" width="116" height="9" rx="3" fill="#8a857a"/></g>' +
+      '<g class="spa-film"><rect x="58" y="10" width="104" height="6" rx="1.5" fill="' + INK + '" stroke="' + EDGE + '"/>' +
+      '<clipPath id="' + uid + '"><rect x="58" y="10" width="104" height="6"/></clipPath><g clip-path="url(#' + uid + ')"><rect class="spa-shine" x="58" y="6" width="14" height="14" fill="rgba(255,255,255,.7)" transform="skewX(-25)"/></g></g>';
+  } else {
+    var p = 'M40 ' + (y - 14);
+    for (var j = 0; j < 7; j++) { var x0 = 40 + j * 20; p += ' L ' + (x0 + 10) + ' ' + (y + 12) + ' L ' + (x0 + 20) + ' ' + (y - 14); }
+    s = weave +
+      '<path class="spa-sew" d="' + p + '" fill="none" stroke="' + EDGE + '" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '<path class="spa-sew" d="' + p + '" fill="none" stroke="' + INK + '" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '<g class="spa-needle"><line x1="186" y1="0" x2="186" y2="34" stroke="#6b675d" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="186" cy="6" rx=".9" ry="2" fill="#f4f2eb"/></g>';
+  }
+  var cap = k === 'fabric' ? 'Ink soaks into the cotton' : k === 'film' ? 'Film pressed on top' : 'Thread stitched in';
+  try { var _tc = (typeof SP_LANG !== 'undefined' && SP_LANG.t) ? SP_LANG.t('cat.detail.art.' + k) : ''; if (_tc) cap = _tc; } catch (e) {}
+  return '<span class="sp-info__art sp-info__art--' + k + '" aria-hidden="true">' +
+    '<svg viewBox="0 0 220 86" width="100%">' + s + '</svg>' +
+    '<span class="sp-info__cap">' + cap + '</span></span>';
+}
+
+// The tip is shown in ONE floating box on <body>, fixed to the screen, so no
+// panel, scroll area or sticky footer can clip it. Below the "i" when it
+// fits, above when there is more room there, always inside the screen.
+function spTipFloatEl() {
+  var f = document.getElementById('spTipFloat');
+  if (!f) {
+    f = document.createElement('div');
+    f.id = 'spTipFloat';
+    f.className = 'sp-info__tip sp-tipfloat';
+    f.setAttribute('role', 'tooltip');
+    document.body.appendChild(f);
+  }
+  return f;
+}
+function spFitInfoTip(el) {
+  var src = el.querySelector('.sp-info__tip'); if (!src) return;
+  var f = spTipFloatEl();
+  // Fresh clip-path ids: the hidden copy's ids would win and not clip.
+  f.innerHTML = src.innerHTML.replace(/spa(fabric|film|emb)(\d+)/g, 'spa$1$2f');
+  f.classList.remove('is-up');
+  f.style.left = '0px'; f.style.top = '0px'; f.style.display = 'block';
+  var vw = window.innerWidth || document.documentElement.clientWidth;
+  var vh = window.innerHeight || document.documentElement.clientHeight;
+  var w = Math.min(240, vw - 16);
+  f.style.width = w + 'px';
+  var ir = el.getBoundingClientRect(), h = f.getBoundingClientRect().height;
+  var left = Math.round(ir.left + ir.width / 2 + 18 - w);
+  left = Math.max(8, Math.min(left, vw - w - 8));
+  var below = vh - ir.bottom - 8, above = ir.top - 8;
+  var up = h + 10 > below && above > below;
+  var top = up ? Math.max(8, ir.top - 10 - h) : Math.min(ir.bottom + 10, Math.max(8, vh - h - 8));
+  if (up) f.classList.add('is-up');
+  f.style.left = left + 'px'; f.style.top = Math.round(top) + 'px';
+  f.style.setProperty('--sp-tip-arrow-x', Math.round(ir.left + ir.width / 2 - left - 6) + 'px');
+  f.classList.add('is-on');
+  el.classList.add('is-open');
+  // The box the i sat in can be redrawn under the pointer (a price came
+  // back); hide the tip then instead of leaving it on screen.
+  clearInterval(window._spTipWatch);
+  window._spTipWatch = setInterval(function () { if (!document.body.contains(el)) { clearInterval(window._spTipWatch); spHideInfoTip(null); } }, 300);
+}
+function spHideInfoTip(el) {
+  var f = document.getElementById('spTipFloat');
+  if (f) { f.classList.remove('is-on'); f.style.display = 'none'; }
+  if (el) el.classList.remove('is-open');
+  else document.querySelectorAll('.sp-info.is-open').forEach(function (o) { o.classList.remove('is-open'); });
+}
+function spWireInfoTips(root) {
+  (root || document).querySelectorAll('.sp-info').forEach(function (el) {
+    if (el._spWired) return;
+    el._spWired = true;
+    var hold = null;
+    var show = function () { document.querySelectorAll('.sp-info.is-open').forEach(function (o) { if (o !== el) o.classList.remove('is-open'); }); spFitInfoTip(el); };
+    var hide = function () { spHideInfoTip(el); };
+    el.addEventListener('mouseenter', show);
+    el.addEventListener('mouseleave', hide);
+    el.addEventListener('focus', show);
+    el.addEventListener('blur', hide);
+    var wasOpen = false;
+    el.addEventListener('touchstart', function (e) { wasOpen = el.classList.contains('is-open'); if (!wasOpen) hold = setTimeout(show, 250); e.stopPropagation(); }, { passive: true });
+    el.addEventListener('touchend', function (e) { clearTimeout(hold); if (wasOpen) hide(); else if (!el.classList.contains('is-open')) show(); e.preventDefault(); e.stopPropagation(); });
+    el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    el.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); if (el.classList.contains('is-open')) hide(); else show(); });
+  });
+  if (!window._spInfoDocWired) {
+    window._spInfoDocWired = true;
+    document.addEventListener('click', function () { spHideInfoTip(null); });
+    window.addEventListener('scroll', function () { spHideInfoTip(null); }, true);
+    window.addEventListener('resize', function () { spHideInfoTip(null); });
+  }
+}
+// Wire tips as the cart re-renders.
+try {
+  new MutationObserver(function () { spWireInfoTips(document); }).observe(document.documentElement, { childList: true, subtree: true });
+} catch (e) {}
 // Extracted from quote.html (was the main inline <script> block). Loaded with
 // defer; shared by the EN page and its /fr/ mirror so it is parsed from cache.
 // ===== STATE =====
@@ -685,8 +834,11 @@
       state.service = el.dataset.value;
       if (!(opts && opts.silent)) { try { spShowTurnaround(state.service); } catch (e) {} }
       document.getElementById('serviceInput').value = state.service;
-      document.getElementById('sumMethod').textContent = state.service;
+      var _svc = String(state.service || '').toLowerCase();
+      document.getElementById('sumMethod').textContent = _svc === 'dtg' ? 'Fabric Print' : _svc === 'dtf' ? 'Film Print' : state.service;
       renderBulkPricingTable();
+      // Print shows Front / Back boxes; embroidery shows the sized spots.
+      try { renderGlobalPlacementGroups(state.garment || 'tshirt'); } catch (e) {}
       // Refresh BYO decoration-only price (the method drives the per-piece cost)
       refreshByoPrice();
       // Decoration method changed → matrix's per-method overrides shift.
@@ -806,7 +958,7 @@
         // re-runs renderBulkPricingTable(), so switching method repaints it.
         var bulkMeth = String((state && state.service) || '').toLowerCase();
         fetch(PRICING_API_FOR_QUOTE + '?product_id=' + encodeURIComponent(catalogPick.product_id)
-              + '&matrix=1&decoration_method=' + encodeURIComponent(bulkMeth === 'embroidery' ? 'embroidery' : 'dtf'))
+              + '&matrix=1&decoration_method=' + encodeURIComponent(spEngineMeth(bulkMeth)))
           .then(function(r){ return r.ok ? r.json() : null; })
           .then(function(d){
             if (!d || !Array.isArray(d.bulk_matrix) || !d.bulk_matrix.length) {
@@ -1220,6 +1372,9 @@
       'back-full':    { loc: 'back',         size: 'xl',          cx: 0.50, cy: 0.55, label: 'Full Back',         desc: '~18" full panel',       sil:'shirt-back',  rect:{x:9, y:12,w:24,h:28} },
       'left-sleeve':  { loc: 'left-sleeve',  size: 'left-chest',  cx: 0.78, cy: 0.32, label: 'Left Sleeve',       desc: 'Bicep, small hit',      sil:'shirt-front', rect:{x:35,y:13,w:4, h:5}  },
       'right-sleeve': { loc: 'right-sleeve', size: 'right-chest', cx: 0.22, cy: 0.32, label: 'Right Sleeve',      desc: 'Bicep, small hit',      sil:'shirt-front', rect:{x:3, y:13,w:4, h:5}  },
+      // Inside-neck tag: an add-on, not a print side. Same as the catalog's
+      // (2026-12-15). On a cart row it is the neck_tag flag, not a placement.
+      'neck-tag':     { loc: 'neck',         size: 'small',       cx: 0.50, cy: 0.30, label: 'Inside Neck Tag',   desc: 'Printed inside the collar, not stitched', sil:'shirt-back',  rect:{x:16,y:6, w:10,h:5}, addon: 'neck_tag' },
       // Hoodie-specific
       'hood':         { loc: 'front',        size: 'small',       cx: 0.50, cy: 0.12, label: 'Hood',              desc: 'On the hood itself',    sil:'hoodie',      rect:{x:17,y:1, w:8, h:4}  },
       // Cap / hat-specific
@@ -1254,18 +1409,21 @@
       tshirt: [
         { label: 'Front',   ids: ['left-chest', 'center-chest', 'full-front', 'oversized'] },
         { label: 'Back',    ids: ['back-top', 'back-across', 'back-full'] },
-        { label: 'Sleeves', ids: ['left-sleeve', 'right-sleeve'] }
+        { label: 'Sleeves', ids: ['left-sleeve', 'right-sleeve'] },
+        { label: 'Add-ons', ids: ['neck-tag'] }
       ],
       longsleeve: [
         { label: 'Front',   ids: ['left-chest', 'center-chest', 'full-front', 'oversized'] },
         { label: 'Back',    ids: ['back-top', 'back-across', 'back-full'] },
-        { label: 'Sleeves', ids: ['left-sleeve', 'right-sleeve'] }
+        { label: 'Sleeves', ids: ['left-sleeve', 'right-sleeve'] },
+        { label: 'Add-ons', ids: ['neck-tag'] }
       ],
       polo: [
         // No oversized — polos are usually corporate
         { label: 'Front',   ids: ['left-chest', 'center-chest', 'full-front'] },
         { label: 'Back',    ids: ['back-top', 'back-across', 'back-full'] },
-        { label: 'Sleeves', ids: ['left-sleeve', 'right-sleeve'] }
+        { label: 'Sleeves', ids: ['left-sleeve', 'right-sleeve'] },
+        { label: 'Add-ons', ids: ['neck-tag'] }
       ],
       performance_shirt: [
         { label: 'Front',   ids: ['left-chest', 'center-chest', 'full-front'] },
@@ -1280,7 +1438,8 @@
       hivis: [
         // Reflective hi-vis — front + back only, no sleeve printing (interferes with safety strips)
         { label: 'Front',   ids: ['left-chest', 'center-chest'] },
-        { label: 'Back',    ids: ['back-across', 'back-full'] }
+        { label: 'Back',    ids: ['back-across', 'back-full'] },
+        { label: 'Add-ons', ids: ['neck-tag'] }
       ],
 
       // ---- Hoodies / Sweatshirts / Outerwear ----
@@ -1289,12 +1448,14 @@
         { label: 'Front',   ids: ['left-chest', 'center-chest', 'full-front'] },
         { label: 'Hood',    ids: ['hood'] },
         { label: 'Back',    ids: ['back-top', 'back-across', 'back-full'] },
-        { label: 'Sleeves', ids: ['left-sleeve', 'right-sleeve'] }
+        { label: 'Sleeves', ids: ['left-sleeve', 'right-sleeve'] },
+        { label: 'Add-ons', ids: ['neck-tag'] }
       ],
       crewneck: [
         { label: 'Front',   ids: ['left-chest', 'center-chest', 'full-front', 'oversized'] },
         { label: 'Back',    ids: ['back-top', 'back-across', 'back-full'] },
-        { label: 'Sleeves', ids: ['left-sleeve', 'right-sleeve'] }
+        { label: 'Sleeves', ids: ['left-sleeve', 'right-sleeve'] },
+        { label: 'Add-ons', ids: ['neck-tag'] }
       ],
       sweater: [
         { label: 'Front',   ids: ['left-chest', 'center-chest', 'full-front'] },
@@ -1407,12 +1568,17 @@
     // of the new garment is auto-selected so the form is never in a
     // "no placement" state.
     // ===================================================================
-    function _buildPresetCardHtml(presetId, isSelected) {
+    function _buildPresetCardHtml(presetId, isSelected, sideName) {
       var p = placementPresets[presetId];
       if (!p) return '';
       var svg = _presetSvg(p.sil, p.rect);
       var label = p.label || presetId;
       var desc  = p.desc || '';
+      // A collapsed print side (2026-12-15): Front / Back, any size.
+      if (sideName) {
+        label = sideName === 'back' ? spLcT('cat.detail.side.back', 'Back') : spLcT('cat.detail.side.front', 'Front');
+        desc = spLcT('cat.detail.anysize', 'Any size, up to 12.5 \u00d7 18"');
+      }
       return '<div class="preset-card' + (isSelected ? ' selected' : '') +
              '" data-preset="' + presetId + '" onclick="togglePlacementPreset(this)">' +
              '  <span class="preset-check">&#10003;</span>' +
@@ -1426,6 +1592,22 @@
       var host = document.getElementById('placementGroupsHost');
       if (!host) return;
       var groups = placementGroupsFor(garmentType);
+      // Print (Fabric or Film): Front and Back are one box each, any size,
+      // one price (2026-12-15). Embroidery keeps the sized spots.
+      var _svc = String((typeof state !== 'undefined' && state.service) || '').toLowerCase();
+      var _collapse = _svc !== 'embroidery' && !(typeof EMBROIDERY_ONLY_GARMENTS !== 'undefined' && EMBROIDERY_ONLY_GARMENTS[garmentType]);
+      if (_collapse) {
+        var _shown = spShownGroups(groups, true);
+        // Move a picked Left Chest / Top Back ... onto its side's box.
+        _shown.forEach(function (g) {
+          if (!g.side) return;
+          Object.keys(g.sides).forEach(function (box) {
+            var loc = placementPresets[box] && placementPresets[box].loc;
+            if (loc && presetByLocation[loc] && g.sides[box].indexOf(presetByLocation[loc]) >= 0) presetByLocation[loc] = box;
+          });
+        });
+        groups = _shown;
+      }
 
       // Build the new set of valid preset IDs for this garment so we can
       // prune any stale selections from previous garments. Without this
@@ -1455,11 +1637,11 @@
       var html = '';
       groups.forEach(function(g) {
         html += '<div class="placement-group">';
-        html += '  <div class="placement-group-label">' + escapeAttr(g.label) + '</div>';
+        if (g.label) html += '  <div class="placement-group-label">' + escapeAttr(g.label) + '</div>';
         html += '  <div class="placement-preset-grid">';
         (g.ids || []).forEach(function(id) {
           var isSel = (presetByLocation[placementPresets[id] && placementPresets[id].loc] === id);
-          html += _buildPresetCardHtml(id, isSel);
+          html += _buildPresetCardHtml(id, isSel, g.side ? g.names[id] : '');
         });
         html += '  </div>';
         html += '</div>';
@@ -1473,7 +1655,8 @@
       var summaryEl = document.getElementById('placementSummary');
       if (summaryEl) {
         var labels = activePresets.map(function(id) {
-          return (placementPresets[id] && placementPresets[id].label) || id;
+          var side = _collapse ? spSideName(placementGroupsFor(garmentType), id) : '';
+          return side || (placementPresets[id] && placementPresets[id].label) || id;
         });
         summaryEl.textContent = labels.length
           ? labels.join(', ') + (labels.length > 1 ? ' - ' + labels.length + ' prints, billed per location.' : ' selected.')
@@ -1691,7 +1874,7 @@
           '<label class="placement-upload ' + (has ? 'has-file' : '') + '" for="design_' + presetId + '">' +
           '  <div class="placement-upload__icon">' + (has ? '✓' : '⇧') + '</div>' +
           '  <div class="placement-upload__copy">' +
-          '    <strong>' + (has ? 'Design for ' : 'Upload design for ') + p.label + '</strong>' +
+          '    <strong>' + (has ? 'Design for ' : 'Upload design for ') + (((String((state && state.service) || '').toLowerCase() !== 'embroidery') && spSideName(placementGroupsFor(state.garment || 'tshirt'), presetId)) || p.label) + '</strong>' +
           '    <span>' + escapeAttr(fileLabel) + '</span>' +
           '  </div>' +
           (has ? '<button type="button" class="placement-upload__remove" onclick="event.preventDefault(); event.stopPropagation(); clearPlacementFile(\'' + presetId + '\')">Remove</button>' : '') +
@@ -3135,7 +3318,7 @@
       var garment = state.garment;
       var qty = qtyOverride || (parseInt(document.getElementById('sizeTotal').textContent, 10) || 0);
       var sides = parseInt(document.getElementById('printCountInput').value, 10) || 1;
-      var method = (state.service || 'dtg').toLowerCase();
+      var method = spEngineMeth(state.service);
       if (!garment || qty < 1) { cb(null); return; }
       var key = garment + '|' + qty + '|' + sides + '|' + method;
       if (_startingPriceCache[key] != null) { cb(_startingPriceCache[key]); return; }
@@ -3576,7 +3759,7 @@
             // "mixed" row whose spots all agree is just that one method.
             decoration_method: it.is_single ? 'dtg' : spMixKind(it) === 'mixed' ? 'dtg'
               : (spMixKind(it) === 'embroidery' ? 'embroidery'
-              : (spMixKind(it) ? 'dtg' : ((it.decoration_type || '').toLowerCase() || 'dtf'))),
+              : (spMixKind(it) ? 'dtg' : spEngineMeth(it.decoration_type))),
             placement_methods: spMixKind(it) === 'mixed' ? spMixMethods(it) : undefined,
             brand:             it.brand || null,
             style_number:      it.style_number || null,
@@ -5713,6 +5896,50 @@
     function _placementLabel(id) {
       return (placementPresets[id] && placementPresets[id].label) || id;
     }
+    // ── One price per side (2026-12-15) ──────────────────────────────────
+    // A printed row (Fabric or Film) picks Front and/or Back, not Left Chest /
+    // Full Front / Oversized: the price is the same whatever the size. The box
+    // stands for the side's full area (full-front / back-full); the art is
+    // sized on the mockup. Embroidery and singles keep the detailed spots.
+    function spRowSidesCollapsed(it, garmentType) {
+      if (!it) return false;
+      var t = String(it.decoration_type || '').toLowerCase();
+      if (t === 'embroidery' || t === 'mixed') return false;
+      if (spSingleCfgOf(it)) return false;
+      if (typeof EMBROIDERY_ONLY_GARMENTS !== 'undefined' && EMBROIDERY_ONLY_GARMENTS[garmentType]) return false;
+      return true;
+    }
+    function spSideIdOf(g) {
+      var pref = /back/i.test(g.label) ? 'back-full' : 'full-front';
+      return g.ids.indexOf(pref) >= 0 ? pref : g.ids[g.ids.length - 1];
+    }
+    // groups -> groups with Front + Back merged into one row of two boxes.
+    function spShownGroups(groups, collapse) {
+      if (!collapse) return groups;
+      var out = [], row = null;
+      groups.forEach(function (g) {
+        var isSide = /^(front|back)$/i.test(g.label) && g.ids.length >= 2;
+        if (!isSide) { out.push(g); return; }
+        if (!row) { row = { label: '', ids: [], side: true, sides: {}, names: {} }; out.push(row); }
+        var id = spSideIdOf(g);
+        row.ids.push(id); row.sides[id] = g.ids; row.names[id] = /back/i.test(g.label) ? 'back' : 'front';
+      });
+      return out;
+    }
+    // The side box a spot belongs to on this row, or '' when none.
+    function spSideBoxFor(groups, pid) {
+      var hit = '';
+      spShownGroups(groups, true).forEach(function (g) {
+        if (!g.side) return;
+        Object.keys(g.sides).forEach(function (to) { if (g.sides[to].indexOf(pid) >= 0) hit = to; });
+      });
+      return hit;
+    }
+    function spSideName(groups, pid) {
+      var box = spSideBoxFor(groups, pid);
+      if (!box) return '';
+      return /back/.test(box) ? spLcT('cat.detail.side.back', 'Back') : spLcT('cat.detail.side.front', 'Front');
+    }
     // Render the chip strip + (if open) the inline picker, for one cart row.
     // `garmentType` filters the picker options so caps don't see "Sleeves"
     // and totes don't see "Back Top".
@@ -5733,6 +5960,15 @@
       // row renders exactly as before.
       var mixOK = spMixRowOK(it);
       var isMixRow = mixOK && String(perItemMethod).toLowerCase() === 'mixed';
+      // A printed row holding Left Chest / Oversized / Top Back moves onto its
+      // side's box (art carried by cartAddPlacement), once, on the next tick.
+      if (spRowSidesCollapsed(it, garmentType)) {
+        var _gs = placementGroupsFor(garmentType);
+        picked.forEach(function (p) {
+          var box = spSideBoxFor(_gs, p);
+          if (box && box !== p && picked.indexOf(box) < 0) setTimeout(function () { try { cartAddPlacement(idx, box); } catch (e) {} }, 0);
+        });
+      }
       var chipsHtml = picked.map(function(p) {
         // 2026-05-24 — append the per-piece surcharge to the selected
         // chip so customers see it without having to re-open the
@@ -5742,7 +5978,8 @@
         var surchargeBadge = (chipLabel && chipLabel !== 'Included' && chipLabel !== '+$0/ea')
           ? ' <small class="ci-chip__surcharge">' + escapeAttr(chipLabel) + '</small>'
           : '';
-        var inner = escapeAttr(_placementLabel(p)) + surchargeBadge +
+        var _sideName = (spRowSidesCollapsed(it, garmentType) && spSideName(placementGroupsFor(garmentType), p)) || '';
+        var inner = escapeAttr(_sideName || _placementLabel(p)) + surchargeBadge +
           (stitched ? ' <small class="ci-chip__surcharge">' + escapeAttr(spMixT('quote.cart.emb.tag', 'embroidered')) + '</small>' : '');
         var pop = '';
         if (mixOK && p !== 'neck-tag') {
@@ -5818,7 +6055,7 @@
       if (it.neck_tag && sel.indexOf('neck-tag') < 0) sel.push('neck-tag');
       return {
         product_id: it.product_id, color_id: it.color_id || null, qty: Number(it.qty) || 1,
-        decoration_method: t === 'embroidery' ? 'embroidery' : 'dtg',
+        decoration_method: spEngineMeth(t),
         placement_methods: t === 'mixed' ? spMixMethods(it) : null,
         selected: sel, candidates: ids, groups: groups
       };
@@ -5850,6 +6087,9 @@
       var have = _spRowChips[idx];
       if (!have || have.key !== JSON.stringify(body)) { spLoadRowChips(); return ''; }
       var c = have.chips[pid];
+      // One price per printed side (2026-12-15): a logo and a full print on
+      // the same side cost the same, so a swap reads "Same price".
+      if (c && (c.label === '+$0/ea' || c.label === '\u2212$0/ea')) return spLcT('cat.detail.sameprice', 'Same price');
       return c && c.label ? c.label : '';
     }
     function renderCartPlacementPicker(idx, picked, garmentType) {
@@ -5866,7 +6106,10 @@
       var isEmb  = String(effectiveMethod).toLowerCase() === 'embroidery';
       var pickedSet = {};
       picked.forEach(function(p){ pickedSet[p] = true; });
+      if (it && it.neck_tag) pickedSet['neck-tag'] = true;
       var html = '';
+      var _collapse = !isEmb && spRowSidesCollapsed(it, garmentType);
+      groups = spShownGroups(groups, _collapse);
       groups.forEach(function(g) {
         // Filter the group's ids for embroidery-disallowed presets — and
         // drop the entire group if nothing's left after filtering (e.g.
@@ -5874,7 +6117,7 @@
         var ids = isEmb ? g.ids.filter(function(id){ return !EMB_DISALLOWED[id]; }) : g.ids;
         if (!ids.length) return;
         html += '<div class="ci-picker__group">';
-        html += '  <div class="ci-picker__group-label">' + escapeAttr(g.label) + '</div>';
+        if (g.label) html += '  <div class="ci-picker__group-label">' + escapeAttr(g.label) + '</div>';
         html += '  <div class="ci-picker__opts">';
         var _sgl = spSingleCfgOf(it);
         ids.forEach(function(id) {
@@ -5890,7 +6133,9 @@
             var lbl = spRowChipLabel(idx, id);
             if (lbl) hint = ' <small class="ci-picker__surcharge">' + escapeAttr(lbl) + '</small>';
           }
-          html += '    <button type="button" class="ci-picker__opt' + sel + '" onclick="cartAddPlacement(' + idx + ',\'' + id + '\')">' + escapeAttr(_placementLabel(id)) + hint + '</button>';
+          var _optName = g.side ? (g.names[id] === 'back' ? spLcT('cat.detail.side.back', 'Back') : spLcT('cat.detail.side.front', 'Front')) : _placementLabel(id);
+          if (g.side) hint += ' <small class="ci-picker__size">' + escapeAttr(spLcT('cat.detail.anysize', 'Any size, up to 12.5 \u00d7 18"')) + '</small>';
+          html += '    <button type="button" class="ci-picker__opt' + sel + '" onclick="cartAddPlacement(' + idx + ',\'' + id + '\')">' + escapeAttr(_optName) + hint + '</button>';
         });
         html += '  </div>';
         html += '</div>';
@@ -5923,7 +6168,7 @@
         return '<label class="ci-upload ' + (has?'has-file':'') + '" for="' + fileInputId + '">' +
                '  <span class="ci-upload__icon">' + (has?'✓':'⇧') + '</span>' +
                '  <div class="ci-upload__copy">' +
-               '    <strong>' + (has?'Design for ':'Upload design for ') + escapeAttr(_placementLabel(p)) + '</strong>' +
+               '    <strong>' + (has?'Design for ':'Upload design for ') + escapeAttr((spRowSidesCollapsed(it, it.garment_type) && spSideName(placementGroupsFor(it.garment_type), p)) || _placementLabel(p)) + '</strong>' +
                '    <span>' + escapeAttr(sub) + '</span>' +
                '  </div>' +
                // The card is a <label for=…>, so any control inside it opens the
@@ -6004,12 +6249,16 @@
       // A draft saved before DTF was retired still says 'dtf'. The chip no
       // longer exists, so the row would render with nothing selected. Migrate
       // to DTG — same press, same engine price, so the quote is unchanged.
-      if (current === 'dtf' && !embroideryOnly) {
+      // Since 2026-12-15 'dtf' is Film Print again, a real choice. Only a row
+      // saved BEFORE that (no print_v) means the old DTG and is migrated.
+      var _row0 = null;
+      try { _row0 = SinghsCart.read().items[idx]; } catch (e) {}
+      if (current === 'dtf' && !embroideryOnly && !(_row0 && _row0.print_v >= 2)) {
         setTimeout(function () {
           var c0 = SinghsCart.read();
           var it0 = c0.items[idx];
-          if (it0 && it0.decoration_type === 'dtf') {
-            SinghsCart.updateSilent(idx, { decoration_type: 'dtg' });
+          if (it0 && it0.decoration_type === 'dtf' && !(it0.print_v >= 2)) {
+            SinghsCart.updateSilent(idx, { decoration_type: 'dtg', print_v: 2 });
             renderCartList();
           }
         }, 0);
@@ -6037,11 +6286,26 @@
       // valid in the data model and on jerseys (which render through
       // jerseyCartItemHtml and never reach this function), but new quotes
       // pick DTG. Saved carts carrying 'dtf' are migrated below.
+      // 2026-12-15 — Fabric Print (dtg, default, "Recommended"), Embroidery,
+      // Film Print (dtf, the cheaper one). 'not-sure' rows still price as
+      // Fabric Print; the line under the chips says what to do if unsure.
       var allOpts = [
-        { value: 'dtg',        label: spLcT('quote.one.method.print', 'Print') },
-        { value: 'embroidery', label: spLcT('quote.one.method.emb', 'Embroidery') },
-        { value: 'not-sure',   label: spLcT('quote.one.method.unsure', 'Not sure') },
+        { value: 'dtg',        label: spLcT('quote.one.method.fabric', 'Fabric Print'), info: spLcT('quote.one.method.fabric.info', "The ink goes into the cotton, so it's soft and you can't feel it. Looks and feels like a retail tee. Great for full-colour and big prints on cotton.") },
+        { value: 'dtf',        label: spLcT('quote.one.method.film', 'Film Print'), info: spLcT('quote.one.method.film.info', 'Printed on a film and heat-pressed on. Bold colours, very durable, works on any fabric. You can feel a thin layer on top.') },
+        { value: 'embroidery', label: spLcT('quote.one.method.emb', 'Embroidery'), info: spLcT('quote.one.method.emb.info', 'Your logo stitched in thread. Raised, premium and built to last. Best for small logos on polos, hoodies, jackets and hats. No setup fee.') },
       ];
+      if (current === 'not-sure' || !current) current = embroideryOnly ? current : 'dtg';
+      // A polyester / blend blank (the catalog stored print_methods on the row)
+      // cannot take Fabric Print.
+      var _rowPM = null;
+      try { _rowPM = (SinghsCart.read().items[idx] || {}).print_methods; } catch (e) {}
+      var fabricOk = !Array.isArray(_rowPM) || _rowPM.indexOf('dtg') >= 0;
+      if (!fabricOk && current === 'dtg') {
+        setTimeout(function () { SinghsCart.updateSilent(idx, { decoration_type: 'dtf', print_v: 2 }); renderCartList(); }, 0);
+        current = 'dtf';
+      }
+      var filmSave = 0;
+      try { filmSave = Number((window._spFilmSaveByPid || {})[(SinghsCart.read().items[idx] || {}).product_id]) || 0; } catch (e) {}
       // For embroidery-only garments, the picker collapses to a single
       // chip — no choice for the customer to make, but we still render
       // the row so the customer sees WHY this hat is priced the way
@@ -6062,10 +6326,17 @@
         var active = (current === o.value)
           || (current === 'mixed' && ((o.value === 'dtg' && mixKind !== 'embroidery')
                                    || (o.value === 'embroidery' && mixKind !== 'dtf')));
-        return '<button type="button" class="ci-method-chip' + (active?' is-active':'') + '"' +
-               ' onclick="onCartItemChange(' + idx + ', {decoration_type: \'' + o.value + '\'}); spShowTurnaround(\'' + o.value + '\')"' +
-               (embroideryOnly ? ' disabled aria-disabled="true"' : '') +
-               '>' + o.label + '</button>';
+        var off = embroideryOnly || (o.value === 'dtg' && !fabricOk);
+        var badge = '';
+        if (o.value === 'dtg' && !off) badge = '<span class="ci-method-badge">' + spLcT('quote.one.method.recommended', 'Recommended') + '</span>';
+        if (o.value === 'dtf' && filmSave > 0 && fabricOk) badge = '<span class="ci-method-badge ci-method-badge--save">' + (function (w, n) { var v = n % 1 ? n.toFixed(2) : String(n); return /^fr/i.test(document.documentElement.lang || '') ? w + ' ' + v.replace('.', ',') + ' $' : w + ' $' + v; })(spLcT('quote.one.method.save', 'Save'), filmSave) + '</span>';
+        return '<span class="ci-method-wrap">' +
+               '<button type="button" class="ci-method-chip' + (active?' is-active':'') + (off && !active ? ' is-blocked' : '') + '"' +
+               ' onclick="onCartItemChange(' + idx + ', {decoration_type: \'' + o.value + '\', print_v: 2}); spShowTurnaround(\'' + o.value + '\')"' +
+               (off ? ' disabled aria-disabled="true"' + (o.value === 'dtg' && !embroideryOnly ? ' title="Needs a cotton garment"' : '') : '') +
+               '><span class="ci-method-chip__label">' + o.label + '</span>' + badge + '</button>' +
+               (embroideryOnly ? '' : spInfoTipHtml(o.info, o.label, spMethodArt(o.value))) +
+               '</span>';
       }).join('');
 
       // 2026-09-13 — the premise of the old comment here expired.
@@ -6096,11 +6367,11 @@
              + 'Embroidery needs ' + EMB_MIN + '+ pieces of this item - add ' + (EMB_MIN - qtyNum)
              + ' more' + (embroideryOnly
                  ? ((typeof window.spSamplesOn === 'function' && window.spSamplesOn()) ? ' or make it a sample' : '')
-                 : ((typeof window.spSamplesOn === 'function' && window.spSamplesOn()) ? ', switch to DTG, or make it a sample' : ' or switch to DTG')) + '</span>';
+                 : ((typeof window.spSamplesOn === 'function' && window.spSamplesOn()) ? ', switch to Fabric Print, or make it a sample' : ' or switch to Fabric Print')) + '</span>';
       } else if (embroideryOnly) {
-        hint = '<span class="ci-method-hint">' + (garmentType === 'quarter_zip' ? 'Quarter-zips are embroidery only' : 'Caps are embroidery-only on our press') + '</span>';
-      } else if (!current) {
-        hint = '<span class="ci-method-hint">Pick how each item gets decorated</span>';
+        hint = '<span class="ci-method-hint">' + (garmentType === 'quarter_zip' ? 'Quarter-zips are embroidery only' : 'We only embroider caps') + '</span>';
+      } else if (!fabricOk) {
+        hint = '<span class="ci-method-hint">' + spLcT('quote.one.method.nofabric', 'Fabric Print needs a cotton garment') + '</span>';
       } else {
         hint = '';
       }
@@ -6110,6 +6381,7 @@
              '    <span class="ci-section-label">Print method</span>' + hint +
              '  </div>' +
              '  <div class="ci-method__chips">' + chips + '</div>' +
+             (embroideryOnly ? '' : '  <div class="ci-method__foot">' + spLcT('quote.one.method.unsurefoot', "Not sure? Pick Fabric Print, or ask us and we'll recommend one.") + '</div>') +
              '</div>';
     }
 
@@ -6432,6 +6704,8 @@
     function cartAddPlacement(idx, presetId) {
       var c = SinghsCart.read();
       var it = c.items[idx]; if (!it) return;
+      // The inside-neck tag rides on the row as a flag (as the catalog adds it).
+      if (presetId === 'neck-tag') { SinghsCart.update(idx, { neck_tag: !it.neck_tag }); return; }
       var before = Array.isArray(it.placements) ? it.placements.slice() : [];
       var next = before.slice();
       var movedFrom = null;
@@ -6577,7 +6851,7 @@
     // method at quote-reply time anyway.
     function currentDecorationMethod() {
       var s = (typeof state !== 'undefined' && state.service) ? String(state.service).toLowerCase() : '';
-      return s === 'embroidery' ? 'embroidery' : 'dtf';
+      return spEngineMeth(s);
     }
     // Accept an optional `placements` array as the 4th arg — when method
     // is Embroidery the engine multiplies the surcharge by each placement's
@@ -6684,9 +6958,10 @@
     function spEngineMethod(it, printTier) {
       var k = spMixKind(it);
       if (k === 'mixed') return 'mix~' + spMixParam(it) + (printTier ? '~' + printTier : '');
-      if (k) return k;
+      // An all-printed "mixed" row prints its spots as Fabric Print ('dtg').
+      if (k) return k === 'dtf' ? 'dtg' : k;
       var raw = String((it && it.decoration_type) || '').toLowerCase();
-      return raw === 'embroidery' ? 'embroidery' : (raw ? 'dtf' : '');
+      return raw ? spEngineMeth(raw) : '';
     }
     function spBulkMethodKey(it) {
       var k = spMixKind(it);
@@ -6893,7 +7168,7 @@
       if (methodOverride) {
         var raw = String(methodOverride).toLowerCase();
         if (raw.indexOf('mix~') === 0) { mixTok = raw.split('~'); method = raw; }
-        else method = raw === 'embroidery' ? 'embroidery' : 'dtf';
+        else method = spEngineMeth(raw);
       } else {
         method = currentDecorationMethod();
       }
@@ -6937,9 +7212,36 @@
         if (_pq > Number(qty)) url += '&product_qty=' + _pq;
       } catch (e) {}
       fetch(url)
-        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(r){
+          if (r.ok) return r.json();
+          // Fabric Print on a polyester / blend blank: mark the product's rows
+          // Film-Print-only; the method chips then switch the row over.
+          return r.json().then(function (e) {
+            if (e && e.reason === 'fabric_print_needs_cotton') {
+              try {
+                var c = SinghsCart.read();
+                c.items.forEach(function (o, i) {
+                  if (o && String(o.product_id || '') === String(productId || '') && !(Array.isArray(o.print_methods) && o.print_methods.indexOf('dtg') < 0)) {
+                    SinghsCart.updateSilent(i, { print_methods: ['dtf'] });
+                  }
+                });
+                setTimeout(function () { try { renderCartList(); } catch (_) {} }, 0);
+              } catch (_) {}
+            }
+            return null;
+          }).catch(function () { return null; });
+        })
         .then(function(d){
           var p = d && typeof d.unit_price === 'number' ? d.unit_price : null;
+          // Film Print's "Save $X" on this product's method chips.
+          if (d && typeof d.film_unit_price === 'number' && typeof d.fabric_unit_price === 'number') {
+            window._spFilmSaveByPid = window._spFilmSaveByPid || {};
+            var _sv = Math.round((d.fabric_unit_price - d.film_unit_price) * 100) / 100;
+            if (window._spFilmSaveByPid[productId] !== _sv) {
+              window._spFilmSaveByPid[productId] = _sv;
+              setTimeout(function () { try { renderCartList(); } catch (_) {} }, 0);
+            }
+          }
           // A mixed request the server did not price as mixed is not a price
           // for this row: showing it would quote print money for stitching.
           if (mixTok && !(d && d.mixed)) p = null;
@@ -7653,7 +7955,8 @@
       var t = String(it.decoration_type || '').toLowerCase();
       if (t === 'embroidery') return spLcT('quote.lc.method.emb', 'Embroidery');
       if (t === 'mixed')      return spLcT('quote.lc.method.mixed', 'Print + embroidery');
-      if (t === 'dtg' || t === 'dtf') return spLcT('quote.lc.method.print', 'Printed');
+      if (t === 'dtf') return spLcT('quote.one.method.film', 'Film Print');
+      if (t === 'dtg' || t === 'not-sure' || t === 'print') return spLcT('quote.one.method.fabric', 'Fabric Print');
       return spLcT('quote.lc.method.unsure', 'Method: not sure yet');
     }
     function spLcHex(it) {
@@ -7715,7 +8018,7 @@
     function spLcSavedHtml(it, idx) {
       var label = (it.color_name || '').replace(/_\d+$/, '');
       var hex = spLcHex(it);
-      var spots = spLcPlacements(it).map(function (p) { return _placementLabel(p); }).join(' + ');
+      var spots = spLcPlacements(it).map(function (p) { return (spRowSidesCollapsed(it, it.garment_type) && spSideName(placementGroupsFor(it.garment_type), p)) || _placementLabel(p); }).join(' + ');
       var qty = spLineQty(it);
       var colour = it.color_id
         ? '<span class="lc-s__colour">' + (hex ? '<span class="lc-dot" style="background:' + hex + '"></span>' : '') + escapeAttr(label) + '</span>'
@@ -10779,7 +11082,7 @@
         // Six chips, one round trip, ~4s -> ~0.65s.
         var qs = 'product_id=' + encodeURIComponent(priced.product_id) + '&matrix=1';
         var meth = String((state && state.service) || '').toLowerCase();
-        if (meth) qs += '&decoration_method=' + encodeURIComponent(meth === 'embroidery' ? 'embroidery' : 'dtf');
+        if (meth) qs += '&decoration_method=' + encodeURIComponent(spEngineMeth(meth));
 
         fetch(PRICING_API_FOR_QUOTE + '?' + qs)
           .then(function (r) { return r.ok ? r.json() : null; })

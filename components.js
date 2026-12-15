@@ -2,6 +2,31 @@
 // Edit these once, changes apply everywhere.
 
 // ---------------------------------------------------------------------
+// PREVIEW ONLY: point a branch preview at a CRM preview (2026-12-15).
+// On a *.vercel.app host (never singhsprint.com) open the page once with
+// ?crm=https://<crm-preview>.vercel.app and every call to the production CRM
+// goes to that preview for the rest of the tab. ?crm=off goes back. Lets a
+// site branch be checked against its CRM branch before either is merged.
+// ---------------------------------------------------------------------
+(function () {
+  try {
+    if (!/\.vercel\.app$/.test(location.hostname)) return;
+    var PROD = 'https://singhsprint-crm.vercel.app';
+    var q = new URLSearchParams(location.search).get('crm');
+    if (q === 'off') sessionStorage.removeItem('spCrmOverride');
+    else if (q && /^https:\/\/[a-z0-9-]+\.vercel\.app\/?$/.test(q)) sessionStorage.setItem('spCrmOverride', q.replace(/\/$/, ''));
+    var to = sessionStorage.getItem('spCrmOverride');
+    if (!to || !window.fetch) return;
+    var orig = window.fetch.bind(window);
+    window.fetch = function (input, init) {
+      if (typeof input === 'string' && input.indexOf(PROD) === 0) input = to + input.slice(PROD.length);
+      return orig(input, init);
+    };
+    console.info('[preview] CRM calls go to ' + to);
+  } catch (e) {}
+})();
+
+// ---------------------------------------------------------------------
 // THE ORDER MINIMUM. One number, one place.
 //
 // Shop decision 2026-10-16: the site sells custom decoration in runs of 5
@@ -3501,8 +3526,8 @@ document.addEventListener('DOMContentLoaded', function() {
 (function () {
   if (window.spShowTurnaround) return;
   var TURNAROUND = {
-    dtg:        { label: 'DTG',        days: '5\u201310 business days', rush: 'rush from 3 days on in-stock items' },
-    dtf:        { label: 'DTF',        days: '5\u201310 business days', rush: 'rush from 3 days on in-stock items' },
+    dtg:        { label: 'Fabric Print',        days: '5\u201310 business days', rush: 'rush from 3 days on in-stock items' },
+    dtf:        { label: 'Film Print', days: '5\u201310 business days', rush: 'rush from 3 days on in-stock items' },
     embroidery: { label: 'Embroidery', days: '7\u201311 days',         rush: 'rush in 5 days on in-stock items' }
   };
   var CSS = [

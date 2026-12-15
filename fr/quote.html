@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/quote.css?v=20261214f">
+  <link rel="stylesheet" href="/quote.css?v=20261215ft">
   <link rel="canonical" href="https://www.singhsprint.com/fr/quote">
   <link rel="alternate" hreflang="en" href="https://www.singhsprint.com/quote">
   <link rel="alternate" hreflang="fr" href="https://www.singhsprint.com/fr/quote">
@@ -65,7 +65,7 @@
 
   <div id="nav-placeholder"></div>
   <script src="/components.js" defer></script>
-  <script src="/lang.js?v=20261214i" defer></script>
+  <script src="/lang.js?v=20261215ft" defer></script>
   <script src="/offer-popup.js?v=20261213h" defer></script>
   
 
@@ -116,18 +116,19 @@
             <div id="cartList" style="display:none;flex-direction:column;gap:12px;margin-bottom:18px"></div>
             
             <div id="cartAddMore" class="cart-add-more" style="display:none">
+              
               <button type="button" id="spLcAddBtn" class="cart-add-more__btn" onclick="spLcToggleAdd()" aria-expanded="false" aria-controls="spLcAddPanel">
                 <span class="cart-add-more__icon" aria-hidden="true">+</span>
-                <span class="cart-add-more__label" data-i18n="quote.lc.addanother">Ajouter un autre article</span>
+                <span class="cart-add-more__label"  data-i18n="quote.lc.addanother">Ajouter un autre article</span>
               </button>
               <div id="spLcAddPanel" class="lc-add" hidden>
                 <div class="lc-add__top">
-                  <input type="search" id="spLcSearch" class="lc-add__search" autocomplete="off" oninput="spLcSearchInput(this.value)" placeholder="Cherchez une marque, un style ou un produit (ex. Gildan 5000)" data-i18n-placeholder="quote.lc.search.ph" />
+                  <input type="search" id="spLcSearch" class="lc-add__search" autocomplete="off" oninput="spLcSearchInput(this.value)" placeholder="Search a brand, style or product (e.g. Gildan 5000)" data-i18n-placeholder="quote.lc.search.ph" />
                   <button type="button" class="lc-add__close" onclick="spLcToggleAdd()" aria-label="Fermer">✕</button>
                 </div>
                 <div class="lc-add__garments" id="spLcGarments"></div>
                 <div class="lc-add__results" id="spLcResults"></div>
-                <a href="/fr/catalog" class="lc-add__browse" data-i18n="quote.lc.browse">Ou parcourez tout le catalogue →</a>
+                <a href="/fr/catalog" class="lc-add__browse"  data-i18n="quote.lc.browse">Ou parcourez tout le catalogue →</a>
               </div>
               <p class="cart-add-more__hint"  data-i18n="quote.cart.addmore.hint">Chaque article peut avoir sa propre méthode d'impression et ses tailles - combinez DTG et broderie librement.</p>
             </div>
@@ -352,17 +353,17 @@
                   <div class="preset-card" data-preset="left-chest" onclick="togglePlacementPreset(this)">
                     <span class="preset-check">&#10003;</span>
                     <svg class="preset-shirt" viewBox="0 0 42 50" fill="none" stroke="#bbb" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5 L4 7 L1 14 L4 17 L8 12 L8 45 L34 45 L34 12 L38 17 L41 14 L38 7 L33 5 C32 8 28 10 21 10 C14 10 10 8 9 5 Z"/><rect x="11" y="14" width="6" height="5" fill="#1a1a1a" stroke="#1a1a1a" stroke-dasharray="1.5,1.5" opacity=".75"/></svg>
-                    <span class="preset-label" data-i18n="quote.placement.leftchest.l">Poitrine gauche</span> <span class="preset-desc" data-i18n="quote.placement.leftchest.d">~3 à 4 po - logo / poche</span> <span class="preset-emb-hint">cadre 5×5″</span>
+                    <span class="preset-label" data-i18n="quote.placement.leftchest.l">Poitrine gauche</span> <span class="preset-desc" data-i18n="quote.placement.leftchest.d">~3 à 4 po - logo / poche</span>
                   </div>
                   <div class="preset-card selected" data-preset="center-chest" onclick="togglePlacementPreset(this)">
                     <span class="preset-check">&#10003;</span>
                     <svg class="preset-shirt" viewBox="0 0 42 50" fill="none" stroke="#bbb" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5 L4 7 L1 14 L4 17 L8 12 L8 45 L34 45 L34 12 L38 17 L41 14 L38 7 L33 5 C32 8 28 10 21 10 C14 10 10 8 9 5 Z"/><rect x="14" y="17" width="14" height="10" fill="#1a1a1a" stroke="#1a1a1a" stroke-dasharray="1.5,1.5" opacity=".75"/></svg>
-                    <span class="preset-label" data-i18n="quote.placement.centerchest.l">Poitrine centrale</span> <span class="preset-desc" data-i18n="quote.placement.centerchest.d">~7 po milieu de poitrine</span> <span class="preset-emb-hint">cadre 5×5″</span>
+                    <span class="preset-label" data-i18n="quote.placement.centerchest.l">Poitrine centrale</span> <span class="preset-desc" data-i18n="quote.placement.centerchest.d">~7 po milieu de poitrine</span>
                   </div>
                   <div class="preset-card" data-preset="full-front" onclick="togglePlacementPreset(this)">
                     <span class="preset-check">&#10003;</span>
                     <svg class="preset-shirt" viewBox="0 0 42 50" fill="none" stroke="#bbb" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5 L4 7 L1 14 L4 17 L8 12 L8 45 L34 45 L34 12 L38 17 L41 14 L38 7 L33 5 C32 8 28 10 21 10 C14 10 10 8 9 5 Z"/><rect x="11" y="14" width="20" height="18" fill="#1a1a1a" stroke="#1a1a1a" stroke-dasharray="1.5,1.5" opacity=".75"/></svg>
-                    <span class="preset-label" data-i18n="quote.placement.fullfront.l">Avant complet</span> <span class="preset-desc" data-i18n="quote.placement.fullfront.d">~11 po sur la poitrine</span> <span class="preset-emb-hint">grand cadre jumbo</span>
+                    <span class="preset-label" data-i18n="quote.placement.fullfront.l">Avant complet</span> <span class="preset-desc" data-i18n="quote.placement.fullfront.d">~11 po sur la poitrine</span>
                   </div>
                   <div class="preset-card" data-preset="oversized" onclick="togglePlacementPreset(this)">
                     <span class="preset-check">&#10003;</span>
@@ -447,7 +448,10 @@
               <label  data-i18n="quote.method">Méthode d'impression</label>
               <div class="method-grid">
                 <div class="method-card selected" data-value="DTG" onclick="selectService(this)">
-                  <strong data-i18n="quote.method.dtg.short">DTG</strong> <span class="m-desc" data-i18n="quote.method.dtg.descshort">Impression numérique directe sur vêtement, pleine couleur et qualité photo.</span> <span class="m-best" data-i18n="quote.method.dtg.bestshort">Idéal pour : photos, dégradés, illustrations complexes</span>
+                  <strong data-i18n="quote.method.dtg.short">Impression tissu</strong> <span class="m-desc" data-i18n="quote.method.dtg.descshort">L'encre pénètre le coton : douce, on ne la sent pas. Pleine couleur, qualité photo.</span> <span class="m-best" data-i18n="quote.method.dtg.bestshort">Idéal pour : photos, dégradés, illustrations complexes</span>
+                </div>
+                <div class="method-card" data-value="DTF" onclick="selectService(this)">
+                  <strong data-i18n="quote.method.dtf.short">Impression film</strong> <span class="m-desc" data-i18n="quote.method.dtf.descshort">Imprimé sur un film puis pressé à chaud. Vive, durable, sur tous les tissus. Coûte moins cher.</span> <span class="m-best" data-i18n="quote.method.dtf.bestshort">Idéal pour : polyester, mélanges, petits budgets</span>
                 </div>
                 <div class="method-card" data-value="Embroidery" onclick="selectService(this)">
                   <strong data-i18n="quote.method.emb.short">Broderie</strong> <span class="m-desc" data-i18n="quote.method.emb.descshort">Logos et textes brodés pour un fini haut de gamme, tactile et professionnel.</span> <span class="m-best" data-i18n="quote.method.emb.bestshort">Idéal pour : casquettes, polos, uniformes corporatifs</span>
@@ -595,7 +599,7 @@
                    1fr column gives the text proper width. */
               }
             </style>
-            <!-- The customer account area is paused (owner, 2026-12-09): no sign-up offer on the quote form. -->
+            
             <div class="form-group" id="sp-quote-signup-block" style="margin-top:8px;display:none" hidden>
               <label class="sp-signup-card">
                 <input type="checkbox" id="sp-quote-signup-optin">
@@ -610,7 +614,7 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
                 <span data-i18n="quote.order.quoteinstead">Obtenir ma soumission gratuite</span>
               </button>
-              <p id="quoteLeadNote" style="font-size:.8rem;color:#666;text-align:center;margin:-2px 0 4px;line-height:1.45"  data-i18n="quote.lead.note">Aucun paiement maintenant - nous vous enverrons votre soumission par courriel en moins d'une heure pendant les heures d'ouverture.</p>
+              <p id="quoteLeadNote" style="font-size:.8rem;color:#666;text-align:center;margin:-2px 0 4px;line-height:1.45"  data-i18n="quote.lead.note">Aucun paiement maintenant - nous vous enverrons votre soumission en moins d'une heure pendant les heures d'ouverture.</p>
 
               <div id="quoteCtaDivider" style="display:flex;align-items:center;gap:12px;margin:4px 0 2px;color:#bbb;font-size:.76rem;text-transform:uppercase;letter-spacing:.08em">
                 <span style="flex:1;height:1px;background:#e4e4e4"></span> <span data-i18n="quote.order.or">ou</span> <span style="flex:1;height:1px;background:#e4e4e4"></span>
@@ -876,7 +880,7 @@
           <div class="summary-row"><span data-i18n="quote.summary.product.label">Produit</span><span id="sumProduct">-</span></div>
           <div class="summary-row"><span data-i18n="quote.summary.color">Couleur</span><span id="sumColor">Noir</span></div>
           <div class="summary-row"><span data-i18n="quote.summary.placement">Emplacement</span><span id="sumPlacement">Avant</span></div>
-          <div class="summary-row"><span data-i18n="quote.summary.method">Méthode</span><span id="sumMethod">DTG</span></div>
+          <div class="summary-row"><span data-i18n="quote.summary.method">Méthode</span><span id="sumMethod" data-i18n="quote.one.method.fabric">Impression tissu</span></div>
           <div class="summary-row"><span data-i18n="quote.summary.totalunits">Total d'unités</span><span id="sumQty" data-i18n="quote.summary.setstep2">À l'étape 1</span></div>
 
           
@@ -949,12 +953,10 @@
         </div>
       </div>
 
-      <!-- 2026-12-09: "What happens next?", "Prefer to talk?" and the free-tee
-           card folded into one line each. The free tee already shows in the
-           cart and the top banner; the quote steps are said under the button. -->
+      
       <div class="sidebar-card sp-help">
-        <p><span data-i18n="quote.help.q">Questions? Call or text</span> <strong><a href="tel:4385443800" style="color:#1a1a1a">(438) 544-3800</a></strong></p>
-        <p class="sp-help__sub" data-i18n="quote.help.sub">We reply within the hour, 9am-6pm, with a mockup you approve before we print.</p>
+        <p><span  data-i18n="quote.help.q">Des questions ? Appelez ou textez</span> <strong><a href="tel:4385443800" style="color:#1a1a1a">(438) 544-3800</a></strong></p>
+        <p class="sp-help__sub"  data-i18n="quote.help.sub">On répond en moins d'une heure, de 9 h à 18 h, avec une maquette à approuver avant l'impression.</p>
       </div>
     </div>
   </div>
@@ -976,7 +978,7 @@
     })();
   })();
   </script>
-  <script src="/quote.js?v=20261214p" defer></script>
+  <script src="/quote.js?v=20261215ft" defer></script>
   <script src="/delivery.js" defer></script>
 </body>
 </html>

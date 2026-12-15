@@ -274,8 +274,10 @@ ok('9c3 nothing in the renderer loops a request over the bands',
    !/numeric\.forEach\([^)]*\)\s*\{[^}]*(fetch\(|liveUnitPrice\()/.test(_qb))
 ok('9d it sends the decoration method (the ladder is method-specific)',
    /decoration_method=/.test(_qb))
+// 2026-12-15: three engine methods now (dtg Fabric Print, dtf Film Print,
+// embroidery), all through spEngineMeth().
 ok('9e the method is normalised to what the engine accepts',
-   /=== 'embroidery' \? 'embroidery' : 'dtf'/.test(_qb))
+   /spEngineMeth\(meth\)/.test(_qb) && /function spEngineMeth\(v\)/.test(js))
 // Band -> row by covering range, not by an exact qty_min match: a band list
 // and a ladder that disagree is exactly the drift this page has had twice.
 ok('9f bands map to the ladder row that COVERS them',
@@ -292,7 +294,7 @@ console.log('10. bulk pricing table asks for its method too')
 ok('10a it sends decoration_method with matrix=1',
    /catalogPick\.product_id\)\s*\n\s*\+ '&matrix=1&decoration_method=' \+ encodeURIComponent\(/.test(js))
 ok('10b normalised to what the engine accepts',
-   /bulkMeth === 'embroidery' \? 'embroidery' : 'dtf'/.test(js))
+   /spEngineMeth\(bulkMeth\)/.test(js))
 ok('10c it repaints when the method changes',
    /state\.service = el\.dataset\.value;[\s\S]{0,400}?renderBulkPricingTable\(\)/.test(js))
 // Both matrix callers must ask, or one of them silently shows print prices.
