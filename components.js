@@ -3526,8 +3526,8 @@ document.addEventListener('DOMContentLoaded', function() {
 (function () {
   if (window.spShowTurnaround) return;
   var TURNAROUND = {
-    dtg:        { label: 'DTG',        days: '5\u201310 business days', rush: 'rush from 3 days on in-stock items' },
-    dtf:        { label: 'DTF',        days: '5\u201310 business days', rush: 'rush from 3 days on in-stock items' },
+    dtg:        { label: 'Fabric Print',        days: '5\u201310 business days', rush: 'rush from 3 days on in-stock items' },
+    dtf:        { label: 'Film Print', days: '5\u201310 business days', rush: 'rush from 3 days on in-stock items' },
     embroidery: { label: 'Embroidery', days: '7\u201311 days',         rush: 'rush in 5 days on in-stock items' }
   };
   var CSS = [
