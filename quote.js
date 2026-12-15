@@ -6290,8 +6290,8 @@ try {
       // Fabric Print; the line under the chips says what to do if unsure.
       var allOpts = [
         { value: 'dtg',        label: spLcT('quote.one.method.fabric', 'Fabric Print'), info: spLcT('quote.one.method.fabric.info', "The ink goes into the cotton, so it's soft and you can't feel it. Looks and feels like a retail tee. Great for full-colour and big prints on cotton.") },
-        { value: 'embroidery', label: spLcT('quote.one.method.emb', 'Embroidery'), info: spLcT('quote.one.method.emb.info', 'Your logo stitched in thread. Raised, premium and built to last. Best for small logos on polos, hoodies, jackets and hats. No setup fee.') },
         { value: 'dtf',        label: spLcT('quote.one.method.film', 'Film Print'), info: spLcT('quote.one.method.film.info', 'Printed on a film and heat-pressed on. Bold colours, very durable, works on any fabric. You can feel a thin layer on top.') },
+        { value: 'embroidery', label: spLcT('quote.one.method.emb', 'Embroidery'), info: spLcT('quote.one.method.emb.info', 'Your logo stitched in thread. Raised, premium and built to last. Best for small logos on polos, hoodies, jackets and hats. No setup fee.') },
       ];
       if (current === 'not-sure' || !current) current = embroideryOnly ? current : 'dtg';
       // A polyester / blend blank (the catalog stored print_methods on the row)

@@ -739,10 +739,10 @@
   var DMCZ_METHODS = [
     { id: 'DTG',         name: 'Fabric Print', desc: 'Soft, ink in the cotton', method: 'dtg', badge: 'Recommended',
       info: "The ink goes into the cotton, so it's soft and you can't feel it. Looks and feels like a retail tee. Great for full-colour and big prints on cotton." },
-    { id: 'Embroidery',  name: 'Embroidery',   desc: 'Stitched, premium',       method: 'embroidery',
-      info: 'Your logo stitched in thread. Raised, premium and built to last. Best for small logos on polos, hoodies, jackets and hats. No setup fee.' },
     { id: 'DTF',         name: 'Film Print',   desc: 'Bold, works on any fabric', method: 'dtf',
-      info: 'Printed on a film and heat-pressed on. Bold colours, very durable, works on any fabric. You can feel a thin layer on top.' }
+      info: 'Printed on a film and heat-pressed on. Bold colours, very durable, works on any fabric. You can feel a thin layer on top.' },
+    { id: 'Embroidery',  name: 'Embroidery',   desc: 'Stitched, premium',       method: 'embroidery',
+      info: 'Your logo stitched in thread. Raised, premium and built to last. Best for small logos on polos, hoodies, jackets and hats. No setup fee.' }
   ];
   // Can this product take Fabric Print? /api/catalog says so in print_methods
   // (a polyester or blend blank is Film Print and embroidery only).
