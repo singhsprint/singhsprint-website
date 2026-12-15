@@ -732,13 +732,29 @@
   // 2026-07-31 — DTF retired from the customer-facing picker (jerseys keep
   // it via their own flow). Both print methods still map to the engine's
   // 'dtf' decoration_method: same press, same per-side cost.
+  // 2026-12-15 — Fabric Print (DTG) is the default and costs more; Film
+  // Print (DTF) is the cheaper option ("Save $X"). Each has its own price on
+  // the engine: 'dtg' adds the Fabric Print premium, 'dtf' does not. The
+  // state id 'DTG' is kept so saved shares and carts still read.
   var DMCZ_METHODS = [
-    { id: 'DTG',         name: 'DTG',         desc: 'Soft full-color print',  method: 'dtf' },
-    { id: 'Embroidery',  name: 'Embroidery',  desc: 'Stitched, premium',      method: 'embroidery' }
+    { id: 'DTG',         name: 'Fabric Print', desc: 'Soft, ink in the cotton', method: 'dtg', badge: 'Recommended',
+      info: "The ink goes into the cotton, so it's soft and you can't feel it. Looks and feels like a retail tee. Great for full-colour and big prints on cotton." },
+    { id: 'Embroidery',  name: 'Embroidery',   desc: 'Stitched, premium',       method: 'embroidery',
+      info: 'Your logo stitched in thread. Raised, premium and built to last. Best for small logos on polos, hoodies, jackets and hats. No setup fee.' },
+    { id: 'DTF',         name: 'Film Print',   desc: 'Bold, works on any fabric', method: 'dtf',
+      info: 'Printed on a film and heat-pressed on. Bold colours, very durable, works on any fabric. You can feel a thin layer on top.' }
   ];
+  // Can this product take Fabric Print? /api/catalog says so in print_methods
+  // (a polyester or blend blank is Film Print and embroidery only).
+  function dmczFabricOk(p) {
+    var pm = p && p.print_methods;
+    return !Array.isArray(pm) || pm.indexOf('dtg') >= 0;
+  }
+  // What Film Print saves per piece, from the last priced line (0 = unknown).
+  var _dmczFilmSave = 0;
   function dmczMethodApi(id) {
     var m = DMCZ_METHODS.filter(function(x){ return x.id === id; })[0];
-    return (m && m.method) || 'dtf';
+    return (m && m.method) || 'dtg';
   }
 
   // ── Embroider one spot (2026-11) ─────────────────────────────────────
@@ -754,7 +770,7 @@
   }
   function dmczOfferFits() {
     if (dmSingleNow()) return false;   // a single is printed only
-    return _dmczState.method === 'DTG' && !dmczEmbroideryOnly(_detailProduct) && !!dmczOfferSpot();
+    return (_dmczState.method === 'DTG' || _dmczState.method === 'DTF') && !dmczEmbroideryOnly(_detailProduct) && !!dmczOfferSpot();
   }
   // The spot that is stitched right now, or ''.
   function dmczEmbSpot() {
@@ -769,7 +785,7 @@
     if (!spot || pl.indexOf(spot) < 0) return { method: base, map: null, param: '' };
     if (pl.length === 1) return { method: 'embroidery', map: null, param: '' };
     var map = {};
-    pl.forEach(function (p) { map[p] = (p === spot) ? 'embroidery' : 'dtg'; });
+    pl.forEach(function (p) { map[p] = (p === spot) ? 'embroidery' : (base === 'dtf' ? 'dtf' : 'dtg'); });
     return { method: base, map: map, param: Object.keys(map).sort().map(function (k) { return k + ':' + map[k]; }).join(',') };
   }
   function dmczMixParamOf(map) {
@@ -1092,7 +1108,7 @@
   function initDmczCustomizer(p) {
     var gt = (p && p.garment_type) || 'tshirt';
     _dmczState = {
-      method: dmczEmbroideryOnly(p) ? 'Embroidery' : 'DTG',
+      method: dmczEmbroideryOnly(p) ? 'Embroidery' : (dmczFabricOk(p) ? 'DTG' : 'DTF'),
       placements: [dmczDefaultPlacementFor(gt)],
       uploads: {},          // { placementId: { path, signed_url, filename } }
       priceSeq: 0,
@@ -1182,22 +1198,68 @@
         desc = /quarter_zip/.test(String((_detailProduct && (_detailProduct.category_effective || _detailProduct.category || _detailProduct.garment_type)) || '').toLowerCase())
           ? (t('cat.detail.qzembonly') || 'Quarter-zips are embroidery only')
           : (t('cat.detail.capembonly') || 'Caps are embroidery-only on our press');
+      } else if (m.id === 'DTG' && !dmczFabricOk(_detailProduct)) {
+        // Polyester or a blend: the ink has no cotton to sit in.
+        blocked = true;
+        desc = t('cat.detail.fabriccotton') || 'Needs a cotton garment';
       }
-      return '<button type="button" class="dmcz__method' + (blocked ? ' is-blocked' : '') + '"' +
+      var info = t('cat.detail.methodinfo.' + m.id.toLowerCase()) || m.info || '';
+      var badge = '';
+      if (m.id === 'DTG' && !blocked) badge = '<span class="dmcz__method-badge">' + (t('cat.detail.recommended') || m.badge) + '</span>';
+      if (m.id === 'DTF' && !blocked && _dmczFilmSave > 0 && dmczFabricOk(_detailProduct)) {
+        badge = '<span class="dmcz__method-badge dmcz__method-badge--save">' + (t('cat.detail.save') || 'Save') + ' $' + (_dmczFilmSave % 1 ? _dmczFilmSave.toFixed(2) : _dmczFilmSave) + '</span>';
+      }
+      return '<div class="dmcz__method-wrap">' +
+             '<button type="button" class="dmcz__method' + (blocked ? ' is-blocked' : '') + '"' +
              ' data-method="' + m.id + '" aria-pressed="' + (on && !blocked) + '"' +
              (blocked ? ' disabled aria-disabled="true"' : '') + '>' +
-             '<span class="dmcz__method-name">' + name + '</span>' +
+             '<span class="dmcz__method-name">' + name + '</span>' + badge +
              '<span class="dmcz__method-desc">' + desc + '</span>' +
-             '</button>';
+             '</button>' +
+             (info ? spInfoTipHtml(info, name) : '') +
+             '</div>';
     }).join('');
     host.querySelectorAll('.dmcz__method').forEach(function(btn){
       if (btn.disabled) return;
       btn.addEventListener('click', function(){ dmczSelectMethod(btn.getAttribute('data-method')); });
     });
+    spWireInfoTips(host);
   }
+
+  // ── Method "i" tooltips (2026-12-15) ─────────────────────────────────
+  // One per method box. Desktop: hover or focus shows it. Phone: press and
+  // hold the "i" (or tap it) to show it; it hides on release / tap elsewhere.
+  function spInfoTipHtml(text, label) {
+    var esc = function (x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); };
+    return '<span class="sp-info" tabindex="0" role="button" aria-label="' + esc('About ' + label) + '">' +
+             '<span class="sp-info__i" aria-hidden="true">i</span>' +
+             '<span class="sp-info__tip" role="tooltip">' + esc(text) + '</span>' +
+           '</span>';
+  }
+  function spWireInfoTips(root) {
+    (root || document).querySelectorAll('.sp-info').forEach(function (el) {
+      if (el._spWired) return;
+      el._spWired = true;
+      var hold = null;
+      var show = function () { document.querySelectorAll('.sp-info.is-open').forEach(function (o) { if (o !== el) o.classList.remove('is-open'); }); el.classList.add('is-open'); };
+      var hide = function () { el.classList.remove('is-open'); };
+      el.addEventListener('touchstart', function (e) { hold = setTimeout(show, 250); e.stopPropagation(); }, { passive: true });
+      el.addEventListener('touchend', function (e) { clearTimeout(hold); if (!el.classList.contains('is-open')) show(); else setTimeout(hide, 2500); e.preventDefault(); e.stopPropagation(); });
+      el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+      el.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); el.classList.toggle('is-open'); });
+      el.addEventListener('blur', hide);
+    });
+    if (!window._spInfoDocWired) {
+      window._spInfoDocWired = true;
+      document.addEventListener('click', function () { document.querySelectorAll('.sp-info.is-open').forEach(function (o) { o.classList.remove('is-open'); }); });
+    }
+  }
+  window.spInfoTipHtml = spInfoTipHtml;
+  window.spWireInfoTips = spWireInfoTips;
 
   function dmczSelectMethod(id) {
     if (id !== 'Embroidery' && dmczEmbroideryOnly(_detailProduct)) id = 'Embroidery';
+    if (id === 'DTG' && !dmczFabricOk(_detailProduct)) id = 'DTF';
     _dmczState.method = id;
     _dmczState.embSpot = '';
     try { if (window.spShowTurnaround) window.spShowTurnaround(id); } catch (e) {}
@@ -1339,6 +1401,8 @@
                  '</button>';
         }
         var hint = dmczChipHint(pid);
+        // One price per side: swapping a logo for a full print costs nothing.
+        if (!emb && (hint === '+$0/ea' || hint === '\u2212$0/ea')) hint = tE('cat.detail.sameprice') || 'Same price';
         var stitchedSpot = on && pid === embSpotNow;
         var hintHtml = stitchedSpot
           ? '<span class="dmcz__chip-price dmcz__chip-emb">' + (tE('quote.cart.emb.tag') || 'embroidered') + '</span>'
@@ -1358,6 +1422,13 @@
              ((offerSpotNow && ids.indexOf(offerSpotNow) >= 0) ? '<div class="dmcz__offer-slot" id="dmczOfferSlot"></div>' : '') +
              '</div>';
     }).join('');
+    // Print: one price per side (2026-12-15). Not for stitching, which still
+    // prices by the size of the logo, and not for singles (their own table).
+    if (!emb && !dmSingleNow() && !dmczEmbroideryOnly(_detailProduct)) {
+      html = '<div class="dmcz__side-note">' +
+        (tE('cat.detail.oneprice') || 'One price per side, whatever the size. Logo, chest print or full print - same price.') +
+        ' <span class="dmcz__side-max">' + (tE('cat.detail.anysize') || 'Any size, up to 12.5 \u00d7 18"') + '</span></div>' + html;
+    }
     host.innerHTML = html;
     dmczLoadDeltas();             // re-prices the chips when anything they depend on moved
     dmczPaintOffer();
@@ -2670,6 +2741,12 @@
 
     // The engine refused. Say so, in the customer's terms, and never price it.
     var refuse = function(info) {
+      // A polyester / blend blank asked for as Fabric Print: switch to Film
+      // Print and say nothing more (the Fabric box now reads why).
+      if (info && info.reason === 'fabric_print_needs_cotton' && _detailProduct) {
+        _detailProduct.print_methods = ['dtf'];
+        if (_dmczState.method === 'DTG') { dmczSelectMethod('DTF'); return; }
+      }
       var msg;
       if (info && info.reason === 'below_product_minimum' && info.min_qty) {
         msg = (t('cat.detail.minprice') || 'Minimum {min} of this item, or pick Sample')
@@ -2859,6 +2936,11 @@
           _dmczNeckTagPerUnit = d.neck_tag_rate;
           try { renderDmczPlacements(); } catch (_) {}
         }
+        // Film Print's "Save $X": the same line both ways, from the engine.
+        if (d && typeof d.film_unit_price === 'number' && typeof d.fabric_unit_price === 'number') {
+          var _save = Math.round((d.fabric_unit_price - d.film_unit_price) * 100) / 100;
+          if (_save !== _dmczFilmSave) { _dmczFilmSave = _save > 0 ? _save : 0; try { renderDmczMethods(); } catch (_) {} }
+        }
         // "print" on a stitched cap is the wrong word in the one place the
         // customer reads the number. Say what is being made.
         var _emb = (String(method).toLowerCase() === 'embroidery');
@@ -2871,6 +2953,10 @@
         if (_dmczRunNote) {
           sideWord += ' \u00b7 ' + (t('cat.detail.runnote') || 'run of {run} with the {n} already in your order')
             .replace('{run}', _dmczRunNote.run).replace('{n}', _dmczRunNote.inCart);
+        }
+        if (!_emb && !mixParam) {
+          var _mName = String(method).toLowerCase() === 'dtf' ? (t('cat.detail.method.dtf') || 'Film Print') : (t('cat.detail.method.dtg') || 'Fabric Print');
+          sideWord = _mName + ' \u00b7 ' + sideWord;
         }
         priceEl.innerHTML = dmczPriceMarkup(unit, t('cat.card.perunit') || '/unit', sideWord);
         // Say what the number is doing, so an unchanged price still reads as
@@ -4064,6 +4150,10 @@
           sides:             placements.length,
           decoration_type:   decoration_type,
           placement_methods: mixedLine ? embVariant.map : undefined,
+          // 'dtf' is Film Print since 2026-12-15 (print_v 2); and whether the
+          // blank takes Fabric Print at all, for the quote page's chips.
+          print_v:           2,
+          print_methods:     Array.isArray(p.print_methods) ? p.print_methods : undefined,
           emb_offer:         dmczEmbSpot() || undefined,
           // Add-on, not a placement — it never enters `placements`, so it
           // can't pick up a print side or an embroidery multiplier. The quote
@@ -4244,6 +4334,8 @@
       // omitted on bare whole-card adds.
       placements:        placements || undefined,
       decoration_type:   payload.decoration_type || undefined,
+      print_v:           payload.print_v || undefined,
+      print_methods:     payload.print_methods || undefined,
       // This list is a whitelist: a field not named here never reaches the
       // cart. Without these two a mixed line would arrive as 'mixed' with no
       // map and the quote page would price the stitched logo as ink.
@@ -5342,6 +5434,9 @@
     } else if (typeof single === 'number' && single > 0 && single !== p.price_from) {
       // This rung is the cheapest colourway's price, so it keeps "from".
       sub = `${tagQty} <span data-i18n="cat.card.justone-from">from</span> <b>$${single.toFixed(2)}</b>`;
+    } else if (typeof p.film_price_from === 'number' && p.film_price_from > 0 && p.film_price_from < p.price_from) {
+      // Fabric Print is the card price; Film Print is the cheaper option.
+      sub = `<span data-i18n="cat.card.filmfrom">Film Print</span> $${p.film_price_from.toFixed(2)}`;
     } else {
       sub = `<span data-i18n="cat.card.oneside">1-side print</span>`;
     }

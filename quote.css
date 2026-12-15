@@ -209,7 +209,7 @@
     .color-name{font-size:.8rem;color:#999;margin-top:6px}
 
     /* Consolidated print-method picker — each card is both the descriptor AND the selector */
-    .method-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px}
+    .method-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:24px}
     .method-card{position:relative;border:2px solid #eee;border-radius:14px;padding:14px 16px;background:#fff;cursor:pointer;transition:all .15s ease;display:flex;flex-direction:column;gap:6px}
     .method-card:hover{border-color:#bbb;transform:translateY(-1px)}
     .method-card.selected{border-color:#1a1a1a;background:#fafafa;box-shadow:0 0 0 1.5px #1a1a1a inset}
@@ -1685,3 +1685,24 @@ body.sp-sent .sp-tote{display:none}
 
 /* Singles (1-5): colours on hand, in the product window (2026-12-14) */
 .lc-col__fast{display:inline-block;margin-top:2px;background:#e7f6ec;color:#155c33;border-radius:999px;font-size:.58rem;font-weight:700;padding:1px 6px;line-height:1.3;white-space:nowrap}
+
+/* ── Fabric Print / Film Print (2026-12-15) ─────────────────────────────
+   The "i" on each method box: hover / focus on desktop, press and hold
+   (or tap) on a phone. Shared by the catalog modal and the quote page. */
+.sp-info{position:absolute;top:6px;right:6px;display:inline-flex;z-index:3;cursor:help;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;outline:none}
+.sp-info__i{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;border:1.5px solid #9a968a;color:#6b675d;font:700 11px/1 Georgia,serif;font-style:italic;background:#fff}
+.sp-info:hover .sp-info__i,.sp-info:focus-visible .sp-info__i,.sp-info.is-open .sp-info__i{border-color:#1a1a1a;color:#1a1a1a}
+.sp-info__tip{position:absolute;bottom:calc(100% + 8px);right:-6px;width:240px;max-width:72vw;padding:10px 12px;border-radius:10px;background:#1a1a1a;color:#fff;font:500 .78rem/1.4 inherit;font-family:inherit;font-style:normal;text-align:left;box-shadow:0 6px 20px rgba(0,0,0,.18);opacity:0;visibility:hidden;transform:translateY(4px);transition:opacity .12s,transform .12s,visibility .12s;pointer-events:none}
+.sp-info__tip::after{content:"";position:absolute;top:100%;right:12px;border:6px solid transparent;border-top-color:#1a1a1a}
+@media (hover:hover){.sp-info:hover .sp-info__tip{opacity:1;visibility:visible;transform:none}}
+.sp-info:focus-visible .sp-info__tip,.sp-info.is-open .sp-info__tip{opacity:1;visibility:visible;transform:none}
+.ci-method-wrap{position:relative;display:inline-flex}
+.ci-method-wrap>.ci-method-chip{padding-right:32px}
+.ci-method-wrap>.sp-info{top:50%;right:8px;transform:translateY(-50%)}
+.ci-method-chip.is-blocked{opacity:.45;cursor:not-allowed}
+.ci-method-badge{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:50px;background:#e8ff3c;color:#1a1a1a;font-size:.64rem;font-weight:700}
+.ci-method-chip.is-active .ci-method-badge{background:#e8ff3c;color:#1a1a1a}
+.ci-method-badge--save{background:#dff5e3;color:#13612a}
+.ci-method__foot{margin-top:6px;font-size:.74rem;color:#777}
+.ci-picker__note{margin:0 0 8px;padding:8px 10px;border-radius:10px;background:#f4f2eb;font-size:.78rem;color:#444;line-height:1.4}
+.ci-picker__note-max{display:block;font-size:.72rem;color:#777;margin-top:2px}

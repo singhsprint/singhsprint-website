@@ -34,7 +34,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/quote.css?v=20261214f">
+  <link rel="stylesheet" href="/quote.css?v=20261215ff">
   <link rel="canonical" href="https://www.singhsprint.com/quote">
   <link rel="alternate" hreflang="en" href="https://www.singhsprint.com/quote">
   <link rel="alternate" hreflang="fr" href="https://www.singhsprint.com/fr/quote">
@@ -67,7 +67,7 @@
 
   <div id="nav-placeholder"></div>
   <script src="/components.js" defer></script>
-  <script src="/lang.js?v=20261214i" defer></script>
+  <script src="/lang.js?v=20261215ff" defer></script>
   <script src="/offer-popup.js?v=20261213h" defer></script>
   <!-- fabric.js (~300KB) is injected lazily from the window-load handler
        instead of render-blocking here; initFabricCanvas() self-polls until
@@ -588,7 +588,7 @@
               <label data-i18n="quote.method">Printing method</label>
               <div class="method-grid">
                 <div class="method-card selected" data-value="DTG" onclick="selectService(this)">
-                  <strong data-i18n="quote.method.dtg.short">DTG</strong>
+                  <strong data-i18n="quote.method.dtg.short">Fabric Print</strong>
                   <span class="m-desc" data-i18n="quote.method.dtg.descshort">Direct-to-garment digital printing for full-colour, photo-quality detail.</span>
                   <span class="m-best" data-i18n="quote.method.dtg.bestshort">Best for: photos, gradients, complex artwork</span>
                 </div>
@@ -596,6 +596,11 @@
                   <strong data-i18n="quote.method.emb.short">Embroidery</strong>
                   <span class="m-desc" data-i18n="quote.method.emb.descshort">Stitched logos and text for a premium, tactile, professional finish.</span>
                   <span class="m-best" data-i18n="quote.method.emb.bestshort">Best for: caps, polos, corporate uniforms</span>
+                </div>
+                <div class="method-card" data-value="DTF" onclick="selectService(this)">
+                  <strong data-i18n="quote.method.dtf.short">Film Print</strong>
+                  <span class="m-desc" data-i18n="quote.method.dtf.descshort">Printed on a film and heat-pressed on. Bold, durable, works on any fabric. Costs less.</span>
+                  <span class="m-best" data-i18n="quote.method.dtf.bestshort">Best for: polyester, blends, tight budgets</span>
                 </div>
                 <div class="method-card method-card-help" data-value="Not Sure" onclick="selectService(this)">
                   <strong data-i18n="quote.method.notsure.short">Not sure yet</strong>
@@ -1104,7 +1109,7 @@
           <div class="summary-row"><span data-i18n="quote.summary.product.label">Product</span><span id="sumProduct">-</span></div>
           <div class="summary-row"><span data-i18n="quote.summary.color">Color</span><span id="sumColor">Black</span></div>
           <div class="summary-row"><span data-i18n="quote.summary.placement">Placement</span><span id="sumPlacement">Front</span></div>
-          <div class="summary-row"><span data-i18n="quote.summary.method">Method</span><span id="sumMethod">DTG</span></div>
+          <div class="summary-row"><span data-i18n="quote.summary.method">Method</span><span id="sumMethod" data-i18n="quote.one.method.fabric">Fabric Print</span></div>
           <div class="summary-row"><span data-i18n="quote.summary.totalunits">Total units</span><span id="sumQty" data-i18n="quote.summary.setstep2">Set in step 1</span></div>
 
           <!-- Price calculator section (hidden until product+method+qty selected) -->
@@ -1223,7 +1228,7 @@
     })();
   })();
   </script>
-  <script src="/quote.js?v=20261214p" defer></script>
+  <script src="/quote.js?v=20261215ff" defer></script>
   <script src="/delivery.js" defer></script>
 </body>
 </html>
