@@ -21,6 +21,15 @@
     'Hat/Cap':   { p: null, e: ['$19.95', 'Valucap VC300A'] },
     'Tote Bag':  { p: ['$17.95', 'Q-Tees Q800'], e: null }
   };
+  // Business pages (data-volume): the hint is at 50 pieces.
+  var HINT50 = {
+    'T-Shirt':   { p: ['$14.95', 'Gildan 64000'], e: null },
+    'Hoodie':    { p: ['$27.95', 'Gildan 18500'], e: ['$35.95', 'Gildan 18500'] },
+    'Crewneck':  { p: ['$24.95', 'Gildan 18000'], e: null },
+    'Polo':      { p: null, e: ['$23.95', 'Gildan 8800'] },
+    'Hat/Cap':   { p: null, e: ['$17.95', 'Valucap VC300A'] },
+    'Tote Bag':  { p: ['$16.95', 'Q-Tees Q800'], e: null }
+  };
   var LOW = { b6: 6, b12: 12, b24: 24, b50: 50, b100: 100, b150: 150, b200: 200 };
 
   document.querySelectorAll('form.ticket').forEach(function (form) {
@@ -32,16 +41,19 @@
     if (tix) tix.textContent = 'No. SP-' + String(d.getFullYear()).slice(2) +
       String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
 
+    var vol = form.getAttribute('data-volume') === '1';
     function refresh() {
       var stitched = m.value === 'Embroidery', lines = [];
-      if (stitched && LOW[q.value] < 12) {
+      if (vol) {
+        lines.push(T('Prices drop at <b>50</b>, <b>100</b> and <b>200 pieces</b>.', 'Les prix baissent à <b>50</b>, <b>100</b> et <b>200 pièces</b>.'));
+      } else if (stitched && LOW[q.value] < 12) {
         lines.push(T('Embroidery starts at <b>12 pieces</b>.', 'La broderie commence à <b>12 pièces</b>.'));
       } else {
         lines.push(T('Printed from <b>6 pieces</b>, embroidered from <b>12</b>.', 'Impression dès <b>6 pièces</b>, broderie dès <b>12</b>.'));
       }
-      var h = HINT[g.value], row = h && (stitched ? h.e : (h.p || h.e));
-      if (row) lines.push(T('Around <b>' + row[0] + ' each</b> at 24 (' + row[1] + '), logo included.',
-                            'Environ <b>' + row[0] + ' chacun</b> à 24 (' + row[1] + '), logo inclus.'));
+      var at = vol ? 50 : 24, h = (vol ? HINT50 : HINT)[g.value], row = h && (stitched ? h.e : (h.p || h.e));
+      if (row) lines.push(T('Around <b>' + row[0] + ' each</b> at ' + at + ' (' + row[1] + '), logo included.',
+                            'Environ <b>' + (FR ? row[0].replace('$', '').replace('.', ',') + '\u00a0$' : row[0]) + ' chacun</b> à ' + at + ' (' + row[1] + '), logo inclus.'));
       if (g.value === 'Bring Your Own') lines.push(T('You supply the garments, we quote the decoration.', 'Vous fournissez les vêtements, on soumissionne la décoration.'));
       if (note) note.innerHTML = lines.join('<br>');
       var p = new URLSearchParams({ garment: g.value, qty: q.value, method: m.value });

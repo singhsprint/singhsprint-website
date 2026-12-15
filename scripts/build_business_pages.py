@@ -90,12 +90,32 @@ METHODS = [('DTG','Printed'),('Embroidery','Stitched'),('Not Sure','Not sure yet
 def opts(items, sel):
     return ''.join('<option value="%s"%s>%s</option>' % (v, ' selected' if v == sel else '', l) for v, l in items)
 
-def ticket(g, qty, m):
-    return f'''<form class="ticket" novalidate>
+# Business-facing pages (/businesses, /industries/*, bulk) sell volume:
+# no 6 or 12 bands, prices shown at 50, product cards go straight to a quote.
+def is_vol(pg):
+    return pg['file'] == 'businesses.html' or pg['file'].startswith('industries/') or pg['file'].startswith('bulk-')
+
+# garment, method, price line at 50 pcs (pricing engine, Dec 2026)
+VOL = {
+ 'tee64000':  ('T-Shirt', 'DTG', '<strong>$14.95</strong> each at 50, printed'),
+ 'tee1717':   ('T-Shirt', 'DTG', '<strong>$22.95</strong> each at 50, printed'),
+ 'hood18500': ('Hoodie', 'Not Sure', '<strong>$27.95</strong> printed · <strong>$35.95</strong> stitched, at 50'),
+ 'hood18500e':('Hoodie', 'Embroidery', '<strong>$35.95</strong> each at 50'),
+ 'hood1567':  ('Hoodie', 'DTG', '<strong>$57.95</strong> each at 50, printed'),
+ 'crew18000': ('Crewneck', 'DTG', '<strong>$24.95</strong> each at 50, printed'),
+ 'polo8800':  ('Polo', 'Embroidery', '<strong>$23.95</strong> each at 50'),
+ 'capvc300a': ('Hat/Cap', 'Embroidery', '<strong>$17.95</strong> each at 50'),
+ 'toteq800':  ('Tote Bag', 'DTG', '<strong>$16.95</strong> each at 50, printed'),
+ 'apron':     ('Other', 'Embroidery', '<strong>$25.95</strong> each at 50, stitched'),
+}
+
+def ticket(g, qty, m, vol=False):
+    bands = BANDS[2:] if vol else BANDS
+    return f'''<form class="ticket" novalidate{' data-volume="1"' if vol else ''}>
             <div class="ticket__head"><b>Start a quote</b><span class="tix">No. SP-0000</span></div>
             <div class="fields">
               <div class="f f--full"><label for="q-garment">Garment</label><select id="q-garment" class="q-garment">{opts(GARMENTS, g)}</select></div>
-              <div class="f"><label for="q-qty">Pieces</label><select id="q-qty" class="q-qty">{opts(BANDS, qty)}</select></div>
+              <div class="f"><label for="q-qty">Pieces</label><select id="q-qty" class="q-qty">{opts(bands, qty)}</select></div>
               <div class="f"><label for="q-method">Decoration</label><select id="q-method" class="q-method">{opts(METHODS, m)}</select></div>
             </div>
             <p class="note" aria-live="polite"></p>
@@ -126,7 +146,7 @@ def fold(pg):
           <p class="eyebrow">{pg['eyebrow']}</p>
           <h1>{pg['h1']}</h1>
           <p class="lede">{pg['lede']}</p>
-          {ticket(*pg['ticket'])}{side}
+          {ticket(*pg['ticket'], vol=is_vol(pg))}{side}
         </div>
         {collage(pg['hero'])}
       </div>
@@ -141,15 +161,19 @@ def head(lbl, h2, link=None):
     l = f'<a class="more" href="{link[1]}">{link[0]} &rarr;</a>' if link else ''
     return f'<p class="eyebrow">{lbl}</p><div class="sec__head"><h2>{h2}</h2>{l}</div>'
 
-def pcard(k, badge=None):
-    p = P[k]
+def pcard(k, badge=None, vol=False):
+    p = dict(P[k])
+    if vol:
+        g, m, price = VOL[k]
+        p['href'] = f'/quote?garment={g.replace("/", "%2F")}&amp;qty=b50&amp;method={m.replace(" ", "+")}'
+        p['price'] = price
     b = f'<div class="pcard__badge">{badge}</div>' if badge else ''
     return (f'<a class="pcard" href="{p["href"]}"><div class="pcard__img">{b}<img src="{p["img"]}" alt="{p["brand"]} {p["name"]}" loading="lazy" width="400" height="400"></div>'
             f'<div class="pcard__body"><div class="pcard__brand">{p["brand"]}</div><div class="pcard__name">{p["name"]}</div><div class="pcard__price">{p["price"]}</div></div></a>')
 
 def products(pg):
     s = pg['products']
-    cards = ''.join(pcard(k, s.get('badges', {}).get(k)) for k in s['keys'])
+    cards = ''.join(pcard(k, s.get('badges', {}).get(k), is_vol(pg)) for k in s['keys'])
     n = len(s['keys']); cls = 'grid grid--3' if n in (3, 6) else 'grid grid--4'
     return (f'  <section class="sec sec--cream"><div class="wrap">{head("From the catalogue", s["h2"], (s.get("link","Browse the catalogue"), s.get("href","/catalog")))}'
             f'<div class="{cls}">{cards}</div><p class="sec__note">{s.get("note","Prices include your logo in one spot, from our pricing engine, " + PRICED + ". Your quote is priced live.")}</p></div></section>\n')
@@ -189,7 +213,8 @@ TIERS_FR = {'tee': 'T-shirt Gildan 64000 · imprimé', 'hoodie': 'Hoodie Gildan 
 
 def pricing(pg):
     s = pg['pricing']
-    data = [dict(title=TIERS[k][0], title_fr=TIERS_FR[k], rows=TIERS[k][1]) for k in s['tabs']]
+    lo = 24 if is_vol(pg) else 0
+    data = [dict(title=TIERS[k][0], title_fr=TIERS_FR[k], rows=[r for r in TIERS[k][1] if int(r[0].split()[0].rstrip('+')) >= lo]) for k in s['tabs']]
     first = data[0]
     rows = ''.join(f'<div class="prow{" prow--hl" if i == len(first["rows"]) - 1 else ""}"><span class="m">{a}</span><strong>{b}</strong></div>' for i, (a, b) in enumerate(first['rows']))
     tabs = ''.join(f'<button type="button" aria-pressed="{"true" if i == 0 else "false"}">{TIERS[k][2]}</button>' for i, k in enumerate(s['tabs']))
@@ -215,6 +240,8 @@ def steps():
     return f'  <section class="sec sec--cream"><div class="wrap"><p class="eyebrow" style="text-align:center">How it works</p><h2 style="text-align:center">From first message to delivery</h2><div class="steps">{c}</div></div></section>\n'
 
 def faq(pg):
+    if is_vol(pg):
+        pg['faq'] = [FAQ_VOL_MIN if x is FAQ_COMMON['min'] else x for x in pg['faq']]
     c = ''.join(f'<details><summary>{qq}</summary><p>{a}</p></details>' for qq, a in pg['faq'])
     return f'  <section class="sec"><div class="wrap"><div class="faq">{head("Questions", pg.get("faq_h2", "What people ask us"))}{c}</div></div></section>\n'
 
@@ -225,7 +252,7 @@ def related(pg):
 
 def gate():
     return '''  <section class="sec sec--cream" id="price-sheet"><div class="wrap split">
-    <div><p class="eyebrow">2026 price sheet</p><h2>Every price on one page, for your files</h2><p class="body">The blanks businesses order most, priced per piece from 6 to 200+, with rush, add-ons and terms. We'll email it and download it right away.</p></div>
+    <div><p class="eyebrow">2026 price sheet</p><h2>Every price on one page, for your files</h2><p class="body">The blanks businesses order most, priced per piece from 24 to 200+, with rush, add-ons and terms. We'll email it and download it right away.</p></div>
     <div><form class="gate" id="pricingPdfForm"><label class="eyebrow" for="pricingPdfEmail" style="margin:0">Work email</label><input type="email" id="pricingPdfEmail" required placeholder="you@company.com" autocomplete="email"><button type="submit" class="btn-dark" style="justify-content:center">Email me the PDF</button><small>No spam. We don't share or sell your address.</small></form><p class="gate-ok" id="pricingPdfSuccess">Sent. Check your inbox in a minute.</p></div>
   </div></section>
 '''
@@ -307,7 +334,7 @@ def page(pg):
 </html>
 '''
 
-from business_pages_content import PAGES  # noqa: E402
+from business_pages_content import PAGES, FAQ_COMMON, FAQ_VOL_MIN  # noqa: E402
 
 
 if __name__ == '__main__':
