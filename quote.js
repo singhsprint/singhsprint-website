@@ -6138,7 +6138,7 @@ try {
                '<button type="button" class="ci-method-chip' + (active?' is-active':'') + (off ? ' is-blocked' : '') + '"' +
                ' onclick="onCartItemChange(' + idx + ', {decoration_type: \'' + o.value + '\', print_v: 2}); spShowTurnaround(\'' + o.value + '\')"' +
                (off ? ' disabled aria-disabled="true"' + (o.value === 'dtg' && !embroideryOnly ? ' title="Needs a cotton garment"' : '') : '') +
-               '>' + o.label + badge + '</button>' +
+               '><span class="ci-method-chip__label">' + o.label + '</span>' + badge + '</button>' +
                (embroideryOnly ? '' : spInfoTipHtml(o.info, o.label)) +
                '</span>';
       }).join('');

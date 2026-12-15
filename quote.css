@@ -1700,7 +1700,8 @@ body.sp-sent .sp-tote{display:none}
 .ci-method-wrap>.ci-method-chip{padding-right:32px}
 .ci-method-wrap>.sp-info{top:50%;right:8px;transform:translateY(-50%)}
 .ci-method-chip.is-blocked{opacity:.45;cursor:not-allowed}
-.ci-method-badge{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:50px;background:#e8ff3c;color:#1a1a1a;font-size:.64rem;font-weight:700}
+.ci-method-wrap>.ci-method-chip{display:inline-flex;align-items:center;gap:6px}
+.ci-method-badge{display:inline-flex;align-items:center;height:18px;padding:0 7px;border-radius:50px;background:#e8ff3c;color:#1a1a1a;font-size:.64rem;font-weight:700;line-height:1;white-space:nowrap}
 .ci-method-chip.is-active .ci-method-badge{background:#e8ff3c;color:#1a1a1a}
 .ci-method-badge--save{background:#dff5e3;color:#13612a}
 .ci-method__foot{margin-top:6px;font-size:.74rem;color:#777}

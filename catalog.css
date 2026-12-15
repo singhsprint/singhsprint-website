@@ -782,7 +782,13 @@ button.dm-multi-row__name:hover span:nth-child(2){text-decoration:underline;text
 .sp-info:focus-visible .sp-info__tip,.sp-info.is-open .sp-info__tip{opacity:1;visibility:visible;transform:none}
 .dmcz__method-wrap{position:relative;display:flex}
 .dmcz__method-wrap>.dmcz__method{flex:1;padding-right:30px}
-.dmcz__method-badge{display:inline-block;margin:2px 0;padding:2px 7px;border-radius:50px;background:#e8ff3c;color:#1a1a1a;font-size:.66rem;font-weight:700;letter-spacing:.02em}
+/* The pill sits on the box's top border, so every box keeps the same
+   name / description lines whether it has a pill or not. */
+.dmcz__methods{padding-top:8px;row-gap:16px}
+.dmcz__method-wrap>.dmcz__method{position:relative}
+.dmcz__method-head{display:block}
+.dmcz__method-head .dmcz__method-badge{position:absolute;top:-9px;left:10px;box-shadow:0 0 0 2px #fff}
+.dmcz__method-badge{display:inline-flex;align-items:center;height:18px;padding:0 7px;border-radius:50px;background:#e8ff3c;color:#1a1a1a;font-size:.64rem;font-weight:700;line-height:1;letter-spacing:.02em;white-space:nowrap}
 .dmcz__method-badge--save{background:#dff5e3;color:#13612a}
 .dmcz__side-note{margin:0 0 10px;padding:8px 10px;border-radius:10px;background:#f4f2eb;font-size:.8rem;color:#444;line-height:1.4}
 .dmcz__side-max{display:block;font-size:.74rem;color:#777;margin-top:2px}

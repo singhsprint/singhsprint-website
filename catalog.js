@@ -1213,7 +1213,7 @@
              '<button type="button" class="dmcz__method' + (blocked ? ' is-blocked' : '') + '"' +
              ' data-method="' + m.id + '" aria-pressed="' + (on && !blocked) + '"' +
              (blocked ? ' disabled aria-disabled="true"' : '') + '>' +
-             '<span class="dmcz__method-name">' + name + '</span>' + badge +
+             '<span class="dmcz__method-head"><span class="dmcz__method-name">' + name + '</span>' + badge + '</span>' +
              '<span class="dmcz__method-desc">' + desc + '</span>' +
              '</button>' +
              (info ? spInfoTipHtml(info, name) : '') +
