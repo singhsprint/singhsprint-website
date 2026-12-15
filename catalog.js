@@ -5626,13 +5626,29 @@
     } else if (typeof single === 'number' && single > 0 && single !== p.price_from) {
       // This rung is the cheapest colourway's price, so it keeps "from".
       sub = `${tagQty} <span data-i18n="cat.card.justone-from">from</span> <b>$${single.toFixed(2)}</b>`;
-    } else if (typeof p.film_price_from === 'number' && p.film_price_from > 0 && p.film_price_from < p.price_from) {
-      // Fabric Print is the card price; Film Print is the cheaper option.
-      sub = `<span data-i18n="cat.card.filmfrom">Film Print</span> $${p.film_price_from.toFixed(2)}`;
     } else {
       sub = `<span data-i18n="cat.card.oneside">1-side print</span>`;
     }
-    return `${main}<span class="price-sub">${sub}</span>`;
+    // Fabric Print is the card price on a cotton blank; Film Print, the
+    // cheaper option, gets its own line at the SAME quantity as the headline
+    // (the minimum's rung when the card is tagged short).
+    let film = null;
+    const filmLadder = p.film_prices_by_qty || null;
+    if (short && filmLadder) {
+      film = filmLadder[tagQty] != null ? filmLadder[tagQty] : filmLadder[String(tagQty)];
+      if (!(typeof film === 'number' && film > 0)) {
+        const rungs = Object.keys(filmLadder).map(Number)
+          .filter((k) => Number.isFinite(k) && k >= tagQty && filmLadder[k] > 0)
+          .sort((a, b) => a - b);
+        film = rungs.length ? filmLadder[rungs[0]] : null;
+      }
+    } else if (!short) {
+      film = p.film_price_from;
+    }
+    const filmLine = (typeof film === 'number' && film > 0 && film < headline)
+      ? `<span class="price-sub price-sub--film"><span data-i18n="cat.card.filmfrom">Film Print</span> $${film.toFixed(2)}</span>`
+      : '';
+    return `${main}<span class="price-sub">${sub}</span>${filmLine}`;
   }
 
   /**

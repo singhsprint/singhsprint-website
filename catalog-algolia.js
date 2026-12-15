@@ -45,6 +45,21 @@
   // for example) doesn't refetch identical queries within a single visit.
   var cache = new Map();
 
+  // The price in a { tier: price } ladder at this quantity: the exact tier,
+  // else the largest tier <= qty, else the smallest. null when none.
+  function ladderAt(ladder, qty) {
+    if (!ladder || !qty) return null;
+    var t = ladder[qty] || ladder[String(qty)];
+    if (typeof t === 'number' && t > 0) return t;
+    var tiers = Object.keys(ladder).map(Number)
+      .filter(function (k) { return Number.isFinite(k) && ladder[k] > 0; })
+      .sort(function (a, b) { return a - b; });
+    var chosen = null;
+    for (var i = 0; i < tiers.length; i++) if (tiers[i] <= qty) chosen = tiers[i];
+    if (chosen == null && tiers.length) chosen = tiers[0];
+    return chosen != null ? ladder[chosen] : null;
+  }
+
   function hitToProduct(h, qty) {
     // If a qty is in play (catalog slider != 50), prefer prices_by_qty[qty]
     // over the default price_from. Each record carries per-tier prices
@@ -107,6 +122,10 @@
       pick_note:        h.pick_note || null,
       price_from:       p,
       prices_by_qty:    h.prices_by_qty || null,
+      // Film Print at the same quantity (cotton blanks only, where the card
+      // price is Fabric Print). The card shows it as its own line.
+      film_price_from:  ladderAt(h.film_prices_by_qty, qty || 50),
+      film_prices_by_qty: h.film_prices_by_qty || null,
       colors:           Array.isArray(h.colors) ? h.colors : [],
       // Derived facet fields — surfaced so the UI can show active-filter
       // chip labels ("Cotton", "Heather Aqua → grey", "L in stock"...) on
