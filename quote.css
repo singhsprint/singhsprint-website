@@ -1753,3 +1753,12 @@ body.sp-sent .sp-tote{display:none}
 .sp-info::before{content:"";position:absolute;inset:-11px}
 #cartList .ci-method-wrap>.ci-method-chip{padding-right:40px}
 .ci-method-wrap>.sp-info{right:11px}
+/* Line editor footer on small phones (2026-12-15): the Save · $total button
+   kept its full width and ran out of the card. Let it take what is left
+   beside the quantity, tighten it, and wrap only as a last resort. */
+@media (max-width:420px){
+  #cartList .lc-foot{gap:10px}
+  #cartList .lc-foot__right{flex:1 1 auto;min-width:0}
+  #cartList .lc-btn--done{flex:1 1 auto;min-width:0;padding:13px 14px;font-size:.95rem;white-space:normal;line-height:1.15;text-align:center}
+  #cartList .lc-foot label input{width:64px !important}
+}
