@@ -727,6 +727,8 @@ try {
       var _svc = String(state.service || '').toLowerCase();
       document.getElementById('sumMethod').textContent = _svc === 'dtg' ? 'Fabric Print' : _svc === 'dtf' ? 'Film Print' : state.service;
       renderBulkPricingTable();
+      // Print shows Front / Back boxes; embroidery shows the sized spots.
+      try { renderGlobalPlacementGroups(state.garment || 'tshirt'); } catch (e) {}
       // Refresh BYO decoration-only price (the method drives the per-piece cost)
       refreshByoPrice();
       // Decoration method changed → matrix's per-method overrides shift.
@@ -1447,12 +1449,17 @@ try {
     // of the new garment is auto-selected so the form is never in a
     // "no placement" state.
     // ===================================================================
-    function _buildPresetCardHtml(presetId, isSelected) {
+    function _buildPresetCardHtml(presetId, isSelected, sideName) {
       var p = placementPresets[presetId];
       if (!p) return '';
       var svg = _presetSvg(p.sil, p.rect);
       var label = p.label || presetId;
       var desc  = p.desc || '';
+      // A collapsed print side (2026-12-15): Front / Back, any size.
+      if (sideName) {
+        label = sideName === 'back' ? spLcT('cat.detail.side.back', 'Back') : spLcT('cat.detail.side.front', 'Front');
+        desc = spLcT('cat.detail.anysize', 'Any size, up to 12.5 \u00d7 18"');
+      }
       return '<div class="preset-card' + (isSelected ? ' selected' : '') +
              '" data-preset="' + presetId + '" onclick="togglePlacementPreset(this)">' +
              '  <span class="preset-check">&#10003;</span>' +
@@ -1466,6 +1473,22 @@ try {
       var host = document.getElementById('placementGroupsHost');
       if (!host) return;
       var groups = placementGroupsFor(garmentType);
+      // Print (Fabric or Film): Front and Back are one box each, any size,
+      // one price (2026-12-15). Embroidery keeps the sized spots.
+      var _svc = String((typeof state !== 'undefined' && state.service) || '').toLowerCase();
+      var _collapse = _svc !== 'embroidery' && !(typeof EMBROIDERY_ONLY_GARMENTS !== 'undefined' && EMBROIDERY_ONLY_GARMENTS[garmentType]);
+      if (_collapse) {
+        var _shown = spShownGroups(groups, true);
+        // Move a picked Left Chest / Top Back ... onto its side's box.
+        _shown.forEach(function (g) {
+          if (!g.side) return;
+          Object.keys(g.sides).forEach(function (box) {
+            var loc = placementPresets[box] && placementPresets[box].loc;
+            if (loc && presetByLocation[loc] && g.sides[box].indexOf(presetByLocation[loc]) >= 0) presetByLocation[loc] = box;
+          });
+        });
+        groups = _shown;
+      }
 
       // Build the new set of valid preset IDs for this garment so we can
       // prune any stale selections from previous garments. Without this
@@ -1495,11 +1518,11 @@ try {
       var html = '';
       groups.forEach(function(g) {
         html += '<div class="placement-group">';
-        html += '  <div class="placement-group-label">' + escapeAttr(g.label) + '</div>';
+        if (g.label) html += '  <div class="placement-group-label">' + escapeAttr(g.label) + '</div>';
         html += '  <div class="placement-preset-grid">';
         (g.ids || []).forEach(function(id) {
           var isSel = (presetByLocation[placementPresets[id] && placementPresets[id].loc] === id);
-          html += _buildPresetCardHtml(id, isSel);
+          html += _buildPresetCardHtml(id, isSel, g.side ? g.names[id] : '');
         });
         html += '  </div>';
         html += '</div>';
@@ -1513,7 +1536,8 @@ try {
       var summaryEl = document.getElementById('placementSummary');
       if (summaryEl) {
         var labels = activePresets.map(function(id) {
-          return (placementPresets[id] && placementPresets[id].label) || id;
+          var side = _collapse ? spSideName(placementGroupsFor(garmentType), id) : '';
+          return side || (placementPresets[id] && placementPresets[id].label) || id;
         });
         summaryEl.textContent = labels.length
           ? labels.join(', ') + (labels.length > 1 ? ' - ' + labels.length + ' prints, billed per location.' : ' selected.')
