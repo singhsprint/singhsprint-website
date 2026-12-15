@@ -754,7 +754,7 @@
              mockup card, etc.) gets explicitly hidden so we don't
              leak marketing copy into the form flow. */
       .mockup-panel{display:contents !important}
-      .mockup-panel > :not(#livePriceStrip):not(#shippingEstimateCard):not(#spInlinePreview){
+      .mockup-panel > :not(#livePriceStrip):not(#shippingEstimateCard){
         display:none !important;
       }
 
@@ -1342,7 +1342,6 @@
     .lc-art__body{margin-top:10px}
     .lc-art__body[hidden]{display:none}
     .lc-czbtn{margin-top:12px;background:#e8ff3c;color:#1a1a1a;border:0;border-radius:50px;padding:11px 18px;font-family:inherit;font-weight:700;font-size:.86rem;cursor:pointer}
-    .lc-czbtn.is-ready{background:#143a14;color:#9dff9d}
     .lc-specs__list{margin:0;padding-left:18px;font-size:.88rem;color:#333;line-height:1.55}
     .lc-specs__list li{margin-bottom:4px}
     .lc-specs__list li[hidden]{display:none}

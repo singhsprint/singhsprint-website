@@ -4634,7 +4634,9 @@
         '@media (max-width:560px){' +
           '.sp-cz-overlay{padding:0;align-items:stretch}' +
           '.sp-cz{max-width:none;max-height:100vh;height:100vh;border-radius:0;display:flex;flex-direction:column}' +
-          '.sp-cz-stage{aspect-ratio:auto;height:min(56vh,60vw);flex:0 0 auto}' +
+          // Square, like the picture the server draws on. A wide stage with a
+          // letterboxed garment put the logo further right and larger than it prints.
+          '.sp-cz-stage{aspect-ratio:1/1;width:min(calc(100% - 40px),56vh);height:auto;margin-left:auto;margin-right:auto;flex:0 0 auto}' +
           '.sp-cz-foot{flex-wrap:wrap}' +
           '.sp-cz-status{flex:1 0 100%;order:1;margin-bottom:4px}' +
           '.sp-cz-btn{flex:1;order:2;padding:13px 16px;font-size:.92rem}' +
@@ -4813,7 +4815,7 @@
             '<p class="sp-cz-bgh"></p>' +
           '</div>' +
           '<div class="sp-cz-foot">' +
-            '<span class="sp-cz-status">Drag your art, set the size, then preview.</span>' +
+            '<span class="sp-cz-status">Drag your logo into place and set the size.</span>' +
             '<button type="button" class="sp-cz-btn sp-cz-btn--primary sp-cz-done">Use this mockup</button>' +
           '</div>' +
         '</div>';
@@ -4930,7 +4932,7 @@
           slider.disabled = false;
           slider.value = boxes[p].w;
           positionArt();
-          statusEl.textContent = 'Drag your art, set the size, then preview.';
+          statusEl.textContent = 'Drag your logo into place and set the size.';
         } else {
           // No design uploaded for this placement — show the blank garment only.
           artImg.src = '';
@@ -5118,35 +5120,6 @@
       }
     }
 
-    // Render baked mockups inline on the page (in the right panel) so the
-    // customer sees their design on the garment without re-opening the modal.
-    // Which cart row the "Your mockup" card is showing (-1: none / the
-    // single-product flow), so a colour change can redraw it.
-    var _spInlineIdx = -1;
-    function spShowInlineMockups(mockups, onEdit) {
-      var host = document.getElementById('spInlinePreview');
-      if (!host) return;
-      if (!mockups || !mockups.length) { host.style.display = 'none'; host.innerHTML = ''; return; }
-      function lbl(p) { return (placementPresets[p] && placementPresets[p].label) || p; }
-      var imgs = mockups.map(function(m) {
-        return '<figure style="margin:0;flex:1;min-width:120px;max-width:200px">' +
-          '<img src="' + m.url + '" alt="' + lbl(m.placement) + ' mockup" class="sp-zoomable" onclick="spZoom(this.src)" style="width:100%;border-radius:10px;border:1px solid #eee;background:#fff;display:block"/>' +
-          '<figcaption style="font-size:.7rem;color:#888;text-align:center;margin-top:5px;font-weight:600">' + lbl(m.placement) + '</figcaption>' +
-        '</figure>';
-      }).join('');
-      host.innerHTML =
-        '<div style="background:#fff;border:1px solid #e8e8e8;border-radius:16px;padding:16px 16px 14px;box-shadow:0 2px 12px rgba(0,0,0,.05)">' +
-          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px">' +
-            '<div style="display:flex;align-items:center;gap:7px;font-weight:700;font-size:.85rem;color:#1a1a1a"><span style="width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.18)"></span>Your mockup</div>' +
-            '<button type="button" id="spInlineEdit" style="background:transparent;border:1px solid #d8d8d8;border-radius:50px;padding:6px 13px;font-size:.76rem;font-weight:700;cursor:pointer;color:#1a1a1a">Edit</button>' +
-          '</div>' +
-          '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">' + imgs + '</div>' +
-        '</div>';
-      host.style.display = 'block';
-      var eb = document.getElementById('spInlineEdit');
-      if (eb) eb.onclick = (typeof onEdit === 'function') ? onEdit : function() {};
-    }
-
     // ---- Single-product wiring -------------------------------------------
     function spSingleColor() {
       var cidEl = document.getElementById('catalogColorId');
@@ -5191,7 +5164,6 @@
           window.__spSingleBgKey     = res.bgKey;
           window.__spSingleDesign    = res.design || null;
           spMarkCustomized(res.mockups);
-          spShowInlineMockups(res.mockups, spLaunchSingleCustomizer);
         }
       });
     }
@@ -5290,10 +5262,8 @@
               });
               var n = (res.mockups && res.mockups.length) || 0;
               var b = document.getElementById('spCartCzBtn-' + idx);
-              if (b) {
-                b.textContent = n ? '✓ Mockup ready · edit' : 'Customize';
-                if (n) { b.style.background = '#143a14'; b.style.color = '#9dff9d'; }
-              }
+              // The mockup is on the card now: the button goes with it.
+              if (b && n && b.parentNode) b.parentNode.removeChild(b);
               // Swap the cart row thumbnail to the baked front mockup so the
               // customer sees their design right on the item, inline.
               if (n) {
@@ -5302,8 +5272,6 @@
                 if (thumb && front) { thumb.src = front.url; thumb.style.objectFit = 'contain'; thumb.style.background = '#fff'; }
               }
               // Show the inline preview panel + reflect on the primary button.
-              _spInlineIdx = idx;
-              spShowInlineMockups(res.mockups, function() { spLaunchCartCustomizer(idx); });
               spMarkCustomized(res.mockups);
             }
           });
@@ -5993,6 +5961,7 @@
       var it = (SinghsCart.read().items || [])[idx]; if (!it) return;
       var pd = Object.assign({}, it.placement_designs || {});
       delete pd[p];
+      spDropSpotMockup(idx, p, true);
       var patch = { placement_designs: pd };
       var remaining = Object.keys(pd);
       if (!remaining.length) { patch.design_path = ''; patch.design_url = ''; }
@@ -6356,7 +6325,13 @@
       var filled = Object.keys(sizes).filter(function(k){ return Number(sizes[k]) > 0; });
       var qty = Number(it.qty) || 0;
       if (!qty) return;
-      if (filled.length === 0) { sizes.M = qty; SinghsCart.update(idx, { sizes: sizes }); return; }
+      if (filled.length === 0) {
+        // A size this blank really comes in. It used to be M whatever the
+        // product, which ordered a one-size tote in "M".
+        var _rl = spRowSizes(it).list || [];
+        var _pick = _rl.length === 1 ? _rl[0] : (_rl.indexOf('M') >= 0 ? 'M' : (_rl[Math.floor(_rl.length / 2)] || 'M'));
+        sizes[_pick] = qty; SinghsCart.update(idx, { sizes: sizes }); return;
+      }
       var total = filled.reduce(function(s,k){ return s + Number(sizes[k] || 0); }, 0);
       var delta = qty - total;
       if (delta === 0) return;
@@ -6418,46 +6393,114 @@
       // garment without overlap.
     };
 
+    // What a change of spots does to the artwork and the mockups (2026-12-14).
+    // Swapping one spot for another in the same group (Left Chest -> Full
+    // Front) used to leave the logo, its box and its mockup keyed to the spot
+    // that was just removed: the line asked for a new upload while the stage
+    // kept the old mockup, and no colour change could redraw it. The logo now
+    // moves with the swap, mockups of spots that are gone are dropped, and the
+    // line is redrawn for what is selected.
+    function spPlacementArtPatch(idx, it, next, movedFrom, movedTo) {
+      var patch = { placements: next };
+      var pd = {}, boxes = {}, keys = {};
+      Object.keys(it.placement_designs || {}).forEach(function (k) { pd[k] = it.placement_designs[k]; });
+      Object.keys(it.design_boxes || {}).forEach(function (k) { boxes[k] = it.design_boxes[k]; });
+      Object.keys(it.design_bg_keys || {}).forEach(function (k) { keys[k] = it.design_bg_keys[k]; });
+      var first = (Array.isArray(it.placements) && it.placements[0]) || null;
+      if (movedFrom && movedTo) {
+        var fk = idx + '_' + movedFrom, tk = idx + '_' + movedTo;
+        if (cartItemFiles[fk] instanceof File && !(cartItemFiles[tk] instanceof File)) { cartItemFiles[tk] = cartItemFiles[fk]; delete cartItemFiles[fk]; }
+        var d = pd[movedFrom] || ((movedFrom === first && it.design_path) ? { path: it.design_path, signed_url: it.design_url || null } : null);
+        if (d && !pd[movedTo]) pd[movedTo] = d;
+        if (keys[movedFrom] && !keys[movedTo]) keys[movedTo] = keys[movedFrom];
+        // A box is a size and a position for ONE spot: the new spot starts from its own.
+        if ((d || boxes[movedFrom]) && !boxes[movedTo]) { try { boxes[movedTo] = spDefaultBox(movedTo); } catch (e) {} }
+      }
+      // A spot that is no longer selected keeps nothing on the line. The inside
+      // neck tag is an add-on kept outside it.placements, so it is left alone.
+      [pd, boxes, keys].forEach(function (m) {
+        Object.keys(m).forEach(function (k) { if (k !== 'neck-tag' && next.indexOf(k) < 0) delete m[k]; });
+      });
+      if (it.placement_designs || Object.keys(pd).length) patch.placement_designs = pd;
+      if (it.design_boxes || Object.keys(boxes).length) patch.design_boxes = boxes;
+      if (it.design_bg_keys || Object.keys(keys).length) patch.design_bg_keys = keys;
+      if (Array.isArray(it.mockups) && it.mockups.length) {
+        patch.mockups = it.mockups.filter(function (m) { return m && (m.placement === 'neck-tag' || next.indexOf(m.placement) >= 0); });
+      }
+      return patch;
+    }
     function cartAddPlacement(idx, presetId) {
       var c = SinghsCart.read();
       var it = c.items[idx]; if (!it) return;
-      it.placements = Array.isArray(it.placements) ? it.placements.slice() : [];
-      var i = it.placements.indexOf(presetId);
+      var before = Array.isArray(it.placements) ? it.placements.slice() : [];
+      var next = before.slice();
+      var movedFrom = null;
+      var i = next.indexOf(presetId);
       if (i >= 0) {
         // Toggle off
-        it.placements.splice(i, 1);
+        next.splice(i, 1);
       } else {
         // Toggle on — but first kick out any sibling in the same
         // exclusive group. This is what makes picking "Full Front"
         // automatically deselect "Center Chest" / "Left Chest" / etc.
         var group = PLACEMENT_EXCLUSIVE_GROUPS[presetId];
         if (group) {
-          it.placements = it.placements.filter(function (p) {
+          var out = next.filter(function (p) { return PLACEMENT_EXCLUSIVE_GROUPS[p] === group; });
+          if (out.length === 1) movedFrom = out[0];
+          next = next.filter(function (p) {
             return PLACEMENT_EXCLUSIVE_GROUPS[p] !== group;
           });
         }
-        it.placements.push(presetId);
+        next.push(presetId);
       }
-      if (it.placements.length === 0) it.placements = ['center-chest']; // never zero
-      it.sides = it.placements.length;
-      SinghsCart.update(idx, { placements: it.placements });
-      if (window.spTrack) window.spTrack('cart_item_placement_change', { idx: idx, placements: it.placements });
+      // The last spot stays ticked. It used to fall back to Center Chest, which
+      // put a chest print on a tote or a cap.
+      if (next.length === 0) return;
+      var hadMockup = spCartHasMockup(it);
+      var patch = spPlacementArtPatch(idx, it, next, movedFrom, movedFrom ? presetId : null);
+      patch.sides = next.length;
+      SinghsCart.update(idx, patch);
+      // The moved logo has no mockup on its new spot yet: draw it.
+      if (hadMockup && movedFrom && it.color_id) { try { spRecolorMockups(idx, it.color_id); } catch (e) {} }
+      if (window.spTrack) window.spTrack('cart_item_placement_change', { idx: idx, placements: next });
     }
     function cartRemovePlacement(idx, presetId) {
       var c = SinghsCart.read();
       var it = c.items[idx]; if (!it) return;
       var next = (it.placements || []).filter(function(p){ return p !== presetId; });
       if (next.length === 0) return;                   // refuse to leave zero
-      SinghsCart.update(idx, { placements: next });
+      SinghsCart.update(idx, spPlacementArtPatch(idx, it, next, null, null));
+    }
+    // A spot's logo was removed or replaced: its mockup shows artwork that is
+    // no longer on the line (2026-12-14). Take the picture down; `forget`
+    // also drops the spot's box and key-out mode (the logo is gone, not swapped).
+    var _spRedrawSpot = {};
+    function spDropSpotMockup(idx, p, forget) {
+      var it = (SinghsCart.read().items || [])[idx]; if (!it) return;
+      var patch = {}, any = false;
+      if (Array.isArray(it.mockups) && it.mockups.some(function (m) { return m && m.placement === p; })) {
+        patch.mockups = it.mockups.filter(function (m) { return m && m.placement !== p; }); any = true;
+      }
+      if (forget) {
+        ['design_boxes', 'design_bg_keys'].forEach(function (f) {
+          if (it[f] && it[f][p] != null) { var m = Object.assign({}, it[f]); delete m[p]; patch[f] = m; any = true; }
+        });
+      }
+      if (any) SinghsCart.updateSilent(idx, patch);
     }
     function cartAttachItemFile(idx, presetId, file) {
       if (!file) return;
+      var _was = (SinghsCart.read().items || [])[idx];
+      if (_was && Array.isArray(_was.mockups) && _was.mockups.some(function (m) { return m && m.placement === presetId; })) _spRedrawSpot[idx + '_' + presetId] = true;
+      spDropSpotMockup(idx, presetId, false);
       cartItemFiles[idx + '_' + presetId] = file;
       renderCartList();
       if (typeof spLogoPersist === 'function') spLogoPersist(file);
     }
     function cartClearItemFile(idx, presetId) {
       delete cartItemFiles[idx + '_' + presetId];
+      delete _spRedrawSpot[idx + '_' + presetId];
+      spDropSpotMockup(idx, presetId, true);
       var inp = document.getElementById('design_' + idx + '_' + presetId);
       if (inp) inp.value = '';
       renderCartList();
@@ -7776,7 +7819,9 @@
         '        <div class="lc-sec lc-art">' +
         '          <div class="lc-sec__h"><span>' + escapeAttr(spLcT('quote.one.logo.sec', 'Logo')) + '</span></div>' +
         _same + parts.uploads +
-        (hasArt ? '<button type="button" id="spCartCzBtn-' + idx + '" class="lc-czbtn' + (spCartHasMockup(it) ? ' is-ready' : '') + '" onclick="spLaunchCartCustomizer(' + idx + ')">' + (spCartHasMockup(it) ? escapeAttr(spLcT('quote.lc.mockupready', '✓ Mockup ready · edit')) : escapeAttr(spLcT('quote.lc.preview', 'Preview my logo on it'))) + '</button>' : '') +
+        // No button once the mockup exists (owner, 2026-12-14): the "Customize"
+        // button on each logo row reopens the editor on that placement.
+        (hasArt && !spCartHasMockup(it) ? '<button type="button" id="spCartCzBtn-' + idx + '" class="lc-czbtn" onclick="spLaunchCartCustomizer(' + idx + ')">' + escapeAttr(spLcT('quote.lc.preview', 'Preview my logo on it')) + '</button>' : '') +
         '        </div>' +
         '        <div class="lc-sec lc-specs" id="ci-specs-' + idx + '">' + spLcSpecsHtml(_spRowProducts[it.product_id]) + '</div>' +
         '    </div>' +
@@ -8462,7 +8507,7 @@
       file._spUp = true;
       spOneUpload(file).then(function (r) {
         if (!r || !r.path) { file._spUp = false; return; }
-        var c = SinghsCart.read(), touched = false;
+        var c = SinghsCart.read(), touched = false, redraw = {};
         Object.keys(cartItemFiles).forEach(function (k) {
           if (cartItemFiles[k] !== file) return;
           var s = k.indexOf('_'), i = parseInt(k.slice(0, s), 10), p = k.slice(s + 1);
@@ -8471,13 +8516,18 @@
           var pd = it.placement_designs || {};
           pd[p] = { path: r.path, signed_url: r.signed_url || '', filename: file.name || 'logo', mime: r.mime || file.type || '' };
           it.placement_designs = pd;
-          if (!it.design_path) { it.design_path = r.path; it.design_url = r.signed_url || ''; }
+          // The line's main artwork is its first spot's: a replaced logo there
+          // used to leave design_path on the old file.
+          if (!it.design_path || (Array.isArray(it.placements) && it.placements[0] === p)) { it.design_path = r.path; it.design_url = r.signed_url || ''; }
           // The saved copy takes over, so Send does not upload it a second
           // time. The mockup editor reads a saved path as well as a file.
           delete cartItemFiles[k];
           touched = true;
+          if (_spRedrawSpot[k]) { delete _spRedrawSpot[k]; redraw[i] = it.color_id; }
         });
         if (touched) { SinghsCart.writeSilent(c); renderCartList(); }
+        // A replaced logo had a mockup: draw the new one where the old one was.
+        Object.keys(redraw).forEach(function (i) { if (redraw[i]) { try { spRecolorMockups(parseInt(i, 10), redraw[i]); } catch (e) {} } });
       }).catch(function () { file._spUp = false; });
     }
     // Open an item with its logo box in view.
@@ -9016,7 +9066,12 @@
       _spPayOpen = false;
       spOneRenderPay();
     }
+    var _spPayGoAt = 0;
     function spOnePayGo() {
+      // One checkout per press: a double click started two.
+      var now = Date.now();
+      if (now - _spPayGoAt < 4000) return;
+      _spPayGoAt = now;
       _spPayOpen = false;
       spOneRenderPay();
       handlePayment();   // its own checks (sizes, minimums, rush) still run
@@ -9393,11 +9448,23 @@
     // the persisted design path/url + the stored 0–1 box — no re-upload. On ANY
     // failure we leave the design data intact so the artwork never disappears;
     // we just keep the old thumbnail (or the new bare garment) until next edit.
-    function spRecolorMockups(idx, newColorId) {
+    var _spRecolorSeq = {};
+    function spRecolorMockups(idx, newColorId, _retry) {
       var it = (SinghsCart.read().items || [])[idx];
       if (!it || !newColorId) return;
+      // Latest pick wins: an answer for a colour picked earlier is dropped.
+      var seq = _retry ? _spRecolorSeq[idx] : (_spRecolorSeq[idx] = (_spRecolorSeq[idx] || 0) + 1);
+      // The old colour's mockup must not stay up beside the new colour's name
+      // (2026-12-14). The artwork stays attached; only the pictures go, and the
+      // card offers "Preview my logo on it" again.
+      function dropStale() {
+        var cur = (SinghsCart.read().items || [])[idx];
+        if (!cur || cur.color_id !== newColorId || !spCartHasMockup(cur)) return;
+        SinghsCart.updateSilent(idx, { mockups: [] });
+        if (typeof renderCartList === 'function') renderCartList();
+      }
       var hasArt = (it.placement_designs && Object.keys(it.placement_designs).length) || it.design_path;
-      if (!hasArt || !it.design_boxes) return;
+      if (!hasArt || !it.design_boxes) { dropStale(); return; }
       var placements = (Array.isArray(it.placements) && it.placements.length) ? it.placements.slice() : ['center-chest'];
       // The inside-neck tag is deliberately kept OUT of it.placements so the
       // engine never bills it as a print side — the neck_tag flag carries it.
@@ -9454,22 +9521,49 @@
         jobs.push(job);
       });
 
-      if (!jobs.length) { if (thumb) thumb.style.opacity = ''; return; }
+      // What these renders are OF. If the line's spots or artwork change while
+      // they are on their way, the answers describe a line that no longer
+      // exists: they are dropped and the line is drawn again as it stands.
+      function sigOf(x) {
+        var pl = (Array.isArray(x.placements) && x.placements.length) ? x.placements.slice() : ['center-chest'];
+        if (x.neck_tag && pl.indexOf('neck-tag') < 0) pl.push('neck-tag');
+        return pl.map(function (q) {
+          var d = (x.placement_designs && x.placement_designs[q] && x.placement_designs[q].path) || ((q === pl[0] && x.design_path) || '');
+          var bx = x.design_boxes && x.design_boxes[q];
+          return (d && bx) ? (q + '=' + d + '@' + [bx.x, bx.y, bx.w].join(',')) : '';
+        }).filter(Boolean).join('|');
+      }
+      var sig = sigOf(it);
+      function movedOn() {
+        var cur = (SinghsCart.read().items || [])[idx];
+        if (!cur || cur.color_id !== newColorId) return true;       // a colour pick owns the next draw
+        if (sigOf(cur) === sig) return false;
+        undim(); spRecolorMockups(idx, cur.color_id); return true;
+      }
+      if (!jobs.length) { if (thumb) thumb.style.opacity = ''; dropStale(); return; }
+      function undim() { var t2 = document.getElementById('ci-img-' + idx); if (t2) t2.style.opacity = ''; if (thumb) thumb.style.opacity = ''; }
 
       Promise.all(jobs).then(function(results) {
-        if (thumb) thumb.style.opacity = '';
+        if (_spRecolorSeq[idx] !== seq) return;   // a newer colour is on its way
+        if (movedOn()) return;
+        undim();
         var newMockups = results.filter(Boolean);
+        // Every spot or none: a half set would show one side in the old colour.
+        if (newMockups.length !== jobs.length) {
+          if (!_retry) { spRecolorMockups(idx, newColorId, true); return; }
+          dropStale(); return;
+        }
         // Only overwrite mockups when at least one placement re-composed
         // successfully — otherwise keep the design + old thumbnail intact.
         if (newMockups.length) {
           SinghsCart.updateSilent(idx, { mockups: newMockups });
-          // The "Your mockup" card kept the old colour (2026-12-13).
-          if (_spInlineIdx === idx) { try { spShowInlineMockups(newMockups, function () { spLaunchCartCustomizer(idx); }); } catch (e) {} }
           if (typeof renderCartList === 'function') renderCartList();
         }
       }).catch(function() {
-        if (thumb) thumb.style.opacity = '';
+        if (_spRecolorSeq[idx] !== seq) return;
+        undim();
         // Never clear the design on failure — leave everything attached.
+        dropStale();
       });
     }
 
@@ -9711,7 +9805,35 @@
         _np.placement_methods = null; _np.emb_offer = null;
         patch = _np;
       }
+      // Embroidery cannot stitch an oversized front or a full back (owner rule,
+      // EMB_DISALLOWED). The chips hid them, but a spot already picked under
+      // Print stayed on the line and was priced as a stitched left chest. It
+      // now becomes the largest spot we can stitch in the same place, and its
+      // logo moves with it.
+      var _redraw = null;
+      if (patch && patch.decoration_type === 'embroidery') {
+        var _it = (SinghsCart.read().items || [])[idx];
+        var _pl = (_it && Array.isArray(_it.placements)) ? _it.placements.slice() : [];
+        var _to = { 'oversized': 'full-front', 'back-full': 'back-across' };
+        if (_it && _pl.some(function (q) { return EMB_DISALLOWED[q]; })) {
+          var _cur = _it, _np = {};
+          _pl.forEach(function (q) {
+            if (!EMB_DISALLOWED[q]) return;
+            var t = _to[q], pls = (_cur.placements || []).slice(), at = pls.indexOf(q);
+            var next = (t && pls.indexOf(t) < 0) ? pls.map(function (x) { return x === q ? t : x; }) : pls.filter(function (x) { return x !== q; });
+            if (!next.length) next = ['full-front'];
+            var ap = spPlacementArtPatch(idx, _cur, next, q, (t && pls.indexOf(t) < 0) ? t : null);
+            _cur = Object.assign({}, _cur, ap);
+            Object.keys(ap).forEach(function (k) { _np[k] = ap[k]; });
+          });
+          _np.sides = (_np.placements || []).length;
+          Object.keys(patch).forEach(function (k) { _np[k] = patch[k]; });
+          patch = _np;
+          if (Array.isArray(_it.mockups) && _it.mockups.length && _it.color_id) _redraw = _it.color_id;
+        }
+      }
       SinghsCart.update(idx, patch);
+      if (_redraw) { try { spRecolorMockups(idx, _redraw); } catch (e) {} }
       // Cart qty / sides / placements changed → the shipping estimate is
       // now stale (different box weight, different order subtotal, so the
       // "Add $X more for FREE shipping" line and the rate cards have to
@@ -9726,9 +9848,11 @@
       if (_spLcCount !== null) _spLcCount = Math.max(0, _spLcCount - 1);
       spLcClosePanel();
       _spLcUnit = {}; _spLcNextTxt = {}; _spOfferKept = {};
-      if (_spInlineIdx === idx) { _spInlineIdx = -1; try { spShowInlineMockups([]); } catch (e) {} }
-      else if (_spInlineIdx > idx) _spInlineIdx--;
       SinghsCart.remove(idx);
+      // Last line gone: start again from the clean empty page. Staying put left
+      // the cart page half torn down (its heading, an empty order box and the
+      // promo card sitting inside the product picker).
+      if (!(SinghsCart.read().items || []).length) { try { window.location.replace(window.location.pathname); } catch (e) {} return; }
       spRecalcShippingIfStale();
     }
 
@@ -11390,6 +11514,11 @@
 
         // Block the native submit; we'll re-submit after upload + POST.
         e.preventDefault();
+        // One request per send. The overlay stops a second tap, but not Enter
+        // pressed twice in a field: that sent the same request two times.
+        if (form.dataset.spSending === '1') return;
+        form.dataset.spSending = '1';
+        setTimeout(function () { form.dataset.spSending = '0'; }, 60000);
         var fileCount = pendingFiles.length;
         spShowUploadOverlay(
           fileCount === 0 ? 'Sending your request…' :

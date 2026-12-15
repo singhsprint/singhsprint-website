@@ -1216,6 +1216,9 @@
     renderDmczMethods();
     renderDmczPlacements();
     renderDmczUploads();
+    // Embroidery can drop a spot (full back, oversized). The stage kept
+    // showing that spot's side and artwork until the next colour change.
+    try { renderDmczPreview(); } catch (e) {}
     refreshDmczPrice();
     dmczLoadDeltas();  // embroidery vs dtf can carry different placement deltas
   }
@@ -1417,6 +1420,17 @@
 
   // One preset per location: selecting a preset replaces any other selected
   // preset that shares the same .loc. Re-selecting the active one removes it.
+  // A spot with artwork always has a box, whether or not it has been on the
+  // stage yet: the cart and the quote page redraw from it.
+  function dmczSeedBox(pid) {
+    if (_dmczState.boxes[pid]) return;
+    var pr = DMCZ_placementPresets[pid] || {};
+    _dmczState.boxes[pid] = {
+      x: Math.round((typeof pr.cx === 'number' ? pr.cx : 0.5) * 100),
+      y: Math.round((typeof pr.cy === 'number' ? pr.cy : 0.4) * 100),
+      w: 26
+    };
+  }
   function dmczTogglePlacement(pid) {
     var pre = DMCZ_placementPresets[pid];
     if (!pre) return;
@@ -1435,18 +1449,34 @@
       delete _dmczState.boxes[pid];
       if (_dmczState.activePreview === pid) _dmczState.activePreview = null;
     } else {
-      // Drop any existing preset in the same location.
+      // Drop any existing preset in the same location. Its logo moves to the
+      // new spot (owner, 2026-12-14): Left Chest -> Full Front is the same
+      // logo somewhere else, not a reason to upload it again. The box does not
+      // move - it is a size and position for the old spot.
+      var _carry = null, _carryKey = null, _wasActive = false;
       _dmczState.placements = _dmczState.placements.filter(function(other){
         var op = DMCZ_placementPresets[other];
         if (op && op.loc === pre.loc) {
+          if (!_carry && _dmczState.uploads[other] && !_dmczSharedLock) {
+            _carry = _dmczState.uploads[other];
+            _carryKey = (_dmczState.bgKeys || {})[other];
+          }
           delete _dmczState.uploads[other];
           delete _dmczState.boxes[other];
-          if (_dmczState.activePreview === other) _dmczState.activePreview = null;
+          if (_dmczState.bgKeys) delete _dmczState.bgKeys[other];
+          try { dmczInvalidatePreview(other); } catch (_) {}
+          if (_dmczState.activePreview === other) { _dmczState.activePreview = null; _wasActive = true; }
           return false;
         }
         return true;
       });
       _dmczState.placements.push(pid);
+      if (_carry && !_dmczState.uploads[pid]) {
+        _dmczState.uploads[pid] = _carry;
+        if (_carryKey != null) { _dmczState.bgKeys = _dmczState.bgKeys || {}; _dmczState.bgKeys[pid] = _carryKey; }
+        if (_wasActive) _dmczState.activePreview = pid;
+        dmczSeedBox(pid);
+      }
     }
     renderDmczPlacements();
     renderDmczUploads();
@@ -1743,8 +1773,24 @@
       return;
     }
     setStatus(t('cat.detail.uploading') || 'Uploading…', false);
+    var _st0 = _dmczState;
     dmczPutArtwork(file)
       .then(function(d){
+        // The upload outlived its spot: the window moved to another product,
+        // or the spot was unticked while the file was on its way. Landing it
+        // anyway put artwork on a spot the customer no longer has selected
+        // (and it went to the cart that way).
+        if (_dmczState !== _st0) return;
+        if (_dmczState.placements.indexOf(pid) < 0) {
+          // Swapped for another spot in the same place while uploading: the
+          // file follows the swap. Otherwise it has nowhere to go.
+          var _loc = (DMCZ_placementPresets[pid] || {}).loc;
+          var _to = _dmczState.placements.filter(function (q) {
+            return (DMCZ_placementPresets[q] || {}).loc === _loc && !_dmczState.uploads[q];
+          })[0];
+          if (!_to || !_loc) return;
+          pid = _to;
+        }
         if (!d || !d.path) {
           setStatus(t('cat.detail.uploadfail') || 'Upload failed - you can try again.', true);
           return;
