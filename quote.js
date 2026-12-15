@@ -9805,7 +9805,35 @@
         _np.placement_methods = null; _np.emb_offer = null;
         patch = _np;
       }
+      // Embroidery cannot stitch an oversized front or a full back (owner rule,
+      // EMB_DISALLOWED). The chips hid them, but a spot already picked under
+      // Print stayed on the line and was priced as a stitched left chest. It
+      // now becomes the largest spot we can stitch in the same place, and its
+      // logo moves with it.
+      var _redraw = null;
+      if (patch && patch.decoration_type === 'embroidery') {
+        var _it = (SinghsCart.read().items || [])[idx];
+        var _pl = (_it && Array.isArray(_it.placements)) ? _it.placements.slice() : [];
+        var _to = { 'oversized': 'full-front', 'back-full': 'back-across' };
+        if (_it && _pl.some(function (q) { return EMB_DISALLOWED[q]; })) {
+          var _cur = _it, _np = {};
+          _pl.forEach(function (q) {
+            if (!EMB_DISALLOWED[q]) return;
+            var t = _to[q], pls = (_cur.placements || []).slice(), at = pls.indexOf(q);
+            var next = (t && pls.indexOf(t) < 0) ? pls.map(function (x) { return x === q ? t : x; }) : pls.filter(function (x) { return x !== q; });
+            if (!next.length) next = ['full-front'];
+            var ap = spPlacementArtPatch(idx, _cur, next, q, (t && pls.indexOf(t) < 0) ? t : null);
+            _cur = Object.assign({}, _cur, ap);
+            Object.keys(ap).forEach(function (k) { _np[k] = ap[k]; });
+          });
+          _np.sides = (_np.placements || []).length;
+          Object.keys(patch).forEach(function (k) { _np[k] = patch[k]; });
+          patch = _np;
+          if (Array.isArray(_it.mockups) && _it.mockups.length && _it.color_id) _redraw = _it.color_id;
+        }
+      }
       SinghsCart.update(idx, patch);
+      if (_redraw) { try { spRecolorMockups(idx, _redraw); } catch (e) {} }
       // Cart qty / sides / placements changed → the shipping estimate is
       // now stale (different box weight, different order subtotal, so the
       // "Add $X more for FREE shipping" line and the rate cards have to
