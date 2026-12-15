@@ -1731,3 +1731,10 @@ body.sp-sent .sp-tote{display:none}
   .spa-drop,.spa-soak,.spa-press,.spa-film,.spa-shine,.spa-sew,.spa-needle{animation:none}
   .spa-soak{opacity:1}.spa-film{transform:translateY(36px)}.spa-sew{stroke-dashoffset:0}
 }
+.sp-info--up .sp-info__tip{top:auto;bottom:calc(100% + 8px);transform:translateY(4px)}
+.sp-info--up .sp-info__tip::after{bottom:auto;top:100%;border-bottom-color:transparent;border-top-color:#1a1a1a}
+.sp-info--up:focus-visible .sp-info__tip,.sp-info--up.is-open .sp-info__tip{transform:none}
+@media (hover:hover){.sp-info--up:hover .sp-info__tip{transform:none}}
+.sp-info__tip{width:270px;padding:8px 10px 9px;font-size:.72rem;line-height:1.35}
+.sp-info__art{margin:0 0 6px;padding:4px 6px 3px}
+.sp-info__cap{font-size:.64rem}

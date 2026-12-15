@@ -74,24 +74,31 @@ function spMethodArt(kind) {
 
 function spFitInfoTip(el) {
   var tip = el.querySelector('.sp-info__tip'); if (!tip) return;
-  tip.style.right = ''; tip.style.left = ''; tip.style.width = '';
-  var lim = { left: 8, right: (window.innerWidth || document.documentElement.clientWidth) - 8 };
+  tip.style.right = ''; tip.style.left = ''; tip.style.width = ''; el.classList.remove('sp-info--up');
+  var lim = { left: 8, right: (window.innerWidth || document.documentElement.clientWidth) - 8, top: 8, bottom: (window.innerHeight || document.documentElement.clientHeight) - 8 };
   for (var a = el.parentElement; a && a !== document.body; a = a.parentElement) {
     var cs = getComputedStyle(a);
     if (/(hidden|auto|scroll|clip)/.test(cs.overflowX + cs.overflow)) {
       var r = a.getBoundingClientRect();
-      lim.left = Math.max(lim.left, r.left + 8); lim.right = Math.min(lim.right, r.right - 8);
+      lim.left = Math.max(lim.left, r.left + 8); lim.right = Math.min(lim.right, r.right - 8); lim.top = r.top + 8; lim.bottom = r.bottom - 8;
       break;
     }
   }
   var room = lim.right - lim.left;
-  if (room < 260) tip.style.width = Math.max(160, room) + 'px';
+  if (room < 270) tip.style.width = Math.max(160, room) + 'px';
   var t = tip.getBoundingClientRect();
   var shift = 0;
   if (t.left < lim.left) shift = lim.left - t.left;
   else if (t.right > lim.right) shift = lim.right - t.right;
   if (shift) tip.style.right = (-6 - shift) + 'px';
   tip.style.setProperty('--sp-tip-arrow', (12 + shift) + 'px');
+    // Not enough room below (a product window's footer, the bottom of the
+    // screen) and more above: open upward instead.
+    var ir = el.getBoundingClientRect(), th = t.height + 10;
+    lim.bottom = Math.min(lim.bottom, (window.innerHeight || document.documentElement.clientHeight) - 8);
+    var foot = document.querySelector('.detail-modal__foot, .detail-modal__footer, .detail-modal__actions');
+    if (foot && foot.offsetParent) { var fr = foot.getBoundingClientRect(); if (fr.top > ir.bottom) lim.bottom = Math.min(lim.bottom, fr.top - 6); }
+    if (ir.bottom + th > lim.bottom && ir.top - th > Math.max(lim.top, 8) - 40 && (ir.top - lim.top) > (lim.bottom - ir.bottom)) el.classList.add('sp-info--up');
 }
 function spWireInfoTips(root) {
   (root || document).querySelectorAll('.sp-info').forEach(function (el) {
