@@ -1371,6 +1371,9 @@ try {
       'back-full':    { loc: 'back',         size: 'xl',          cx: 0.50, cy: 0.55, label: 'Full Back',         desc: '~18" full panel',       sil:'shirt-back',  rect:{x:9, y:12,w:24,h:28} },
       'left-sleeve':  { loc: 'left-sleeve',  size: 'left-chest',  cx: 0.78, cy: 0.32, label: 'Left Sleeve',       desc: 'Bicep, small hit',      sil:'shirt-front', rect:{x:35,y:13,w:4, h:5}  },
       'right-sleeve': { loc: 'right-sleeve', size: 'right-chest', cx: 0.22, cy: 0.32, label: 'Right Sleeve',      desc: 'Bicep, small hit',      sil:'shirt-front', rect:{x:3, y:13,w:4, h:5}  },
+      // Inside-neck tag: an add-on, not a print side. Same as the catalog's
+      // (2026-12-15). On a cart row it is the neck_tag flag, not a placement.
+      'neck-tag':     { loc: 'neck',         size: 'small',       cx: 0.50, cy: 0.30, label: 'Inside Neck Tag',   desc: 'Printed inside the collar, not stitched', sil:'shirt-back',  rect:{x:16,y:6, w:10,h:5}, addon: 'neck_tag' },
       // Hoodie-specific
       'hood':         { loc: 'front',        size: 'small',       cx: 0.50, cy: 0.12, label: 'Hood',              desc: 'On the hood itself',    sil:'hoodie',      rect:{x:17,y:1, w:8, h:4}  },
       // Cap / hat-specific
@@ -1405,18 +1408,21 @@ try {
       tshirt: [
         { label: 'Front',   ids: ['left-chest', 'center-chest', 'full-front', 'oversized'] },
         { label: 'Back',    ids: ['back-top', 'back-across', 'back-full'] },
-        { label: 'Sleeves', ids: ['left-sleeve', 'right-sleeve'] }
+        { label: 'Sleeves', ids: ['left-sleeve', 'right-sleeve'] },
+        { label: 'Add-ons', ids: ['neck-tag'] }
       ],
       longsleeve: [
         { label: 'Front',   ids: ['left-chest', 'center-chest', 'full-front', 'oversized'] },
         { label: 'Back',    ids: ['back-top', 'back-across', 'back-full'] },
-        { label: 'Sleeves', ids: ['left-sleeve', 'right-sleeve'] }
+        { label: 'Sleeves', ids: ['left-sleeve', 'right-sleeve'] },
+        { label: 'Add-ons', ids: ['neck-tag'] }
       ],
       polo: [
         // No oversized — polos are usually corporate
         { label: 'Front',   ids: ['left-chest', 'center-chest', 'full-front'] },
         { label: 'Back',    ids: ['back-top', 'back-across', 'back-full'] },
-        { label: 'Sleeves', ids: ['left-sleeve', 'right-sleeve'] }
+        { label: 'Sleeves', ids: ['left-sleeve', 'right-sleeve'] },
+        { label: 'Add-ons', ids: ['neck-tag'] }
       ],
       performance_shirt: [
         { label: 'Front',   ids: ['left-chest', 'center-chest', 'full-front'] },
@@ -1431,7 +1437,8 @@ try {
       hivis: [
         // Reflective hi-vis — front + back only, no sleeve printing (interferes with safety strips)
         { label: 'Front',   ids: ['left-chest', 'center-chest'] },
-        { label: 'Back',    ids: ['back-across', 'back-full'] }
+        { label: 'Back',    ids: ['back-across', 'back-full'] },
+        { label: 'Add-ons', ids: ['neck-tag'] }
       ],
 
       // ---- Hoodies / Sweatshirts / Outerwear ----
@@ -1440,12 +1447,14 @@ try {
         { label: 'Front',   ids: ['left-chest', 'center-chest', 'full-front'] },
         { label: 'Hood',    ids: ['hood'] },
         { label: 'Back',    ids: ['back-top', 'back-across', 'back-full'] },
-        { label: 'Sleeves', ids: ['left-sleeve', 'right-sleeve'] }
+        { label: 'Sleeves', ids: ['left-sleeve', 'right-sleeve'] },
+        { label: 'Add-ons', ids: ['neck-tag'] }
       ],
       crewneck: [
         { label: 'Front',   ids: ['left-chest', 'center-chest', 'full-front', 'oversized'] },
         { label: 'Back',    ids: ['back-top', 'back-across', 'back-full'] },
-        { label: 'Sleeves', ids: ['left-sleeve', 'right-sleeve'] }
+        { label: 'Sleeves', ids: ['left-sleeve', 'right-sleeve'] },
+        { label: 'Add-ons', ids: ['neck-tag'] }
       ],
       sweater: [
         { label: 'Front',   ids: ['left-chest', 'center-chest', 'full-front'] },
@@ -6096,6 +6105,7 @@ try {
       var isEmb  = String(effectiveMethod).toLowerCase() === 'embroidery';
       var pickedSet = {};
       picked.forEach(function(p){ pickedSet[p] = true; });
+      if (it && it.neck_tag) pickedSet['neck-tag'] = true;
       var html = '';
       var _collapse = !isEmb && spRowSidesCollapsed(it, garmentType);
       groups = spShownGroups(groups, _collapse);
@@ -6693,6 +6703,8 @@ try {
     function cartAddPlacement(idx, presetId) {
       var c = SinghsCart.read();
       var it = c.items[idx]; if (!it) return;
+      // The inside-neck tag rides on the row as a flag (as the catalog adds it).
+      if (presetId === 'neck-tag') { SinghsCart.update(idx, { neck_tag: !it.neck_tag }); return; }
       var before = Array.isArray(it.placements) ? it.placements.slice() : [];
       var next = before.slice();
       var movedFrom = null;
