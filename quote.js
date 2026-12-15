@@ -5753,6 +5753,50 @@ try {
     function _placementLabel(id) {
       return (placementPresets[id] && placementPresets[id].label) || id;
     }
+    // ── One price per side (2026-12-15) ──────────────────────────────────
+    // A printed row (Fabric or Film) picks Front and/or Back, not Left Chest /
+    // Full Front / Oversized: the price is the same whatever the size. The box
+    // stands for the side's full area (full-front / back-full); the art is
+    // sized on the mockup. Embroidery and singles keep the detailed spots.
+    function spRowSidesCollapsed(it, garmentType) {
+      if (!it) return false;
+      var t = String(it.decoration_type || '').toLowerCase();
+      if (t === 'embroidery' || t === 'mixed') return false;
+      if (spSingleCfgOf(it)) return false;
+      if (typeof EMBROIDERY_ONLY_GARMENTS !== 'undefined' && EMBROIDERY_ONLY_GARMENTS[garmentType]) return false;
+      return true;
+    }
+    function spSideIdOf(g) {
+      var pref = /back/i.test(g.label) ? 'back-full' : 'full-front';
+      return g.ids.indexOf(pref) >= 0 ? pref : g.ids[g.ids.length - 1];
+    }
+    // groups -> groups with Front + Back merged into one row of two boxes.
+    function spShownGroups(groups, collapse) {
+      if (!collapse) return groups;
+      var out = [], row = null;
+      groups.forEach(function (g) {
+        var isSide = /^(front|back)$/i.test(g.label) && g.ids.length >= 2;
+        if (!isSide) { out.push(g); return; }
+        if (!row) { row = { label: '', ids: [], side: true, sides: {}, names: {} }; out.push(row); }
+        var id = spSideIdOf(g);
+        row.ids.push(id); row.sides[id] = g.ids; row.names[id] = /back/i.test(g.label) ? 'back' : 'front';
+      });
+      return out;
+    }
+    // The side box a spot belongs to on this row, or '' when none.
+    function spSideBoxFor(groups, pid) {
+      var hit = '';
+      spShownGroups(groups, true).forEach(function (g) {
+        if (!g.side) return;
+        Object.keys(g.sides).forEach(function (to) { if (g.sides[to].indexOf(pid) >= 0) hit = to; });
+      });
+      return hit;
+    }
+    function spSideName(groups, pid) {
+      var box = spSideBoxFor(groups, pid);
+      if (!box) return '';
+      return /back/.test(box) ? spLcT('cat.detail.side.back', 'Back') : spLcT('cat.detail.side.front', 'Front');
+    }
     // Render the chip strip + (if open) the inline picker, for one cart row.
     // `garmentType` filters the picker options so caps don't see "Sleeves"
     // and totes don't see "Back Top".
@@ -5773,6 +5817,15 @@ try {
       // row renders exactly as before.
       var mixOK = spMixRowOK(it);
       var isMixRow = mixOK && String(perItemMethod).toLowerCase() === 'mixed';
+      // A printed row holding Left Chest / Oversized / Top Back moves onto its
+      // side's box (art carried by cartAddPlacement), once, on the next tick.
+      if (spRowSidesCollapsed(it, garmentType)) {
+        var _gs = placementGroupsFor(garmentType);
+        picked.forEach(function (p) {
+          var box = spSideBoxFor(_gs, p);
+          if (box && box !== p && picked.indexOf(box) < 0) setTimeout(function () { try { cartAddPlacement(idx, box); } catch (e) {} }, 0);
+        });
+      }
       var chipsHtml = picked.map(function(p) {
         // 2026-05-24 — append the per-piece surcharge to the selected
         // chip so customers see it without having to re-open the
@@ -5782,7 +5835,8 @@ try {
         var surchargeBadge = (chipLabel && chipLabel !== 'Included' && chipLabel !== '+$0/ea')
           ? ' <small class="ci-chip__surcharge">' + escapeAttr(chipLabel) + '</small>'
           : '';
-        var inner = escapeAttr(_placementLabel(p)) + surchargeBadge +
+        var _sideName = (spRowSidesCollapsed(it, garmentType) && spSideName(placementGroupsFor(garmentType), p)) || '';
+        var inner = escapeAttr(_sideName || _placementLabel(p)) + surchargeBadge +
           (stitched ? ' <small class="ci-chip__surcharge">' + escapeAttr(spMixT('quote.cart.emb.tag', 'embroidered')) + '</small>' : '');
         var pop = '';
         if (mixOK && p !== 'neck-tag') {
@@ -5910,6 +5964,8 @@ try {
       var pickedSet = {};
       picked.forEach(function(p){ pickedSet[p] = true; });
       var html = '';
+      var _collapse = !isEmb && spRowSidesCollapsed(it, garmentType);
+      groups = spShownGroups(groups, _collapse);
       groups.forEach(function(g) {
         // Filter the group's ids for embroidery-disallowed presets — and
         // drop the entire group if nothing's left after filtering (e.g.
@@ -5917,7 +5973,7 @@ try {
         var ids = isEmb ? g.ids.filter(function(id){ return !EMB_DISALLOWED[id]; }) : g.ids;
         if (!ids.length) return;
         html += '<div class="ci-picker__group">';
-        html += '  <div class="ci-picker__group-label">' + escapeAttr(g.label) + '</div>';
+        if (g.label) html += '  <div class="ci-picker__group-label">' + escapeAttr(g.label) + '</div>';
         html += '  <div class="ci-picker__opts">';
         var _sgl = spSingleCfgOf(it);
         ids.forEach(function(id) {
@@ -5933,18 +5989,14 @@ try {
             var lbl = spRowChipLabel(idx, id);
             if (lbl) hint = ' <small class="ci-picker__surcharge">' + escapeAttr(lbl) + '</small>';
           }
-          html += '    <button type="button" class="ci-picker__opt' + sel + '" onclick="cartAddPlacement(' + idx + ',\'' + id + '\')">' + escapeAttr(_placementLabel(id)) + hint + '</button>';
+          var _optName = g.side ? (g.names[id] === 'back' ? spLcT('cat.detail.side.back', 'Back') : spLcT('cat.detail.side.front', 'Front')) : _placementLabel(id);
+          if (g.side) hint += ' <small class="ci-picker__size">' + escapeAttr(spLcT('cat.detail.anysize', 'Any size, up to 12.5 \u00d7 18"')) + '</small>';
+          html += '    <button type="button" class="ci-picker__opt' + sel + '" onclick="cartAddPlacement(' + idx + ',\'' + id + '\')">' + escapeAttr(_optName) + hint + '</button>';
         });
         html += '  </div>';
         html += '</div>';
       });
       html += '<button type="button" class="ci-picker__close" onclick="cartTogglePicker(' + idx + ')">Done</button>';
-      // Print: one price per side, whatever the size (2026-12-15). Not on a
-      // stitched row (logo size still sets the price) or a single.
-      if (!isEmb && !spSingleCfgOf(it) && !(typeof EMBROIDERY_ONLY_GARMENTS !== "undefined" && EMBROIDERY_ONLY_GARMENTS[garmentType])) {
-        html = '<div class="ci-picker__note">' + escapeAttr(spLcT('cat.detail.oneprice', 'One price per side, whatever the size. Logo, chest print or full print - same price.')) +
-               ' <span class="ci-picker__note-max">' + escapeAttr(spLcT('cat.detail.anysize', 'Any size, up to 12.5 \u00d7 18"')) + '</span></div>' + html;
-      }
       return '<div class="ci-picker open">' + html + '</div>';
     }
     // Render the per-placement upload zones for one cart row.

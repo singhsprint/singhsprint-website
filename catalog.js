@@ -1303,11 +1303,67 @@
   var _dmczChipsWant = '';
 
   // The chips on screen for this garment and method, and their spot (loc).
+  // ── One price per side (2026-12-15) ──────────────────────────────────
+  // For a print (Fabric or Film) the Front and Back groups are ONE box each:
+  // the price is the same whatever the size, so Left Chest / Center Chest /
+  // Full Front / Oversized are not choices the customer has to make. The box
+  // stands for the side's full print area (full front / full back); the art
+  // is sized and positioned on the preview. Embroidery and singles keep the
+  // detailed spots, because their price still depends on the size.
+  function dmczSidesCollapsed() {
+    return _dmczState.method !== 'Embroidery' && !dmSingleNow() && !dmczEmbroideryOnly(_detailProduct);
+  }
+  function dmczSideIdOf(g) {
+    var pref = /back/i.test(g.label) ? 'back-full' : 'full-front';
+    return g.ids.indexOf(pref) >= 0 ? pref : g.ids[g.ids.length - 1];
+  }
+  // Front and Back become one row of two boxes. g.sides: box id -> the
+  // spots it stands for; g.names: box id -> 'Front' / 'Back'.
+  function dmczShownGroups(gt) {
+    var groups = dmczPlacementGroupsFor(gt);
+    if (!dmczSidesCollapsed()) return groups;
+    var out = [], row = null;
+    groups.forEach(function (g) {
+      var isSide = /^(front|back)$/i.test(g.label) && g.ids.length >= 2;
+      if (!isSide) { out.push(g); return; }
+      if (!row) { row = { label: 'Print', ids: [], side: true, sides: {}, names: {} }; out.push(row); }
+      var id = dmczSideIdOf(g);
+      row.ids.push(id);
+      row.sides[id] = g.ids;
+      row.names[id] = /back/i.test(g.label) ? 'back' : 'front';
+    });
+    return out;
+  }
+  // Move any picked spot onto its side's box, artwork and all.
+  function dmczCollapseSides() {
+    if (!dmczSidesCollapsed()) return;
+    var gt = (_detailProduct && _detailProduct.garment_type) || 'tshirt';
+    dmczShownGroups(gt).forEach(function (row) {
+      if (!row.side) return;
+      Object.keys(row.sides).forEach(function (to) {
+      var all = row.sides[to];
+      var next = [];
+      _dmczState.placements.forEach(function (pid) {
+        if (all.indexOf(pid) >= 0 && pid !== to) {
+          if (_dmczState.uploads[pid] && !_dmczState.uploads[to]) _dmczState.uploads[to] = _dmczState.uploads[pid];
+          if (_dmczState.bgKeys && _dmczState.bgKeys[pid] && !_dmczState.bgKeys[to]) _dmczState.bgKeys[to] = _dmczState.bgKeys[pid];
+          delete _dmczState.uploads[pid];
+          if (_dmczState.boxes) delete _dmczState.boxes[pid];
+          if (_dmczState.activePreview === pid) _dmczState.activePreview = to;
+          pid = to;
+        }
+        if (next.indexOf(pid) < 0) next.push(pid);
+      });
+      _dmczState.placements = next;
+      });
+    });
+  }
+
   function dmczChipIds() {
     var gt = (_detailProduct && _detailProduct.garment_type) || 'tshirt';
     var emb = (_dmczState.method === 'Embroidery');
     var out = [];
-    dmczPlacementGroupsFor(gt).forEach(function (g) {
+    dmczShownGroups(gt).forEach(function (g) {
       g.ids.forEach(function (pid) { if (!(emb && EMB_DISALLOWED[pid]) && out.indexOf(pid) < 0) out.push(pid); });
     });
     return out;
@@ -1374,7 +1430,8 @@
     var tE = (typeof SP_LANG !== 'undefined' && SP_LANG.t) ? SP_LANG.t : function(){ return ''; };
     var offerSpotNow = dmczOfferFits() ? dmczOfferSpot() : '';
     var embSpotNow = dmczEmbSpot();
-    var groups = dmczPlacementGroupsFor(gt);
+    dmczCollapseSides();
+    var groups = dmczShownGroups(gt);
     var html = groups.map(function(g){
       var ids = g.ids.filter(function(pid){ return !(emb && EMB_DISALLOWED[pid]); });
       if (!ids.length) return '';
@@ -1382,6 +1439,10 @@
       var chips = ids.map(function(pid){
         var pre = DMCZ_placementPresets[pid] || { label: pid, desc: '' };
         var desc = (emb && EMB_PLACEMENT_DESC[pid]) || pre.desc || '';
+        if (g.side) {
+          pre = { label: g.names[pid] === 'back' ? (tE('cat.detail.side.back') || 'Back') : (tE('cat.detail.side.front') || 'Front') };
+          desc = tE('cat.detail.anysize') || 'Any size, up to 12.5 \u00d7 18"';
+        }
         var on = _dmczState.placements.indexOf(pid) >= 0;
         if (_sgl && !dmSingleAllowed(_sgl, pid)) {
           return '<button type="button" class="dmcz__chip is-blocked" data-pid="' + pid + '" aria-pressed="false" disabled aria-disabled="true">' +
@@ -1417,18 +1478,11 @@
                '<span class="dmcz__chip-desc">' + desc + '</span>' +
                '</button>';
       }).join('');
-      return '<div class="dmcz__group"><div class="dmcz__group-label">' + g.label + '</div>' +
+      return '<div class="dmcz__group' + (g.side ? ' dmcz__group--sides' : '') + '">' + (g.side ? '' : '<div class="dmcz__group-label">' + g.label + '</div>') +
              '<div class="dmcz__chips">' + chips + '</div>' +
              ((offerSpotNow && ids.indexOf(offerSpotNow) >= 0) ? '<div class="dmcz__offer-slot" id="dmczOfferSlot"></div>' : '') +
              '</div>';
     }).join('');
-    // Print: one price per side (2026-12-15). Not for stitching, which still
-    // prices by the size of the logo, and not for singles (their own table).
-    if (!emb && !dmSingleNow() && !dmczEmbroideryOnly(_detailProduct)) {
-      html = '<div class="dmcz__side-note">' +
-        (tE('cat.detail.oneprice') || 'One price per side, whatever the size. Logo, chest print or full print - same price.') +
-        ' <span class="dmcz__side-max">' + (tE('cat.detail.anysize') || 'Any size, up to 12.5 \u00d7 18"') + '</span></div>' + html;
-    }
     host.innerHTML = html;
     dmczLoadDeltas();             // re-prices the chips when anything they depend on moved
     dmczPaintOffer();
