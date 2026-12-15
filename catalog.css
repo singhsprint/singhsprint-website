@@ -824,3 +824,13 @@ button.dm-multi-row__name:hover span:nth-child(2){text-decoration:underline;text
 .sp-info__tip{width:270px;padding:8px 10px 9px;font-size:.72rem;line-height:1.35}
 .sp-info__art{margin:0 0 6px;padding:4px 6px 3px}
 .sp-info__cap{font-size:.64rem}
+
+/* The tip shows in one floating box on <body> (#spTipFloat), so nothing clips it. */
+.sp-info .sp-info__tip{display:none!important}
+.sp-tipfloat{position:fixed;display:none;z-index:2147483000;bottom:auto;right:auto;opacity:1;visibility:visible;transform:none;pointer-events:none;animation:sp-tipin .14s ease-out}
+.sp-tipfloat::after{right:auto;left:var(--sp-tip-arrow-x,12px)}
+.sp-tipfloat.is-up::after{bottom:auto;top:100%;border-bottom-color:transparent;border-top-color:#1a1a1a}
+@keyframes sp-tipin{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+.sp-tipfloat.is-up{animation-name:sp-tipin-up}
+@keyframes sp-tipin-up{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.sp-tipfloat{padding:6px}.sp-tipfloat .sp-info__art{margin:0}

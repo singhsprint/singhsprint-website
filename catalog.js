@@ -1231,9 +1231,9 @@
   // hold the "i" (or tap it) to show it; it hides on release / tap elsewhere.
   function spInfoTipHtml(text, label, art) {
     var esc = function (x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); };
-    return '<span class="sp-info" tabindex="0" role="button" aria-label="' + esc('About ' + label) + '">' +
+    return '<span class="sp-info" tabindex="0" role="button" aria-label="' + esc(label + ': ' + text) + '">' +
              '<span class="sp-info__i" aria-hidden="true">i</span>' +
-             '<span class="sp-info__tip" role="tooltip">' + (art || '') + esc(text) + '</span>' +
+             '<span class="sp-info__tip" role="tooltip">' + (art || esc(text)) + '</span>' +
            '</span>';
   }
   // Keep the tip inside whatever box would clip it (the cart panel, the
@@ -1291,52 +1291,74 @@
       '<span class="sp-info__cap">' + cap + '</span></span>';
   }
 
-  function spFitInfoTip(el) {
-    var tip = el.querySelector('.sp-info__tip'); if (!tip) return;
-    tip.style.right = ''; tip.style.left = ''; tip.style.width = ''; el.classList.remove('sp-info--up');
-    var lim = { left: 8, right: (window.innerWidth || document.documentElement.clientWidth) - 8, top: 8, bottom: (window.innerHeight || document.documentElement.clientHeight) - 8 };
-    for (var a = el.parentElement; a && a !== document.body; a = a.parentElement) {
-      var cs = getComputedStyle(a);
-      if (/(hidden|auto|scroll|clip)/.test(cs.overflowX + cs.overflow)) {
-        var r = a.getBoundingClientRect();
-        lim.left = Math.max(lim.left, r.left + 8); lim.right = Math.min(lim.right, r.right - 8); lim.top = r.top + 8; lim.bottom = r.bottom - 8;
-        break;
-      }
+  // The tip is shown in ONE floating box on <body>, fixed to the screen, so no
+  // panel, scroll area or sticky footer can clip it. Below the "i" when it
+  // fits, above when there is more room there, always inside the screen.
+  function spTipFloatEl() {
+    var f = document.getElementById('spTipFloat');
+    if (!f) {
+      f = document.createElement('div');
+      f.id = 'spTipFloat';
+      f.className = 'sp-info__tip sp-tipfloat';
+      f.setAttribute('role', 'tooltip');
+      document.body.appendChild(f);
     }
-    var room = lim.right - lim.left;
-    if (room < 270) tip.style.width = Math.max(160, room) + 'px';
-    var t = tip.getBoundingClientRect();
-    var shift = 0;
-    if (t.left < lim.left) shift = lim.left - t.left;
-    else if (t.right > lim.right) shift = lim.right - t.right;
-    if (shift) tip.style.right = (-6 - shift) + 'px';
-    tip.style.setProperty('--sp-tip-arrow', (12 + shift) + 'px');
-    // Not enough room below (a product window's footer, the bottom of the
-    // screen) and more above: open upward instead.
-    var ir = el.getBoundingClientRect(), th = t.height + 10;
-    lim.bottom = Math.min(lim.bottom, (window.innerHeight || document.documentElement.clientHeight) - 8);
-    var foot = document.querySelector('.detail-modal__foot, .detail-modal__footer, .detail-modal__actions');
-    if (foot && foot.offsetParent) { var fr = foot.getBoundingClientRect(); if (fr.top > ir.bottom) lim.bottom = Math.min(lim.bottom, fr.top - 6); }
-    if (ir.bottom + th > lim.bottom && ir.top - th > Math.max(lim.top, 8) - 40 && (ir.top - lim.top) > (lim.bottom - ir.bottom)) el.classList.add('sp-info--up');
+    return f;
+  }
+  function spFitInfoTip(el) {
+    var src = el.querySelector('.sp-info__tip'); if (!src) return;
+    var f = spTipFloatEl();
+    // Fresh clip-path ids: the hidden copy's ids would win and not clip.
+    f.innerHTML = src.innerHTML.replace(/spa(fabric|film|emb)(\d+)/g, 'spa$1$2f');
+    f.classList.remove('is-up');
+    f.style.left = '0px'; f.style.top = '0px'; f.style.display = 'block';
+    var vw = window.innerWidth || document.documentElement.clientWidth;
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    var w = Math.min(240, vw - 16);
+    f.style.width = w + 'px';
+    var ir = el.getBoundingClientRect(), h = f.getBoundingClientRect().height;
+    var left = Math.round(ir.left + ir.width / 2 + 18 - w);
+    left = Math.max(8, Math.min(left, vw - w - 8));
+    var below = vh - ir.bottom - 8, above = ir.top - 8;
+    var up = h + 10 > below && above > below;
+    var top = up ? Math.max(8, ir.top - 10 - h) : Math.min(ir.bottom + 10, Math.max(8, vh - h - 8));
+    if (up) f.classList.add('is-up');
+    f.style.left = left + 'px'; f.style.top = Math.round(top) + 'px';
+    f.style.setProperty('--sp-tip-arrow-x', Math.round(ir.left + ir.width / 2 - left - 6) + 'px');
+    f.classList.add('is-on');
+    el.classList.add('is-open');
+    // The box the i sat in can be redrawn under the pointer (a price came
+    // back); hide the tip then instead of leaving it on screen.
+    clearInterval(window._spTipWatch);
+    window._spTipWatch = setInterval(function () { if (!document.body.contains(el)) { clearInterval(window._spTipWatch); spHideInfoTip(null); } }, 300);
+  }
+  function spHideInfoTip(el) {
+    var f = document.getElementById('spTipFloat');
+    if (f) { f.classList.remove('is-on'); f.style.display = 'none'; }
+    if (el) el.classList.remove('is-open');
+    else document.querySelectorAll('.sp-info.is-open').forEach(function (o) { o.classList.remove('is-open'); });
   }
   function spWireInfoTips(root) {
     (root || document).querySelectorAll('.sp-info').forEach(function (el) {
       if (el._spWired) return;
       el._spWired = true;
       var hold = null;
-      var show = function () { document.querySelectorAll('.sp-info.is-open').forEach(function (o) { if (o !== el) o.classList.remove('is-open'); }); spFitInfoTip(el); el.classList.add('is-open'); };
-      el.addEventListener('mouseenter', function () { spFitInfoTip(el); });
-      el.addEventListener('focus', function () { spFitInfoTip(el); });
-      var hide = function () { el.classList.remove('is-open'); };
+      var show = function () { document.querySelectorAll('.sp-info.is-open').forEach(function (o) { if (o !== el) o.classList.remove('is-open'); }); spFitInfoTip(el); };
+      var hide = function () { spHideInfoTip(el); };
+      el.addEventListener('mouseenter', function () { if (window.matchMedia && matchMedia('(hover: hover)').matches) show(); });
+      el.addEventListener('mouseleave', function () { if (window.matchMedia && matchMedia('(hover: hover)').matches) hide(); });
+      el.addEventListener('focus', show);
+      el.addEventListener('blur', hide);
       el.addEventListener('touchstart', function (e) { hold = setTimeout(show, 250); e.stopPropagation(); }, { passive: true });
       el.addEventListener('touchend', function (e) { clearTimeout(hold); if (!el.classList.contains('is-open')) show(); else setTimeout(hide, 2500); e.preventDefault(); e.stopPropagation(); });
       el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-      el.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); spFitInfoTip(el); el.classList.toggle('is-open'); });
-      el.addEventListener('blur', hide);
+      el.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); if (el.classList.contains('is-open')) hide(); else show(); });
     });
     if (!window._spInfoDocWired) {
       window._spInfoDocWired = true;
-      document.addEventListener('click', function () { document.querySelectorAll('.sp-info.is-open').forEach(function (o) { o.classList.remove('is-open'); }); });
+      document.addEventListener('click', function () { spHideInfoTip(null); });
+      window.addEventListener('scroll', function () { spHideInfoTip(null); }, true);
+      window.addEventListener('resize', function () { spHideInfoTip(null); });
     }
   }
   window.spInfoTipHtml = spInfoTipHtml;
