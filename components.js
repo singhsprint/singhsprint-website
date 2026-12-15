@@ -2760,6 +2760,10 @@ function loadStickyCTA() {
 // =====================================================================
 function loadMidPageCTA() {
   if (document.getElementById('sp-mid-cta')) return;
+  // Pages built by scripts/build_business_pages.py carry their own quote
+  // ticket in the fold and a closing CTA, and their sections are grids the
+  // card would land inside.
+  if (document.querySelector('main.bp')) return;
   var path = (location.pathname || '/').toLowerCase();
   var triggers = ['/guides/', '/industries/', '/about', '/portfolio'];
   var match = triggers.some(function (p) { return path.indexOf(p) === 0; });
