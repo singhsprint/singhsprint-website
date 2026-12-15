@@ -1216,7 +1216,7 @@
              '<span class="dmcz__method-head"><span class="dmcz__method-name">' + name + '</span>' + badge + '</span>' +
              '<span class="dmcz__method-desc">' + desc + '</span>' +
              '</button>' +
-             (info ? spInfoTipHtml(info, name) : '') +
+             (info ? spInfoTipHtml(info, name, spMethodArt(m.method)) : '') +
              '</div>';
     }).join('');
     host.querySelectorAll('.dmcz__method').forEach(function(btn){
@@ -1229,15 +1229,53 @@
   // ── Method "i" tooltips (2026-12-15) ─────────────────────────────────
   // One per method box. Desktop: hover or focus shows it. Phone: press and
   // hold the "i" (or tap it) to show it; it hides on release / tap elsewhere.
-  function spInfoTipHtml(text, label) {
+  function spInfoTipHtml(text, label, art) {
     var esc = function (x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); };
     return '<span class="sp-info" tabindex="0" role="button" aria-label="' + esc('About ' + label) + '">' +
              '<span class="sp-info__i" aria-hidden="true">i</span>' +
-             '<span class="sp-info__tip" role="tooltip">' + esc(text) + '</span>' +
+             '<span class="sp-info__tip" role="tooltip">' + (art || '') + esc(text) + '</span>' +
            '</span>';
   }
   // Keep the tip inside whatever box would clip it (the cart panel, the
   // product window) and inside the screen: shift it sideways as needed.
+  // Little looping cross-sections for the method "i" tips (2026-12-15).
+  // Fabric Print: drops fall and soak INTO the threads. Film Print: a film is
+  // pressed ON TOP of the threads. Embroidery: thread stitched in raised loops.
+  // Pure SVG + CSS (spa-* keyframes in the page CSS); no images to load.
+  function spMethodArt(kind) {
+    var k = String(kind || '').toLowerCase();
+    if (k === 'dtg' || k === 'fabric') k = 'fabric';
+    else if (k === 'dtf' || k === 'film') k = 'film';
+    else if (k === 'embroidery' || k === 'emb') k = 'emb';
+    else return '';
+    var threads = '', ink = '';
+    for (var i = 0; i < 11; i++) {
+      var cx = 15 + i * 19;
+      threads += '<circle cx="' + cx + '" cy="64" r="8.5" fill="#e9e4d6" stroke="#c9c2ae" stroke-width="1.2"/>';
+      if (k === 'fabric' && i >= 3 && i <= 7) ink += '<circle class="spa-soak" cx="' + cx + '" cy="64" r="8.5" fill="#2f6fd6"/>';
+    }
+    var weave = '<path d="M4 64 Q 14 52 24 64 T 44 64 T 64 64 T 84 64 T 104 64 T 124 64 T 144 64 T 164 64 T 184 64 T 204 64 T 216 64" fill="none" stroke="#b9b19b" stroke-width="1.2" opacity=".7"/>';
+    var top = '';
+    if (k === 'fabric') {
+      top = '<rect x="72" y="4" width="76" height="11" rx="3" fill="#4a4a4a"/>' +
+        [80, 96, 112, 128, 140].map(function (x, j) {
+          return '<circle class="spa-drop" style="animation-delay:' + (j * 0.12).toFixed(2) + 's" cx="' + x + '" cy="20" r="3.2" fill="#2f6fd6"/>';
+        }).join('');
+    } else if (k === 'film') {
+      top = '<g class="spa-press"><rect x="34" y="2" width="152" height="10" rx="3" fill="#8a857a"/></g>' +
+        '<rect class="spa-film" x="40" y="14" width="140" height="7" rx="2" fill="#2f6fd6"/>' +
+        '<rect class="spa-film" x="40" y="14" width="140" height="7" rx="2" fill="none" stroke="#1d4fa3" stroke-width="1"/>';
+    } else {
+      top = '<path class="spa-stitch" d="M34 56 q8 -16 16 0 q8 -16 16 0 q8 -16 16 0 q8 -16 16 0 q8 -16 16 0 q8 -16 16 0 q8 -16 16 0 q8 -16 16 0 q8 -16 16 0" fill="none" stroke="#2f6fd6" stroke-width="5" stroke-linecap="round"/>' +
+        '<g class="spa-needle"><line x1="110" y1="2" x2="110" y2="40" stroke="#6b675d" stroke-width="2.4" stroke-linecap="round"/><circle cx="110" cy="8" r="1.6" fill="#f4f2eb"/></g>';
+    }
+    var cap = k === 'fabric' ? 'Ink soaks into the cotton' : k === 'film' ? 'Film pressed on top' : 'Thread stitched in';
+  try { var _tc = (typeof SP_LANG !== 'undefined' && SP_LANG.t) ? SP_LANG.t('cat.detail.art.' + k) : ''; if (_tc) cap = _tc; } catch (e) {}
+    return '<span class="sp-info__art sp-info__art--' + k + '" aria-hidden="true">' +
+      '<svg viewBox="0 0 220 80" width="100%" height="auto">' + top + weave + threads + ink + '</svg>' +
+      '<span class="sp-info__cap">' + cap + '</span></span>';
+  }
+
   function spFitInfoTip(el) {
     var tip = el.querySelector('.sp-info__tip'); if (!tip) return;
     tip.style.right = ''; tip.style.left = ''; tip.style.width = '';
@@ -1251,7 +1289,7 @@
       }
     }
     var room = lim.right - lim.left;
-    if (room < 240) tip.style.width = Math.max(160, room) + 'px';
+    if (room < 260) tip.style.width = Math.max(160, room) + 'px';
     var t = tip.getBoundingClientRect();
     var shift = 0;
     if (t.left < lim.left) shift = lim.left - t.left;

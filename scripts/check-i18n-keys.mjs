@@ -61,6 +61,7 @@ const DYNAMIC_FAMILIES = [
   { prefix: 'nav.jerseys.', values: ['hockey', 'soccer', 'basketball', 'baseball', 'football', 'volleyball'] },
   // catalog.js DMCZ_METHODS ids, lower-cased (Fabric Print / Embroidery / Film Print).
   { prefix: 'cat.detail.methodinfo.', values: ['dtg', 'embroidery', 'dtf'] },
+  { prefix: 'cat.detail.art.', values: ['fabric', 'film', 'emb'] },
 ]
 /** Families resolved from server data, so the site cannot know the values. */
 const SERVER_DRIVEN = ['cat.detail.method.', 'cat.detail.methoddesc.']

@@ -793,3 +793,25 @@ button.dm-multi-row__name:hover span:nth-child(2){text-decoration:underline;text
 .dmcz__method-badge--save{background:#dff5e3;color:#13612a}
 .dmcz__side-note{margin:0 0 10px;padding:8px 10px;border-radius:10px;background:#f4f2eb;font-size:.8rem;color:#444;line-height:1.4}
 .dmcz__side-max{display:block;font-size:.74rem;color:#777;margin-top:2px}
+
+/* Method tip illustrations (2026-12-15): looping cross-sections. */
+.sp-info__art{display:block;margin:0 0 8px;padding:8px 8px 6px;border-radius:8px;background:#f4f2eb}
+.sp-info__art svg{display:block;width:100%;height:auto}
+.sp-info__cap{display:block;margin-top:2px;font-size:.68rem;font-weight:700;color:#6b675d;text-align:center;letter-spacing:.02em}
+.spa-drop{animation:spa-drop 3.2s ease-in infinite;opacity:0}
+@keyframes spa-drop{0%{transform:translateY(0);opacity:0}8%{opacity:1}38%{transform:translateY(34px);opacity:1}46%,100%{transform:translateY(38px);opacity:0}}
+.spa-soak{animation:spa-soak 3.2s ease-out infinite;opacity:0}
+@keyframes spa-soak{0%,36%{opacity:0}55%,88%{opacity:.82}100%{opacity:0}}
+.spa-film{animation:spa-film 3.2s cubic-bezier(.3,.7,.3,1) infinite}
+@keyframes spa-film{0%{transform:translateY(0);opacity:0}10%{opacity:1}40%,88%{transform:translateY(32px);opacity:1}100%{transform:translateY(32px);opacity:0}}
+.spa-press{animation:spa-press 3.2s cubic-bezier(.3,.7,.3,1) infinite}
+@keyframes spa-press{0%,12%{transform:translateY(0)}40%,58%{transform:translateY(32px)}76%,100%{transform:translateY(0)}}
+.spa-stitch{stroke-dasharray:240;stroke-dashoffset:240;animation:spa-stitch 3.2s linear infinite}
+@keyframes spa-stitch{0%{stroke-dashoffset:240}70%,90%{stroke-dashoffset:0}100%{stroke-dashoffset:0;opacity:0}}
+.spa-needle{animation:spa-needle .4s ease-in-out infinite alternate}
+@keyframes spa-needle{from{transform:translateY(0)}to{transform:translateY(14px)}}
+.sp-info__tip{width:260px}
+@media (prefers-reduced-motion:reduce){
+  .spa-drop,.spa-soak,.spa-film,.spa-press,.spa-stitch,.spa-needle{animation:none}
+  .spa-soak{opacity:.82}.spa-film{transform:translateY(32px)}.spa-stitch{stroke-dashoffset:0}
+}
