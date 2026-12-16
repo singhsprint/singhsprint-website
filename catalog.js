@@ -1092,9 +1092,13 @@
         _dmSingleWas = null;   // force the repaint below
       }
       _dmczState.embSpot = '';
+      // A single is Fabric Print: Film Print at 1-5 priced as Fabric Print and
+      // the price never moved when it was picked (owner, 2026-12-16).
+      if (_dmczState.method === 'DTF' && dmczFabricOk(_detailProduct)) { _dmczState.method = 'DTG'; _dmSingleWas = null; }
     }
     if (key === _dmSingleWas) return;
     _dmSingleWas = key;
+    try { renderDmczMethods(); } catch (_) {}
     try { renderDmczPlacements(); renderDmczUploads(); renderDmczPreview(); renderDetailModalSwatches(); } catch (_) {}
   }
 
@@ -1209,6 +1213,11 @@
         desc = /quarter_zip/.test(String((_detailProduct && (_detailProduct.category_effective || _detailProduct.category || _detailProduct.garment_type)) || '').toLowerCase())
           ? (t('cat.detail.qzembonly') || 'Quarter-zips are embroidery only')
           : (t('cat.detail.capembonly') || 'We only embroider caps');
+      } else if (m.id !== 'DTG' && dmSingleNow()) {
+        // 1-5 pieces is a single: Fabric Print only. Film Print and
+        // Embroidery start at 6 (owner, 2026-12-16).
+        blocked = true;
+        desc = t('cat.detail.single.six') || 'From 6 pieces';
       } else if (m.id === 'DTG' && !dmczFabricOk(_detailProduct)) {
         // Polyester or a blend: the ink has no cotton to sit in.
         blocked = true;
@@ -1429,7 +1438,8 @@
   // is sized and positioned on the preview. Embroidery and singles keep the
   // detailed spots, because their price still depends on the size.
   function dmczSidesCollapsed() {
-    return _dmczState.method !== 'Embroidery' && !dmSingleNow() && !dmczEmbroideryOnly(_detailProduct);
+    // Singles too (owner, 2026-12-16): a single is Front and/or Back.
+    return _dmczState.method !== 'Embroidery' && !dmczEmbroideryOnly(_detailProduct);
   }
   function dmczSideIdOf(g) {
     var pref = /back/i.test(g.label) ? 'back-full' : 'full-front';
@@ -1565,8 +1575,11 @@
     var groups = dmczShownGroups(gt);
     var html = groups.map(function(g){
       var ids = g.ids.filter(function(pid){ return !(emb && EMB_DISALLOWED[pid]); });
-      if (!ids.length) return '';
       var _sgl = dmSingleNow();
+      // A single shows only Front / Back; sleeves, neck tag and the rest are
+      // not offered at all (owner, 2026-12-16).
+      if (_sgl) ids = ids.filter(function (pid) { return dmSingleAllowed(_sgl, pid); });
+      if (!ids.length) return '';
       var chips = ids.map(function(pid){
         var pre = DMCZ_placementPresets[pid] || { label: pid, desc: '' };
         var desc = (emb && EMB_PLACEMENT_DESC[pid]) || pre.desc || '';

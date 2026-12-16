@@ -5914,7 +5914,7 @@ try {
       if (!it) return false;
       var t = String(it.decoration_type || '').toLowerCase();
       if (t === 'embroidery' || t === 'mixed') return false;
-      if (spSingleCfgOf(it)) return false;
+      // Singles too (owner, 2026-12-16): a single is Front and/or Back, nothing else.
       if (typeof EMBROIDERY_ONLY_GARMENTS !== 'undefined' && EMBROIDERY_ONLY_GARMENTS[garmentType]) return false;
       return true;
     }
@@ -6127,6 +6127,10 @@ try {
         // drop the entire group if nothing's left after filtering (e.g.
         // back-full is the only Back option on totes).
         var ids = isEmb ? g.ids.filter(function(id){ return !EMB_DISALLOWED[id]; }) : g.ids;
+        // A single shows only what a single can print (Front / Back): sleeves,
+        // neck tag and the rest are not offered at all (owner, 2026-12-16).
+        var _sgl0 = spSingleCfgOf(it);
+        if (_sgl0) ids = ids.filter(function (id) { return spSingleAllowed(_sgl0, id); });
         if (!ids.length) return;
         html += '<div class="ci-picker__group">';
         if (g.label) html += '  <div class="ci-picker__group-label">' + escapeAttr(g.label) + '</div>';
@@ -6316,6 +6320,11 @@ try {
         setTimeout(function () { SinghsCart.updateSilent(idx, { decoration_type: 'dtf', print_v: 2 }); renderCartList(); }, 0);
         current = 'dtf';
       }
+      // A single (1-5 pieces) is Fabric Print only: Film Print and Embroidery
+      // start at 6. The line used to show them as choices and quietly stay
+      // Fabric Print, so the price never moved (owner, 2026-12-16).
+      var _rowSingle = false;
+      try { _rowSingle = !!spSingleCfgOf(SinghsCart.read().items[idx]); } catch (e) {}
       var filmSave = 0;
       try { filmSave = Number((window._spFilmSaveByPid || {})[(SinghsCart.read().items[idx] || {}).product_id]) || 0; } catch (e) {}
       // For embroidery-only garments, the picker collapses to a single
@@ -6338,10 +6347,11 @@ try {
         var active = (current === o.value)
           || (current === 'mixed' && ((o.value === 'dtg' && mixKind !== 'embroidery')
                                    || (o.value === 'embroidery' && mixKind !== 'dtf')));
-        var off = embroideryOnly || (o.value === 'dtg' && !fabricOk);
+        var off = embroideryOnly || (o.value === 'dtg' && !fabricOk) || (_rowSingle && o.value !== 'dtg');
         var badge = '';
+        if (_rowSingle && o.value !== 'dtg' && !embroideryOnly) badge = '<span class="ci-method-badge">' + spLcT('cat.detail.single.six', 'From 6 pieces') + '</span>';
         if (o.value === 'dtg' && !off) badge = '<span class="ci-method-badge">' + spLcT('quote.one.method.recommended', 'Recommended') + '</span>';
-        if (o.value === 'dtf' && filmSave > 0 && fabricOk) badge = '<span class="ci-method-badge ci-method-badge--save">' + (function (w, n) { var v = n % 1 ? n.toFixed(2) : String(n); return /^fr/i.test(document.documentElement.lang || '') ? w + ' ' + v.replace('.', ',') + ' $' : w + ' $' + v; })(spLcT('quote.one.method.save', 'Save'), filmSave) + '</span>';
+        if (o.value === 'dtf' && filmSave > 0 && fabricOk && !_rowSingle) badge = '<span class="ci-method-badge ci-method-badge--save">' + (function (w, n) { var v = n % 1 ? n.toFixed(2) : String(n); return /^fr/i.test(document.documentElement.lang || '') ? w + ' ' + v.replace('.', ',') + ' $' : w + ' $' + v; })(spLcT('quote.one.method.save', 'Save'), filmSave) + '</span>';
         return '<span class="ci-method-wrap">' +
                '<button type="button" class="ci-method-chip' + (active?' is-active':'') + (off && !active ? ' is-blocked' : '') + '"' +
                ' onclick="onCartItemChange(' + idx + ', {decoration_type: \'' + o.value + '\', print_v: 2}); spShowTurnaround(\'' + o.value + '\')"' +
