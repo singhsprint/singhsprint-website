@@ -810,11 +810,9 @@ button.dm-multi-row__name:hover span:nth-child(2){text-decoration:underline;text
 @keyframes spa-shine{0%,52%{transform:translateX(-30px)}74%,100%{transform:translateX(140px)}}
 .spa-sew{stroke-dasharray:420;stroke-dashoffset:420;animation:spa-sew 3.4s linear infinite}
 @keyframes spa-sew{0%{stroke-dashoffset:420;opacity:1}75%,90%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
-.spa-needle{animation:spa-needle .42s ease-in-out infinite alternate}
-@keyframes spa-needle{from{transform:translateY(0)}to{transform:translateY(22px)}}
 .sp-info__tip{width:260px}
 @media (prefers-reduced-motion:reduce){
-  .spa-drop,.spa-soak,.spa-press,.spa-film,.spa-shine,.spa-sew,.spa-needle{animation:none}
+  .spa-drop,.spa-soak,.spa-press,.spa-film,.spa-shine,.spa-sew{animation:none}
   .spa-soak{opacity:1}.spa-film{transform:translateY(36px)}.spa-sew{stroke-dashoffset:0}
 }
 .sp-info--up .sp-info__tip{top:auto;bottom:calc(100% + 8px);transform:translateY(4px)}
