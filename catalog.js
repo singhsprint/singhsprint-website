@@ -1052,6 +1052,20 @@
       backs: (s.back_placements && s.back_placements[area]) || (area === 'tote' ? [] : ['back-top', 'back-across', 'back-full'])
     };
   }
+  /** A single's chip price: 'Included', '+$8/ea' or ''. Shared logic with quote.js. */
+  function spSingleChipLabel(sp, pid, picked, spots, s) {
+    var isFront = spots.fronts.indexOf(pid) >= 0, isBack = spots.backs.indexOf(pid) >= 0;
+    var on = picked.indexOf(pid) >= 0;
+    var front = picked.filter(function (x) { return spots.fronts.indexOf(x) >= 0; })[0];
+    var back = picked.filter(function (x) { return spots.backs.indexOf(x) >= 0; })[0];
+    var adds = s.back_adds || { 'back-top': s.back_add_top, 'back-across': s.back_add_across, 'back-full': s.back_add_full };
+    var amt = 0;
+    if (isBack && front) amt = Number(adds[pid] || 0);
+    else if (isFront && back && !on) amt = Number(adds[back] || 0);
+    if (amt > 0) return '+$' + (amt % 1 ? amt.toFixed(2) : String(amt)) + '/ea';
+    if (on || !(front || back)) return 'Included';
+    return '';
+  }
   function dmSingleAllowed(sp, pid) {
     var sp2 = dmSingleSpots(sp);
     return sp2.fronts.indexOf(pid) >= 0 || sp2.backs.indexOf(pid) >= 0;
@@ -1591,18 +1605,14 @@
         if (_sgl && !dmSingleAllowed(_sgl, pid)) {
           return '<button type="button" class="dmcz__chip is-blocked" data-pid="' + pid + '" aria-pressed="false" disabled aria-disabled="true">' +
                  '<span class="dmcz__chip-name">' + pre.label + '</span>' +
-                 '<span class="dmcz__chip-desc">' + (tE('cat.detail.single.six') || 'From 6 pieces') + '</span>' +
                  '</button>';
         }
         if (_sgl) {
-          // The singles add, not the 6+ engine's delta.
-          var _sgFront = dmSingleSpots(_sgl).fronts, _sgBacks = dmSingleSpots(_sgl).backs, _sgS = spSinglesNow() || {};
-          var _add = pid === 'full-front' ? Number(_sgS.full_front_add || 0)
-                   : pid === 'oversized' ? Number(_sgS.oversized_add != null ? _sgS.oversized_add : 6)
-                   : (_sgBacks.indexOf(pid) >= 0 && _dmczState.placements.some(function (x) { return _sgFront.indexOf(x) >= 0; }) && _sgS.back_adds) ? Number(_sgS.back_adds[pid] || 0) : 0;
+          // Singles (owner, 2026-12-16): the side picked alone is "Included";
+          // the other side shows what adding it costs.
+          var _sgLbl = spSingleChipLabel(_sgl, pid, _dmczState.placements, dmSingleSpots(_sgl), spSinglesNow() || {});
           return '<button type="button" class="dmcz__chip" data-pid="' + pid + '" aria-pressed="' + on + '">' +
-                 '<span class="dmcz__chip-name">' + pre.label + (_add > 0 ? '<span class="dmcz__chip-price">+$' + _add.toFixed(2) + '</span>' : '') + '</span>' +
-                 '<span class="dmcz__chip-desc">' + desc + '</span>' +
+                 '<span class="dmcz__chip-name">' + pre.label + (_sgLbl ? '<span class="dmcz__chip-price' + (_sgLbl.charAt(0) === '+' ? '' : ' dmcz__chip-price--free') + '">' + (_sgLbl === 'Included' ? (tE('cat.detail.included') || 'Included') : _sgLbl) + '</span>' : '') + '</span>' +
                  '</button>';
         }
         var hint = dmczChipHint(pid);
@@ -1619,10 +1629,10 @@
           : '';
         return '<button type="button" class="dmcz__chip" data-pid="' + pid + '" aria-pressed="' + on + '">' +
                '<span class="dmcz__chip-name">' + pre.label + hintHtml + '</span>' +
-               '<span class="dmcz__chip-desc">' + desc + '</span>' +
                '</button>';
       }).join('');
-      return '<div class="dmcz__group' + (g.side ? ' dmcz__group--sides' : '') + '">' + (g.side ? '' : '<div class="dmcz__group-label">' + g.label + '</div>') +
+      var _sleeveNote = (!emb && /sleeve/i.test(g.label)) ? '<div class="dmcz__group-note">' + (tE('cat.detail.sleevefilm') || 'Sleeves are always Film Print.') + '</div>' : '';
+      return '<div class="dmcz__group' + (g.side ? ' dmcz__group--sides' : '') + '">' + (g.side ? '' : '<div class="dmcz__group-label">' + g.label + '</div>') + _sleeveNote +
              '<div class="dmcz__chips">' + chips + '</div>' +
              ((offerSpotNow && ids.indexOf(offerSpotNow) >= 0) ? '<div class="dmcz__offer-slot" id="dmczOfferSlot"></div>' : '') +
              '</div>';
