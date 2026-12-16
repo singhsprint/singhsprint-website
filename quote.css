@@ -1760,3 +1760,9 @@ body.sp-sent .sp-tote{display:none}
   #cartList .lc-btn--done{flex:1 1 auto;min-width:0;padding:13px 14px;font-size:.95rem;white-space:normal;line-height:1.15;text-align:center}
   #cartList .lc-foot label input{width:64px !important}
 }
+
+/* Phones: the colour list scrolls in its own box, like the catalog's
+   (owner, 2026-12-15: 4 named tiles a row ran the whole list down the page). */
+@media (max-width:640px){
+  .lc-colors,#cartList .lc-colors{max-height:236px !important;overflow-y:auto !important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:4px;border-bottom:1px solid #eeece5}
+}
