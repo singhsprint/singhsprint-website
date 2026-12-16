@@ -1292,8 +1292,7 @@
       for (var j = 0; j < 7; j++) { var x0 = 40 + j * 20; p += ' L ' + (x0 + 10) + ' ' + (y + 12) + ' L ' + (x0 + 20) + ' ' + (y - 14); }
       s = weave +
         '<path class="spa-sew" d="' + p + '" fill="none" stroke="' + EDGE + '" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"/>' +
-        '<path class="spa-sew" d="' + p + '" fill="none" stroke="' + INK + '" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/>' +
-        '<g class="spa-needle"><line x1="186" y1="0" x2="186" y2="34" stroke="#6b675d" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="186" cy="6" rx=".9" ry="2" fill="#f4f2eb"/></g>';
+        '<path class="spa-sew" d="' + p + '" fill="none" stroke="' + INK + '" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/>';
     }
     var cap = k === 'fabric' ? 'Ink soaks into the cotton' : k === 'film' ? 'Film pressed on top' : 'Thread stitched in';
     try { var _tc = (typeof SP_LANG !== 'undefined' && SP_LANG.t) ? SP_LANG.t('cat.detail.art.' + k) : ''; if (_tc) cap = _tc; } catch (e) {}
