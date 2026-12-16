@@ -8120,8 +8120,6 @@ try {
         '          <div class="lc-sec__h"><span>' + escapeAttr(spLcT('quote.lc.allcolors', 'All colors')) + ' (<span id="ci-ccount-' + idx + '">' + (count || '…') + '</span>)</span>' +
         '            <button type="button" class="lc-morecol" onclick="spLcAddColour(' + idx + ')" ' + (it.color_id ? '' : 'disabled') + '><span class="lc-morecol__mark" aria-hidden="true">+</span>' + escapeAttr(spLcT('quote.lc.addcolour', 'Add more colours')) + '</button>' +
         '          </div>' +
-        // Phones show dots only: the picked colour's name sits above them.
-        '          <div class="lc-picked" id="ci-picked-' + idx + '">' + escapeAttr(label || '') + '</div>' +
         '          <div class="lc-colors" id="ci-swatches-' + idx + '">' + (_spRowColors[it.product_id] ? spLcColorsHtml(spLcColorList(_spRowColors[it.product_id], it.color_id, spSingleFastIds(it)), it.color_id) : '<div class="lc-loading">' + escapeAttr(spLcT('quote.lc.loadingcolors', 'Loading colours…')) + '</div>') + '</div>' +
         '        </div>' +
         '      </div>' +
@@ -8254,7 +8252,6 @@ try {
           btn.classList.add('is-on'); btn.setAttribute('aria-pressed', 'true');
           var nameEl = document.getElementById('ci-color-' + idx);
           if (nameEl) { nameEl.textContent = c.name; nameEl.classList.remove('is-missing'); }
-          var pk = document.getElementById('ci-picked-' + idx); if (pk) pk.textContent = c.name;
           var mc = document.querySelector('#cartList .lc-morecol'); if (mc) mc.disabled = false;
           spLcMsg(idx, '');
           spLcPaintPhotos(idx, fresh, c);
