@@ -6018,9 +6018,12 @@ try {
         ? ''
         : '<button type="button" class="ci-chip ci-chip--add" onclick="cartTogglePicker(' + idx + ')">' + addLabel + '</button>';
       var picker = pickerOpen ? renderCartPlacementPicker(idx, picked, garmentType) : '';
+      // While the picker is open it already shows what is picked (each chosen
+      // spot is highlighted), so the chips above it would say it twice
+      // (Lucas, 2026-12-15). They come back when Done folds the picker.
       return '<div class="ci-placements">' +
              '  <span class="ci-placements__label">Placements</span>' +
-             chipsHtml + addBtn +
+             (pickerOpen ? '' : chipsHtml) + addBtn +
              offerSlot +
              picker +
              '</div>';
