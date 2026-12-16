@@ -3525,27 +3525,35 @@ document.addEventListener('DOMContentLoaded', function() {
  * =================================================================== */
 (function () {
   if (window.spShowTurnaround) return;
-  var TURNAROUND = {
-    dtg:        { label: 'Fabric Print',        days: '5\u201310 business days', rush: 'rush from 3 days on in-stock items' },
-    dtf:        { label: 'Film Print', days: '5\u201310 business days', rush: 'rush from 3 days on in-stock items' },
-    embroidery: { label: 'Embroidery', days: '7\u201311 days',         rush: 'rush in 5 days on in-stock items' }
+  // A white card with a brand-yellow edge (owner, 2026-12-15: the old dark
+  // pill with a pulsing dot read as generic). Method on top, the standard
+  // window in bold, the rush offer under it.
+  var FR = /^fr/i.test(document.documentElement.lang || '');
+  var TURNAROUND = FR ? {
+    dtg:        { label: 'Impression tissu', days: 'Pr\u00eat en 5 \u00e0 10 jours ouvrables', rush: 'Besoin plus vite? Rush d\u00e8s 3 jours sur les v\u00eatements en stock.' },
+    dtf:        { label: 'Impression film',  days: 'Pr\u00eat en 5 \u00e0 10 jours ouvrables', rush: 'Besoin plus vite? Rush d\u00e8s 3 jours sur les v\u00eatements en stock.' },
+    embroidery: { label: 'Broderie',         days: 'Pr\u00eat en 7 \u00e0 11 jours ouvrables', rush: 'Besoin plus vite? Rush en 5 jours sur les v\u00eatements en stock.' }
+  } : {
+    dtg:        { label: 'Fabric Print', days: 'Ready in 5 to 10 business days', rush: 'Need it sooner? Rush from 3 days on in-stock blanks.' },
+    dtf:        { label: 'Film Print',   days: 'Ready in 5 to 10 business days', rush: 'Need it sooner? Rush from 3 days on in-stock blanks.' },
+    embroidery: { label: 'Embroidery',   days: 'Ready in 7 to 11 business days', rush: 'Need it sooner? Rush in 5 days on in-stock blanks.' }
   };
   var CSS = [
     // At the top of the screen since 2026-12-12: at the bottom it sat on the
     // price and the Add / Save button of the product window (owner).
-    '.sp-turnaround{position:fixed;left:50%;top:calc(18px + env(safe-area-inset-top,0px));z-index:2147483646;display:flex;align-items:center;gap:10px;',
-    'max-width:calc(100vw - 32px);white-space:nowrap;padding:12px 18px;border-radius:50px;background:#1a1a1a;',
-    'color:#fff;font-size:.82rem;font-weight:600;line-height:1.3;box-shadow:0 8px 28px rgba(0,0,0,.22);opacity:0;',
+    '.sp-turnaround{position:fixed;left:50%;top:calc(18px + env(safe-area-inset-top,0px));z-index:2147483646;',
+    'width:max-content;min-width:min(300px,calc(100vw - 24px));max-width:calc(100vw - 24px);box-sizing:border-box;',
+    'padding:12px 18px 12px 16px;border-radius:12px;background:#fff;border:1px solid #e8e6df;border-left:4px solid #e8ff3c;',
+    'color:#1a1a1a;font-family:inherit;line-height:1.35;box-shadow:0 10px 30px rgba(26,26,26,.10);opacity:0;',
     'pointer-events:none;transform:translateX(-50%) translateY(-12px);',
     'transition:opacity .22s ease,transform .22s cubic-bezier(.2,.8,.3,1)}',
     '.sp-turnaround.is-in{opacity:1;transform:translateX(-50%) translateY(0)}',
-    '.sp-turnaround__dot{width:8px;height:8px;border-radius:50%;background:#e8ff3c;flex:none;',
-    'animation:sp-turn-pulse 1.4s ease-in-out infinite}',
-    '.sp-turnaround__method{color:#e8ff3c}.sp-turnaround__rush{opacity:.72;font-weight:500}',
-    '@keyframes sp-turn-pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.55);opacity:.45}}',
-    '@media (max-width:520px){.sp-turnaround{top:calc(12px + env(safe-area-inset-top,0px));font-size:.76rem;padding:10px 14px;white-space:normal}}',
-    '@media (prefers-reduced-motion:reduce){.sp-turnaround{transition:opacity .01s linear}',
-    '.sp-turnaround__dot{animation:none}}'
+    '.sp-turnaround__method{display:block;font-size:.66rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#888}',
+    '.sp-turnaround__days{display:block;font-size:.95rem;font-weight:700;margin:2px 0 1px}',
+    '.sp-turnaround__rush{display:block;font-size:.78rem;font-weight:500;color:#666}',
+    '@media (max-width:520px){.sp-turnaround{top:calc(12px + env(safe-area-inset-top,0px));padding:10px 14px 10px 12px}',
+    '.sp-turnaround__days{font-size:.88rem}.sp-turnaround__rush{font-size:.74rem}}',
+    '@media (prefers-reduced-motion:reduce){.sp-turnaround{transition:opacity .01s linear}}'
   ].join('');
   var timer = null;
   window.spShowTurnaround = function (method) {
@@ -3573,10 +3581,9 @@ document.addEventListener('DOMContentLoaded', function() {
       document.body.appendChild(el);
     }
     el.innerHTML =
-      '<span class="sp-turnaround__dot"></span>' +
-      '<span><span class="sp-turnaround__method">' + info.label + '</span> - ' + info.days +
-      (info.rush ? '<span class="sp-turnaround__rush"> \u00b7 ' + info.rush + '</span>' : '') +
-      '</span>';
+      '<span class="sp-turnaround__method">' + info.label + '</span>' +
+      '<span class="sp-turnaround__days">' + info.days + '</span>' +
+      (info.rush ? '<span class="sp-turnaround__rush">' + info.rush + '</span>' : '');
     el.classList.remove('is-in');
     void el.offsetWidth;            // restart the entry animation on re-pick
     el.classList.add('is-in');
