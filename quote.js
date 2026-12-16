@@ -6367,7 +6367,8 @@ try {
              + 'Embroidery needs ' + EMB_MIN + '+ pieces of this item - add ' + (EMB_MIN - qtyNum)
              + ' more' + (embroideryOnly
                  ? ((typeof window.spSamplesOn === 'function' && window.spSamplesOn()) ? ' or make it a sample' : '')
-                 : ((typeof window.spSamplesOn === 'function' && window.spSamplesOn()) ? ', switch to Fabric Print, or make it a sample' : ' or switch to Fabric Print')) + '</span>';
+                 // A poly / blend blank cannot take Fabric Print: point at Film Print.
+                 : ((typeof window.spSamplesOn === 'function' && window.spSamplesOn()) ? ', switch to ' + (fabricOk ? 'Fabric Print' : 'Film Print') + ', or make it a sample' : ' or switch to ' + (fabricOk ? 'Fabric Print' : 'Film Print'))) + '</span>';
       } else if (embroideryOnly) {
         hint = '<span class="ci-method-hint">' + (garmentType === 'quarter_zip' ? 'Quarter-zips are embroidery only' : 'We only embroider caps') + '</span>';
       } else if (!fabricOk) {
