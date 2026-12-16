@@ -537,7 +537,7 @@ try {
       if (spByoMethod === 'embroidery' && qty < embMin) {
         unitEl.textContent = '$ - '; totalEl.textContent = '$ - ';
         spByoMinNote((spByoT('quote.byoline.err.embmin',
-          'Embroidery needs {min}+ pieces - add {n} more, or switch to DTG / DTF')
+          'Embroidery needs {min}+ pieces - add {n} more, or switch to Fabric Print or Film Print')
           .replace('{min}', embMin).replace('{n}', Math.max(0, embMin - qty))));
         return;
       }
@@ -597,7 +597,7 @@ try {
       // Refuse what the engine refuses, here rather than three screens later.
       if (spByoBelowEmbMin(qty, spByoMethod)) {
         var _m = SP_EMB_MIN();
-        fail(spByoT('quote.byoline.err.embmin', 'Embroidery needs {min}+ pieces - add {n} more, or switch to DTG / DTF')
+        fail(spByoT('quote.byoline.err.embmin', 'Embroidery needs {min}+ pieces - add {n} more, or switch to Fabric Print or Film Print')
           .replace('{min}', _m).replace('{n}', Math.max(0, _m - qty)));
         return;
       }
@@ -622,7 +622,11 @@ try {
         sides:           Math.max(1, spByoPlacements.length),
         sizes:           {},
         placements:      spByoPlacements.slice(),
-        decoration_type: spByoMethod === 'embroidery' ? 'embroidery' : (spByoMethod ? 'dtf' : ''),
+        // What the customer picked: 'dtg' Fabric Print, 'dtf' Film Print
+        // (print_v 2). Before 2026-12-15 every printed BYO line was stored
+        // as 'dtf' and priced as such, whatever the box said.
+        decoration_type: spByoMethod === 'embroidery' ? 'embroidery' : (spByoMethod === 'dtf' ? 'dtf' : (spByoMethod ? 'dtg' : '')),
+        print_v:         2,
       });
       SinghsCart.write(cart);   // renders the row and flips the page into cart mode
 
@@ -645,7 +649,8 @@ try {
         return ' | CUSTOMER-SUPPLIED GARMENTS: ' + byo.map(function (it) {
           var bits = [(it.qty || 0) + '× ' + (it.byo_description || 'unspecified')];
           if (it.byo_material) bits.push(it.byo_material);
-          bits.push(it.decoration_type === 'embroidery' ? 'embroidery' : (it.decoration_type ? 'DTG/DTF' : 'method TBD'));
+          bits.push(it.decoration_type === 'embroidery' ? 'embroidery'
+            : (it.decoration_type === 'dtg' && it.print_v >= 2 ? 'Fabric Print (DTG)' : (it.decoration_type ? 'Film Print (DTF)' : 'method TBD')));
           return bits.join(', ');
         }).join(' | ');
       } catch (e) { return ''; }
@@ -784,7 +789,12 @@ try {
         // Update the inline BYO panel (Step 1 left-column placement).
         document.getElementById('byoPriceUnit').textContent  = '$' + unit.toFixed(2);
         document.getElementById('byoPriceTotal').textContent = '$' + total.toFixed(2);
-        document.getElementById('byoPriceMethod').textContent = method.charAt(0).toUpperCase() + method.slice(1);
+        var _bt = (typeof SP_LANG !== 'undefined' && SP_LANG.t) ? SP_LANG.t : function () { return ''; };
+        document.getElementById('byoPriceMethod').textContent =
+          method === 'dtg' ? (_bt('quote.byoline.dtg.l') || 'Fabric Print')
+          : method === 'dtf' ? (_bt('quote.byoline.dtf.l') || 'Film Print')
+          : method === 'embroidery' ? (_bt('quote.byoline.emb.l') || 'Embroidery')
+          : method.charAt(0).toUpperCase() + method.slice(1);
         // Sides label: prefer real placement count when present so the
         // header reads "2 locations" instead of the legacy "2 sides".
         var sidesEl = document.getElementById('byoPriceSides');
@@ -7274,8 +7284,9 @@ try {
       var qty = Number(it.qty) || 0;
       var methodLabel = it.decoration_type === 'embroidery'
         ? (_t('quote.byoline.emb.l') || 'Embroidery')
-        : (it.decoration_type ? (_t('quote.byoline.dtg.l') || 'DTG / DTF')
-                              : (_t('quote.byoline.unsure.l') || 'Not sure'));
+        : (it.decoration_type === 'dtg' && it.print_v >= 2 ? (_t('quote.byoline.dtg.l') || 'Fabric Print')
+          : (it.decoration_type ? (_t('quote.byoline.dtf.l') || 'Film Print')
+                                : (_t('quote.byoline.unsure.l') || 'Not sure')));
       // Where it goes, spelled out. A line that says "Embroidery" and nothing
       // else is one the rep has to phone about.
       var plNames = (it.placements || []).map(function (id) {
@@ -9425,7 +9436,9 @@ try {
     function spPaintByoRowPrice(idx, it) {
       var el = document.getElementById('ci-price-' + idx);
       var qty = Number(it.qty) || 0;
-      var method = it.decoration_type === 'embroidery' ? 'embroidery' : (it.decoration_type ? 'dtf' : '');
+      // A print_v 2 row priced as picked; an older printed row was always 'dtf'.
+      var method = it.decoration_type === 'embroidery' ? 'embroidery'
+        : (it.decoration_type === 'dtg' && it.print_v >= 2 ? 'dtg' : (it.decoration_type ? 'dtf' : ''));
 
       // "Not sure" is a legitimate answer - it just isn't a priceable one.
       if (!method || qty < 1) {

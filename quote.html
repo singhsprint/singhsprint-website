@@ -34,7 +34,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/quote.css?v=20261215fd">
+  <link rel="stylesheet" href="/quote.css?v=20261215fe">
   <link rel="canonical" href="https://www.singhsprint.com/quote">
   <link rel="alternate" hreflang="en" href="https://www.singhsprint.com/quote">
   <link rel="alternate" hreflang="fr" href="https://www.singhsprint.com/fr/quote">
@@ -67,7 +67,7 @@
 
   <div id="nav-placeholder"></div>
   <script src="/components.js" defer></script>
-  <script src="/lang.js?v=20261215fd" defer></script>
+  <script src="/lang.js?v=20261215fe" defer></script>
   <script src="/offer-popup.js?v=20261213h" defer></script>
   <!-- fabric.js (~300KB) is injected lazily from the window-load handler
        instead of render-blocking here; initFabricCanvas() self-polls until
@@ -354,7 +354,8 @@
 
               <div style="font-size:.7rem;color:#888;font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px" data-i18n="quote.byoline.method">Decoration method</div>
               <div class="service-row" id="byoMethodRow" style="margin-bottom:14px">
-                <div class="svc-btn selected" data-method="dtg" onclick="spByoSelectMethod(this)"><strong data-i18n="quote.byoline.dtg.l">DTG / DTF</strong><span data-i18n="quote.byoline.dtg.s">Printed</span></div>
+                <div class="svc-btn selected" data-method="dtg" onclick="spByoSelectMethod(this)"><strong data-i18n="quote.byoline.dtg.l">Fabric Print</strong><span data-i18n="quote.byoline.dtg.s">Soft, on cotton</span></div>
+                <div class="svc-btn" data-method="dtf" onclick="spByoSelectMethod(this)"><strong data-i18n="quote.byoline.dtf.l">Film Print</strong><span data-i18n="quote.byoline.dtf.s">Bold, any fabric</span></div>
                 <div class="svc-btn" data-method="embroidery" onclick="spByoSelectMethod(this)"><strong data-i18n="quote.byoline.emb.l">Embroidery</strong><span data-i18n="quote.byoline.emb.s">Stitched</span></div>
                 <div class="svc-btn" data-method="" onclick="spByoSelectMethod(this)"><strong data-i18n="quote.byoline.unsure.l">Not sure</strong><span data-i18n="quote.byoline.unsure.s">We'll advise</span></div>
               </div>
@@ -426,7 +427,7 @@
               <div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap">
                 <div>
                   <div style="font-size:1.4rem;font-weight:700;line-height:1.1"><span id="byoPriceUnit">$ - </span><span style="font-size:.78rem;font-weight:500;color:#aaa" data-i18n="quote.byo.per">/garment</span></div>
-                  <div style="font-size:.78rem;color:#aaa;margin-top:4px"><span id="byoPriceMethod">DTG</span> · <span id="byoPriceSides">1 side</span></div>
+                  <div style="font-size:.78rem;color:#aaa;margin-top:4px"><span id="byoPriceMethod">Fabric Print</span> · <span id="byoPriceSides">1 side</span></div>
                 </div>
                 <div style="flex:1;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
                   <label style="display:flex;flex-direction:column;font-size:.66rem;color:#aaa;font-weight:600;letter-spacing:.04em;text-transform:uppercase"><span data-i18n="quote.byo.qty">Qty</span>
@@ -1228,7 +1229,7 @@
     })();
   })();
   </script>
-  <script src="/quote.js?v=20261215fd" defer></script>
+  <script src="/quote.js?v=20261215fe" defer></script>
   <script src="/delivery.js" defer></script>
 </body>
 </html>
