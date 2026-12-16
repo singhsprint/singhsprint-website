@@ -1760,3 +1760,28 @@ body.sp-sent .sp-tote{display:none}
   #cartList .lc-btn--done{flex:1 1 auto;min-width:0;padding:13px 14px;font-size:.95rem;white-space:normal;line-height:1.15;text-align:center}
   #cartList .lc-foot label input{width:64px !important}
 }
+
+/* Phones: the colour list is dots only, about seven to a row (owner,
+   2026-12-15: four named tiles a row made a very long scroll). The picked
+   colour's name shows in "Color: ..." beside the photo; each dot keeps its
+   name as its title and aria-label. */
+/* Desktop has the names in the grid. */
+.lc-picked{display:none}
+@media (max-width:640px){
+  .lc-picked{display:block;margin:-2px 0 8px;font-size:.86rem;font-weight:700;color:#1a1a1a}
+  .lc-picked:empty{display:none}
+  .lc-colors,#cartList .lc-colors{grid-template-columns:repeat(auto-fill,minmax(42px,1fr)) !important;gap:8px 2px;max-height:none;overflow:visible}
+  .lc-col{position:relative;padding:3px 0;gap:0;border:0;border-radius:50%;background:none}
+  .lc-col:hover{background:none}
+  .lc-col.is-on{background:none}
+  .lc-col__dot,#cartList .lc-col__dot{width:34px;height:34px}
+  .lc-col.is-on .lc-col__dot{box-shadow:0 0 0 2px #fff,0 0 0 4px #1a1a1a}
+  .lc-col__name{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  /* "Ships fast" becomes a small green dot on the swatch. */
+  .lc-col__fast{position:absolute;top:0;right:calc(50% - 21px);width:12px;height:12px;padding:0;margin:0;border-radius:50%;background:#1f9d55;border:2px solid #fff;font-size:0;overflow:hidden}
+}
+@media (max-width:360px){
+  .lc-colors,#cartList .lc-colors{grid-template-columns:repeat(auto-fill,minmax(36px,1fr)) !important}
+  .lc-col__dot,#cartList .lc-col__dot{width:30px;height:30px}
+  .lc-col__fast{right:calc(50% - 19px)}
+}
