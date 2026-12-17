@@ -5856,7 +5856,7 @@ try {
         }
         return c;
       },
-      write: function(c){ try { sessionStorage.setItem(this.key, JSON.stringify(c)); } catch(e){} renderCartList(); _queueCartSync(); if (typeof spRefreshQuoteGate === 'function') spRefreshQuoteGate(); },
+      write: function(c){ try { sessionStorage.setItem(this.key, JSON.stringify(c)); } catch(e){} renderCartList(); _queueCartSync(); if (typeof spRefreshQuoteGate === 'function') spRefreshQuoteGate(); try { if (window.SP_UPLOADS && window.SP_UPLOADS.syncCart) window.SP_UPLOADS.syncCart(); } catch (e) {} },
       writeSilent: function(c){ try { sessionStorage.setItem(this.key, JSON.stringify(c)); } catch(e){} _queueCartSync(); if (typeof spRefreshQuoteGate === 'function') spRefreshQuoteGate(); },
       remove: function(i){
         var c = this.read();

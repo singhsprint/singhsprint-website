@@ -3770,14 +3770,20 @@ document.addEventListener('DOMContentLoaded', function() {
     if (inFlight && inFlight.has(file)) return inFlight.get(file);
     var p = sha256(file).then(function (hash) {
       var hit = cacheGet(hash);
-      if (hit) return { path: hit.path, signed_url: hit.signed_url, mime: hit.mime || file.type || null, bytes: hit.bytes || file.size, sha256: hash, reused: true };
+      if (hit) {
+        // Stored already and the server is not asked again: tell it what this file is on now.
+        if (opts.context) setContext(opts.context, [hit.path]);
+        return { path: hit.path, signed_url: hit.signed_url, mime: hit.mime || file.type || null, bytes: hit.bytes || file.size, sha256: hash, reused: true };
+      }
       var c = contact() || {};
       return fetch(UPLOAD_URL_API, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           filename: file.name || 'design', mime: file.type || 'application/octet-stream', bytes: file.size,
           browser_session: session(), sha256: hash, email: c.email || null, phone: c.phone || null, name: c.name || null,
-          page: (opts.page || location.pathname || '').slice(0, 200)
+          page: (opts.page || location.pathname || '').slice(0, 200),
+          // What the customizer shows right now (see setContext below).
+          context: opts.context || undefined
         })
       }).then(function (r) { return r.ok ? r.json() : r.text().then(function (t) { throw new Error('upload-url ' + r.status + ' ' + String(t).slice(0, 120)); }); })
         .then(function (d) {
@@ -3842,8 +3848,74 @@ document.addEventListener('DOMContentLoaded', function() {
     } catch (e) {}
   }
 
+  // ---- what the customer is customizing (2026-12-17) -------------------
+  // An upload that never became a request kept the file and the contact,
+  // not the garment. The customizer's state goes with the upload, and again
+  // here (debounced) whenever it changes, so the OS always holds the last
+  // thing they saw: product, colour, method, placements, quantity, sizes.
+  // setContext(ctx, paths): ctx is that state, paths the design paths it is
+  // about. syncCart() does it for every cart line that carries artwork.
+  // Never throws, never blocks anything.
+  var CONTEXT_API = CRM + '/api/inbound/upload-context';
+  var ctxSent = {}, ctxQueue = {}, ctxTimer = null;
+  function setContext(ctx, paths) {
+    try {
+      paths = (paths || []).filter(function (p) { return typeof p === 'string' && p; });
+      if (!ctx || !paths.length) return;
+      var key = paths.slice().sort().join('|'), json = JSON.stringify(ctx);
+      if (ctxSent[key] === json) return;
+      ctxQueue[key] = { context: ctx, paths: paths, json: json };
+      clearTimeout(ctxTimer);
+      ctxTimer = setTimeout(function () { flushContext(false); }, 1500);
+    } catch (e) {}
+  }
+  function flushContext(leaving) {
+    try {
+      clearTimeout(ctxTimer);
+      Object.keys(ctxQueue).forEach(function (key) {
+        var q = ctxQueue[key];
+        var body = JSON.stringify({ browser_session: session(), context: q.context, paths: q.paths });
+        ctxSent[key] = q.json;
+        if (leaving && navigator.sendBeacon) { navigator.sendBeacon(CONTEXT_API, body); return; }
+        fetch(CONTEXT_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true }).catch(function () { delete ctxSent[key]; });
+      });
+      ctxQueue = {};
+    } catch (e) {}
+  }
+  function contextOfCartItem(it) {
+    var pd = it.placement_designs || {};
+    var pls = (Array.isArray(it.placements) ? it.placements : []).map(function (id) {
+      var d = pd[id] || {};
+      return { id: id, path: d.path || null, file: d.filename || null };
+    });
+    return {
+      product_id: it.product_id || null, style: it.style_number || null, brand: it.brand || null, product_name: it.name || null,
+      color_id: it.color_id || null, color: String(it.color_name || '').replace(/_\d+$/, '') || null,
+      method: it.decoration_type || null, placements: pls,
+      qty: Number(it.qty) || null, sizes: (it.sizes && typeof it.sizes === 'object' && !Array.isArray(it.sizes)) ? it.sizes : undefined,
+      page: location.href.slice(0, 500), lang: fr ? 'fr' : 'en'
+    };
+  }
+  function syncCart() {
+    try {
+      var cart = JSON.parse(sessionStorage.getItem('singhsCart_v1') || '{"items":[]}');
+      (cart.items || []).forEach(function (it) {
+        if (!it) return;
+        var pd = it.placement_designs || {}, paths = [];
+        Object.keys(pd).forEach(function (k) { if (pd[k] && pd[k].path) paths.push(pd[k].path); });
+        if (it.design_path && paths.indexOf(it.design_path) < 0) paths.push(it.design_path);
+        if (paths.length) setContext(contextOfCartItem(it), paths);
+      });
+    } catch (e) {}
+  }
+  try {
+    window.addEventListener('singhsCartChange', syncCart);
+    window.addEventListener('pagehide', function () { flushContext(true); });
+  } catch (e) {}
+
   window.SP_UPLOADS = {
     session: session, newAttemptId: newAttemptId, sha256: sha256, upload: upload,
-    contact: contact, setContact: setContact, askContactThen: askContactThen, reportFailure: reportFailure
+    contact: contact, setContact: setContact, askContactThen: askContactThen, reportFailure: reportFailure,
+    setContext: setContext, syncCart: syncCart
   };
 })();

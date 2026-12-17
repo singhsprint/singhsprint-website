@@ -1975,12 +1975,38 @@
    * Falls back to the old relay if the signed-URL step fails for any reason
    * (older deploy, transient 5xx), so a small file always has a route in.
    */
+  // What this window shows right now, kept with the artwork in the OS so an
+  // upload that never becomes a request still says which garment, colour,
+  // method and placement it was for (2026-12-17; components.js SP_UPLOADS).
+  function dmczUploadContext() {
+    try {
+      var p = _detailProduct || {}, col = dmczCurrentColor(), st = _dmczState || {}, ups = st.uploads || {};
+      var qEl = document.getElementById('detailModalQtyInput');
+      return {
+        product_id: p.product_id || null, style: p.style_number || null, brand: p.brand || null, product_name: p.name || null,
+        color_id: col.color_id || null, color: String(col.color_name || '').replace(/_\d+$/, '') || null,
+        method: ({ DTG: 'dtg', DTF: 'dtf', Embroidery: 'embroidery' })[st.method] || null,
+        placements: (st.placements || []).map(function (id) { var u = ups[id] || {}; return { id: id, path: u.path || null, file: u.filename || null }; }),
+        qty: qEl ? (parseInt(qEl.value, 10) || null) : null,
+        page: location.href.slice(0, 500), lang: /^fr/i.test(document.documentElement.lang || '') ? 'fr' : 'en'
+      };
+    } catch (e) { return null; }
+  }
+  // Called on every change in the window (refreshDmczPrice): debounced there.
+  function dmczSyncUploadContext() {
+    try {
+      if (!window.SP_UPLOADS || typeof window.SP_UPLOADS.setContext !== 'function') return;
+      var ups = (_dmczState && _dmczState.uploads) || {}, paths = [];
+      Object.keys(ups).forEach(function (k2) { if (ups[k2] && ups[k2].path) paths.push(ups[k2].path); });
+      if (paths.length) window.SP_UPLOADS.setContext(dmczUploadContext(), paths);
+    } catch (e) {}
+  }
   function dmczPutArtwork(file) {
     // 2026-11-18: through SP_UPLOADS (components.js) when it is there: the
     // same file from this browser is stored once, and the OS links this
     // browser's uploads to the request it later sends. Same result shape.
     if (window.SP_UPLOADS && typeof window.SP_UPLOADS.upload === 'function') {
-      return window.SP_UPLOADS.upload(file, { page: 'catalog' }).then(function (r) {
+      return window.SP_UPLOADS.upload(file, { page: 'catalog', context: dmczUploadContext() }).then(function (r) {
         if (!r || !r.path) throw new Error('no path');
         return { path: r.path, signed_url: r.signed_url || URL.createObjectURL(file) };
       }).catch(function () { return dmczPutArtworkDirect(file); });
@@ -2857,6 +2883,7 @@
   function refreshDmczPrice() {
     var p = _detailProduct;
     if (!p) return;
+    dmczSyncUploadContext();
     var priceEl = document.getElementById('detailModalPrice');
     if (!priceEl) return;
     var t = (typeof SP_LANG !== 'undefined' && SP_LANG.t) ? SP_LANG.t : function(){ return ''; };
@@ -3788,6 +3815,7 @@
   function dmMultiShow(i) {
     _detailColorIdx = i; _detailGalleryIdx = 0;
     paintDetailHero();
+    dmczSyncUploadContext();
     try { spAvailRefresh(); } catch (_) {}
     try { dmczWarmSelectedBlanks(); } catch (_) {}
     try { dmczInvalidatePreview(); } catch (_) {}
@@ -3937,6 +3965,7 @@
         if (dmMultiTap(parseInt(s.dataset.idx, 10) || 0)) return;
         _detailColorIdx = parseInt(s.dataset.idx, 10) || 0;
         _detailGalleryIdx = 0;
+        dmczSyncUploadContext();
         host.querySelectorAll('.detail-modal__swatch').forEach(x => x.setAttribute('aria-selected', 'false'));
         s.setAttribute('aria-selected', 'true');
         paintDetailHero();
