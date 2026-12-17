@@ -400,6 +400,7 @@
     .dmcz__method-name{font-size:.85rem;font-weight:700;color:#1a1a1a;line-height:1.15}
     .dmcz__method-desc{font-size:.66rem;color:#888;line-height:1.2}
     .dmcz__groups{display:flex;flex-direction:column;gap:14px}
+    .dmcz__group-note{font-size:.7rem;color:#777;margin:-2px 0 6px}
     .dmcz__group-label{font-size:.7rem;font-weight:700;color:#1a1a1a;letter-spacing:.03em;margin-bottom:6px}
     .dmcz__chips{display:flex;flex-wrap:wrap;gap:7px}
     .dmcz__chip{display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 11px;border:1.5px solid #e0ddd2;border-radius:10px;background:#fff;cursor:pointer;font-family:inherit;transition:border-color .12s,background .12s}

@@ -6094,7 +6094,12 @@ try {
     function spRowChipLabel(idx, pid) {
       // Singles: the singles table's adds, not the 6+ engine's.
       var _it = (SinghsCart.read().items || [])[idx], _sp = spSingleCfgOf(_it);
-      if (_sp) { var _a = spSingleAddOf(_sp, pid, _it.placements || []); return _a > 0 ? '+$' + _a.toFixed(2) : ''; }
+      if (_sp) {
+        // Singles (owner, 2026-12-16): the side picked alone is "Included";
+        // the other side shows what adding it costs.
+        var _l = spSingleChipLabel(_sp, pid, _it.placements || [], spSingleSpotsOf(_sp), window.SP_SINGLES || {});
+        return _l === 'Included' ? spLcT('cat.detail.included', 'Included') : _l;
+      }
       var body = spRowChipsBody(idx); if (!body) return '';
       var have = _spRowChips[idx];
       if (!have || have.key !== JSON.stringify(body)) { spLoadRowChips(); return ''; }
@@ -6134,6 +6139,7 @@ try {
         if (!ids.length) return;
         html += '<div class="ci-picker__group">';
         if (g.label) html += '  <div class="ci-picker__group-label">' + escapeAttr(g.label) + '</div>';
+        if (g.label && !isEmb && /sleeve/i.test(g.label)) html += '  <div class="ci-picker__group-note" style="font-size:.72rem;color:#777;margin:-2px 0 6px">' + escapeAttr(spLcT('cat.detail.sleevefilm', 'Sleeves are always Film Print.')) + '</div>';
         html += '  <div class="ci-picker__opts">';
         var _sgl = spSingleCfgOf(it);
         ids.forEach(function(id) {
@@ -6150,7 +6156,6 @@ try {
             if (lbl) hint = ' <small class="ci-picker__surcharge">' + escapeAttr(lbl) + '</small>';
           }
           var _optName = g.side ? (g.names[id] === 'back' ? spLcT('cat.detail.side.back', 'Back') : spLcT('cat.detail.side.front', 'Front')) : _placementLabel(id);
-          if (g.side) hint += ' <small class="ci-picker__size">' + escapeAttr(spLcT('cat.detail.anysize', 'Any size, up to 12.5 \u00d7 18"')) + '</small>';
           html += '    <button type="button" class="ci-picker__opt' + sel + '" onclick="cartAddPlacement(' + idx + ',\'' + id + '\')">' + escapeAttr(_optName) + hint + '</button>';
         });
         html += '  </div>';
@@ -7531,6 +7536,20 @@ try {
       };
     }
     function spSingleAllowed(sp, pid) { var x = spSingleSpotsOf(sp); return x.fronts.indexOf(pid) >= 0 || x.backs.indexOf(pid) >= 0; }
+    /** A single's chip price: 'Included', '+$8/ea' or ''. Shared logic with quote.js. */
+    function spSingleChipLabel(sp, pid, picked, spots, s) {
+      var isFront = spots.fronts.indexOf(pid) >= 0, isBack = spots.backs.indexOf(pid) >= 0;
+      var on = picked.indexOf(pid) >= 0;
+      var front = picked.filter(function (x) { return spots.fronts.indexOf(x) >= 0; })[0];
+      var back = picked.filter(function (x) { return spots.backs.indexOf(x) >= 0; })[0];
+      var adds = s.back_adds || { 'back-top': s.back_add_top, 'back-across': s.back_add_across, 'back-full': s.back_add_full };
+      var amt = 0;
+      if (isBack && front) amt = Number(adds[pid] || 0);
+      else if (isFront && back && !on) amt = Number(adds[back] || 0);
+      if (amt > 0) return '+$' + (amt % 1 ? amt.toFixed(2) : String(amt)) + '/ea';
+      if (on || !(front || back)) return 'Included';
+      return '';
+    }
     function spSingleAddOf(sp, pid, pls) {
       var s = window.SP_SINGLES || {}, x = spSingleSpotsOf(sp);
       if (pid === 'full-front') return Number(s.full_front_add || 0);

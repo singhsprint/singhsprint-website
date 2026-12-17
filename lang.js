@@ -1052,6 +1052,8 @@ var SP_LANG = (function() {
     'cat.detail.save': { en: 'Save', fr: '\u00c9conomisez' },
     'cat.detail.fabriccotton': { en: 'Needs a cotton garment', fr: 'Demande un v\u00eatement en coton' },
     'cat.detail.sameprice': { en: 'Same price', fr: 'M\u00eame prix' },
+    'cat.detail.included': { en: 'Included', fr: 'Inclus' },
+    'cat.detail.sleevefilm': { en: 'Sleeves are always Film Print.', fr: 'Les manches sont toujours en impression film.' },
     'cat.detail.art.fabric': { en: 'Ink soaks into the cotton', fr: "L'encre pénètre le coton" },
     'cat.detail.art.film': { en: 'Film pressed on top', fr: 'Film pressé sur le dessus' },
     'cat.detail.art.emb': { en: 'Thread stitched in', fr: 'Fil brodé dans le tissu' },
