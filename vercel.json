@@ -79,7 +79,7 @@
     }
   ],
   "redirects": [
-    {"source": "/m/:code", "destination": "https://pay.singhsprint.com/m/:code", "permanent": false},
+    {"source": "/m/:code", "destination": "https://order.singhsprint.com/m/:code", "permanent": false},
     {"source": "/fr/toques", "destination": "/fr/tuques", "permanent": true},
     {"source": "/tuques", "destination": "/toques", "permanent": true},
     {"source": "/p/bella-canvas-3001", "destination": "/p/bella-canvas-bc3001", "permanent": true},

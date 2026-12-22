@@ -68,7 +68,7 @@ const ROW_COLUMNS = [
 
 // The branded customer payment domain — every order links to its live
 // invoice page there (balance display + embedded Stripe checkout).
-const INVOICE_BASE = 'https://pay.singhsprint.com';
+const INVOICE_BASE = 'https://order.singhsprint.com';
 
 // Exact case-insensitive match via ilike: escape ilike's wildcards so a
 // literal "_" in an email can't wildcard-match a DIFFERENT customer's
