@@ -1317,7 +1317,7 @@ function loadNav() {
       // Landing at /gifts, builder at /gifts/build (self-serve or "have us
       // build it"), buyer status at /gifts/order. All on this site, inside
       // this nav; they call the CRM's /api/gifts/* (CORS-open). Only the
-      // recipient's private size link lives on pay.singhsprint.com.
+      // recipient's private size link lives on order.singhsprint.com.
       en: 'Gift boxes', fr: 'Boîtes-cadeaux', i18n: 'nav.gifts',
       href: BASE + '/gifts',
       subs: [
